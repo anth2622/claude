@@ -2,10 +2,10 @@
 
 | Split | W-L-P | Hit % | Units | ROI | CLV |
 |---|---|---|---|---|---|
-| all | 2-4-0 | 33.3% | -2.17u | -36.1% | +1.83 pts (83% beat close) |
-| spread | 0-0-0 | — | +0.00u | — | — |
+| all | 3-4-0 | 42.9% | -1.26u | -17.9% | +1.57 pts (71% beat close) |
+| spread | 1-0-0 | 100.0% | +0.91u | +90.9% | +0.00 pts (0% beat close) |
 | total | 2-4-0 | 33.3% | -2.17u | -36.1% | +1.83 pts (83% beat close) |
-| last30 | 2-4-0 | 33.3% | -2.17u | -36.1% | +1.83 pts (83% beat close) |
+| last30 | 3-4-0 | 42.9% | -1.26u | -17.9% | +1.57 pts (71% beat close) |
 
 CLV = points of closing-line value (positive means we beat the close). It is the fastest honest signal of skill: a 55% hit rate takes hundreds of bets to confirm, CLV shows up in dozens.
 
@@ -13,7 +13,7 @@ CLV = points of closing-line value (positive means we beat the close). It is the
 
 | Date | Game | Pick | Odds | Prob | Result | Units | Close | CLV |
 |---|---|---|---|---|---|---|---|---|
-| 2026-12-10 | UTAH @ LAL | UTAH +6.5 | -110 | 52.9% | pending |  |  |  |
+| 2026-12-10 | UTAH @ LAL | UTAH +6.5 | -110 | 52.9% | W | 0.909 | 6.5 | 0.0 |
 | 2026-12-01 | IND @ CLE | UNDER 237.5 | -108 | 52.6% | W | 0.926 | 234.5 | 3.0 |
 | 2026-11-28 | OKC @ MIL | UNDER 228.5 | -110 | 52.6% | L | -1.0 | 222.5 | 6.0 |
 | 2026-11-18 | GS @ DAL | OVER 222.5 | -110 | 52.7% | L | -1.0 | 223.5 | 1.0 |
