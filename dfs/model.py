@@ -244,10 +244,17 @@ def build_profiles(stats, inj, week, decay=0.85, out_statuses=("Out", "Doubtful"
         # QB targets zero
         act.loc[act.pos == "QB", "tgt_share"] = 0.0
         # redistribute volume of OUT players: renormalise shares to 1
-        for col in ("tgt_share", "car_share"):
-            tot = act[col].sum()
-            if tot > 0:
-                act[col] = act[col] / tot
+        tot = act["tgt_share"].sum()
+        if tot > 0:
+            act["tgt_share"] = act["tgt_share"] / tot
+        # carries: the QB keeps his own rush share; vacated RB carries go to non-QBs only
+        isqb = (act.pos == "QB").values
+        qb_sh = min(act.loc[isqb, "car_share"].sum(), 0.35)
+        if isqb.any():
+            act.loc[isqb, "car_share"] = act.loc[isqb, "car_share"] * qb_sh / max(act.loc[isqb, "car_share"].sum(), 1e-9)
+        other = act.loc[~isqb, "car_share"].sum()
+        if other > 0:
+            act.loc[~isqb, "car_share"] = act.loc[~isqb, "car_share"] * (1 - qb_sh) / other
         profiles[team] = TeamProfile(team, plays, pr, ptf, act.reset_index(drop=True), qb, int_rate, sack_allowed)
     return profiles
 
