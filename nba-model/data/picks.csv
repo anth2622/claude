@@ -7,3 +7,4 @@ day,id,matchup,market,side,line,odds,prob,edge_pts,ev,stake,result,profit,close_
 20261201,401910068,IND @ CLE,total,under,237.5,-108,0.5262,8.4,0.0135,1.0,W,0.926,234.5,3.0,
 20261210,401937115,UTAH @ LAL,spread,away,6.5,-110,0.5293,7.3,0.0105,1.0,W,0.909,6.5,0.0,
 20261212,401910096,DEN @ UTAH,spread,home,5.5,-110,0.536,7.8,0.0233,1.0,L,-1.0,5.5,0.0,
+20261215,401910116,DEN @ POR,spread,home,1.5,-107,0.5269,6.2,0.0194,1.0,pending,,,,
