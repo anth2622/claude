@@ -197,3 +197,38 @@ export function fmtVideo(sec) {
   const s = Math.floor(sec);
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 }
+
+// ---------- auto-tagging from video ----------
+
+const DESC = {
+  basketball: {
+    '2PM': 'my player makes a 2-point field goal', '2PA': 'my player misses a 2-point field goal',
+    '3PM': 'my player makes a 3-pointer (shot from behind the arc)', '3PA': 'my player misses a 3-pointer',
+    FTM: 'my player makes a free throw', FTA: 'my player misses a free throw',
+    OREB: 'my player rebounds a missed shot by my team', DREB: 'my player rebounds a missed shot by the opponent',
+    AST: 'my player passes to a teammate who scores right away', STL: 'my player takes the ball from the opponent',
+    BLK: 'my player blocks an opponent shot', TO: 'my player loses the ball to the opponent (bad pass, travel, stolen)',
+    PF: 'my player is called for a foul (referee whistle/signal)',
+  },
+  soccer: {
+    G: 'my player scores a goal', A: 'my player makes the pass that leads directly to a goal',
+    SOT: 'my player shoots on target but does not score', SH: 'my player shoots and misses the target',
+    SV: 'my goalkeeper makes a save', TK: 'my player wins the ball with a tackle', FC: 'my player commits a foul',
+    YC: 'my player is shown a yellow card', RC: 'my player is shown a red card',
+  },
+  hockey: {
+    G: 'my player scores a goal', A: 'my player assists on a goal', SOG: 'my player puts a shot on goal that is saved',
+    HIT: 'my player body-checks an opponent', BS: 'my player blocks an opponent shot', FOW: 'my player wins a faceoff',
+    FOL: 'my player loses a faceoff', SV: 'my goalie makes a save', PEN: 'my player is called for a penalty',
+  },
+};
+
+/** Event types the video analyzer may report, with what each means. */
+export function analysisTypes(sport) {
+  const own = SPORTS[sport].buttons.map(b => ({ k: b.k, desc: DESC[sport][b.k] }));
+  const opp = sport === 'basketball'
+    ? [{ k: 'OPP1', desc: 'the opponent makes a free throw' }, { k: 'OPP2', desc: 'the opponent makes a 2-point field goal' }, { k: 'OPP3', desc: 'the opponent makes a 3-pointer' }]
+    : [{ k: 'OPPG', desc: 'the opponent scores a goal' }];
+  return [...own, ...opp, { k: 'UNCLEAR', desc: 'something stat-worthy happened but you cannot tell what (describe it in the note)' }];
+}
+export const OPP_POINTS = { OPP1: 1, OPP2: 2, OPP3: 3, OPPG: 1 };

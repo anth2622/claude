@@ -108,3 +108,86 @@ export function describeError(err) {
   if (err instanceof Anthropic.APIError) return `Claude error: ${err.message}`;
   return err.message || String(err);
 }
+
+// ---------- whole-video analysis ----------
+
+/** Rough input tokens for one analysis frame of w x h pixels (images cost ceil(w/28) * ceil(h/28)). */
+export const frameTokens = (w, h) => Math.ceil(w / 28) * Math.ceil(h / 28);
+/** Input price per million tokens, for the cost estimate shown before a run. */
+export const PRICE_IN = { 'claude-opus-5-5': 4, 'claude-sonnet-5-5': 2, 'claude-haiku-5-5': 0.1 };
+
+/**
+ * Look at a window of frames and report the stat events in it.
+ * frames: [{ t, data }] (t = video seconds, data = base64 JPEG). context: earlier frames shown only for continuity.
+ * types: [{ k, desc }] event types the model may use.
+ * Returns [{ t, type, team, number, confidence, note }].
+ */
+export async function analyzeWindow({ apiKey, model, frames, context, types, sport, teamName, jerseyColor, oppName, rosterNumbers, recent }) {
+  const client = new Anthropic({ apiKey, dangerouslyAllowBrowser: true });
+  const start = frames[0].t, end = frames[frames.length - 1].t;
+  const schema = {
+    type: 'object', additionalProperties: false, required: ['events'],
+    properties: {
+      events: {
+        type: 'array',
+        items: {
+          type: 'object', additionalProperties: false,
+          required: ['t', 'type', 'team', 'number', 'confidence', 'note'],
+          properties: {
+            t: { type: 'number', description: 'Video time in seconds of the frame where the event happens.' },
+            type: { type: 'string', enum: types.map(x => x.k) },
+            team: { type: 'string', enum: ['ours', 'opponent', 'unknown'] },
+            number: { type: 'string', description: 'Jersey number of the player who did it, or "" if you cannot read it.' },
+            confidence: { type: 'integer', description: '0-100: how sure you are that the event type AND the jersey number are both right.' },
+            note: { type: 'string', description: 'Short description of what you saw, especially when unsure.' },
+          },
+        },
+      },
+    },
+  };
+
+  const content = [];
+  if (context?.length) {
+    content.push({ type: 'text', text: 'Context frames from just before this window (already analyzed, do not report events from these):' });
+    for (const f of context) {
+      content.push({ type: 'text', text: `t=${f.t.toFixed(1)}s (context)` });
+      content.push({ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: f.data } });
+    }
+  }
+  content.push({ type: 'text', text: `Frames to analyze, from t=${start.toFixed(1)}s to t=${end.toFixed(1)}s:` });
+  for (const f of frames) {
+    content.push({ type: 'text', text: `t=${f.t.toFixed(1)}s` });
+    content.push({ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: f.data } });
+  }
+  content.push({ type: 'text', text: [
+    `These are frames sampled from a ${sport} game video. My team is "${teamName}"${jerseyColor ? ` wearing ${jerseyColor}` : ''}; the opponent is "${oppName}".`,
+    rosterNumbers.length ? `My team's jersey numbers: ${rosterNumbers.join(', ')}.` : '',
+    'Report the stat events that happen in the frames to analyze. Event types:',
+    ...types.map(x => `- ${x.k}: ${x.desc}`),
+    'Rules:',
+    '- Stats by my team: give the jersey number of the player who did it. If you can see the play but cannot read the number, use number "" and still report it.',
+    '- For the opponent, only report scoring.',
+    '- A shot counts as made only if you see the ball go through or the score change. If you see a shot but cannot tell the result, use UNCLEAR and describe it in the note.',
+    '- Use UNCLEAR for anything that looks like a stat but you cannot classify.',
+    '- Report each event once, at the frame where it happens. Ignore events that only appear in context frames.',
+    recent?.length ? `Already recorded just before this window (do not repeat): ${recent.join('; ')}.` : '',
+    '- Confidence: be honest. Use 90+ only when both the play and the number are clearly visible.',
+    '- If nothing happens, return an empty list.',
+  ].filter(Boolean).join('\n') });
+
+  const response = await client.beta.messages.create({
+    model,
+    max_tokens: 8000,
+    betas: ['server-side-fallback-2026-07-01'],
+    fallbacks: 'default',
+    output_config: { effort: 'medium', format: { type: 'json_schema', schema } },
+    messages: [{ role: 'user', content }],
+  });
+  if (response.stop_reason === 'refusal') throw new Error('Claude declined to analyze this part of the video.');
+  const text = response.content.filter(b => b.type === 'text').map(b => b.text).join('');
+  const parsed = JSON.parse(text);
+  return (parsed.events || [])
+    .filter(e => types.some(x => x.k === e.type))
+    .map(e => ({ ...e, t: Math.min(Math.max(+e.t || start, start), end), number: String(e.number || '').trim(),
+      confidence: Math.min(Math.max(Math.round(+e.confidence || 0), 0), 100) }));
+}

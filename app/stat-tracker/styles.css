@@ -197,3 +197,22 @@ dialog.sheet .row.end { margin-top: 12px; flex-wrap: wrap; }
   .stats { grid-template-columns: repeat(7, 1fr); }
   .pgrid { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
 }
+
+/* auto-tag */
+.btn.ai.auto { background: #4c1d95; }
+.an-card { background: var(--card); border: 1px solid #4c1d95; border-radius: 14px; padding: 10px 12px; margin-bottom: 10px; font-size: .88rem; }
+.an-card .spinner { display: inline-block; vertical-align: -2px; }
+.bar { height: 6px; background: var(--bg); border-radius: 3px; margin: 8px 0 4px; overflow: hidden; }
+.bar div { height: 100%; background: linear-gradient(90deg, #7c3aed, var(--accent)); transition: width .4s; }
+.tabs button { padding: 9px 4px; font-size: .9rem; }
+.rv-head { padding: 10px 12px; }
+.rv-head .check select { padding: 4px 6px; }
+.rv-row { background: var(--card); border-radius: 12px; padding: 8px 10px; margin-bottom: 8px; border-left: 4px solid var(--good); }
+.rv-row.needs { border-left-color: #eab308; }
+.rv-top, .rv-bot { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.rv-bot { margin-top: 6px; }
+.rv-top select { padding: 5px 6px; font-size: .85rem; max-width: 46%; }
+.conf { font: 700 .8rem ui-monospace, Menlo, monospace; padding: 2px 6px; border-radius: 6px; }
+.conf.hi { background: #14532d; color: #86efac; } .conf.mid { background: #713f12; color: #fde68a; } .conf.lo { background: #7f1d1d; color: #fecaca; }
+.warn { color: #facc15; font-weight: 650; }
+.estimate { background: var(--bg); border-radius: 10px; padding: 10px; font-size: .88rem; }

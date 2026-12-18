@@ -135,8 +135,20 @@ Put in your roster with jersey numbers, then track a game live or from video.
   It uses Claude Opus 5.5 by default (Sonnet 5.5 or Haiku 5.5 are cheaper options in Settings); each read
   is one small request on your Anthropic account. Your key stays on your phone and goes only to Anthropic.
 
-What it doesn't do: it doesn't watch a whole video and log every stat by itself. Reading numbers
-makes it quick to say *who*; you still tap *what* happened. That keeps stats accurate.
+- **🤖 Auto-tag video:** let it watch the whole video for you. It goes through the film in
+  10-second chunks (1–3 frames per second) and drafts every play it sees, with the player's number
+  and a confidence score. Before it starts, it shows an estimated cost for that video and model.
+  Nothing goes into your stats until you review it in the **Review** tab:
+  - **Ready to add:** plays at or above your cutoff (60–90%, default 80%). One tap adds them all.
+  - **Needs you:** plays it couldn't pin down, with the reason: it couldn't read the number, the number
+    isn't on your roster, it couldn't tell what happened (e.g. it couldn't see if the shot went in), or it wasn't sure.
+    Tap ▶ to watch the play, fix the stat or player, then add it.
+  - Plays you add are marked 🤖 in the Log, and every one can be undone or deleted.
+  - You can pause and resume; progress is saved. Keep the screen open while it runs.
+  - It sees still frames, not smooth video, and one camera angle, so expect it to miss or misread
+    some plays (screens, tips, quick steals, numbers facing away). The review step is there for that.
+  - Minutes still come from your subs (or "Clock follows video" while you watch); it doesn't work out
+    who's on the floor by itself.
 
 **Tips for film:** recording in the app works best for a half or a short game; for a full game,
 recording with the phone's own camera app and opening the file afterwards is more reliable (and

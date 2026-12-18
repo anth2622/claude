@@ -37,6 +37,7 @@ export class Film {
       <div class="film-bar ai-bar">
         <button class="btn small ai" data-f="read">🔢 Read numbers</button>
         <button class="btn small ai" data-f="tap">👆 Tap a player</button>
+        <button class="btn small ai auto" data-f="auto">🤖 Auto-tag video</button>
         <label class="check"><input type="checkbox" data-f="sync"> Clock follows video</label>
         <button class="btn small ghost" data-f="savefile" hidden>⬇ Save video</button>
       </div>
@@ -80,6 +81,7 @@ export class Film {
     this.q('[data-f=record]').classList.toggle('rec', this.recording);
     this.q('.vid-ctrls').hidden = live || !this.hasVideo;
     this.q('[data-f=savefile]').hidden = !this.blob;
+    this.q('[data-f=auto]').hidden = live || !this.video.src;
     this.q('[data-f=tap]').classList.toggle('gold', this.tapMode);
     this.q('[data-f=tap]').textContent = this.tapMode ? '✓ Done tapping' : '👆 Tap a player';
     this.overlay.classList.toggle('capture', this.tapMode);
@@ -118,6 +120,7 @@ export class Film {
       if (f === 'read') this.readFrame();
       if (f === 'tap') { this.tapMode = !this.tapMode; if (this.tapMode) { this.video.pause(); this.toast('Tap a player in the video to read their number.'); } this.refresh(); }
       if (f === 'savefile') this.downloadBlob();
+      if (f === 'auto') this.onAutoTag?.();
     });
     this.q('[data-f=speed]').onchange = e => { this.video.playbackRate = +e.target.value; };
     this.q('[data-f=sync]').onchange = e => {
