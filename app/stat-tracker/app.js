@@ -1,8 +1,9 @@
 // Team Stat Tracker: rosters, live stat tracking with minutes and +/-, film tagging,
 // and jersey-number reading from video with Claude.
 
-import { SPORTS, gameNow, periodElapsed, teamScore, boxScore, seasonTotals, fmtClock, fmtMin, fmtVideo } from './stats.js';
+import { SPORTS, gameNow, periodElapsed, teamScore, boxScore, seasonTotals, fmtClock, fmtMin, fmtVideo, OPP_POINTS } from './stats.js';
 import { Film } from './film.js';
+import { Analyzer } from './analyze.js';
 
 const KEY = 'stat-tracker-v1';
 const $app = document.getElementById('app');
@@ -43,6 +44,7 @@ const ui = {
   seasonAvg: false, editPid: null, filmOpen: true,
 };
 let film = null;          // Film controller for the open game
+let analyzer = null;      // auto-tagger for the open game, while it runs
 let tickTimer = null;
 
 // ---------- routing ----------
@@ -51,6 +53,7 @@ function go(h) { if (location.hash === h) route(); else location.hash = h; }
 function route() {
   const parts = location.hash.replace(/^#\/?/, '').split('/');
   const [view, id, sub] = parts;
+  if (analyzer && !(view === 'game' && id === analyzer.game.id)) { analyzer.close(); analyzer = null; }
   if (view !== 'game' && film) { film.destroy(); film = null; }
   clearInterval(tickTimer); tickTimer = null;
   if (view === 'team' && team(id)) return sub === 'new-game' ? renderNewGame(team(id)) : renderTeam(team(id));
@@ -256,10 +259,12 @@ function renderGame(g) {
       <button class="film-toggle" data-act="toggle-film">🎥 Film ${g.video ? '· ' + esc(g.video.name) : ''}<span>${ui.filmOpen ? '▾' : '▸'}</span></button>
       <div class="film-body" id="film-body"></div>
     </section>
+    <div id="an-status"></div>
     <nav class="tabs">
       <button data-act="tab" data-id="track" class="${ui.tab === 'track' ? 'on' : ''}">Track</button>
       <button data-act="tab" data-id="log" class="${ui.tab === 'log' ? 'on' : ''}">Log (<span id="log-count">${g.events.length}</span>)</button>
       <button data-act="tab" data-id="box" class="${ui.tab === 'box' ? 'on' : ''}">Box score</button>
+      <button data-act="tab" data-id="review" class="${ui.tab === 'review' ? 'on' : ''}" id="review-tab" ${g.drafts?.length ? '' : 'hidden'}>Review (<span id="rev-count">0</span>)</button>
     </nav>
     <div id="gbody"></div>`;
 
@@ -273,12 +278,13 @@ function renderGame(g) {
       onPick: pid => pickPlayer(g, pid),
       onLineup: pids => setLineup(g, pids),
       onClock: run => setClock(g, run),
+      onAutoTag: () => autoTagDialog(g),
       onChange: () => { document.querySelector('.film-toggle').innerHTML = `🎥 Film ${g.video ? '· ' + esc(g.video.name) : ''}<span>${ui.filmOpen ? '▾' : '▸'}</span>`; },
     });
   } else {
     film.mount(document.getElementById('film-body'));
   }
-  drawScoreboard(g); drawBody(g);
+  drawScoreboard(g); drawBody(g); drawAnalysis(g);
   tickTimer = setInterval(() => tick(g), 200);
 }
 
@@ -343,7 +349,12 @@ function setClock(g, run) {
 function drawBody(g) {
   const body = document.getElementById('gbody');
   document.getElementById('log-count').textContent = g.events.length;
-  if (ui.tab === 'log') body.innerHTML = logView(g);
+  const pend = (g.drafts || []).filter(d => d.status === 'pending').length;
+  document.getElementById('rev-count').textContent = pend;
+  document.getElementById('review-tab').hidden = !g.drafts?.length;
+  if (ui.tab === 'review' && !g.drafts?.length) ui.tab = 'track';
+  if (ui.tab === 'review') body.innerHTML = reviewView(g);
+  else if (ui.tab === 'log') body.innerHTML = logView(g);
   else if (ui.tab === 'box') body.innerHTML = boxView(g);
   else body.innerHTML = trackView(g);
 }
@@ -468,13 +479,211 @@ function logView(g) {
     const left = e.clk || '';
     return `<div class="log-row">
       <span class="when">${periodName} ${left}</span>
-      <span class="grow">${esc(describe(g, e))}</span>
+      <span class="grow">${e.auto ? '<span title="Auto-tagged from video">🤖</span> ' : ''}${esc(describe(g, e))}</span>
       ${e.vt != null ? `<button class="btn tiny" data-act="seek" data-id="${e.vt}" title="Jump to this moment in the video">▶ ${fmtVideo(e.vt)}</button>` : ''}
       <button class="icon" data-act="del-event" data-id="${e.id}" aria-label="Delete">✕</button>
     </div>`;
   }).join('');
   return `<div class="log">${items}</div>`;
 }
+// ---------- auto-tag review ----------
+const isOppType = k => k in OPP_POINTS;
+function draftPlayer(g, d) {
+  if (d.pid !== undefined) return d.pid ? gamePlayers(g).find(p => p.id === d.pid) || null : null;
+  if (!d.number || d.team === 'opponent') return null;
+  const n = d.number.replace(/^0+(?=\d)/, '');
+  return gamePlayers(g).find(p => !p.archived && String(p.num).replace(/^0+(?=\d)/, '') === n) || null;
+}
+/** Why a draft can't be accepted as-is ('' when it can). */
+function needsReason(g, d) {
+  const type = d.fixType || d.type;
+  if (type === 'UNCLEAR') return 'Couldn’t tell what happened';
+  if (isOppType(type)) return '';
+  if (!draftPlayer(g, d)) return d.number ? `#${d.number} isn’t on your roster` : 'Couldn’t read the number';
+  return '';
+}
+function isDup(g, d) {
+  const type = d.fixType || d.type, p = draftPlayer(g, d);
+  return g.events.some(e => !e.auto && e.vt != null && Math.abs(e.vt - d.t) < 4 &&
+    (isOppType(type) ? e.pid === 'OPP' : p && e.pid === p.id && e.stat === type));
+}
+function draftLabel(g, k) {
+  if (k === 'UNCLEAR') return 'Unclear play';
+  if (isOppType(k)) return `${g.opponent} +${OPP_POINTS[k]}`;
+  return SPORTS[g.sport].logLabel[k] || k;
+}
+
+function reviewView(g) {
+  const th = S.settings.threshold ?? 80;
+  const pending = g.drafts.filter(d => d.status === 'pending');
+  const fixed = d => d.fixType || d.pid !== undefined;
+  const needs = pending.filter(d => needsReason(g, d) || (d.confidence < th && !fixed(d)));
+  const ready = pending.filter(d => !needs.includes(d));
+  const acc = g.drafts.filter(d => d.status === 'accepted').length, rej = g.drafts.filter(d => d.status === 'rejected').length;
+  const sp = SPORTS[g.sport];
+  const typeOpts = d => [...sp.buttons.map(b => b.k), ...Object.keys(OPP_POINTS).filter(k => g.sport === 'basketball' ? k !== 'OPPG' : k === 'OPPG'), 'UNCLEAR']
+    .map(k => `<option value="${k}" ${(d.fixType || d.type) === k ? 'selected' : ''}>${esc(draftLabel(g, k))}</option>`).join('');
+  const playerOpts = d => {
+    const cur = draftPlayer(g, d);
+    return `<option value="">${d.number ? `#${esc(d.number)}?` : 'Who?'}</option>` +
+      gamePlayers(g).filter(p => !p.archived).map(p => `<option value="${p.id}" ${cur?.id === p.id ? 'selected' : ''}>#${esc(p.num)} ${esc(p.name)}</option>`).join('');
+  };
+  const row = d => {
+    const type = d.fixType || d.type, reason = needsReason(g, d);
+    const low = !reason && d.confidence < th && !fixed(d);
+    const conf = d.confidence >= 85 ? 'hi' : d.confidence >= 65 ? 'mid' : 'lo';
+    return `<div class="rv-row ${reason ? 'needs' : ''}">
+      <div class="rv-top">
+        <button class="btn tiny" data-act="seek" data-id="${d.t}">▶ ${fmtVideo(d.t)}</button>
+        <span class="conf ${conf}" title="How sure the auto-tagger was">${d.confidence}%</span>
+        <select data-chg="rv-type" data-id="${d.id}" aria-label="Stat">${typeOpts(d)}</select>
+        ${isOppType(type) ? '' : `<select data-chg="rv-player" data-id="${d.id}" aria-label="Player">${playerOpts(d)}</select>`}
+      </div>
+      <div class="rv-bot">
+        <small class="muted grow">${reason ? `<b class="warn">${esc(reason)}.</b> ` : ''}${low ? '<b class="warn">Not sure. Check it.</b> ' : ''}${isDup(g, d) ? '<b class="warn">Maybe already tagged.</b> ' : ''}${esc(d.note)}</small>
+        <button class="btn tiny gold" data-act="rv-accept" data-id="${d.id}" ${reason ? 'disabled' : ''}>✓ Add</button>
+        <button class="btn tiny ghost" data-act="rv-reject" data-id="${d.id}">✕</button>
+      </div>
+    </div>`;
+  };
+  const a = g.analysis;
+  return `
+    <div class="card rv-head">
+      <div class="row between wrap">
+        <label class="check">Add automatically at
+          <select data-chg="rv-threshold">${[60, 70, 80, 90].map(v => `<option value="${v}" ${v === th ? 'selected' : ''}>${v}%+</option>`).join('')}</select></label>
+        <button class="btn small gold" data-act="rv-accept-all" ${ready.length ? '' : 'disabled'}>✓ Add ${ready.length} ready plays</button>
+      </div>
+      <small class="muted">${a && !a.done ? `Video analyzed through ${fmtVideo(a.nextT)} of ${fmtVideo(a.to)}. ` : ''}${acc} added · ${rej} rejected. Tap ▶ to watch any play. Change the stat or player before adding if it got it wrong.</small>
+    </div>
+    <h3>Needs you (${needs.length})</h3>
+    ${needs.map(row).join('') || '<p class="muted small">Nothing. Every play it found is above your cutoff.</p>'}
+    <h3>Ready to add (${ready.length})</h3>
+    ${ready.map(row).join('') || '<p class="muted small">None right now.</p>'}
+    ${acc + rej ? '<button class="btn small ghost" data-act="rv-clear">Clear reviewed plays from this list</button>' : ''}`;
+}
+
+/** Turn a reviewed draft into a real stat, slotted into the game in video-time order. */
+function acceptDraft(g, d) {
+  if (needsReason(g, d)) return false;
+  const type = d.fixType || d.type;
+  const p = draftPlayer(g, d);
+  const withVt = g.events.filter(e => e.vt != null && e.seq != null).sort((a, b) => a.vt - b.vt);
+  const prev = [...withVt].reverse().find(e => e.vt <= d.t), next = withVt.find(e => e.vt > d.t);
+  let seq;
+  if (prev && next) seq = (prev.seq + next.seq) / 2;
+  else if (prev) seq = prev.seq + 0.5;
+  else if (next) seq = next.seq - 0.5;
+  else seq = nextSeq(g);
+  const ref = prev || next;
+  const e = {
+    id: uid(), seq, auto: true, conf: d.confidence, vt: d.t,
+    t: ref ? ref.t : gameNow(g), period: ref ? ref.period : g.clock.period, clk: ref ? ref.clk : '',
+    ...(isOppType(type) ? { pid: 'OPP', pts: OPP_POINTS[type] } : { pid: p.id, stat: type }),
+  };
+  g.events.push(e);
+  g.events.sort((a, b) => (a.seq ?? 0) - (b.seq ?? 0));
+  d.status = 'accepted'; d.eventId = e.id;
+  return true;
+}
+
+function drawAnalysis(g) {
+  const el = document.getElementById('an-status');
+  if (!el) return;
+  const a = g.analysis;
+  if (!a || (a.done && !analyzer?.running)) { el.innerHTML = ''; return; }
+  const running = analyzer?.running;
+  const pct = a.to ? Math.min(100, Math.round(((a.nextT - (a.from || 0)) / (a.to - (a.from || 0))) * 100)) : 0;
+  el.innerHTML = `<div class="an-card">
+    <div class="row between">
+      <span>${running ? '<span class="spinner"></span> ' : ''}🤖 ${running ? 'Auto-tagging' : 'Auto-tag paused'} · ${fmtVideo(a.nextT)} / ${fmtVideo(a.to)} · ${g.drafts.length} plays found</span>
+      <button class="btn tiny ${running ? 'ghost' : 'gold'}" data-act="${running ? 'an-pause' : 'an-resume'}">${running ? 'Pause' : 'Resume'}</button>
+    </div>
+    <div class="bar"><div style="width:${pct}%"></div></div>
+    ${running ? '<small class="muted">Keep this screen open. You can review plays it has already found in the Review tab.</small>' : ''}
+  </div>`;
+}
+
+function startAnalyzer(g) {
+  if (!film?.url) return toast('Open the game video first (📂 Open video).');
+  if (analyzer && analyzer.game.id !== g.id) { analyzer.close(); analyzer = null; }
+  if (!analyzer) {
+    const t = team(g.teamId);
+    analyzer = new Analyzer({
+      src: film.url, game: g, toast,
+      settings: () => S.settings,
+      teamInfo: () => ({ name: t.name, jerseyColor: t.jerseyColor || '', sport: SPORTS[g.sport].name }),
+      rosterNumbers: () => gamePlayers(g).filter(p => !p.archived).map(p => p.num),
+      onUpdate: changed => {
+        if (changed) save();
+        if (location.hash !== `#/game/${g.id}`) return;
+        drawAnalysis(g);
+        if (changed && (ui.tab === 'review' || document.getElementById('review-tab')?.hidden)) drawBody(g);
+        else if (changed) document.getElementById('rev-count').textContent = g.drafts.filter(d => d.status === 'pending').length;
+      },
+    });
+  }
+  analyzer.run();
+  drawAnalysis(g);
+}
+
+async function autoTagDialog(g) {
+  if (!S.settings.apiKey) return toast('Add your Anthropic API key in ⚙️ Settings first.');
+  const { MODELS, frameTokens, PRICE_IN } = await import('./vision.js');
+  const v = film?.video;
+  if (!v?.duration) return toast('Open the game video first.');
+  const a = g.analysis;
+  const resumable = a && !a.done;
+  const w = 768, h = Math.round(768 * (v.videoHeight / v.videoWidth || 9 / 16));
+  const tok = frameTokens(w, h);
+  const now = v.currentTime;
+  const d = dialog(`
+    <h2>🤖 Auto-tag this video</h2>
+    <p class="muted small">It watches the video in 10-second chunks and drafts every play it sees, with the player's number and how sure it is.
+      Nothing goes into your stats until you review it. Plays it can't pin down are listed under <b>Needs you</b>.</p>
+    ${resumable ? `<p class="small"><b>Picks up where it stopped (${fmtVideo(a.nextT)}).</b> To start over, pick a start point below.</p>` : ''}
+    <label>Start from <select name="from">
+      ${resumable ? `<option value="resume">Where it stopped (${fmtVideo(a.nextT)})</option>` : ''}
+      <option value="0">Beginning of the video</option>
+      ${now > 1 ? `<option value="${now}">Here (${fmtVideo(now)})</option>` : ''}
+    </select></label>
+    <label>Frames per second <select name="fps">
+      <option value="1">1: cheapest, misses quick plays</option>
+      <option value="2" selected>2: recommended</option>
+      <option value="3">3: catches more, costs more</option>
+    </select></label>
+    <label>Model <select name="model">${MODELS.map(m => `<option value="${m.id}" ${m.id === S.settings.model ? 'selected' : ''}>${m.label}</option>`).join('')}</select></label>
+    <p class="estimate" id="estimate"></p>
+    <div class="row end">
+      <button class="btn ghost" value="cancel" formnovalidate>Cancel</button>
+      <button class="btn gold" value="ok">Start</button>
+    </div>`, f => {
+    const from = f.get('from');
+    if (from === 'resume') { a.model = f.get('model'); a.fps = +f.get('fps'); }
+    else {
+      if (g.drafts?.some(x => x.status === 'pending') && !confirm('Start over? Plays not yet reviewed are cleared.')) return false;
+      g.drafts = (g.drafts || []).filter(x => x.status !== 'pending');
+      g.analysis = { model: f.get('model'), fps: +f.get('fps'), from: +from, nextT: +from, to: v.duration, done: false, frames: 0 };
+    }
+    save();
+    startAnalyzer(g);
+    drawBody(g);
+  });
+  const est = () => {
+    const f = new FormData(d.querySelector('form'));
+    const from = f.get('from') === 'resume' ? a.nextT : +f.get('from');
+    const secs = Math.max(0, v.duration - from);
+    const frames = secs * +f.get('fps');
+    // Each frame is sent once, plus 2 context frames and ~800 tokens of instructions per 10-second chunk.
+    const chunks = Math.ceil(secs / 10);
+    const input = frames * tok + chunks * (2 * tok + 800);
+    const cost = (input / 1e6) * PRICE_IN[f.get('model')] + chunks * 400 / 1e6 * PRICE_IN[f.get('model')] * 5;
+    d.querySelector('#estimate').innerHTML = `${fmtVideo(secs)} of video, about ${Math.round(frames)} frames in ${chunks} chunks.
+      Estimated cost: <b>${cost < 0.5 ? 'under $0.50' : '$' + cost.toFixed(2)}</b> on your Anthropic account. It takes a few minutes per 10 minutes of video.`;
+  };
+  d.querySelector('form').addEventListener('change', est); est();
+}
+
 function boxView(g) {
   const t = team(g.teamId);
   const sp = SPORTS[g.sport];
@@ -650,6 +859,24 @@ const handlers = {
   'sub-mode': ({ g }) => { ui.subMode = !ui.subMode; ui.sel = null; ui.pendStat = null; ui.followUp = null; drawBody(g); },
   undo: ({ g }) => undo(g),
   'del-event': ({ id, g }) => undo(g, id),
+  'an-pause': ({ g }) => { analyzer?.pause(); drawAnalysis(g); },
+  'an-resume': ({ g }) => startAnalyzer(g),
+  'rv-accept': ({ id, g }) => {
+    const d = g.drafts.find(x => x.id === id);
+    if (d && acceptDraft(g, d)) { save(); drawScoreboard(g); drawBody(g); toast(`Added: ${draftLabel(g, d.fixType || d.type)}`, { label: 'Undo', fn: () => unaccept(g, d) }); }
+  },
+  'rv-reject': ({ id, g }) => {
+    const d = g.drafts.find(x => x.id === id);
+    if (d) { d.status = 'rejected'; save(); drawBody(g); }
+  },
+  'rv-accept-all': ({ g }) => {
+    const th = S.settings.threshold ?? 80;
+    const list = g.drafts.filter(d => d.status === 'pending' && !needsReason(g, d) && (d.confidence >= th || d.fixType || d.pid !== undefined));
+    let n = 0; for (const d of list) if (acceptDraft(g, d)) n++;
+    save(); drawScoreboard(g); drawBody(g);
+    toast(`Added ${n} plays.`, { label: 'Undo', fn: () => { for (const d of list) unaccept(g, d); } });
+  },
+  'rv-clear': ({ g }) => { g.drafts = g.drafts.filter(d => d.status === 'pending'); save(); drawBody(g); },
   seek: ({ id }) => { ui.filmOpen = true; document.getElementById('film-card').classList.remove('closed'); film?.seek(+id); },
   'toggle-film': () => {
     ui.filmOpen = !ui.filmOpen;
@@ -672,6 +899,25 @@ const handlers = {
   backup: () => download(`stat-tracker-backup-${new Date().toISOString().slice(0, 10)}.json`,
     JSON.stringify({ ...S, settings: { model: S.settings.model } }, null, 1), 'application/json'),
 };
+
+function unaccept(g, d) {
+  g.events = g.events.filter(e => e.id !== d.eventId);
+  d.status = 'pending'; delete d.eventId;
+  save(); drawScoreboard(g); drawBody(g);
+}
+
+// Select boxes in the review list.
+document.addEventListener('change', e => {
+  const el = e.target.closest('[data-chg]');
+  if (!el) return;
+  const g = game(location.hash.split('/')[2]);
+  if (el.dataset.chg === 'rv-threshold') { S.settings.threshold = +el.value; save(); return g && drawBody(g); }
+  const d = g?.drafts?.find(x => x.id === el.dataset.id);
+  if (!d) return;
+  if (el.dataset.chg === 'rv-type') d.fixType = el.value;
+  if (el.dataset.chg === 'rv-player') d.pid = el.value || null;
+  save(); drawBody(g);
+});
 
 // ---------- dialogs ----------
 function dialog(html, onSubmit) {
