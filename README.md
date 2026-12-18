@@ -104,3 +104,50 @@ best in Safari itself; if it doesn't work from the home-screen icon, tap the mic
 
 **Add or update clues:** edit `app/sports-trivia/clues.js`. Each category needs at least one clue at each level 1-5.
 Facts are current through the 2025 seasons.
+
+---
+
+# Stat Tracker: team stats, minutes and film (`app/stat-tracker/`)
+
+Put in your roster with jersey numbers, then track a game live or from video.
+
+- **Teams & roster:** basketball, soccer or hockey. Add each player's number, name and position.
+  Removing a player who has stats keeps their old games intact.
+- **Live tracking:** start/stop the game clock (tap the time to correct it, tap the period to move on).
+  Tap a player then a stat, or a stat then a player. After a made basket or goal it asks who assisted.
+  **⇄ Subs** moves players on and off; **minutes** and **+/-** are worked out from who was on when.
+  Opponent scoring has its own buttons. Undo is always one tap away.
+- **Box score & season:** per-game box score (CSV export and a shareable text summary) and season
+  totals or per-game averages for every player.
+- **Film:**
+  - **● Record** films with the phone's camera inside the app. Every stat you tag is linked to that
+    moment in the video, and the recording is kept with the game.
+  - **📂 Open video** loads film afterwards (from your camera roll, a GoPro, Hudl download, etc.).
+    Tag stats while you watch; tap ▶ next to any stat in the Log to jump to that play.
+  - **Clock follows video:** the game clock runs while the video plays and stops when you pause, so
+    minutes come straight from the film. Use ½× speed for busy stretches.
+- **Reading jersey numbers (optional):** add your Anthropic API key in ⚙️ Settings
+  (get one at console.anthropic.com → API keys). Then on any frame:
+  - **🔢 Read numbers** marks every readable number on screen. Tap one to pick that player for the
+    next stat, or tap **Set these as on court** to update the lineup from the film.
+  - **👆 Tap a player** and tap someone in the video: it reads that player's number and selects them.
+  Set your **jersey color** on the team (✏️) so it can tell your players from the other team.
+  It uses Claude Opus 5.5 by default (Sonnet 5.5 or Haiku 5.5 are cheaper options in Settings); each read
+  is one small request on your Anthropic account. Your key stays on your phone and goes only to Anthropic.
+
+What it doesn't do: it doesn't watch a whole video and log every stat by itself. Reading numbers
+makes it quick to say *who*; you still tap *what* happened. That keeps stats accurate.
+
+**Tips for film:** recording in the app works best for a half or a short game; for a full game,
+recording with the phone's own camera app and opening the file afterwards is more reliable (and
+uses less memory). Very large video files can't be kept inside the app, so you'll re-open them
+next time; your tagged stats stay lined up either way.
+
+**Install it:** once GitHub Pages is on (see step 1 at the top), it's at
+`https://<your-username>.github.io/claude/stat-tracker/`. Open it on your phone and use
+**Add to Home Screen** (iPhone, Safari) or **Install app** (Android, Chrome). Everything except reading
+numbers works offline in the gym. ⚙️ Settings has backup/restore for your teams and stats.
+
+**Updating the bundled Claude SDK:** `vendor/anthropic-sdk.js` is `@anthropic-ai/sdk` bundled with
+`npx esbuild entry.js --bundle --format=esm --minify --platform=browser`, where `entry.js` is
+`export { default } from "@anthropic-ai/sdk";`.
