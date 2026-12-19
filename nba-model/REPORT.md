@@ -13,6 +13,7 @@ CLV = points of closing-line value (positive means we beat the close). It is the
 
 | Date | Game | Pick | Odds | Prob | Result | Units | Close | CLV |
 |---|---|---|---|---|---|---|---|---|
+| 2026-12-19 | LAL @ DEN | LAL +5.5 | -112 | 53.0% | pending |  |  |  |
 | 2026-12-15 | DEN @ POR | POR +1.5 | -107 | 52.7% | L | -1.0 | 1.5 | 0.0 |
 | 2026-12-12 | DEN @ UTAH | UTAH +5.5 | -110 | 53.6% | L | -1.0 | 5.5 | 0.0 |
 | 2026-12-10 | UTAH @ LAL | UTAH +6.5 | -110 | 52.9% | W | 0.909 | 6.5 | 0.0 |
