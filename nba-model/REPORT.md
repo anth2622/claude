@@ -2,10 +2,10 @@
 
 | Split | W-L-P | Hit % | Units | ROI | CLV |
 |---|---|---|---|---|---|
-| all | 3-6-0 | 33.3% | -3.26u | -36.2% | +1.22 pts (56% beat close) |
-| spread | 1-2-0 | 33.3% | -1.09u | -36.4% | +0.00 pts (0% beat close) |
+| all | 4-6-0 | 40.0% | -2.36u | -23.6% | +1.00 pts (50% beat close) |
+| spread | 2-2-0 | 50.0% | -0.20u | -4.9% | -0.25 pts (0% beat close) |
 | total | 2-4-0 | 33.3% | -2.17u | -36.1% | +1.83 pts (83% beat close) |
-| last30 | 3-6-0 | 33.3% | -3.26u | -36.2% | +1.22 pts (56% beat close) |
+| last30 | 4-6-0 | 40.0% | -2.36u | -23.6% | +1.00 pts (50% beat close) |
 
 CLV = points of closing-line value (positive means we beat the close). It is the fastest honest signal of skill: a 55% hit rate takes hundreds of bets to confirm, CLV shows up in dozens.
 
@@ -13,7 +13,7 @@ CLV = points of closing-line value (positive means we beat the close). It is the
 
 | Date | Game | Pick | Odds | Prob | Result | Units | Close | CLV |
 |---|---|---|---|---|---|---|---|---|
-| 2026-12-19 | LAL @ DEN | LAL +5.5 | -112 | 53.0% | pending |  |  |  |
+| 2026-12-19 | LAL @ DEN | LAL +5.5 | -112 | 53.0% | W | 0.893 | 6.5 | -1.0 |
 | 2026-12-15 | DEN @ POR | POR +1.5 | -107 | 52.7% | L | -1.0 | 1.5 | 0.0 |
 | 2026-12-12 | DEN @ UTAH | UTAH +5.5 | -110 | 53.6% | L | -1.0 | 5.5 | 0.0 |
 | 2026-12-10 | UTAH @ LAL | UTAH +6.5 | -110 | 52.9% | W | 0.909 | 6.5 | 0.0 |
