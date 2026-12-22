@@ -1,0 +1,385 @@
+import { SPORTS, listSlates, loadSlate, loadInjuries, loadLines, loadRosterIds, loadGameLog, findByName, normName, pool } from './sources.js';
+import { gamesFromLog } from './scoring.js';
+import { slateFromFile } from './salary-file.js';
+import { mergeInjuries, project } from './project.js';
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const money = n => `$${n.toLocaleString('en-US')}`;
+const fmtTime = t => new Date(t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+const fmtDay = t => new Date(t).toLocaleDateString([], { weekday: 'long', month: 'short', day: 'numeric' });
+
+function load(key, fallback) { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } }
+function save(key, v) { try { localStorage.setItem(key, JSON.stringify(v)); } catch { /* private mode */ } }
+
+const prefs = { sport: 'NBA', questionable: 'discount', count: 1, ...load('ll.prefs', {}) };
+const state = {
+  slates: null, error: '', slate: null, tab: 'lineup', open: null, search: '', pos: '',
+  lineups: [], index: 0, solving: false, solveError: '', progress: null, loadedAt: 0, problems: [], injuriesFailed: '',
+  picks: {}, // playerId -> { mode: 'lock' | 'out', proj }
+};
+const logCache = new Map(); // `${sport}:${espnId}` -> games
+let loadJob = 0;
+
+// ---------- loading ----------
+
+async function openList() {
+  loadJob++;
+  stopSolver();
+  Object.assign(state, { slate: null, slates: null, error: '' });
+  render();
+  try {
+    const slates = await listSlates();
+    state.slates = slates;
+    if (!state.slates.some(s => s.sport === prefs.sport) && state.slates.length) prefs.sport = state.slates[0].sport;
+  } catch (e) { state.error = `Couldn't load slates: ${e.message}`; }
+  if (!state.slate) render();
+}
+
+async function openFile(file) {
+  try {
+    const info = slateFromFile(await file.text());
+    loadJob++;
+    await openSlate(info);
+  } catch (e) { toast(e.message); }
+}
+
+async function openSlate(info) {
+  state.picks = load('ll.picks', {})[info.id] || {};
+  Object.assign(state, { slate: { ...info, players: null }, tab: 'lineup', open: null, search: '', pos: '', lineups: [], index: 0, solveError: '' });
+  scrollTo(0, 0);
+  await refresh();
+}
+
+/** Pulls the player pool, injuries, lines and game logs, then rebuilds. */
+async function refresh() {
+  const job = ++loadJob;
+  const info = state.slate, { sport } = info;
+  const before = info.players ? new Map(info.players.map(p => [p.id, p])) : null;
+  const problems = [];
+  let injuriesFailed = '';
+  const report = (label, done) => { if (job === loadJob) { state.progress = { label, done }; render(); } };
+  const optional = (what, promise, empty) => promise.catch(e => { problems.push(`${what} (${e.message})`); return empty; });
+  state.error = '';
+  try {
+    report('Getting players and injuries', 0.1);
+    const [slate, fresh] = await Promise.all([
+      info.file ? slateFromFile(info.file) : loadSlate(info),
+      loadInjuries(sport).catch(() => null),
+    ]);
+    if (job !== loadJob) return;
+    // A failed injury feed must never read as "everyone is healthy": keep the last good report and say so.
+    const injuries = fresh || info.injuries || [];
+    const injuriesAt = fresh ? Date.now() : info.injuriesAt;
+    if (!fresh) {
+      injuriesFailed = info.injuries ? `ESPN's injury report didn't load. Using the one from ${fmtTime(injuriesAt)}.`
+        : "ESPN's injury report didn't load, so this lineup only knows about DraftKings' own injury tags. Refresh before you use it.";
+    }
+    mergeInjuries(sport, slate.players, injuries);
+    const teams = [...new Set(slate.players.map(p => p.team))];
+    const wantsLogs = SPORTS[sport].logs;
+    report(wantsLogs ? 'Getting game logs' : 'Getting betting lines', 0.25);
+    const [lines, ids] = await Promise.all([
+      optional('Betting lines', loadLines(sport, slate.players.map(p => p.start)), {}),
+      wantsLogs ? optional('Game logs', loadRosterIds(sport, teams), {}) : {},
+    ]);
+    const logs = {};
+    if (wantsLogs) {
+      const wanted = slate.players.filter(p => p.fppg > 0 && p.pos !== 'DST')
+        .map(p => [p, findByName(ids[p.team] || {}, p.name) || p.injury?.espnId]).filter(x => x[1]);
+      let done = 0, failed = 0;
+      await pool(wanted, 10, async ([p, id]) => {
+        if (job !== loadJob) return;
+        const key = `${sport}:${id}`;
+        try {
+          if (!logCache.has(key)) logCache.set(key, gamesFromLog(sport, await loadGameLog(sport, id)));
+          logs[p.id] = logCache.get(key);
+        } catch { failed++; }
+        if (++done % 10 === 0) report('Getting game logs', 0.25 + 0.7 * done / wanted.length);
+      });
+      if (!wanted.length || failed > wanted.length / 10) problems.push(`Some game logs (${failed || 'all'} missing)`);
+    }
+    if (job !== loadJob) return;
+    if (!SPORTS[sport].espn) problems.push('ESPN injury reports (not offered for this sport, so only DraftKings\' own tags are used)');
+    Object.assign(state, { slate: { ...slate, logs, lines, injuries: fresh || info.injuries, injuriesAt }, problems, injuriesFailed, loadedAt: Date.now(), progress: null });
+    if (before && fresh) announceChanges(before, slate.players);
+    rebuild();
+  } catch (e) {
+    if (job !== loadJob) return;
+    Object.assign(state, { progress: null, error: `Couldn't load this slate: ${e.message}` });
+    render();
+  }
+}
+
+function announceChanges(before, players) {
+  const inLineup = new Set(state.lineups.flat().map(x => x.id));
+  const news = players.filter(p => before.has(p.id) && (before.get(p.id).status || '') !== (p.status || '') && (p.fppg >= 10 || inLineup.has(p.id)));
+  const words = { OUT: 'out', D: 'doubtful', Q: 'questionable', '': 'cleared' };
+  toast(news.length ? news.slice(0, 4).map(p => `${p.name}: ${words[p.status]}`).join(' · ') + (news.length > 4 ? ` · +${news.length - 4} more` : '') : 'Updated. No status changes.');
+}
+
+// ---------- optimizing ----------
+
+let worker = null, solveJob = 0;
+function stopSolver() { worker?.terminate(); worker = null; state.solving = false; }
+
+function rebuild() {
+  const { slate } = state;
+  project(slate, { logs: slate.logs, lines: slate.lines, questionable: prefs.questionable });
+  const now = Date.now();
+  const players = [];
+  for (const p of slate.players) {
+    const pick = state.picks[p.id] || {};
+    p.model = p.proj;
+    if (pick.proj != null) p.proj = pick.proj;
+    p.started = Date.parse(p.start) <= now;
+    const locked = pick.mode === 'lock';
+    if (p.started || p.disabled || (!locked && (pick.mode === 'out' || !(p.proj > 0)))) continue;
+    players.push({
+      id: p.id, team: p.team, game: p.game, start: p.start, locked,
+      options: p.options.map(o => ({ slot: o.slot, salary: o.salary, points: p.proj * slate.slots[o.slot].mult })),
+    });
+  }
+  stopSolver();
+  const job = ++solveJob;
+  Object.assign(state, { solving: true, solveError: '', lineups: [], index: 0 });
+  worker = new Worker('solver-worker.js', { type: 'module' });
+  worker.onmessage = ({ data }) => {
+    if (data.job !== solveJob) return;
+    if (data.lineups) state.lineups = data.lineups;
+    if (data.done) {
+      state.solving = false;
+      if (data.error) state.solveError = `The optimizer stopped: ${data.error}`;
+      else if (!data.lineups.length) {
+        state.solveError = players.some(p => p.locked) ? 'No legal lineup fits those locked players. Unlock one and it will try again.'
+          : slate.players.some(p => p.started) ? 'Games on this slate have started, so there aren\'t enough players left for a full lineup.'
+            : 'There aren\'t enough available players to fill a legal lineup.';
+      }
+    }
+    render();
+  };
+  worker.onerror = e => { if (job === solveJob) { Object.assign(state, { solving: false, solveError: `The optimizer couldn't start: ${e.message || 'update your browser and try again'}` }); render(); } };
+  const { cap, slots, order, minGames, minTeams } = slate;
+  worker.postMessage({ job, count: prefs.count, problem: { cap, slots, order, minGames, minTeams, players } });
+  render();
+}
+
+function setPick(id, change) {
+  const next = { ...state.picks[id], ...change };
+  for (const k in next) if (next[k] == null) delete next[k];
+  if (Object.keys(next).length) state.picks[id] = next; else delete state.picks[id];
+  const all = load('ll.picks', {});
+  delete all[state.slate.id];
+  all[state.slate.id] = state.picks;
+  save('ll.picks', Object.fromEntries(Object.entries(all).slice(-10)));
+  rebuild();
+}
+
+// ---------- views ----------
+
+function render() {
+  const s = state.slate;
+  // Keep focus and typing position through re-renders.
+  const active = document.activeElement?.id, caret = document.activeElement?.selectionStart;
+  $('top').innerHTML = s
+    ? `<button class="btn icon" data-act="back" aria-label="Back to slates">‹</button>
+       <div class="grow"><h1>${esc(s.sport)} ${esc(s.label)}</h1><div class="small muted">${s.type} · ${new Date(s.start).toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' })}, ${fmtTime(s.start)}</div></div>
+       ${s.players && !state.progress ? '<button class="btn" data-act="refresh">Refresh</button>' : ''}`
+    : '<h1>Lineup Lab</h1>';
+  $('view').innerHTML = s ? slateView(s) : listView();
+  if (active && $(active)) { $(active).focus({ preventScroll: true }); if (caret != null && $(active).setSelectionRange) try { $(active).setSelectionRange(caret, caret); } catch { /* number input */ } }
+}
+
+const filePicker = primary => `<label class="btn ${primary ? 'primary' : ''} file">Open a salary file<input id="file" type="file" accept=".csv,text/csv"></label>`;
+
+function listView() {
+  if (state.error) {
+    return `<p class="note bad">${esc(state.error)}</p>
+      <p>DraftKings may be blocking this browser. You can still build a lineup from its salary file:</p>
+      <ol><li>On draftkings.com, open the contest or slate you want and go to the screen where you pick players.</li>
+      <li>Choose <b>Export to CSV</b>.</li><li>Open that file here. Injuries, game logs and betting lines still load live.</li></ol>
+      <div class="row">${filePicker(true)}<button class="btn" data-act="reload">Try again</button></div>`;
+  }
+  if (!state.slates) return '<p class="muted">Loading DraftKings slates…</p>';
+  const sports = Object.keys(SPORTS).filter(k => state.slates.some(s => s.sport === k));
+  if (!sports.length) return '<p>DraftKings has no upcoming salary-cap slates right now.</p><button class="btn" data-act="reload">Check again</button>';
+  const days = new Map();
+  for (const s of state.slates.filter(x => x.sport === prefs.sport)) {
+    const d = fmtDay(s.start);
+    days.set(d, [...(days.get(d) || []), s]);
+  }
+  return `<div class="chips" role="group" aria-label="Sport">${sports.map(k => `<button class="btn ${k === prefs.sport ? 'on' : ''}" aria-pressed="${k === prefs.sport}" data-sport="${k}">${SPORTS[k].name}</button>`).join('')}</div>
+    ${[...days].map(([d, list]) => `<h2>${esc(d)}</h2><ul class="list">${list.map(s => `<li><button class="tap" data-slate="${s.id}">
+      <span class="grow"><b>${esc(s.label)}</b><br><span class="small muted">${s.showdown ? 'Showdown' : `Classic · ${s.games.length} games${s.games.length <= 4 ? `: ${s.games.map(esc).join(', ')}` : ''}`}</span></span>
+      <span class="num">${fmtTime(s.start)}</span></button></li>`).join('')}</ul>`).join('')}
+    <h2>Slate not listed?</h2><p class="small muted">Export its salary file (CSV) from the DraftKings website and open it here.</p>${filePicker(false)}
+    <p class="small muted" style="margin-top:20px">Lineup Lab isn't affiliated with DraftKings. It never signs in, enters contests or spends money. Projections are estimates.</p>`;
+}
+
+function slateView(s) {
+  if (state.error) return `<p class="note bad">${esc(state.error)}</p><button class="btn primary" data-act="refresh">Try again</button>`;
+  const bar = state.progress ? `<p class="muted">${esc(state.progress.label)}…</p><div class="bar"><i style="width:${Math.round(state.progress.done * 100)}%"></i></div>` : '';
+  if (!s.players) return bar;
+  const hurt = s.players.filter(p => p.status).length;
+  return `${bar}<div class="small muted">Updated ${fmtTime(state.loadedAt)}</div>
+    ${state.injuriesFailed ? `<p class="note bad">${esc(state.injuriesFailed)}</p>` : ''}
+    ${state.problems.length ? `<p class="note">Built without: ${esc(state.problems.join('; '))}.</p>` : ''}
+    <div class="tabs" role="tablist">${[['lineup', 'Lineup'], ['injuries', `Injuries (${hurt})`], ['players', 'Players']].map(([k, l]) => `<button role="tab" aria-selected="${state.tab === k}" data-tab="${k}">${l}</button>`).join('')}</div>
+    ${state.tab === 'lineup' ? lineupTab(s) : state.tab === 'injuries' ? injuriesTab(s) : playersTab(s)}`;
+}
+
+const TAGS = { OUT: 'OUT', D: 'DOUBTFUL', Q: 'Q' };
+function tags(p) {
+  const pick = state.picks[p.id] || {};
+  return (p.status ? `<span class="tag ${p.status === 'Q' ? '' : 'out'}">${TAGS[p.status]}</span>` : '')
+    + (pick.mode === 'lock' ? '<span class="tag lock">LOCKED</span>' : pick.mode === 'out' ? '<span class="tag">EXCLUDED</span>' : '')
+    + (pick.proj != null ? '<span class="tag lock">EDITED</span>' : '');
+}
+const matchup = p => `${esc(p.team)} ${p.home ? 'vs' : '@'} ${esc(p.opp)} · ${fmtTime(p.start)}`;
+
+function playerRow(p, { slot, salary = p.salary, points = p.proj, key = `p${p.id}` } = {}) {
+  const open = state.open === key;
+  return `<li><button class="tap" data-open="${key}" aria-expanded="${open}">
+    ${slot ? `<span class="slot">${esc(slot)}</span>` : ''}
+    <span class="grow"><b>${esc(p.name)}</b>${tags(p)}<br><span class="small muted">${slot ? '' : `${esc(p.pos)} · `}${matchup(p)}</span></span>
+    <span class="cells num"><span>${money(salary)}</span><b>${points.toFixed(1)}</b></span></button>${open ? detail(p) : ''}</li>`;
+}
+
+function detail(p) {
+  const pick = state.picks[p.id] || {};
+  const steps = p.why.map((w, i) => `<tr><td>${esc(w.label)}</td><td class="num">${i && w.value >= 0 ? '+' : ''}${w.value.toFixed(1)}</td></tr>`).join('');
+  return `<div class="detail">
+    ${p.injury ? injuryNote(p) : ''}
+    <table>${steps}${p.out ? '<tr><td>Not expected to play</td><td class="num">0</td></tr>' : ''}<tr><td>Projection</td><td class="num">${p.model.toFixed(1)}</td></tr></table>
+    <p class="small muted">DraftKings average ${p.fppg}${p.last5 != null ? ` · last 5 games ${p.last5.toFixed(1)}` : ''}${p.oppRank ? ` · opponent ranks ${p.oppRank} vs position` : ''}</p>
+    <div class="row">
+      <button class="btn ${pick.mode === 'lock' ? 'on' : ''}" aria-pressed="${pick.mode === 'lock'}" data-lock="${p.id}">${pick.mode === 'lock' ? 'Locked' : 'Lock'}</button>
+      <button class="btn ${pick.mode === 'out' ? 'on' : ''}" aria-pressed="${pick.mode === 'out'}" data-exclude="${p.id}">${pick.mode === 'out' ? 'Excluded' : 'Exclude'}</button>
+      <label class="small muted">My projection <input id="proj${p.id}" type="number" inputmode="decimal" min="0" max="300" step="0.1" data-proj="${p.id}" value="${pick.proj ?? ''}" placeholder="${p.model.toFixed(1)}"></label>
+    </div></div>`;
+}
+
+function injuryNote(p) {
+  const i = p.injury;
+  return `<p>${i.part ? `<b>${esc(i.part)}.</b> ` : ''}${esc(i.note)}</p>
+    <p class="small muted">${i.updated ? `ESPN, ${new Date(i.updated).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}` : ''}${i.returns ? ` · expected back ${new Date(`${i.returns.slice(0, 10)}T12:00`).toLocaleDateString([], { month: 'short', day: 'numeric' })}` : ''}${p.statusConflict ? `<br>${esc(p.statusConflict)}` : ''}</p>`;
+}
+
+function lineupTab(s) {
+  const controls = `<div class="row" style="margin-top:14px">
+    <label class="field">Questionable players<select id="q" data-pref="questionable">
+      ${[['discount', 'Lower by 15%'], ['play', 'Assume they play'], ['out', 'Leave them out']].map(([v, l]) => `<option value="${v}" ${prefs.questionable === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+    <label class="field">Lineups<select id="n" data-pref="count">${[1, 3, 5, 10, 20].map(n => `<option value="${n}" ${prefs.count === n ? 'selected' : ''}>${n === 1 ? '1 (best)' : n}</option>`).join('')}</select></label></div>`;
+  if (state.solveError) return `<p class="note bad">${esc(state.solveError)}</p>${controls}`;
+  if (!state.lineups.length) return `<p class="muted">Finding the best lineup…</p>${controls}`;
+  const byId = new Map(s.players.map(p => [p.id, p]));
+  const rows = state.lineups[state.index].map((x, i) => ({ p: byId.get(x.id), x, key: `l${i}-${x.id}`, slot: s.slots[x.slot] }));
+  const spent = rows.reduce((n, r) => n + r.x.salary, 0);
+  const total = rows.reduce((n, r) => n + r.p.proj * r.slot.mult, 0);
+  const risky = rows.filter(r => r.p.status === 'Q').map(r => r.p.name);
+  const many = state.lineups.length > 1;
+  return `${prefs.count > 1 ? `<div class="pager"><button class="btn icon" data-step="-1" aria-label="Previous lineup" ${state.index ? '' : 'disabled'}>‹</button>
+      <span><b>Lineup ${state.index + 1}</b> of ${state.lineups.length}${state.solving ? '…' : ''}${state.index ? '' : ' (best)'}</span>
+      <button class="btn icon" data-step="1" aria-label="Next lineup" ${state.index < state.lineups.length - 1 ? '' : 'disabled'}>›</button></div>` : ''}
+    <ul class="list">${rows.map(r => playerRow(r.p, { slot: r.slot.name, salary: r.x.salary, points: r.p.proj * r.slot.mult, key: r.key })).join('')}
+      <li class="totals"><span><b class="num">${total.toFixed(1)}</b> projected</span><span class="num">${money(s.cap - spent)} left of ${money(s.cap)}</span></li></ul>
+    ${risky.length ? `<p class="note">Questionable: ${esc(risky.join(', '))}. Refresh before lock to check.</p>` : ''}
+    <div class="row" style="margin-top:12px"><button class="btn primary" data-act="copy">Copy lineup</button>
+      <button class="btn" data-act="csv" ${state.solving ? 'disabled' : ''}>Download ${many ? `all ${state.lineups.length}` : 'CSV'}</button></div>
+    ${controls}
+    <p class="small muted">Tap a player to see why they were picked, lock or exclude them, or enter your own projection.${prefs.count > 1 ? ' Lineup 1 has the highest projection. The others vary the projections a little so you get different players.' : ''}</p>`;
+}
+
+function injuriesTab(s) {
+  const hurt = s.players.filter(p => p.status).sort((a, b) => b.fppg - a.fppg);
+  if (!hurt.length) return '<p class="muted">Nobody on this slate has an injury tag.</p>';
+  const key = p => p.fppg >= (s.sport === 'NBA' || s.sport === 'CBB' ? 15 : s.sport === 'NHL' || s.sport === 'SOC' ? 8 : 6);
+  const groups = [['Biggest names', hurt.filter(key)], ['Everyone else', hurt.filter(p => !key(p))]];
+  return groups.filter(g => g[1].length).map(([title, list]) => `<h2>${title}</h2><ul class="list">${list.map(p => {
+    const open = state.open === `i${p.id}`;
+    return `<li><button class="tap" data-open="i${p.id}" aria-expanded="${open}"><span class="grow"><b>${esc(p.name)}</b>${tags(p)}<br><span class="small muted">${esc(p.pos)} · ${matchup(p)}${p.injury?.part ? ` · ${esc(p.injury.part)}` : ''}</span></span><span class="num muted small">${p.fppg} avg</span></button>${open ? detail(p) : ''}</li>`;
+  }).join('')}</ul>`).join('');
+}
+
+function playersTab(s) {
+  const positions = [...new Set(s.players.flatMap(p => p.pos.split('/')))];
+  const q = normName(state.search);
+  const list = s.players.filter(p => (!q || normName(p.name).includes(q) || p.team.toLowerCase() === q) && (!state.pos || p.pos.split('/').includes(state.pos)))
+    .sort((a, b) => b.proj - a.proj || b.fppg - a.fppg);
+  return `<div class="row"><label class="field" style="flex:2">Search<input id="search" type="search" value="${esc(state.search)}" placeholder="Name or team" autocomplete="off"></label>
+    <label class="field">Position<select id="pos"><option value="">All</option>${positions.map(x => `<option ${x === state.pos ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></label></div>
+    ${Object.keys(state.picks).length ? '<p><button class="btn" data-act="clear">Clear my locks, exclusions and edits</button></p>' : '<p></p>'}
+    ${list.length ? `<ul class="list">${list.slice(0, 100).map(p => playerRow(p)).join('')}</ul>` : '<p class="muted">No players match.</p>'}
+    ${list.length > 100 ? `<p class="small muted">Showing the top 100 of ${list.length}. Search to find others.</p>` : ''}`;
+}
+
+// ---------- export ----------
+
+const byId = () => new Map(state.slate.players.map(p => [p.id, p]));
+
+async function copyLineup() {
+  const { slate: s } = state, players = byId();
+  const lines = state.lineups[state.index].map(x => `${s.slots[x.slot].name} ${players.get(x.id).name} (${players.get(x.id).team}) ${money(x.salary)}`);
+  try { await navigator.clipboard.writeText(`${s.sport} ${s.label} ${s.type}\n${lines.join('\n')}`); toast('Copied'); } catch { toast('Your browser blocked copying'); }
+}
+
+/** One row per lineup, one column per roster spot, using DraftKings' player IDs. */
+function downloadCsv() {
+  const { slate: s } = state, players = byId();
+  const rows = [s.order.map(g => s.slots[g].name), ...state.lineups.map(l => l.map(x => {
+    const p = players.get(x.id);
+    return `"${p.name.replace(/"/g, '""')} (${p.options.find(o => o.slot === x.slot).draftableId})"`;
+  }))];
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([rows.map(r => r.join(',')).join('\r\n')], { type: 'text/csv' }));
+  a.download = `${s.sport}-${s.label}-lineups.csv`.replace(/[^\w.-]+/g, '-');
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+}
+
+let toastTimer;
+function toast(msg) {
+  $('toast').textContent = msg;
+  $('toast').classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => $('toast').classList.remove('show'), 5000);
+}
+
+// ---------- events ----------
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b || b.disabled) return;
+  const d = b.dataset;
+  if (d.sport) { prefs.sport = d.sport; save('ll.prefs', prefs); render(); }
+  else if (d.slate) openSlate(state.slates.find(s => s.id === +d.slate));
+  else if (d.tab) { state.tab = d.tab; state.open = null; render(); }
+  else if (d.open) { state.open = state.open === d.open ? null : d.open; render(); }
+  else if (d.lock || d.exclude) {
+    const id = d.lock || d.exclude, mode = d.lock ? 'lock' : 'out';
+    setPick(id, { mode: state.picks[id]?.mode === mode ? null : mode });
+  } else if (d.step) { state.index += +d.step; state.open = null; render(); }
+  else if (d.act === 'back' || d.act === 'reload') openList();
+  else if (d.act === 'refresh') refresh();
+  else if (d.act === 'copy') copyLineup();
+  else if (d.act === 'csv') downloadCsv();
+  else if (d.act === 'clear') { for (const id of Object.keys(state.picks)) delete state.picks[id]; setPick('none', {}); }
+});
+
+document.addEventListener('input', e => { if (e.target.id === 'search') { state.search = e.target.value; render(); } });
+
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.id === 'file') { if (t.files[0]) openFile(t.files[0]); }
+  else if (t.id === 'pos') { state.pos = t.value; render(); }
+  else if (t.dataset.pref) { prefs[t.dataset.pref] = t.dataset.pref === 'count' ? +t.value : t.value; save('ll.prefs', prefs); rebuild(); }
+  else if (t.dataset.proj) { const v = parseFloat(t.value); setPick(t.dataset.proj, { proj: Number.isFinite(v) && v >= 0 ? Math.min(v, 300) : null }); }
+});
+
+// Coming back to the app after a while: injuries may have changed.
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && state.slate?.players && !state.progress && Date.now() - state.loadedAt > 5 * 60e3) refresh();
+});
+
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+openList();
