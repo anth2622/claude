@@ -163,3 +163,41 @@ numbers works offline in the gym. ⚙️ Settings has backup/restore for your te
 **Updating the bundled Claude SDK:** `vendor/anthropic-sdk.js` is `@anthropic-ai/sdk` bundled with
 `npx esbuild entry.js --bundle --format=esm --minify --platform=browser`, where `entry.js` is
 `export { default } from "@anthropic-ai/sdk";`.
+
+---
+
+# Lineup Lab: DraftKings lineup optimizer (`app/lineup-lab/`)
+
+Pick a DraftKings slate and it builds the highest-projected legal lineup, with injuries accounted for.
+
+- **Slates:** upcoming Classic and Showdown contests for NBA, NFL, NHL, college football, college
+  basketball, soccer and MLB. MLB is untested because it was out of season when this was built.
+- **Injuries:** combines DraftKings' tags with ESPN's report and uses the more serious one. Out and doubtful
+  players are left out. Questionable players are lowered 15% (or choose to play or skip them).
+  Tap **Refresh** before lock; it also refreshes itself if you come back after 5 minutes.
+- **Lineup:** tap a player to see how the projection was built, lock or exclude them, or type your own
+  projection. Build up to 20 different lineups. **Copy** or **Download CSV** to take them to DraftKings.
+- It never signs in to DraftKings, enters contests or spends money.
+
+**If DraftKings refuses your browser** (its slates won't load), either:
+- export the slate's salary CSV from the DraftKings website and tap **Open a salary file**, or
+- run `node server/lineup-lab.mjs` on a computer (Node 20+) and open the address it prints.
+  Add `--lan` to use it from a phone on the same Wi-Fi.
+
+**How projections work:**
+- NBA and NFL use every game log this season, scored with DraftKings rules and weighted toward recent games.
+  Other sports use DraftKings' season average.
+- That is blended with what the salary implies, which matters most for players with few games.
+- When an NBA player or an NFL back or receiver is newly out, teammates get a bump.
+- Betting lines nudge teams expected to score more or less than the rest of the slate.
+- Backup quarterbacks, and goalies who aren't expected to start, are zeroed.
+
+The recency weight and teammate bump were fitted to games already played this season. The other weights are
+judgment calls. Single games are mostly noise: in that test the typical miss was about 10 points per
+player in the NBA and 8 in the NFL, so treat projections as a starting point.
+
+DraftKings and ESPN don't officially support these feeds, so they could change without notice.
+
+**Tests:** `node --test tests/*.test.mjs`
+
+**Install it:** `https://<your-username>.github.io/claude/lineup-lab/`, then **Add to Home Screen** as above.
