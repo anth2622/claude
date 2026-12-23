@@ -1,4 +1,4 @@
-import { GAME_SORTS, addSnapshot, bridgeOf, dayOf, gameView, isBarStool, parsePasted, stats } from './core.js';
+import { GAME_SORTS, LEVELS, LEVEL_ORDER, addSnapshot, bridgeOf, byLevel, dayOf, gameView, isBarStool, levelOf, levelsOf, parsePasted, stats } from './core.js';
 import { loadSchedule } from './schedule.js';
 import { loadAll, saveHistory } from './store.js';
 import { sampleHistory } from './sample.js';
@@ -17,7 +17,7 @@ const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } cat
 const prefs = { sort: 'date', bridgeSort: 'price', ...load('kt.prefs', {}) };
 const state = {
   tab: 'games', gameId: null, games: load('kt.games', []), history: {}, lows: {}, sample: false, loading: true, error: '',
-  bridge: { game: '', side: '', row: '', qty: '' }, updates: { game: '', kind: '', bridge: false }, seats: { q: '', sort: 'price', limit: 40 },
+  bridge: { game: '', side: '', row: '', qty: '' }, updates: { game: '', kind: '', level: '' }, seats: { q: '', level: '', sort: 'price', limit: 40 },
   add: { game: '', text: '', scope: 'bridge' },
 };
 
@@ -168,10 +168,11 @@ function gameScreen() {
   const link = v.url && /^https:\/\/www\.stubhub\.com\//.test(v.url) ? `<a class="btn" href="${esc(v.url)}" target="_blank" rel="noopener">Open on StubHub</a>` : '';
   const lowTile = `<div class="tile"><span class="small muted">Cheapest seat</span><b>${money(v.low)}</b><span class="small">${moveText(v.move, v.moveSince && shortDay(v.moveSince))}</span></div>`;
   if (!v.now) return `${head}${v.lowAt ? `<div class="tiles">${lowTile}</div><div class="row">${link}${add}</div><h2>Price by day</h2><div class="card">${chart(v.series)}</div><p class="muted">Add listings to see bridge seats, new listings and price changes by seat.</p>` : noPrices()}`;
-  const countMove = v.before && v.next.complete === true && v.prev.complete === true ? v.now.all.count - v.before.all.count : null;
+  const countMove = v.before && v.next.complete && `${v.next.complete}` === `${v.prev.complete}` ? v.next.listings.length - v.prev.listings.length : null;
+  const levels = byLevel(v.prev, v.next), partial = levelsOf(v.next);
   const q = state.seats.q.trim().toLowerCase();
   const fresh = new Set(v.changes.fresh || []);
-  const seats = v.next.listings.filter(l => !q || `${l.section}`.toLowerCase().includes(q) || (q === 'bridge' && bridgeOf(l)))
+  const seats = v.next.listings.filter(l => (!state.seats.level || levelOf(l) === state.seats.level) && (!q || `${l.section}`.toLowerCase().includes(q) || (q === 'bridge' && bridgeOf(l))))
     .sort(state.seats.sort === 'section' ? (a, b) => `${a.section}`.localeCompare(`${b.section}`, 'en', { numeric: true }) || a.price - b.price : (a, b) => a.price - b.price);
   return `${head}
     <div class="tiles">
@@ -180,11 +181,13 @@ function gameScreen() {
       <div class="tile"><span class="small muted">Middle price</span><b>${money(v.now.all.median)}</b><span class="small">${v.now.all.median != null && v.before?.all.median != null ? moveText(v.now.all.median - v.before.all.median, since) : ''}</span></div>
       <div class="tile"><span class="small muted">${v.next.complete === 'bridge' ? 'Bridge listings' : v.next.complete ? 'Listings' : 'Listings you added'}</span><b>${v.next.listings.length}</b><span class="small muted">${countMove ? `${countMove > 0 ? '+' : ''}${countMove} since ${since}` : ''}</span></div>
     </div>
+    ${partial?.length > 1 ? `<p class="muted small">Covers only the ${partial.map(k => LEVELS[k].replace('Bridge', 'bridge')).join(', ').replace(/, ([^,]*)$/, ' and $1')}.</p>` : ''}
     <div class="row">${link}${add}</div>
+    ${levels.length > 1 ? `<h2>By level</h2><ul class="list">${levels.map(x => `<li><button class="item" data-level="${x.level}"><span class="grow"><b>${LEVELS[x.level]}</b><span class="sub">${plural(x.count, 'listing')}</span></span><span class="price num"><b>${money(x.low)}</b><span class="sub">${moveText(x.move) || 'cheapest'}</span></span></button></li>`).join('')}</ul>` : ''}
     <h2>Price by day</h2><div class="card">${chart(v.series)}</div>
     <h2>What changed ${since ? `<span class="muted">since ${since}</span>` : ''}</h2>${changesBlock([v])}
-    <h2>${v.next.complete === 'bridge' ? 'Bridge listings' : 'All listings'} <span class="muted">from ${shortDay(v.next.at)}, ${fmtTime(v.next.at)}</span></h2>
-    <div class="filters"><label class="field">Section<input data-set="seats.q" value="${esc(state.seats.q)}" placeholder="310, or bridge" autocapitalize="off"></label>
+    <h2 id="seats">${v.next.complete === 'bridge' ? 'Bridge listings' : 'All listings'} <span class="muted">from ${shortDay(v.next.at)}, ${fmtTime(v.next.at)}</span></h2>
+    <div class="filters three">${select('Level', 'seats.level', [['', 'All'], ...levels.map(x => [x.level, LEVELS[x.level]])], state.seats.level)}<label class="field">Section<input data-set="seats.q" value="${esc(state.seats.q)}" placeholder="310" autocapitalize="off"></label>
       ${select('Sort by', 'seats.sort', [['price', 'Price'], ['section', 'Section']], state.seats.sort)}</div>
     ${seats.length ? `<ul class="list">${seats.slice(0, state.seats.limit).map(l => seatRow(l, { kind: fresh.has(l) ? 'fresh' : '' })).join('')}</ul>` : '<p class="muted">No listings match.</p>'}
     ${seats.length > state.seats.limit ? `<p><button class="btn" data-act="more">Show all ${seats.length}</button></p>` : ''}`;
@@ -233,9 +236,8 @@ function bridgeScreen() {
 function updatesScreen() {
   if (!hasListings()) return noPrices();
   const f = state.updates, list = views().filter(v => !f.game || v.game.id === f.game);
-  return `<div class="filters">${select('Game', 'updates.game', gameOptions('All games'), f.game)}${select('Show', 'updates.kind', [['', 'Everything'], ...Object.entries(KINDS)], f.kind)}</div>
-    <label class="check"><input type="checkbox" data-set="updates.bridge"${f.bridge ? ' checked' : ''}>Bridge seats only</label>
-    ${changesBlock(list, f.kind ? [f.kind] : undefined, f.bridge ? bridgeOf : undefined, !f.game)}`;
+  return `<div class="filters">${select('Game', 'updates.game', gameOptions('All games'), f.game)}${select('Show', 'updates.kind', [['', 'Everything'], ...Object.entries(KINDS)], f.kind)}${select('Level', 'updates.level', [['', 'All'], ...LEVEL_ORDER.map(k => [k, LEVELS[k]])], f.level)}</div>
+    ${changesBlock(list, f.kind ? [f.kind] : undefined, f.level ? l => levelOf(l) === f.level : undefined, !f.game)}`;
 }
 
 function addScreen() {
@@ -282,7 +284,7 @@ const actions = {
     if (!a.game) return toast('Choose a game first.');
     if (!listings.length) return toast(read.length ? 'No bridge seats found in that text.' : 'No listings found in that text.');
     await record({ gameId: a.game, at: Date.now(), source: 'pasted', complete: { bridge: 'bridge', all: true, some: false }[a.scope], listings });
-    Object.assign(state, { gameId: a.game, tab: 'games', seats: { q: '', sort: 'price', limit: 40 }, add: { game: '', text: '', scope: 'bridge' } });
+    Object.assign(state, { gameId: a.game, tab: 'games', seats: { q: '', level: '', sort: 'price', limit: 40 }, add: { game: '', text: '', scope: 'bridge' } });
     toast(`Saved ${plural(listings.length, 'listing')}.`);
   },
   backup() {
@@ -304,15 +306,17 @@ async function restore(file) {
 document.addEventListener('click', async e => {
   const b = e.target.closest('button');
   if (!b) return;
-  const { tab, game, act, kind } = b.dataset;
-  if (!tab && !game && !act && !kind) return;
+  const { tab, game, act, kind, level } = b.dataset;
+  if (!tab && !game && !act && !kind && !level) return;
   const before = `${state.tab}${state.gameId}`;
   if (tab) Object.assign(state, { tab, gameId: null });
-  if (game) Object.assign(state, { gameId: game, seats: { q: '', sort: 'price', limit: 40 } });
+  if (game) Object.assign(state, { gameId: game, seats: { q: '', level: '', sort: 'price', limit: 40 } });
+  if (level) Object.assign(state.seats, { level, q: '' });
   if (kind) (state.openKinds ||= new Set()).add(kind);
   if (act) try { await actions[act](); } catch (err) { toast(`Couldn't save: ${err.message}`); }
   render();
   if (before !== `${state.tab}${state.gameId}`) scrollTo(0, 0);
+  if (level) $('seats').scrollIntoView();
 });
 
 function setValue(e) {

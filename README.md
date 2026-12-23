@@ -242,7 +242,7 @@ Tracks StubHub prices for Knicks home games at Madison Square Garden. The schedu
   what changed, and every listing.
 - **Bridge:** only Chase Bridge seats (300 level: 310-316 north, 324-328 south). Filter by game, side, row, bar stools and
   number of tickets.
-- **Updates:** new listings, price drops, price rises and seats that are gone, for all games or one, with a bridge-only switch.
+- **Updates:** new listings, price drops, price rises and seats that are gone, for all games or one, or one level.
 
 **Where prices come from.** StubHub's terms don't allow robots or scrapers, and its official API gives only the lowest price per
 game, not individual listings. So there are two ways in:
@@ -250,7 +250,7 @@ game, not individual listings. So there are two ways in:
 1. **Paste (every listing, bridge included):** open a game on StubHub, select all, copy, and paste it under **Add**. Say
    whether you copied every bridge listing, every listing, or just some. With "some", the app won't guess what's new or gone.
    One check per game per day is kept, on your device. **Download backup** saves it.
-   `node server/add-knicks-prices.mjs <ESPN game id> < listings.txt` adds a bridge check to `app/knicks-tickets/data/prices.json`
+   `node server/add-knicks-prices.mjs <ESPN game id> [time] [levels] < listings.txt` adds a check (bridge only, or levels such as `100,bridge,400`) to `app/knicks-tickets/data/prices.json`
    instead, which every device sees once it's on `main`.
 2. **Automatic (lowest price per game only):** with StubHub API keys, run this on a computer that stays on:
    `STUBHUB_CLIENT_ID=... STUBHUB_CLIENT_SECRET=... node server/knicks-tickets.mjs --lan`, and open the address it prints.

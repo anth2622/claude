@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { GAME_SORTS, addSnapshot, bridgeOf, dayOf, diff, gameView, isBarStool, latestPair, parsePasted, stats } from '../app/knicks-tickets/core.js';
+import { GAME_SORTS, addSnapshot, bridgeOf, byLevel, dayOf, diff, gameView, isBarStool, latestPair, levelOf, parsePasted, stats } from '../app/knicks-tickets/core.js';
 import { homeGames } from '../app/knicks-tickets/schedule.js';
 import { matchLows, mergeLows } from '../app/knicks-tickets/lows.js';
 
@@ -122,4 +122,17 @@ test('reads a table of listings', () => {
 test('keeps table rows whose last cells are blank', () => {
   const text = 'Section\tRow\tTickets\tPrice\tArea\tSeats\tNotes\n312\t1\t2\t$447\tBridge\t\t\n318\t2\t2\t$360\tWest Balcony\t17–18\t\n420\t\t2\t$300\t400 Level\t\tNo row listed';
   assert.deepEqual(parsePasted(text), { listings: [L('312', '1', 2, 447), L('318', '2', 2, 360), L('420', '', 2, 300)], skipped: 0 });
+});
+
+test('checks that cover some levels', () => {
+  assert.deepEqual(['103WC', '212', '313WC', '418', '318', '8', '12D', 'MC66', '1310'].map(s => levelOf(L(s, '1', 2, 1))), ['100', '200', 'bridge', '400', 'other', 'other', 'other', 'other', 'other']);
+  const levels = ['100', 'bridge', '400'];
+  const a = snap(22, [L('101', '1', 2, 500), L('310', '1', 2, 400), L('410', '1', 2, 300)], { complete: levels });
+  const b = snap(23, [L('102', '1', 2, 520), L('310', '1', 2, 390), L('411', '1', 2, 280), L('211', '1', 2, 350)], { complete: true });
+  const d = diff(a, b);
+  assert.deepEqual([d.fresh, d.gone].map(x => x.map(l => l.section)), [['102', '411'], ['101', '410']]);
+  assert.deepEqual(diff(b, { ...a, at: day(24) }).gone.map(l => l.section), ['102', '411']);
+  assert.deepEqual(byLevel(a, b).map(x => [x.level, x.low, x.move]), [['100', 520, 20], ['200', 350, null], ['bridge', 390, -10], ['400', 280, -20]]);
+  const bridge = addSnapshot([a], snap(22, [L('311', '1', 2, 410)], { complete: 'bridge', at: a.at + 1 }))[0];
+  assert.deepEqual([bridge.complete, bridge.listings.map(l => l.section)], [levels, ['101', '410', '311']]);
 });
