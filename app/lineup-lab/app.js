@@ -7,7 +7,7 @@ import { checkKey, hasProps, loadProps } from './props.js';
 import { crowdView } from './ownership.js';
 import { loadTonight, loadUsualStarters } from './starters.js';
 
-const VERSION = 10; // keep in step with the cache name in sw.js
+const VERSION = 11; // keep in step with the cache name in sw.js
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -18,7 +18,7 @@ const fmtDay = t => new Date(t).toLocaleDateString([], { weekday: 'long', month:
 function load(key, fallback) { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } }
 function save(key, v) { try { localStorage.setItem(key, JSON.stringify(v)); } catch { /* private mode */ } }
 
-const prefs = { sport: 'NBA', questionable: 'discount', count: 1, contest: 'cash', ...load('ll.prefs', {}) };
+const prefs = { sport: 'NBA', questionable: 'discount', count: 1, contest: 'cash', stack: '', ...load('ll.prefs', {}) };
 const state = {
   slates: null, error: '', slate: null, tab: 'lineup', open: null, search: '', pos: '', sort: 'proj',
   lineups: [], index: 0, solving: false, solveError: '', progress: null, loadedAt: 0, problems: [], injuriesFailed: '',
@@ -196,6 +196,18 @@ function announceChanges(before, players, quiet) {
 
 // ---------- optimizing ----------
 
+// NFL: players who tend to have big games together. own = the quarterback's team, opp = the other side (the bring-back).
+const STACKS = {
+  'wr-back': ['QB + WR + bring-back WR', { own: { WR: 1 }, opp: { WR: 1 } }],
+  'wr2-back': ['QB + 2 WR + bring-back WR', { own: { WR: 2 }, opp: { WR: 1 } }],
+  'rbwr-back': ['QB + RB + WR + bring-back WR', { own: { RB: 1, WR: 1 }, opp: { WR: 1 } }],
+  wr: ['QB + WR', { own: { WR: 1 } }],
+  wr2: ['QB + 2 WR', { own: { WR: 2 } }],
+  rbwr: ['QB + RB + WR', { own: { RB: 1, WR: 1 } }],
+};
+const canStack = s => s.sport === 'NFL' && !s.showdown;
+const stackFor = s => (canStack(s) && STACKS[prefs.stack]?.[1]) || null;
+
 let worker = null, solveJob = 0;
 function stopSolver() { worker?.terminate(); worker = null; state.solving = false; }
 
@@ -219,7 +231,7 @@ function rebuild() {
     const locked = pick.mode === 'lock' || played;
     if (!played && (p.started || p.disabled || (!locked && (pick.mode === 'out' || !(p.proj > 0))))) continue;
     players.push({
-      id: p.id, team: p.team, game: p.game, start: p.start, locked,
+      id: p.id, team: p.team, opp: p.opp, pos: p.pos, game: p.game, start: p.start, locked,
       options: p.options.filter(o => !played || o.slot === mine.get(p.id)).map(o => ({ slot: o.slot, salary: o.salary, points: p.proj * slate.slots[o.slot].mult })),
     });
   }
@@ -235,7 +247,7 @@ function rebuild() {
       state.solving = false;
       if (data.error) state.solveError = `The optimizer stopped: ${data.error}`;
       else if (!data.lineups.length) {
-        state.solveError = players.some(p => p.locked) ? 'No legal lineup fits those locked players. Unlock one and it will try again.'
+        state.solveError = stackFor(slate) ? 'No legal lineup fits that stack with the players left. Choose another stack, or None.' : players.some(p => p.locked) ? 'No legal lineup fits those locked players. Unlock one and it will try again.'
           : slate.players.some(p => p.started) ? 'Games on this slate have started, so there aren\'t enough players left for a full lineup.'
             : 'There aren\'t enough available players to fill a legal lineup.';
       }
@@ -244,7 +256,7 @@ function rebuild() {
   };
   worker.onerror = e => { if (job === solveJob) { Object.assign(state, { solving: false, solveError: `The optimizer couldn't start: ${e.message || 'update your browser and try again'}` }); render(); } };
   const { cap, slots, order, minGames, minTeams } = slate;
-  worker.postMessage({ job, count: prefs.count, crowd: crowdView(slate), tournament: prefs.contest === 'gpp', problem: { cap, slots, order, minGames, minTeams, players } });
+  worker.postMessage({ job, count: prefs.count, crowd: crowdView(slate), tournament: prefs.contest === 'gpp', problem: { cap, slots, order, minGames, minTeams, players, stack: stackFor(slate) } });
   render();
 }
 
@@ -495,9 +507,19 @@ function injuryNote(p) {
     <p class="small muted">${i.updated ? `ESPN, ${new Date(i.updated).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}` : ''}${i.returns ? ` · expected back ${new Date(`${i.returns.slice(0, 10)}T12:00`).toLocaleDateString([], { month: 'short', day: 'numeric' })}` : ''}${p.statusConflict ? `<br>${esc(p.statusConflict)}` : ''}</p>`;
 }
 
+/** Who is stacked with the quarterback, whether asked for or not. */
+function stackNote(s, players) {
+  const qb = canStack(s) && players.find(p => p.pos === 'QB');
+  if (!qb) return '';
+  const mates = players.filter(p => p !== qb && p.team === qb.team && p.pos !== 'DST'), back = players.filter(p => p.team === qb.opp && p.pos !== 'DST');
+  if (!mates.length && !back.length) return '';
+  return `<p class="small muted">Stack: ${[qb, ...mates].map(p => esc(p.name)).join(' + ')}${back.length ? ` · bring-back: ${back.map(p => esc(p.name)).join(', ')}` : ''}</p>`;
+}
+
 function lineupTab(s) {
   const controls = `<div class="row" style="margin-top:14px"><label class="field">Contest<select id="c" data-pref="contest">
       ${[['cash', '50/50 or head-to-head: highest projection'], ['gpp', 'Big tournament: fewer popular players']].map(([v, l]) => `<option value="${v}" ${prefs.contest === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label></div>
+    ${canStack(s) ? `<div class="row" style="margin-top:10px"><label class="field">Stack<select id="stack" data-pref="stack"><option value="">None</option>${Object.entries(STACKS).map(([k, [l]]) => `<option value="${k}" ${prefs.stack === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label></div>` : ''}
     <div class="row" style="margin-top:10px">
     <label class="field">Questionable players<select id="q" data-pref="questionable">
       ${[['discount', 'Lower by 15%'], ['play', 'Assume they play'], ['out', 'Leave them out']].map(([v, l]) => `<option value="${v}" ${prefs.questionable === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
@@ -517,6 +539,7 @@ function lineupTab(s) {
       <button class="btn icon" data-step="1" aria-label="Next lineup" ${state.index < state.lineups.length - 1 ? '' : 'disabled'}>›</button></div>` : ''}
     <ul class="list">${rows.map(r => playerRow(r.p, { slot: r.slot.name, salary: r.x.salary, points: r.p.proj * r.slot.mult, key: r.key })).join('')}
       <li class="totals"><span><b class="num">${total.toFixed(1)}</b> projected</span><span class="num">${money(s.cap - spent)} left of ${money(s.cap)}</span></li></ul>
+    ${stackNote(s, rows.map(r => r.p))}
     ${crowd !== null ? `<p class="small muted">Total ownership about ${Math.round(crowd * 100)}% (${Math.round(crowd * 100 / rows.length)}% per player). Ownership is a rough guess, not real contest data.</p>` : ''}
     ${risky.length ? `<p class="note">Questionable: ${esc(risky.join(', '))}. Refresh before lock to check.</p>` : ''}
     <div class="row" style="margin-top:12px"><button class="btn primary" data-act="copy">Copy lineup</button>

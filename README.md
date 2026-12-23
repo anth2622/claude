@@ -185,6 +185,8 @@ Pick a DraftKings slate and it builds the highest-projected legal lineup, with i
   Add `--lan` to use it from a phone on the same Wi-Fi.
 
 **How projections work:**
+- **NFL stacks:** the best lineup that has at least the chosen players from the quarterback's team, with or without a receiver
+  from the other side.
 - **Ownership** is a guess: the app simulates a crowd of entrants and counts how often each player is picked. How sharp that
   crowd is hasn't been checked against real contests. The tournament setting gives up a little projection (at most 2% on five test slates) for less popular players.
 - **NBA starters and minutes:** confirmed starting fives (ESPN) and your own late news (out, playing, starting, bench, minutes)
