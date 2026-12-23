@@ -1,8 +1,8 @@
 // The ticket logic: which seats are on the bridge, reading pasted listings, and what changed between two checks.
 //
 // A check ("snapshot") is { gameId, at, source, complete, listings: [{ id?, section, row, qty, price }] }.
-// `complete` is true when every listing for the game is in it, or 'bridge' when every bridge listing is and nothing
-// else. Without either, a missing listing proves nothing.
+// `complete` says what the check covers in full: true for the whole arena, 'bridge' for the bridge alone, or a list of
+// levels such as ['100', 'bridge', '400']. It holds nothing outside those. When false, a missing listing proves nothing.
 
 const NY = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' });
 export const dayOf = t => NY.format(new Date(t)); // 2026-12-23, New York time
@@ -19,6 +19,11 @@ export function bridgeOf(l) {
   if (/bridge/i.test(s)) return /north/i.test(s) ? 'north' : /south/i.test(s) ? 'south' : 'bridge';
   return null;
 }
+export const LEVELS = { 100: '100 level', 200: '200 level', bridge: 'Bridge', 400: '400 level' };
+export const LEVEL_ORDER = ['100', '200', 'bridge', '400']; // object keys would put the numbers first
+export const levelOf = l => bridgeOf(l) ? 'bridge' : String(l.section).match(/^\s*([124])\d\d(?!\d)/)?.[1].concat('00') ?? 'other';
+export const levelsOf = snap => Array.isArray(snap.complete) ? snap.complete : snap.complete === 'bridge' ? ['bridge'] : null;
+const covers = (snap, l) => snap.complete === true || !!levelsOf(snap)?.includes(levelOf(l));
 export const isBarStool = l => /^(bs|bar)/i.test(String(l.row).trim()) || /bar ?stool/i.test(`${l.section} ${l.row}`);
 
 // ---------- reading listings ----------
@@ -140,15 +145,22 @@ export function diff(prev, next) {
     unmatched.push(...ls.filter(l => !used.has(l)));
   }
   const moved = pairs.map(([a, b]) => ({ ...b, was: a.price, change: b.price - a.price, pct: (b.price - a.price) / a.price }));
-  // If either check is bridge-only, only bridge seats can be called new or gone.
-  const known = ls => prev.complete === 'bridge' || next.complete === 'bridge' ? ls.filter(bridgeOf) : ls;
+  // A seat is new only if the earlier check covered its level, and gone only if the later one does.
   return {
-    fresh: prev.complete ? known(unmatched) : null,
-    gone: next.complete ? known([...left]) : null,
+    fresh: prev.complete ? unmatched.filter(l => covers(prev, l)) : null,
+    gone: next.complete ? [...left].filter(l => covers(next, l)) : null,
     drops: moved.filter(l => l.change <= -1).sort((a, b) => a.pct - b.pct),
     rises: moved.filter(l => l.change >= 1).sort((a, b) => b.pct - a.pct),
     partSold: pairs.filter(([a, b]) => b.id && b.qty < a.qty).map(([a, b]) => ({ ...b, wasQty: a.qty })),
   };
+}
+
+// Cheapest seat, change and count for each level in the latest check.
+export function byLevel(prev, next) {
+  return LEVEL_ORDER.map(level => {
+    const at = snap => stats(snap ? snap.listings.filter(l => levelOf(l) === level) : []), now = at(next), was = at(prev);
+    return { level, ...now, move: now.low != null && was.low != null ? now.low - was.low : null };
+  }).filter(x => x.count);
 }
 
 // Everything a screen needs to know about one game. `lows` is StubHub's own lowest price by day, when the helper

@@ -1,16 +1,20 @@
-// Adds one bridge-only price check to the file the published app reads, so it shows on every device.
-//   node server/add-knicks-prices.mjs <ESPN game id> [time it was checked] < listings.txt
+// Adds one price check to the file the published app reads, so it shows on every device.
+//   node server/add-knicks-prices.mjs <ESPN game id> [time it was checked] [levels] < listings.txt
+// Levels are the ones the list covers in full, such as 100,bridge,400. Default: bridge. Others in the list are left out.
 import { readFile, writeFile } from 'node:fs/promises';
 import { text } from 'node:stream/consumers';
 import { fileURLToPath } from 'node:url';
-import { addSnapshot, bridgeOf, parsePasted } from '../app/knicks-tickets/core.js';
+import { addSnapshot, LEVELS, levelOf, parsePasted } from '../app/knicks-tickets/core.js';
 
 const FILE = fileURLToPath(new URL('../app/knicks-tickets/data/prices.json', import.meta.url));
-const [gameId, when] = process.argv.slice(2), at = when ? Date.parse(when) : Date.now();
+const [gameId, when, levelList = 'bridge'] = process.argv.slice(2), at = when ? Date.parse(when) : Date.now();
+const levels = levelList.split(',');
+if (!levels.every(k => k in LEVELS)) throw new Error(`Levels are ${Object.keys(LEVELS).join(', ')}.`);
 if (!/^\d+$/.test(gameId || '') || !Number.isFinite(at)) throw new Error('Usage: node server/add-knicks-prices.mjs <ESPN game id> [time] < listings.txt');
-const { listings, skipped } = parsePasted(await text(process.stdin)), bridge = listings.filter(bridgeOf);
-if (!bridge.length) throw new Error('No bridge listings found.');
+const { listings, skipped } = parsePasted(await text(process.stdin)), kept = listings.filter(l => levels.includes(levelOf(l)));
+const missing = levels.filter(k => !kept.some(l => levelOf(l) === k));
+if (missing.length) throw new Error(`No listings found for: ${missing.join(', ')}.`);
 const all = JSON.parse(await readFile(FILE, 'utf8'));
-all[gameId] = addSnapshot(all[gameId] || [], { gameId, at, source: 'pasted', complete: 'bridge', listings: bridge });
+all[gameId] = addSnapshot(all[gameId] || [], { gameId, at, source: 'pasted', complete: levelList === 'bridge' ? 'bridge' : levels, listings: kept });
 await writeFile(FILE, `${JSON.stringify(all, null, 1)}\n`);
-console.log(`Saved ${bridge.length} bridge listings. Skipped ${skipped} without a price and ${listings.length - bridge.length} off the bridge.`);
+console.log(`Saved ${kept.length}: ${levels.map(k => `${LEVELS[k]} ${kept.filter(l => levelOf(l) === k).length}`).join(', ')}. Skipped ${skipped} without a price and ${listings.length - kept.length} on other levels.`);
