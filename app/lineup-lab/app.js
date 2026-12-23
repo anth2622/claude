@@ -31,6 +31,7 @@ async function openList() {
   try {
     const slates = await listSlates();
     state.slates = slates;
+    state.listedAt = Date.now();
     if (!state.slates.some(s => s.sport === prefs.sport) && state.slates.length) prefs.sport = state.slates[0].sport;
   } catch (e) { state.error = `Couldn't load slates: ${e.message}`; }
   if (!state.slate) render();
@@ -376,9 +377,15 @@ document.addEventListener('change', e => {
   else if (t.dataset.proj) { const v = parseFloat(t.value); setPick(t.dataset.proj, { proj: Number.isFinite(v) && v >= 0 ? Math.min(v, 300) : null }); }
 });
 
-// Coming back to the app after a while: injuries may have changed.
+// Coming back to the app after a while (phones keep it open for days): get today's slates and injuries.
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden && state.slate?.players && !state.progress && Date.now() - state.loadedAt > 5 * 60e3) refresh();
+  if (document.hidden || state.progress) return;
+  const old = t => Date.now() - (t || 0) > 5 * 60e3;
+  if (!state.slate) { if (state.error || (state.slates && old(state.listedAt))) openList(); }
+  else if (state.slate.players && old(state.loadedAt)) {
+    // Every game has started, so there is nothing left to build here.
+    if (state.slate.players.every(p => Date.parse(p.start) <= Date.now())) openList(); else refresh();
+  }
 });
 
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
