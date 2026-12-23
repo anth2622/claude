@@ -8,11 +8,11 @@ const day = n => Date.parse(`2026-12-${n}T15:00:00Z`);
 const snap = (n, listings, more = {}) => ({ gameId: '1', at: day(n), source: 'a', complete: true, listings, ...more });
 const L = (section, row, qty, price, id) => ({ section, row, qty, price, ...(id && { id }) });
 
-test('bridge seats are the 300 level only', () => {
+test('bridge seats are 310-316 and 324-328 only', () => {
   assert.equal(bridgeOf(L('310', '1', 2, 1)), 'north');
   assert.equal(bridgeOf(L('Chase Bridge 325', '1', 2, 1)), 'south');
   assert.equal(bridgeOf(L('Bridge', '1', 2, 1)), 'bridge');
-  for (const s of ['210', '103', '415', 'Suite 312', '1310']) assert.equal(bridgeOf(L(s, '1', 2, 1)), null, s);
+  for (const s of ['210', '103', '415', 'Suite 312', '1310', '318', '320', '322', '329']) assert.equal(bridgeOf(L(s, '1', 2, 1)), null, s);
   assert.ok(isBarStool(L('311', 'BS1', 2, 1)));
   assert.ok(!isBarStool(L('311', '2', 2, 1)));
 });
@@ -117,4 +117,9 @@ test('reads a table of listings', () => {
   md.splice(1, 0, '|---|---|---|---|');
   assert.deepEqual(parsePasted(`Here they are:\n${md.join('\n')}\nPrices include fees.`), { listings: rows, skipped: 0 });
   assert.ok(rows.every(bridgeOf));
+});
+
+test('keeps table rows whose last cells are blank', () => {
+  const text = 'Section\tRow\tTickets\tPrice\tArea\tSeats\tNotes\n312\t1\t2\t$447\tBridge\t\t\n318\t2\t2\t$360\tWest Balcony\t17–18\t\n420\t\t2\t$300\t400 Level\t\tNo row listed';
+  assert.deepEqual(parsePasted(text), { listings: [L('312', '1', 2, 447), L('318', '2', 2, 360), L('420', '', 2, 300)], skipped: 0 });
 });

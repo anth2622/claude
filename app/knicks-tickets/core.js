@@ -9,12 +9,13 @@ export const dayOf = t => NY.format(new Date(t)); // 2026-12-23, New York time
 
 // ---------- seats ----------
 
-// The Garden's whole 300 level is the two Chase Bridges: north is 310-316, south is 324-328.
+// The Chase Bridges: north is sections 310-316, south is 324-328. The 300-level sections between (318, 320, 322) are
+// the West Balcony, not the bridge.
 export function bridgeOf(l) {
   const s = String(l.section);
   if (/suite|lounge|club/i.test(s)) return null;
   const n = Number(s.match(/(?<!\d)3\d\d(?!\d)/)?.[0]);
-  if (n) return n < 320 ? 'north' : 'south';
+  if (n) return n >= 310 && n <= 316 ? 'north' : n >= 324 && n <= 328 ? 'south' : null;
   if (/bridge/i.test(s)) return /north/i.test(s) ? 'north' : /south/i.test(s) ? 'south' : 'bridge';
   return null;
 }
@@ -38,8 +39,8 @@ function parseTable(lines) {
   const listings = [];
   let skipped = 0;
   for (const line of lines.slice(at + 1)) {
-    const c = cells(line);
-    if (c.length < head.length || c.every(x => /^:?-+:?$/.test(x))) continue;
+    const c = cells(line); // may be short: blank cells at the end of a line get trimmed
+    if (c.length <= Math.max(s, p) || c.every(x => /^:?-+:?$/.test(x))) continue;
     const price = priceIn(c[p]), section = c[s].replace(/^section\s+/i, '').replace(/\s*\(.*\)$/, '');
     if (!price || !section) { skipped++; continue; }
     listings.push({ section, row: (c[r] || '').split(/[\s(]/)[0].toUpperCase(), qty: Number((c[q] || '').match(/\d+/g)?.at(-1)) || 1, price });
