@@ -7,7 +7,7 @@ import { checkKey, hasProps, loadProps } from './props.js';
 import { crowdView } from './ownership.js';
 import { loadTonight, loadUsualStarters } from './starters.js';
 
-const VERSION = 11; // keep in step with the cache name in sw.js
+const VERSION = 12; // keep in step with the cache name in sw.js
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -198,12 +198,12 @@ function announceChanges(before, players, quiet) {
 
 // NFL: players who tend to have big games together. own = the quarterback's team, opp = the other side (the bring-back).
 const STACKS = {
-  'wr-back': ['QB + WR + bring-back WR', { own: { WR: 1 }, opp: { WR: 1 } }],
-  'wr2-back': ['QB + 2 WR + bring-back WR', { own: { WR: 2 }, opp: { WR: 1 } }],
-  'rbwr-back': ['QB + RB + WR + bring-back WR', { own: { RB: 1, WR: 1 }, opp: { WR: 1 } }],
-  wr: ['QB + WR', { own: { WR: 1 } }],
-  wr2: ['QB + 2 WR', { own: { WR: 2 } }],
-  rbwr: ['QB + RB + WR', { own: { RB: 1, WR: 1 } }],
+  'wr-back': ['QB + WR/TE + bring-back', { own: { 'WR/TE': 1 }, opp: { 'WR/TE': 1 } }],
+  'wr2-back': ['QB + 2 WR/TE + bring-back', { own: { 'WR/TE': 2 }, opp: { 'WR/TE': 1 } }],
+  'rbwr-back': ['QB + RB + WR/TE + bring-back', { own: { RB: 1, 'WR/TE': 1 }, opp: { 'WR/TE': 1 } }],
+  wr: ['QB + WR/TE', { own: { 'WR/TE': 1 } }],
+  wr2: ['QB + 2 WR/TE', { own: { 'WR/TE': 2 } }],
+  rbwr: ['QB + RB + WR/TE', { own: { RB: 1, 'WR/TE': 1 } }],
 };
 const canStack = s => s.sport === 'NFL' && !s.showdown;
 const stackFor = s => (canStack(s) && STACKS[prefs.stack]?.[1]) || null;

@@ -3,7 +3,7 @@
 //
 // problem: { cap, order: [slot...], slots: [{count}], minGames, minTeams,
 //            players: [{ id, team, game, start, locked, options: [{ slot, salary, points }] }],
-//            stack: { own: { WR: 2 }, opp: { WR: 1 } } } - optional: at least these players from the quarterback's
+//            stack: { own: { 'WR/TE': 2 }, opp: { 'WR/TE': 1 } } } - optional: at least these players from the quarterback's
 //            own team and his opponent. Players then also need pos and opp.
 
 const gcd = (a, b) => (b ? gcd(b, a % b) : a);
@@ -47,7 +47,7 @@ function solveStack(problem) {
     let sets = [[qb]];
     for (const [side, team] of [['own', qb.team], ['opp', qb.opp]]) {
       for (const [pos, n] of Object.entries(problem.stack[side] || {})) {
-        const groups = choose(live.filter(p => p.team === team && p.pos === pos), n);
+        const groups = choose(live.filter(p => p.team === team && pos.split('/').includes(p.pos)), n);
         sets = sets.flatMap(s => groups.map(g => [...s, ...g]));
       }
     }
