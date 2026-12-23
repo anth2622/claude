@@ -90,3 +90,10 @@ li.tap { cursor: default; }
 
 .switch { display: flex; gap: 12px; align-items: center; margin-top: 12px; cursor: pointer; }
 .switch input { width: 24px; height: 24px; min-height: 0; flex: none; accent-color: var(--accent); }
+
+.link { color: var(--accent); }
+.own { width: 100%; }
+.own th { text-align: right; font-size: 12px; font-weight: 500; padding: 8px 6px; }
+.own td { padding: 8px 6px; }
+.own th:first-child, .own td:first-child { text-align: left; padding-left: 12px; }
+.own th:last-child, .own td:last-child { padding-right: 12px; }

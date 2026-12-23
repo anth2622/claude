@@ -187,6 +187,8 @@ Pick a DraftKings slate and it builds the highest-projected legal lineup, with i
 **How projections work:**
 - **Ceiling (NBA, NFL, college football):** an optional switch that aims for the best 1-in-100 score, using how spread out
   results are by position and which players have big games together. Past volatility didn't predict big games, so it's not used.
+- **Past slates:** once a slate starts, Track record still shows its lineups and estimated ownership from the last look before
+  lock. Open a DraftKings contest standings CSV there to compare with real ownership.
 - **NFL stacks:** the best lineup that has at least the chosen players from the quarterback's team, with or without a receiver
   from the other side. Tight ends count as receivers.
 - **Ownership** is a guess: the app simulates a crowd of entrants and counts how often each player is picked. How sharp that

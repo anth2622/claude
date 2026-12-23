@@ -1,0 +1,89 @@
+// Keeps a copy of each slate from the last look before lock, because DraftKings delists slates once they start.
+// Also reads real ownership from a DraftKings contest standings file. Pure functions; storage lives in app.js.
+
+import { normName } from './sources.js';
+
+export const MAX_PAST = 20; // about 20 KB each
+
+const pct = v => (v == null ? null : Math.round(v * 1000) / 10);
+const tenth = v => Math.round((v || 0) * 10) / 10;
+
+/** old: an earlier copy of the same slate, whose entered lineup and real ownership are kept. */
+export function makePast(slate, lineups, old, now = Date.now()) {
+  const used = new Set([...lineups, old?.entered || []].flat().map(x => String(x.id)));
+  return {
+    id: slate.id, sport: slate.sport, label: slate.label, type: slate.type, start: slate.start, savedAt: now,
+    slots: slate.slots.map(s => [s.name, s.mult]),
+    players: slate.players.filter(p => p.proj > 0 || used.has(String(p.id))).map(p => ({ id: p.id, name: p.name, pos: p.pos, team: p.team, proj: tenth(p.proj), own: pct(p.own) })),
+    lineups: lineups.map(l => l.map(x => [x.id, x.slot])),
+    entered: old?.entered || null, real: old?.real || null,
+  };
+}
+
+/** For slates looked at before copies were kept: whatever can be recovered from the other saved data, or null. */
+export function recoverPast(record, entered, seen) {
+  const info = record || entered?.info, snap = entered?.seen?.players ? entered.seen : seen;
+  if (!info) return null;
+  const players = new Map();
+  for (const [id, p] of Object.entries(snap?.players || {})) if (p.proj > 0) players.set(id, { id, name: p.name, pos: '', team: '', proj: p.proj, own: null });
+  for (const p of record?.graded ? [] : record?.players || []) players.set(String(p.id), { id: p.id, name: p.name, pos: p.pos, team: '', proj: tenth(p.proj), own: p.own ?? null });
+  const known = l => (l?.length && l.every(x => players.has(String(x.id))) ? l.map(x => [x.id, x.slot]) : null);
+  const mine = known(entered?.lineup), built = known(seen?.lineup);
+  if (!mine && !built && ![...players.values()].some(p => p.own !== null)) return null;
+  return { id: info.id, sport: info.sport, label: info.label, type: info.type, start: info.start, savedAt: record?.savedAt || snap?.at || null, slots: null, players: [...players.values()], lineups: built ? [built] : [], entered: mine, real: null };
+}
+
+/** Newest slates first, up to the limit. */
+export const trimPast = all => Object.fromEntries(Object.values(all).sort((a, b) => b.start.localeCompare(a.start)).slice(0, MAX_PAST).map(x => [x.id, x]));
+
+function cells(line) {
+  const out = [];
+  let cur = '', quoted = false;
+  for (let i = 0; i < line.length; i++) {
+    const c = line[i];
+    if (quoted) { if (c !== '"') cur += c; else if (line[i + 1] === '"') { cur += '"'; i++; } else quoted = false; }
+    else if (c === '"') quoted = true;
+    else if (c === ',') { out.push(cur); cur = ''; }
+    else cur += c;
+  }
+  return [...out, cur].map(x => x.trim());
+}
+
+/** Real ownership and points by player name. Entrants' names in the file are never kept. */
+export function parseStandings(text) {
+  if (text.startsWith('PK')) throw new Error('That file is zipped. Open it in your Files app first, then choose the CSV inside');
+  const lines = text.replace(/^\uFEFF/, '').split(/\r?\n/);
+  const head = cells(lines[0]).map(x => x.toLowerCase().replace(/[^a-z%]/g, ''));
+  const at = { name: head.indexOf('player'), own: head.findIndex(x => x === '%drafted' || x === 'drafted'), pts: head.indexOf('fpts') };
+  if (at.name < 0 || at.own < 0) throw new Error("That isn't a DraftKings contest standings file");
+  const real = {};
+  for (const line of lines.slice(1)) {
+    const c = cells(line), name = normName(c[at.name] || ''), own = parseFloat(c[at.own]);
+    if (!name || !Number.isFinite(own)) continue;
+    const pts = parseFloat(c[at.pts]);
+    const hit = real[name] ??= { own: 0, pts: null };
+    hit.own = tenth(hit.own + own); // Showdown lists captain and flex separately
+    // A captain's row can show 1.5x points, so the smaller one is the player's own score.
+    if (Number.isFinite(pts)) hit.pts = hit.pts === null ? pts : Math.min(hit.pts, pts);
+  }
+  if (!Object.keys(real).length) throw new Error('That file has no ownership in it yet. It appears after the contest locks');
+  return real;
+}
+
+/** The saved slate with real ownership added. Throws if the file is clearly from another slate. */
+export function addStandings(past, real) {
+  const names = new Set(past.players.map(p => normName(p.name)));
+  const popular = Object.entries(real).filter(([, r]) => r.own >= 5).map(([n]) => n);
+  const top = popular.length ? popular : Object.keys(real);
+  if (top.filter(n => names.has(n)).length < top.length * 0.6) throw new Error("That file's players don't match this slate");
+  return { ...past, real: Object.fromEntries(Object.entries(real).filter(([n]) => names.has(n))) };
+}
+
+/** Real numbers for one player, or null when no file is loaded. Anyone missing from the file was on no rosters. */
+export const realFor = (past, p) => (past.real ? past.real[normName(p.name)] || { own: 0, pts: null } : null);
+
+/** How close the estimates were, over players that mattered (5% or more, estimated or real). */
+export function ownershipMiss(past) {
+  const rows = past.players.filter(p => p.own !== null).map(p => ({ est: p.own, real: realFor(past, p)?.own ?? null })).filter(r => r.real !== null && Math.max(r.est, r.real) >= 5);
+  return rows.length ? { n: rows.length, miss: rows.reduce((s, r) => s + Math.abs(r.est - r.real), 0) / rows.length } : null;
+}
