@@ -446,3 +446,28 @@ test('ceiling: rewards linked players, keeps the rules, and never lowers the cei
   }
   assert.ok(higher > 5);
 });
+
+test('past slates: kept through lock, recovered from older data, compared with real ownership', async () => {
+  const P = await import('../app/lineup-lab/past.js');
+  const player = (id, name, own) => ({ id, name, pos: 'WR', team: 'A', proj: 10.04, own });
+  const slate = { id: 7, sport: 'CFB', label: 'Main', type: 'Classic', start: '2026-12-23T19:00:00Z', slots: [{ name: 'WR', mult: 1 }], players: [player(1, 'Al One Jr.', 0.4), player(2, 'Bo Two', 0.101), { ...player(3, 'Cy Three', null), proj: 0 }] };
+  const past = P.makePast(slate, [[{ id: 1, slot: 0 }]], { entered: [[2, 0]] });
+  assert.deepEqual(past.players.map(p => [p.id, p.own]), [[1, 40], [2, 10.1]]);
+  assert.deepEqual([past.lineups, past.entered], [[[[1, 0]]], [[2, 0]]]);
+  const csv = '\uFEFFRank,EntryId,EntryName,TimeRemaining,Points,Lineup,,Player,Roster Position,%Drafted,FPTS\r\n1,9,"some, user (1/3)",0,99,WR Al One Jr. WR Bo Two,,Al One Jr.,CPT,10.5%,30\r\n2,8,other,0,98,WR Bo Two,,Al One Jr.,FLEX,25.00%,20\r\n3,7,third,0,9,x\r\n';
+  const real = P.parseStandings(csv);
+  assert.deepEqual(real, { 'al one': { own: 35.5, pts: 20 } });
+  const done = P.addStandings(past, real);
+  assert.equal(P.realFor(done, past.players[1]).own, 0);
+  assert.deepEqual([P.ownershipMiss(done).n, Math.round(P.ownershipMiss(done).miss * 100)], [2, 730]);
+  assert.equal(P.ownershipMiss(past), null);
+  assert.throws(() => P.addStandings(past, { 'zed nobody': { own: 50, pts: 1 } }), /match this slate/);
+  assert.throws(() => P.parseStandings('a,b\n1,2'), /standings file/);
+  assert.throws(() => P.parseStandings('PK\u0003'), /zipped/);
+  const record = { id: 7, sport: 'CFB', label: 'Main', type: 'Classic', start: slate.start, savedAt: 5, players: [{ id: 1, name: 'Al One Jr.', pos: 'WR', proj: 10, own: 40 }] };
+  const seen = { at: 4, lineup: [{ id: 1, slot: 0 }, { id: 2, slot: 0 }], players: { 1: { name: 'Al One Jr.', proj: 10 }, 2: { name: 'Bo Two', proj: 9 } } };
+  const old = P.recoverPast(record, undefined, seen);
+  assert.deepEqual([old.players.length, old.players[0].own, old.lineups[0].length, old.entered], [2, 40, 2, null]);
+  assert.equal(P.recoverPast({ ...record, graded: true }), null);
+  assert.equal(Object.keys(P.trimPast(Object.fromEntries(Array.from({ length: 30 }, (_, i) => [i, { id: i, start: String(i + 10) }])))).length, P.MAX_PAST);
+});

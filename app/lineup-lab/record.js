@@ -64,7 +64,7 @@ export function gradeRecord(r, logs, finals, now = Date.now()) {
     id: r.id, sport: r.sport, label: r.label, type: r.type, start: r.start, graded: true,
     lineup: model === null || average === null ? null : { expected: Math.round(expected * 10) / 10, model, average },
     players: r.players.filter(p => p.avg >= REGULAR[r.sport] && actual(p) !== null)
-      .map(p => ({ key: `${p.espn}@${p.start.slice(0, 13)}`, night: p.start, name: p.name, proj: p.proj, avg: p.avg, actual: actual(p) })),
+      .map(p => ({ id: p.id, own: p.own ?? null, key: `${p.espn}@${p.start.slice(0, 13)}`, night: p.start, name: p.name, proj: p.proj, avg: p.avg, actual: actual(p) })),
   };
 }
 
