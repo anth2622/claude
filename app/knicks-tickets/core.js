@@ -39,8 +39,8 @@ function parseTable(lines) {
   const listings = [];
   let skipped = 0;
   for (const line of lines.slice(at + 1)) {
-    const c = cells(line);
-    if (c.length < head.length || c.every(x => /^:?-+:?$/.test(x))) continue;
+    const c = cells(line); // may be short: blank cells at the end of a line get trimmed
+    if (c.length <= Math.max(s, p) || c.every(x => /^:?-+:?$/.test(x))) continue;
     const price = priceIn(c[p]), section = c[s].replace(/^section\s+/i, '').replace(/\s*\(.*\)$/, '');
     if (!price || !section) { skipped++; continue; }
     listings.push({ section, row: (c[r] || '').split(/[\s(]/)[0].toUpperCase(), qty: Number((c[q] || '').match(/\d+/g)?.at(-1)) || 1, price });

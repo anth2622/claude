@@ -118,3 +118,8 @@ test('reads a table of listings', () => {
   assert.deepEqual(parsePasted(`Here they are:\n${md.join('\n')}\nPrices include fees.`), { listings: rows, skipped: 0 });
   assert.ok(rows.every(bridgeOf));
 });
+
+test('keeps table rows whose last cells are blank', () => {
+  const text = 'Section\tRow\tTickets\tPrice\tArea\tSeats\tNotes\n312\t1\t2\t$447\tBridge\t\t\n318\t2\t2\t$360\tWest Balcony\t17–18\t\n420\t\t2\t$300\t400 Level\t\tNo row listed';
+  assert.deepEqual(parsePasted(text), { listings: [L('312', '1', 2, 447), L('318', '2', 2, 360), L('420', '', 2, 300)], skipped: 0 });
+});
