@@ -19,9 +19,9 @@ export function trackingProblems(slate, now = Date.now()) {
   return { model: build(p => p.model), average: build(p => p.fppg) };
 }
 
-export function makeRecord(slate, lineups, now = Date.now()) {
+export function makeRecord(slate, lineups, now = Date.now(), own = new Map()) {
   const used = new Set([...lineups.model, ...lineups.average].map(x => x.id));
-  const row = p => ({ id: p.id, espn: p.espnId || null, name: p.name, pos: p.pos, game: p.game, start: p.start, proj: p.model, avg: p.fppg });
+  const row = p => ({ id: p.id, espn: p.espnId || null, name: p.name, pos: p.pos, game: p.game, start: p.start, proj: p.model, avg: p.fppg, own: own.get(p.id) != null ? Math.round(own.get(p.id) * 1000) / 10 : null });
   const compact = l => l.map(x => [x.id, slate.slots[x.slot].mult]);
   return {
     id: slate.id, sport: slate.sport, label: slate.label, type: slate.type, start: slate.start, savedAt: now,

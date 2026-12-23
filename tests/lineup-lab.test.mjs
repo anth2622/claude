@@ -327,3 +327,23 @@ test('NBA starters, minutes and the user\'s late news', async () => {
   assert.ok(Math.abs(run({ manual: { 2: { min: 10 } } })[1].proj - base.proj * 10 / base.minutes) < 0.2);
   assert.equal(run({ manual: { 2: { sits: 'in' } } }, 'Q')[1].proj, base.proj);
 });
+
+test('ownership adds up, favors better values, and the tournament setting leans away from it', async () => {
+  const { estimateOwnership, tournamentPoints } = await import('../app/lineup-lab/ownership.js');
+  const players = Array.from({ length: 24 }, (_, i) => ({
+    id: i, team: `T${i % 6}`, game: `G${i % 3}`, proj: 20 + (i % 8), fppg: 20 + (i % 8), options: [{ slot: i % 2, salary: 5000 + (i % 8) * 300 }, { slot: 2, salary: 5000 + (i % 8) * 300 }],
+  }));
+  players[0].proj = players[0].fppg = 30; // cheap and good
+  players[1].proj = 0; // out
+  const slate = { sport: 'NBA', players, cap: 30000, minGames: 2, minTeams: 1, order: [0, 0, 1, 1, 2], slots: [0, 1, 2].map(() => ({ mult: 1 })) };
+  estimateOwnership(slate);
+  const own = players.map(p => p.own);
+  assert.ok(Math.abs(own.reduce((a, b) => a + b, 0) - 5) < 1e-6, 'every spot in every lineup is counted once');
+  assert.ok(own.every(v => v >= 0 && v <= 1) && own[1] === 0);
+  assert.equal(Math.max(...own), own[0]);
+  estimateOwnership(slate);
+  assert.deepEqual(players.map(p => p.own), own, 'same slate, same answer');
+  assert.ok(tournamentPoints(40, 0.5) < 40 && tournamentPoints(40, 0.5) > 33 && tournamentPoints(40, null) === 40);
+  estimateOwnership({ ...slate, cap: 1000 });
+  assert.equal(players[0].own, null);
+});
