@@ -228,3 +228,29 @@ DraftKings and ESPN don't officially support these feeds, so they could change w
 **Tests:** `node --test tests/*.test.mjs`
 
 **Install it:** `https://<your-username>.github.io/claude/lineup-lab/`, then **Add to Home Screen** as above.
+
+---
+
+# Knicks Tickets: StubHub price tracker (`app/knicks-tickets/`)
+
+Tracks StubHub prices for Knicks home games at Madison Square Garden. The schedule loads by itself from ESPN.
+
+- **Games:** every upcoming home game with its cheapest seat, the move since the last earlier day, and new listings. Sort by
+  date, cheapest seat, cheapest bridge seat, biggest drop or rise, new listings or opponent. Tap a game for its daily chart,
+  what changed, and every listing.
+- **Bridge:** only Chase Bridge seats (300 level: 310-316 north, 324-328 south). Filter by game, side, row, bar stools and
+  number of tickets.
+- **Updates:** new listings, price drops, price rises and seats that are gone, for all games or one, with a bridge-only switch.
+
+**Where prices come from.** StubHub's terms don't allow robots or scrapers, and its official API gives only the lowest price per
+game, not individual listings. So there are two ways in:
+
+1. **Paste (every listing, bridge included):** open a game on StubHub, select all, copy, and paste it under **Add**. Tick
+   "I copied every listing" only if you scrolled through all of them. Without it, the app won't guess what's new or gone.
+   One check per game per day is kept, on your device. **Download backup** saves it.
+2. **Automatic (lowest price per game only):** with StubHub API keys, run this on a computer that stays on:
+   `STUBHUB_CLIENT_ID=... STUBHUB_CLIENT_SECRET=... node server/knicks-tickets.mjs --lan`, and open the address it prints.
+   Ask StubHub for keys through <https://developer.stubhub.com>. It records prices every 6 hours.
+
+"Gone" means sold or taken down: StubHub doesn't say which. Pasted listings have no ID, so they're matched by section, row,
+quantity and price.
