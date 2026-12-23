@@ -248,6 +248,8 @@ game, not individual listings. So there are two ways in:
 1. **Paste (every listing, bridge included):** open a game on StubHub, select all, copy, and paste it under **Add**. Say
    whether you copied every bridge listing, every listing, or just some. With "some", the app won't guess what's new or gone.
    One check per game per day is kept, on your device. **Download backup** saves it.
+   `node server/add-knicks-prices.mjs <ESPN game id> < listings.txt` adds a bridge check to `app/knicks-tickets/data/prices.json`
+   instead, which every device sees once it's on `main`.
 2. **Automatic (lowest price per game only):** with StubHub API keys, run this on a computer that stays on:
    `STUBHUB_CLIENT_ID=... STUBHUB_CLIENT_SECRET=... node server/knicks-tickets.mjs --lan`, and open the address it prints.
    Ask StubHub for keys through <https://developer.stubhub.com>. It records prices every 6 hours.

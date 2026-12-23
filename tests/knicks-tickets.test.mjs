@@ -108,3 +108,13 @@ test('bridge-only checks', () => {
   assert.equal(same[0].complete, true);
   assert.deepEqual(same[0].listings.map(l => l.section), ['210', '310', '325']);
 });
+
+test('reads a table of listings', () => {
+  const rows = [L('316', 'BS3', 2, 403), L('310', 'BS3', 3, 423), L('328', '1', 2, 1577), L('313WC', '2', 8, 659)];
+  const tabs = 'Section\tRow\tTickets\tPrice\n316\tBS3\t2\t$403\n310\tBS3\t1–3\t$423\n328\t1 (seats 11–12)\t2\t$1,577\n313WC (wheelchair accessible)\t2\t1–8\t$659';
+  assert.deepEqual(parsePasted(tabs), { listings: rows, skipped: 0 });
+  const md = tabs.split('\n').map(s => `| ${s.replaceAll('\t', ' | ')} |`);
+  md.splice(1, 0, '|---|---|---|---|');
+  assert.deepEqual(parsePasted(`Here they are:\n${md.join('\n')}\nPrices include fees.`), { listings: rows, skipped: 0 });
+  assert.ok(rows.every(bridgeOf));
+});

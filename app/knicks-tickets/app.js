@@ -38,6 +38,11 @@ const hasPrices = () => hasListings() || upcoming().some(g => state.lows[g.id]?.
 async function start() {
   try { state.history = await loadAll(); } catch (e) { state.error = `Saved prices couldn't be opened: ${e.message}`; }
   render();
+  // Checks published with the app, so every device has them. Prices added on this device are kept alongside.
+  try {
+    const r = await fetch('data/prices.json', { signal: AbortSignal.timeout(8000) });
+    if (r.ok) for (const snap of Object.values(await r.json()).flat()) state.history[snap.gameId] = addSnapshot(state.history[snap.gameId] || [], snap);
+  } catch { /* offline, and never loaded before */ }
   try {
     state.games = await loadSchedule();
     save('kt.games', state.games);
@@ -131,7 +136,7 @@ const seatName = l => `${/^\d/.test(l.section) ? 'Section ' : ''}${esc(l.section
 // `kind`: fresh, drops, rises, gone, or '' for a plain listing
 function seatRow(l, { kind = '', game = null } = {}) {
   const side = bridgeOf(l), tags = [side && 'Bridge', kind === 'fresh' && 'New'].filter(Boolean);
-  const sub = [game && `${game.short}, ${shortDay(game.date)}`, plural(l.qty, 'ticket'), side && side !== 'bridge' && `${side} side`].filter(Boolean).join(' · ');
+  const sub = [game && `${game.short}, ${shortDay(game.date)}`, plural(l.qty, 'ticket'), /\dWC$/i.test(l.section) && 'wheelchair accessible', side && side !== 'bridge' && `${side} side`].filter(Boolean).join(' · ');
   return `<li class="item"><span class="grow"><b>${seatName(l)}</b>${tags.map(t => `<span class="tag">${t}</span>`).join('')}<span class="sub">${esc(sub)}</span></span>
     <span class="price num"><b>${money(l.price)}</b><span class="sub">${l.change ? moveText(l.change) : kind === 'gone' ? 'sold or removed' : 'each'}</span></span></li>`;
 }
@@ -218,7 +223,7 @@ function bridgeScreen() {
     <div class="filters three">${select('Side', 'bridge.side', [['', 'Both'], ['north', 'North'], ['south', 'South']], f.side)}${select('Row', 'bridge.row', [['', 'Any'], ['1', 'Row 1'], ['2', 'Row 2'], ['BS', 'Bar stools']], f.row)}${select('Tickets', 'bridge.qty', [['', 'Any'], ['2', '2 or more'], ['4', '4 or more']], f.qty)}</div>
     <div class="tiles"><div class="tile"><span class="small muted">Cheapest</span><b>${money(s.low)}</b><span class="small">${one && !f.side && !f.row && !f.qty ? moveText(one.bridgeMove, one.prev && shortDay(one.prev.at)) : ''}</span></div>
       <div class="tile"><span class="small muted">Middle price</span><b>${money(s.median)}</b></div>
-      <div class="tile"><span class="small muted">Bridge listings</span><b>${s.count}</b><span class="small muted">${rows.filter(r => r.fresh).length || 'none'} new</span></div></div>
+      <div class="tile"><span class="small muted">Bridge listings</span><b>${s.count}</b><span class="small muted">${list.some(v => v.changes.fresh) ? `${rows.filter(r => r.fresh).length || 'none'} new` : ''}</span></div></div>
     ${one ? `<div class="card">${chart(one.series)}</div>` : ''}
     <h2>Bridge listings</h2>
     ${rows.length ? `<ul class="list">${shown.map(r => seatRow(r.l, { kind: r.fresh ? 'fresh' : '', game: !f.game && r.v.game })).join('')}</ul>` : '<p class="muted">No bridge seats match.</p>'}
@@ -242,7 +247,7 @@ function addScreen() {
     <p class="muted small">Pick “every” only if you scrolled through them all. That’s how the app knows which seats are new or gone.</p>
     <div id="read">${readNote(read)}</div>
     <p><button class="btn primary" data-act="save-paste">Save prices</button></p>
-    <h2>Backup</h2><p class="muted">Prices you add are kept only on this device.</p>
+    <h2>Backup</h2><p class="muted">Prices you add here are kept only on this device.</p>
     <div class="row"><button class="btn" data-act="backup">Download backup</button><label class="btn">Restore backup<input type="file" accept="application/json,.json" data-act-file="restore"></label></div>`;
 }
 const SCOPES = { bridge: 'Every bridge listing', all: 'Every listing', some: 'Some listings' };

@@ -13,7 +13,7 @@ export const dayOf = t => NY.format(new Date(t)); // 2026-12-23, New York time
 export function bridgeOf(l) {
   const s = String(l.section);
   if (/suite|lounge|club/i.test(s)) return null;
-  const n = Number(s.match(/\b3\d\d\b/)?.[0]);
+  const n = Number(s.match(/(?<!\d)3\d\d(?!\d)/)?.[0]);
   if (n) return n < 320 ? 'north' : 'south';
   if (/bridge/i.test(s)) return /north/i.test(s) ? 'north' : /south/i.test(s) ? 'south' : 'bridge';
   return null;
@@ -28,9 +28,30 @@ const priceIn = s => {
 };
 const NOT_THE_PRICE = /\b(save|off|was|originally|face value|per order|under|over)\b/i;
 
-// Text copied from a StubHub event page. Each listing starts at its section; row, quantity and price follow.
+// A table with a header: section, row, tickets, price, split by tabs or |. This is how Claude lists them.
+function parseTable(lines) {
+  const cells = s => (s.includes('\t') ? s.split('\t') : s.replace(/^\||\|$/g, '').split('|')).map(c => c.replace(/\*\*/g, '').trim());
+  const at = lines.findIndex(s => { const c = cells(s).map(x => x.toLowerCase()); return c.some(x => x.startsWith('section')) && c.some(x => x.startsWith('price')); });
+  if (at < 0) return null;
+  const head = cells(lines[at]).map(x => x.toLowerCase()), col = re => head.findIndex(h => re.test(h));
+  const [s, r, q, p] = [col(/^section/), col(/^row/), col(/^(tickets|qty|quantity)/), col(/^price/)];
+  const listings = [];
+  let skipped = 0;
+  for (const line of lines.slice(at + 1)) {
+    const c = cells(line);
+    if (c.length < head.length || c.every(x => /^:?-+:?$/.test(x))) continue;
+    const price = priceIn(c[p]), section = c[s].replace(/^section\s+/i, '').replace(/\s*\(.*\)$/, '');
+    if (!price || !section) { skipped++; continue; }
+    listings.push({ section, row: (c[r] || '').split(/[\s(]/)[0].toUpperCase(), qty: Number((c[q] || '').match(/\d+/g)?.at(-1)) || 1, price });
+  }
+  return { listings, skipped };
+}
+
+// Text copied from a StubHub event page, or a table. Each listing starts at its section; row, quantity and price follow.
 export function parsePasted(text) {
   const lines = String(text).split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+  const table = parseTable(lines);
+  if (table) return table;
   const blocks = [];
   for (const line of lines) {
     const m = line.match(/^(?:section|sec\.?)\s*:?\s*([A-Za-z0-9][\w -]*?)(?=\s*(?:[,|·•]|\brow\b|$))/i)
