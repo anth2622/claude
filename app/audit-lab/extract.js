@@ -60,11 +60,11 @@ function identify(pages) {
   for (let i = 0; i < pages.length; i++) {
     const t = clean(pages[i].join(' '));
     for (const line of pages[i]) {
-      const m = !out.annualName && line.match(/annual statement for the year\s+(20\d\d)\s+of(?: the)?\s+(.+)$/i);
+      const m = !out.annualName && line.match(/annual statement for the year\s+(20\d\d)\s+of\s+(?:the\s+)?(?!the\s*$)(\S.+)$/i);
       if (m) { out.year ??= Number(m[1]); out.annualName = clean(m[2]); }
     }
     out.naic ??= t.match(/NAIC Company Code:?\s*(\d{5})\b/i)?.[1];
-    out.state ??= t.match(new RegExp(`State of Domicile(?: or Port of Entry)?:?\\s+(${STATES}|${ABBR})\\b`, 'i'))?.[1];
+    out.state ??= t.match(new RegExp(`[Ss]tate of [Dd]omicile(?: or Port of Entry)?:?\\s+(${STATES}|${ABBR})\\b`))?.[1];
     out.opinionName ??= t.match(/(?:statutory|financial)[\w\s,-]{0,60}statements of (?:the )?([A-Z][^“"(]{3,90}?)\s*(?:\((?:the|a )|,? which comprise|,? \(?as of)/)?.[1];
     if (i < 3) out.addressee ??= pages[i].map((l, k) => (/^\s*(?:the )?(?:board of directors|audit committee)/i.test(l) ? pages[i][k + 1] : null))
       .find(l => l && /insurance|assurance|indemnity|casualty|life|health|mutual|reinsurance/i.test(l));
@@ -79,22 +79,19 @@ function identify(pages) {
 
 function fromAnnual(pages, f) {
   pages.forEach((page, i) => page.forEach((line, k) => {
-    // The question can wrap, so look at it joined with the next line. The answer follows it.
-    if (!f.auditor) {
-      const joined = clean(line + ' ' + (page[k + 1] ?? ''));
-      const m = /independent certified public accountant/i.test(line) && joined.match(/conduct the annual audit\s*\??(.*)$/i);
-      if (m) {
-        const wrapped = !/conduct the annual audit/i.test(clean(line));
-        const same = clean(line).match(/conduct the annual audit\s*\??\s*(.*)$/i)?.[1];
-        const answer = same ? [same] : [];
-        for (let n = k + (wrapped ? 2 : 1); n < page.length && answer.length < 4; n++) {
+    // The question wraps on the official forms ("...conduct the annual" / "audit?"). The answer follows the question mark.
+    if (!f.auditor && /independent certified public accountant/i.test(line)) {
+      let last = k, asked = clean(line);
+      while (!/conduct the annual audit/i.test(asked) && last < k + 2 && last + 1 < page.length) asked += ` ${clean(page[++last])}`;
+      const answer = [asked.match(/conduct the annual audit\s*\??\s*(.*)$/i)?.[1]];
+      if (answer[0] != null) {
+        for (let n = last + 1; n < page.length && n < last + 5; n++) {
           if (/^\s*\d{1,2}(?:\.\d{1,2})?\.?\s+(?:What|Has|Have|Is|Are|Does|Do|Did|If|List|State|Total|Were|Was|Give)\b/.test(page[n])) break;
           answer.push(page[n]);
         }
-        const text = clean(answer.join(' ').replace(/\.{3,}/g, ' '));
-        if (wrapped && !text) { /* nothing written in */ } else if (text) {
-          const firm = firmName(text) ?? text.split(/,|\s\d/)[0].trim();
-          f.auditor = hit(firm, i, text);
+        const text = clean(answer.join(' ').replace(/[._]{3,}/g, ' '));
+        if (text) {
+          f.auditor = hit(firmName(text) ?? text.split(/,|\s\d/)[0].trim(), i, text);
           const place = text.match(PLACE);
           if (place) f.auditorLocation = hit(cityFrom(place), i, text);
         }
@@ -212,7 +209,12 @@ function fromQualifications(pages, f) {
   }
 }
 
-export function readFiling(pages) {
+// Some PDFs store letter pairs as one odd character: the official NAIC forms turn "ti" into U+019F.
+const LIGATURES = { '\u019F': 'ti', '\uFB00': 'ff', '\uFB01': 'fi', '\uFB02': 'fl', '\uFB03': 'ffi', '\uFB04': 'ffl', '\u00A0': ' ' };
+const plain = l => l.replace(/[\u019F\uFB00-\uFB04\u00A0]/g, c => LIGATURES[c]);
+
+export function readFiling(raw) {
+  const pages = raw.map(p => p.map(plain));
   const letters = pages.flat().join('').replace(/\s/g, '').length;
   const id = identify(pages), kinds = documentKinds(pages), fields = {};
   const blank = pages.filter(p => p.join('').replace(/\s/g, '').length < 25).length;

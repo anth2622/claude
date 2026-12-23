@@ -242,7 +242,9 @@ Files are read in your browser and never uploaded.
 - "Not found" never means "none". A material weakness shows **None reported** only when a letter says so.
 - The letters may not be public or in Capital IQ. Without them, partner and material weakness stay blank.
 - Scanned PDFs need OCR first (Adobe Acrobat: Scan & OCR). Old `.xls` files need saving as `.xlsx`.
-- It has been tested only on made-up filings. Check a sample of real ones against the PDFs before relying on it.
+- Annual statement reading was checked against the NAIC's official 2026 property/casualty, life and health forms with test
+  values filled in. The other filings were tested only on made-up examples. Check a sample of real ones before relying on it.
+- The NAIC model rule asks auditors to describe the staff's experience, but doesn't require naming the partner.
 
 **Bundled libraries:** `vendor/pdf*.mjs` is `pdfjs-dist` 4.10.38 (Apache 2.0). `vendor/xlsx.js` is `read-excel-file` 9.3.32 (MIT),
 `universal-single-thread` entry, bundled with esbuild.

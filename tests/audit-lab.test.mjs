@@ -81,3 +81,16 @@ test('opinion date is the signing date, not a balance sheet date at the start of
   assert.equal(report('KPMG LLP', 'Charleston, West Virginia', 'May 29, 2026').auditorLocation, 'Charleston, WV');
   assert.equal(report('KPMG LLP').opinionDate, undefined);
 });
+
+test('official form layout: the auditor question wraps and "ti" is one odd character', () => {
+  const page = (...answer) => values(readFiling([['ANNUAL STATEMENT FOR THE YEAR 2026 OF THE Test Insurance Company',
+    '9.   What is the name and address of the independent cer\u019Ffied public accountant or accoun\u019Fng firm retained to conduct the annual', 'audit?', ...answer,
+    '10.1   Has the insurer been granted any exemptions to the prohibited non-audit services', '42.2   Amount of payments for legal expenses, if any?   $   5,000']]));
+  assert.deepEqual(page('Johnson Lambert LLP, 1 Example Road, Raleigh, NC 27601'), { auditor: 'Johnson Lambert', auditorLocation: 'Raleigh, NC', legalPayments: 5000 });
+  assert.deepEqual(page(), { legalPayments: 5000 });
+});
+
+test('an unfilled form gives no company or state', () => {
+  const f = readFiling([['Organized under the Laws of ____, State of Domicile or Port of Entry ____'], ['ANNUAL STATEMENT FOR THE YEAR 2026 OF THE', 'by the state of domicile or the reporting entity']]);
+  assert.deepEqual([f.name, f.state], [null, null]);
+});
