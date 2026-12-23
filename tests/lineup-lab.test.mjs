@@ -247,3 +247,83 @@ test('college teams match by school, never by a clashing abbreviation', () => {
   assert.equal(teamOnEspn('CFB', 'UL', {}), null);
   assert.equal(teamOnEspn('NBA', 'GSW'), 'GS');
 });
+
+test('props: removes the book\'s cut, blends with the model, and leaves out started games', async () => {
+  const { findEvent, loadProps, parseProps, propPoints } = await import('../app/lineup-lab/props.js');
+  const market = (key, point, over, under) => ({ key, outcomes: [['Over', over], ['Under', under]].map(([name, price]) => ({ name, price, point, description: 'Luka Dončić' })) });
+  const odds = { bookmakers: [{ markets: [market('player_points', 30.5, 1.9, 1.9), market('player_rebounds', 8.5, 1.9, 1.9), market('player_assists', 8.5, 1.6, 2.4)] }] };
+  const [pts, reb, ast, threes] = parseProps('NBA', odds)['luka doncic'];
+  assert.ok(Math.abs(pts - 30.5) < 0.01 && Math.abs(reb - 8.5) < 0.01 && ast > 8.6 && threes === null);
+  const games = Array.from({ length: 4 }, () => ({ pts: 60, box: [30, 8, 8, 4] })); // 54 from the box, 6 from the rest
+  assert.ok(Math.abs(propPoints('NBA', 'PG', [30, 8, 8, null], games) - 60) < 1e-9);
+  assert.equal(propPoints('NBA', 'PG', [30, 8, 8, null], games.slice(0, 2)), null);
+  const m = { start: '2026-12-24T01:00:00Z', teams: [{ abbr: 'LAL', nick: 'Lakers' }, { abbr: 'POR', nick: 'Trail Blazers' }] };
+  const e = { id: 'x', commence_time: '2026-12-24T01:10:00Z', away_team: 'Los Angeles Lakers', home_team: 'Portland Trail Blazers' };
+  assert.equal(findEvent(m, [{ ...e, home_team: 'Utah Jazz' }, e]), e);
+  const real = globalThis.fetch, asked = [];
+  globalThis.fetch = async u => { asked.push(u); return { ok: true, json: async () => (u.includes('/odds') ? odds : [e]) }; };
+  try {
+    const cache = {}, at = Date.parse(m.start) - 36e5;
+    assert.ok((await loadProps('NBA', [m], 'k', cache, 6e5, at)).props.LAL['luka doncic']);
+    await loadProps('NBA', [m], 'k', cache, 6e5, at + 6e4);
+    assert.equal(asked.filter(u => u.includes('/odds')).length, 1, 'recent prices are reused');
+    assert.deepEqual((await loadProps('NBA', [m], 'k', {}, 6e5, at + 2 * 36e5)).props, {});
+  } finally { globalThis.fetch = real; }
+});
+
+test('a nickname match never borrows a teammate\'s injury or props', () => {
+  const map = { 'jalen williams': 1, 'herb jones': 2 }, slate = new Set(['jalen williams', 'jaylin williams', 'herbert jones']);
+  assert.equal(findByName(map, 'Jaylin Williams', slate), undefined);
+  assert.equal(findByName(map, 'Jalen Williams', slate), 1);
+  assert.equal(findByName(map, 'Herbert Jones', slate), 2);
+});
+
+test('football props: touchdowns, the main line per position, and who starts at QB', async () => {
+  const { parseProps, propPoints } = await import('../app/lineup-lab/props.js');
+  const two = (key, description, point) => ({ key, outcomes: ['Over', 'Under'].map(name => ({ name, price: 1.9, point, description })) });
+  const odds = { bookmakers: [{ markets: [two('player_pass_yds', 'New Guy', 210.5), two('player_pass_tds', 'New Guy', 1.5), { key: 'player_anytime_td', outcomes: [{ name: 'Yes', price: 2, description: 'Some Back' }] }] }] };
+  const got = parseProps('NFL', odds);
+  assert.ok(Math.abs(got['new guy'][0] - 210.5) < 0.01);
+  assert.ok(got['new guy'][1] > 1.6 && got['new guy'][1] < 1.75, 'a coin flip at 1.5 means about 1.68');
+  assert.ok(Math.abs(got['some back'][5] + Math.log(1 - 0.425)) < 1e-9);
+  const games = Array.from({ length: 3 }, () => ({ pts: 10, box: [0, 0, 60, 1, 10, 0] }));
+  assert.equal(propPoints('NFL', 'RB', got['some back'], games), null, 'a touchdown price alone is not enough');
+  const qb = (id, name, salary) => ({ id, name, team: 'A', opp: 'B', pos: 'QB', salary, fppg: 9, status: '', confirmedStart: null });
+  const players = [qb(1, 'Old Star', 7000), qb(2, 'New Guy', 5000)];
+  project({ sport: 'NFL', players }, { props: { A: got } });
+  assert.equal(players[0].proj, 0);
+  assert.ok(players[1].proj > 0);
+});
+
+test('NBA starters, minutes and the user\'s late news', async () => {
+  const { startersIn } = await import('../app/lineup-lab/starters.js');
+  assert.equal(startersIn({ entries: [{ playerId: 1 }] }), null);
+  assert.deepEqual(startersIn({ entries: [1, 2, 3, 4, 5, 6].map(i => ({ playerId: i, starter: i < 6 })) }), ['1', '2', '3', '4', '5']);
+  const logs = {};
+  const make = (id, min, pts) => {
+    logs[id] = Array.from({ length: 12 }, (_, i) => ({ event: `e${i}`, date: Date.now() - (i + 1) * 2 * 864e5, team: 'BOS', min, pts, box: [pts, 0, 0, 0] }));
+    return { id, espnId: String(id), name: `P ${id}`, team: 'BOS', opp: 'NY', pos: 'PG', salary: 5000 + pts * 50, fppg: pts, status: '', confirmedStart: null };
+  };
+  const run = (options = {}, status = '') => {
+    const players = [make(1, 34, 40), make(2, 20, 20), make(3, 30, 30)];
+    players[1].status = status;
+    project({ sport: 'NBA', players }, { logs, starters: { tonight: { BOS: { starters: null } }, usual: { 1: 1, 2: 0, 3: 1 } }, ...options });
+    return players;
+  };
+  const base = run()[1];
+  assert.ok(Math.abs(base.minutes - 20) < 1.5);
+  const five = { tonight: { BOS: { starters: new Set(['1', '2', '7', '8', '9']) } }, usual: { 1: 1, 2: 0, 3: 1 } };
+  const confirmed = run({ starters: five }, 'Q');
+  assert.ok(confirmed[1].proj > base.proj + 4 && confirmed[1].minutes > base.minutes + 5, 'named starter: up, and no longer questionable');
+  assert.ok(confirmed[2].proj < run()[2].proj, 'moved to the bench');
+  assert.equal(run({ manual: { 2: { role: 'start' } } })[1].proj, confirmed[1].proj);
+  const out = run({ manual: { 1: { sits: 'out' } } });
+  assert.equal(out[0].proj, 0);
+  assert.ok(out[1].proj > base.proj + 1 && out[1].minutes > base.minutes + 1, 'teammates pick up the slack');
+  // With props the same news moves teammates just as much: the books may not have it yet.
+  const props = { BOS: { 'p 2': [20, 0, 0, 0] } };
+  const gain = run({ props, manual: { 1: { sits: 'out' } } })[1].proj - run({ props })[1].proj;
+  assert.ok(Math.abs(gain - (out[1].proj - base.proj)) < 0.11);
+  assert.ok(Math.abs(run({ manual: { 2: { min: 10 } } })[1].proj - base.proj * 10 / base.minutes) < 0.2);
+  assert.equal(run({ manual: { 2: { sits: 'in' } } }, 'Q')[1].proj, base.proj);
+});

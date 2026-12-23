@@ -35,7 +35,7 @@ export function gamesFromLog(sport, log, now = Date.now(), days = 300) {
         if (sport === 'NBA' && !made(s.minutes)) continue;
         out.push({
           event: eventId, date, team: log.events[eventId].team?.abbreviation, pts: Math.round(SCORE[sport](s) * 100) / 100,
-          ...(sport === 'NBA' ? { min: made(s.minutes) } : { att: made(s.passingAttempts), car: made(s.rushingAttempts), tgt: made(sport === 'CFB' ? s.receptions : s.receivingTargets) }),
+          ...(sport === 'NBA' ? { min: made(s.minutes), box: [+s.points || 0, +s.totalRebounds || 0, +s.assists || 0, made(s['threePointFieldGoalsMade-threePointFieldGoalsAttempted'])] } : { box: [s.passingYards, s.passingTouchdowns, s.rushingYards, s.receptions, s.receivingYards].map(v => +v || 0).concat((+s.rushingTouchdowns || 0) + (+s.receivingTouchdowns || 0)), att: made(s.passingAttempts), car: made(s.rushingAttempts), tgt: made(sport === 'CFB' ? s.receptions : s.receivingTargets) }),
         });
       }
     }
