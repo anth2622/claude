@@ -196,6 +196,11 @@ The recency weight and teammate bump were fitted to games already played this se
 judgment calls. Single games are mostly noise: in that test the typical miss was about 10 points per
 player in the NBA and 8 in the NFL, so treat projections as a starting point.
 
+**Track record:** opening an NBA or NFL slate before lock saves its projections on your device, without your
+locks or edits. The next time you open the app at least 8 hours after the last game starts, it scores them against
+the real results and against simply using DraftKings' averages. It gives a verdict after 10 nights. NFL
+defenses and kickers aren't scored. The record keeps the latest 120 slates, and **Download results** exports it.
+
 DraftKings and ESPN don't officially support these feeds, so they could change without notice.
 
 **Tests:** `node --test tests/*.test.mjs`

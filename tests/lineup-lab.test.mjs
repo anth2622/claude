@@ -6,6 +6,7 @@ import { mergeInjuries, normStatus, project } from '../app/lineup-lab/project.js
 import { gamesFromLog } from '../app/lineup-lab/scoring.js';
 import { findByName, parseLines } from '../app/lineup-lab/sources.js';
 import { easternTime, slateFromFile } from '../app/lineup-lab/salary-file.js';
+import { gradeRecord, isDue, makeRecord, summarize, trackingProblems } from '../app/lineup-lab/record.js';
 
 let seed = 7;
 const rnd = n => { seed = (seed * 1103515245 + 12345) % 2147483648; return Math.floor(seed / 65536) % n; };
@@ -151,4 +152,47 @@ test('salary file: captain and flex rows become one player, times are Eastern', 
   assert.deepEqual(s.players[0].options.map(o => o.draftableId), [1, 2]);
   assert.equal(easternTime('7/4/2026 01:05PM ET'), '2026-07-04T17:05:00.000Z');
   assert.throws(() => slateFromFile('a,b\n1,2'), /salary file/);
+});
+
+const HOUR = 36e5;
+function sampleRecord() {
+  const start = '2026-12-24T00:30:00Z';
+  const p = (id, model, fppg, extra = {}) => ({ id, espnId: `e${id}`, name: `N${id}`, pos: 'PG', team: id % 2 ? 'A' : 'B', game: 'g', start, model, fppg, options: [{ slot: 0, salary: 5000 }, { slot: 1, salary: 7500 }], ...extra });
+  const slate = { id: 9, sport: 'NBA', label: 'Main', type: 'Classic', start, slots: [{ mult: 1 }, { mult: 1.5 }], players: [p(1, 30, 20), p(2, 25, 28), p(3, 20, 22), p(4, 0, 40)] };
+  return { slate, rec: makeRecord(slate, { model: [{ id: 1, slot: 1 }, { id: 2, slot: 0 }], average: [{ id: 2, slot: 1 }, { id: 3, slot: 0 }] }, 0) };
+}
+
+test('track record: grades lineups, counts a player who sat as zero, skips ruled-out players', () => {
+  const { slate, rec } = sampleRecord(), t = Date.parse(slate.start), on = pts => [{ event: 1, date: t, pts }];
+  assert.ok(!isDue(rec, t + 2 * HOUR) && isDue(rec, t + 9 * HOUR));
+  assert.equal(gradeRecord(rec, {}, t + 9 * HOUR), null, 'waits when no results are posted');
+  const g = gradeRecord(rec, { e1: on(40), e2: on(10), e3: [{ event: 0, date: t - 48 * HOUR, pts: 50 }] }, t + 9 * HOUR);
+  assert.deepEqual(g.lineup, { expected: 70, model: 70, average: 15 });
+  assert.deepEqual(g.players.map(p => p.actual), [40, 10, 0]);
+  const s = summarize([g, { ...g, id: 10 }], 'NBA');
+  assert.deepEqual([s.players, s.lineups, s.wins, s.verdict], [3, 2, 2, 'early']);
+  assert.ok(Math.abs(s.missModel - (10 + 15 + 20) / 3) < 1e-9);
+});
+
+test('track record: a postponed game is dropped, not scored as zeros', () => {
+  const { slate, rec } = sampleRecord();
+  const g = gradeRecord(rec, {}, Date.parse(slate.start) + 80 * HOUR);
+  assert.equal(g.lineup, null);
+  assert.equal(g.players.length, 0);
+});
+
+test('track record: a verdict needs enough nights and a consistent gap', () => {
+  const nights = (n, gap) => Array.from({ length: n }, (_, i) => ({ graded: true, sport: 'NBA', players: [
+    { key: `k${i}`, night: new Date(Date.UTC(2026, 0, 1 + i, 1)).toISOString(), proj: 30, avg: 30 + gap(i), actual: 30 }] }));
+  assert.equal(summarize(nights(9, () => 2), 'NBA').verdict, 'early');
+  assert.equal(summarize(nights(12, i => 2 + i % 3), 'NBA').verdict, 'better');
+  const mixed = nights(12, i => 3); mixed.forEach((r, i) => { if (i % 2) r.players[0] = { ...r.players[0], proj: 33, avg: 30 }; });
+  assert.equal(summarize(mixed, 'NBA').verdict, 'same');
+});
+
+test('track record: both lineups are built from the same available players', () => {
+  const { slate } = sampleRecord();
+  const p = trackingProblems({ ...slate, cap: 1, order: [], minGames: 1, minTeams: 1 }, 0);
+  assert.deepEqual(p.model.players.map(x => x.id), [1, 2, 3]);
+  assert.deepEqual(p.average.players.map(x => x.options[1].points), [30, 42, 33]);
 });
