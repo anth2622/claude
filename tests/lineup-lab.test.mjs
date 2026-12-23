@@ -347,3 +347,10 @@ test('ownership adds up, favors better values, and the tournament setting leans 
   estimateOwnership({ ...slate, cap: 1000 });
   assert.equal(players[0].own, null);
 });
+
+test('the version shown in the app matches the one being cached, and every file is cached', async () => {
+  const { readFileSync, readdirSync } = await import('node:fs');
+  const dir = new URL('../app/lineup-lab/', import.meta.url), read = f => readFileSync(new URL(f, dir), 'utf8');
+  assert.equal(/lineup-lab-v(\d+)/.exec(read('sw.js'))[1], /const VERSION = (\d+)/.exec(read('app.js'))[1]);
+  for (const f of readdirSync(dir).filter(x => x.endsWith('.js') && x !== 'sw.js')) assert.ok(read('sw.js').includes(`'${f}'`), f);
+});

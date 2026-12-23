@@ -7,6 +7,8 @@ import { checkKey, hasProps, loadProps } from './props.js';
 import { crowdView } from './ownership.js';
 import { loadTonight, loadUsualStarters } from './starters.js';
 
+const VERSION = 9; // keep in step with the cache name in sw.js
+
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const money = n => `$${n.toLocaleString('en-US')}`;
@@ -398,7 +400,7 @@ function listView() {
       <span class="num">${fmtTime(s.start)}</span></button></li>`).join('')}</ul>`).join('')}
     <h2>Slate not listed?</h2><p class="small muted">Export its salary file (CSV) from the DraftKings website and open it here.</p>${filePicker(false)}
     ${propsSetup()}
-    <p class="small muted" style="margin-top:20px">Lineup Lab isn't affiliated with DraftKings. It never signs in, enters contests or spends money. Projections are estimates.</p>`;
+    <p class="small muted" style="margin-top:20px">Lineup Lab isn't affiliated with DraftKings. It never signs in, enters contests or spends money. Projections are estimates. Version ${VERSION}.</p>`;
 }
 
 function propsSetup() {
