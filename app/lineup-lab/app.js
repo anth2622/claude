@@ -3,6 +3,7 @@ import { gamesFromLog } from './scoring.js';
 import { slateFromFile } from './salary-file.js';
 import { canTrack, gradeRecord, isDue, makeRecord, summarize, trackingProblems, waitingFor } from './record.js';
 import { mergeInjuries, project } from './project.js';
+import { checkKey, hasProps, loadProps } from './props.js';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -79,7 +80,7 @@ async function openSlate(info) {
 }
 
 /** Pulls the player pool, injuries, lines and game logs, then rebuilds. */
-async function refresh() {
+async function refresh({ byHand = false } = {}) {
   const job = ++loadJob;
   const info = state.slate, { sport } = info;
   const before = info.players ? new Map(info.players.map(p => [p.id, p])) : null;
@@ -116,6 +117,19 @@ async function refresh() {
       optional('Betting lines', loadLines(sport, slate.players.map(p => p.start)), {}),
       wantsLogs ? optional('Game logs', loadRosterIds(sport, teams, slate.teamMap), {}) : {},
     ]);
+    // The key is the user's own. Problems here don't stop anything else, including Track record.
+    const key = hasProps(sport) && load('ll.oddsKey', '');
+    let props = {}, propsNote = '';
+    if (key) {
+      const cache = load('ll.props', {});
+      try {
+        const got = await loadProps(sport, slate.matchups, key, cache, byHand ? 2 * 60e3 : 10 * 60e3);
+        props = got.props;
+        if (got.missing) propsNote = `No sportsbook props yet for ${got.missing} game${got.missing > 1 ? 's' : ''}. They're often posted later in the day.`;
+      } catch (e) { propsNote = `Sportsbook props didn't load (${e.message}). Check your key on the slate list.`; }
+      save('ll.props', cache);
+      if (job !== loadJob) return;
+    }
     const logs = {};
     let lastSeason = {};
     if (wantsLogs) {
@@ -136,7 +150,7 @@ async function refresh() {
     }
     if (job !== loadJob) return;
     if (!SPORTS[sport].espn) problems.push('ESPN injury reports (not offered for this sport, so only DraftKings\' own tags are used)');
-    Object.assign(state, { slate: { ...slate, logs, lastSeason, lines, injuries: fresh || info.injuries, injuriesAt }, problems, injuriesFailed, loadedAt: Date.now(), progress: null });
+    Object.assign(state, { slate: { ...slate, logs, lastSeason, lines, props, propsNote, injuries: fresh || info.injuries, injuriesAt }, problems, injuriesFailed, loadedAt: Date.now(), progress: null });
     if (before && fresh) announceChanges(before, slate.players);
     rebuild();
     // Only save a fair record: everything loaded, and before lock.
@@ -162,7 +176,7 @@ function stopSolver() { worker?.terminate(); worker = null; state.solving = fals
 
 function rebuild() {
   const { slate } = state;
-  project(slate, { logs: slate.logs, lastSeason: slate.lastSeason, lines: slate.lines, questionable: prefs.questionable });
+  project(slate, { logs: slate.logs, lastSeason: slate.lastSeason, lines: slate.lines, props: slate.props, questionable: prefs.questionable });
   const now = Date.now();
   const players = [];
   for (const p of slate.players) {
@@ -324,7 +338,27 @@ function listView() {
       <span class="grow"><b>${esc(s.label)}</b><br><span class="small muted">${s.showdown ? 'Showdown' : `Classic · ${s.games.length} games${s.games.length <= 4 ? `: ${s.games.map(esc).join(', ')}` : ''}`}</span></span>
       <span class="num">${fmtTime(s.start)}</span></button></li>`).join('')}</ul>`).join('')}
     <h2>Slate not listed?</h2><p class="small muted">Export its salary file (CSV) from the DraftKings website and open it here.</p>${filePicker(false)}
+    ${propsSetup()}
     <p class="small muted" style="margin-top:20px">Lineup Lab isn't affiliated with DraftKings. It never signs in, enters contests or spends money. Projections are estimates.</p>`;
+}
+
+function propsSetup() {
+  const on = !!load('ll.oddsKey', '');
+  return `<h2>Sportsbook props</h2>${on
+    ? `<p class="small muted">On for NBA slates.${state.credits != null ? ` ${state.credits.toLocaleString('en-US')} credits left.` : ''}</p><button class="btn" data-act="key-remove">Remove key</button>`
+    : `<p class="small muted">Add your key from the-odds-api.com to make NBA projections more accurate. A full night uses about 60 credits each time prices update. The key stays on this device.</p>
+      <div class="row"><label class="field">API key<input id="oddskey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"></label><button class="btn primary" data-act="key-save">Save key</button></div>`}`;
+}
+
+async function saveKey() {
+  const key = $('oddskey').value.trim();
+  if (!key) return toast('Paste your key first');
+  try {
+    state.credits = await checkKey(key);
+    save('ll.oddsKey', key);
+    render();
+    toast('Key saved. Open an NBA slate to use it.');
+  } catch (e) { toast(e.message); }
 }
 
 function slateView(s) {
@@ -335,6 +369,7 @@ function slateView(s) {
   return `${bar}<div class="small muted">Updated ${fmtTime(state.loadedAt)}</div>
     ${state.injuriesFailed ? `<p class="note bad">${esc(state.injuriesFailed)}</p>` : ''}
     ${state.problems.length ? `<p class="note">Built without: ${esc(state.problems.join('; '))}.</p>` : ''}
+    ${s.propsNote ? `<p class="note">${esc(s.propsNote)}</p>` : ''}
     <div class="tabs" role="tablist">${[['lineup', 'Lineup'], ['injuries', `Injuries (${hurt})`], ['players', 'Players']].map(([k, l]) => `<button role="tab" aria-selected="${state.tab === k}" data-tab="${k}">${l}</button>`).join('')}</div>
     ${state.tab === 'lineup' ? lineupTab(s) : state.tab === 'injuries' ? injuriesTab(s) : playersTab(s)}`;
 }
@@ -484,7 +519,9 @@ document.addEventListener('click', e => {
   else if (d.act === 'back' || d.act === 'reload') openList();
   else if (d.act === 'record' || d.act === 'slates') { state.view = d.act; scrollTo(0, 0); render(); if (d.act === 'record') gradeDue(); }
   else if (d.act === 'record-csv') downloadRecord();
-  else if (d.act === 'refresh') refresh();
+  else if (d.act === 'refresh') refresh({ byHand: true });
+  else if (d.act === 'key-save') saveKey();
+  else if (d.act === 'key-remove') { localStorage.removeItem('ll.oddsKey'); state.credits = null; render(); }
   else if (d.act === 'copy') copyLineup();
   else if (d.act === 'csv') downloadCsv();
   else if (d.act === 'clear') { for (const id of Object.keys(state.picks)) delete state.picks[id]; setPick('none', {}); }

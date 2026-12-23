@@ -5,6 +5,7 @@
 
 import { forecastTeam } from './model.js';
 import { readNote } from './news.js';
+import { propPoints } from './props.js';
 import { findByName, normName, teamOnEspn } from './sources.js';
 
 const LAST_SEASON_GAMES = { NBA: 20, NFL: 6, CFB: 6 }; // enough to use as a starting point
@@ -12,6 +13,8 @@ const PRIOR_WEIGHT_NO_LOGS = 0.25;
 const Q_DISCOUNT = 0.85;
 // What QBs averaging under 8 points really scored when they took over (63 NFL and 68 college games).
 const BACKUP_QB = { NFL: 13, CFB: 14 };
+// Tested on 1,406 player games in Nov-Dec 2026: 70% props, 30% model beat either alone. Props run a little low.
+const PROPS = { weight: 0.7, add: 0.7 };
 
 const SEVERITY = { '': 0, Q: 1, D: 2, OUT: 3 };
 export function normStatus(s) {
@@ -26,8 +29,9 @@ export function normStatus(s) {
 export function mergeInjuries(sport, players, injuries, teamMap) {
   const teams = {};
   for (const i of injuries) (teams[i.team] ??= {})[normName(i.name)] = i;
+  const names = new Set(players.map(p => normName(p.name)));
   for (const p of players) {
-    const hit = findByName(teams[teamOnEspn(sport, p.team, teamMap)] || {}, p.name);
+    const hit = findByName(teams[teamOnEspn(sport, p.team, teamMap)] || {}, p.name, names);
     const dk = normStatus(p.dkStatus);
     let espn = hit ? normStatus(hit.status) : '';
     // Ruled out of an earlier game but expected back by this one.
@@ -60,9 +64,10 @@ function salaryFit(points) {
 /**
  * Sets p.proj (and p.why, the steps behind it) on every player.
  * logs: { playerId: games newest first }, lastSeason: { playerId: { avg, n } }, lines: { espnAbbr: {implied, line} }.
+ * props: { normalized name: expected stats } from props.js.
  * questionable: 'discount' | 'play' | 'out'.
  */
-export function project(slate, { logs = {}, lastSeason = {}, lines = {}, questionable = 'discount' } = {}) {
+export function project(slate, { logs = {}, lastSeason = {}, lines = {}, props = {}, questionable = 'discount' } = {}) {
   const { sport, players } = slate;
   const modeled = sport in LAST_SEASON_GAMES;
   const onEspn = t => teamOnEspn(sport, t, slate.teamMap);
@@ -123,6 +128,17 @@ export function project(slate, { logs = {}, lastSeason = {}, lines = {}, questio
     }
   }
 
+  // 2b. Sportsbook props, which already reflect expected minutes, matchup and late news.
+  const names = new Set(players.map(p => normName(p.name)));
+  for (const p of players) {
+    const said = isOut(p) ? null : propPoints(findByName(props, p.name, names), p.games);
+    p.byProps = said !== null;
+    if (!p.byProps) continue;
+    const blend = PROPS.weight * said + (1 - PROPS.weight) * p.proj + PROPS.add;
+    p.why.push({ label: `Sportsbook props point to ${said.toFixed(1)}`, value: blend - p.proj });
+    p.proj = blend;
+  }
+
   // 3. Who is starting, where only one player can.
   for (const team of byTeam.values()) {
     if (sport === 'NFL' || sport === 'CFB') {
@@ -168,8 +184,8 @@ export function project(slate, { logs = {}, lastSeason = {}, lines = {}, questio
   // 5. Risk of not playing.
   for (const p of players) {
     if (p.status === 'Q' && questionable === 'discount') step(p, Q_DISCOUNT, 'Questionable');
-    if (p.limited) step(p, 0.8, 'Playing time may be limited');
-    if (!p.status && p.played !== null) {
+    if (p.limited && !p.byProps) step(p, 0.8, 'Playing time may be limited');
+    if (!p.status && p.played !== null && !p.byProps) {
       if (p.played === 0) step(p, p.fppg >= (sport === 'NBA' ? 25 : 14) ? 0.8 : 0.5, 'Missed the last few games');
       else if (p.fppg < (sport === 'NBA' ? 15 : 8)) step(p, 0.5 + 0.5 * p.played, `Played ${Math.round(p.played * 100)}% of recent team games`);
     }

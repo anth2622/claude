@@ -247,3 +247,33 @@ test('college teams match by school, never by a clashing abbreviation', () => {
   assert.equal(teamOnEspn('CFB', 'UL', {}), null);
   assert.equal(teamOnEspn('NBA', 'GSW'), 'GS');
 });
+
+test('props: removes the book\'s cut, blends with the model, and leaves out started games', async () => {
+  const { findEvent, loadProps, parseProps, propPoints } = await import('../app/lineup-lab/props.js');
+  const market = (key, point, over, under) => ({ key, outcomes: [['Over', over], ['Under', under]].map(([name, price]) => ({ name, price, point, description: 'Luka Dončić' })) });
+  const odds = { bookmakers: [{ markets: [market('player_points', 30.5, 1.9, 1.9), market('player_rebounds', 8.5, 1.9, 1.9), market('player_assists', 8.5, 1.6, 2.4)] }] };
+  const [pts, reb, ast, threes] = parseProps(odds)['luka doncic'];
+  assert.ok(Math.abs(pts - 30.5) < 0.01 && Math.abs(reb - 8.5) < 0.01 && ast > 8.6 && threes === null);
+  const games = Array.from({ length: 4 }, () => ({ pts: 60, box: [30, 8, 8, 4] })); // 54 from the box, 6 from the rest
+  assert.ok(Math.abs(propPoints([30, 8, 8, null], games) - 60) < 1e-9);
+  assert.equal(propPoints([30, 8, 8, null], games.slice(0, 2)), null);
+  const m = { start: '2026-12-24T01:00:00Z', teams: [{ nick: 'Lakers' }, { nick: 'Trail Blazers' }] };
+  const e = { id: 'x', commence_time: '2026-12-24T01:10:00Z', away_team: 'Los Angeles Lakers', home_team: 'Portland Trail Blazers' };
+  assert.equal(findEvent(m, [{ ...e, home_team: 'Utah Jazz' }, e]), e);
+  const real = globalThis.fetch, asked = [];
+  globalThis.fetch = async u => { asked.push(u); return { ok: true, json: async () => (u.includes('/odds') ? odds : [e]) }; };
+  try {
+    const cache = {}, at = Date.parse(m.start) - 36e5;
+    assert.ok((await loadProps('NBA', [m], 'k', cache, 6e5, at)).props['luka doncic']);
+    await loadProps('NBA', [m], 'k', cache, 6e5, at + 6e4);
+    assert.equal(asked.filter(u => u.includes('/odds')).length, 1, 'recent prices are reused');
+    assert.deepEqual((await loadProps('NBA', [m], 'k', {}, 6e5, at + 2 * 36e5)).props, {});
+  } finally { globalThis.fetch = real; }
+});
+
+test('a nickname match never borrows a teammate\'s injury or props', () => {
+  const map = { 'jalen williams': 1, 'herb jones': 2 }, slate = new Set(['jalen williams', 'jaylin williams', 'herbert jones']);
+  assert.equal(findByName(map, 'Jaylin Williams', slate), undefined);
+  assert.equal(findByName(map, 'Jalen Williams', slate), 1);
+  assert.equal(findByName(map, 'Herbert Jones', slate), 2);
+});

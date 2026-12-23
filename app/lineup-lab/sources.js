@@ -258,12 +258,12 @@ function moneylineMargin(ml, home) {
 }
 
 /** Finds a player in {normalized name: value}, allowing nicknames (Alex/Alexandre) if only one fits. */
-export function findByName(map, name) {
+export function findByName(map, name, others) {
   const n = normName(name);
   if (n in map) return map[n];
   const [first, ...last] = n.split(' ');
   if (!last.length) return undefined;
-  const near = Object.keys(map).filter(k => k[0] === first[0] && k.split(' ').slice(1).join(' ') === last.join(' '));
+  const near = Object.keys(map).filter(k => k[0] === first[0] && k.split(' ').slice(1).join(' ') === last.join(' ') && !others?.has(k));
   return near.length === 1 ? map[near[0]] : undefined;
 }
 
