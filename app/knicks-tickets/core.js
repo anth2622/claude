@@ -9,12 +9,13 @@ export const dayOf = t => NY.format(new Date(t)); // 2026-12-23, New York time
 
 // ---------- seats ----------
 
-// The Garden's whole 300 level is the two Chase Bridges: north is 310-316, south is 324-328.
+// The Chase Bridges: north is sections 310-316, south is 324-328. The 300-level sections between (318, 320, 322) are
+// the West Balcony, not the bridge.
 export function bridgeOf(l) {
   const s = String(l.section);
   if (/suite|lounge|club/i.test(s)) return null;
   const n = Number(s.match(/(?<!\d)3\d\d(?!\d)/)?.[0]);
-  if (n) return n < 320 ? 'north' : 'south';
+  if (n) return n >= 310 && n <= 316 ? 'north' : n >= 324 && n <= 328 ? 'south' : null;
   if (/bridge/i.test(s)) return /north/i.test(s) ? 'north' : /south/i.test(s) ? 'south' : 'bridge';
   return null;
 }
