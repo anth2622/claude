@@ -188,7 +188,7 @@ function orderForLateSwap(problem, { picks }) {
 }
 
 /** Lineup 1 is the true optimum. The rest re-solve with projections shaken a little, for variety. */
-export function buildLineups(problem, count, { spread = 0.12, seed = 1, onLineup } = {}) {
+export function buildLineups(problem, count, { spread = 0.12, seed = 1, onLineup, solveOne = solve } = {}) {
   const found = [], seen = new Set();
   let s = seed;
   const rand = () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
@@ -198,7 +198,7 @@ export function buildLineups(problem, count, { spread = 0.12, seed = 1, onLineup
       ...problem,
       players: problem.players.map(x => { const k = Math.max(0.3, 1 + spread * normal()); return { ...x, options: x.options.map(o => ({ ...o, points: o.points * k })) }; }),
     } : problem;
-    const lineup = solve(p);
+    const lineup = solveOne(p, tries);
     if (!lineup) { if (!tries) return []; continue; }
     const key = lineup.map(x => `${x.player.id}${problem.slots[x.slot].name === 'CPT' ? 'c' : ''}`).sort().join();
     if (seen.has(key)) continue;

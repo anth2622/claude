@@ -4,11 +4,12 @@ import { slateFromFile } from './salary-file.js';
 import { canTrack, gradeRecord, isDue, makeRecord, summarize, trackingProblems, waitingFor } from './record.js';
 import { mergeInjuries, project } from './project.js';
 import { checkKey, hasProps, loadProps } from './props.js';
+import { hasCeiling, lineupCeiling, playerCeiling } from './ceiling.js';
 import { compare, snapshot } from './changes.js';
 import { crowdView } from './ownership.js';
 import { loadTonight, loadUsualStarters } from './starters.js';
 
-const VERSION = 13; // keep in step with the cache name in sw.js
+const VERSION = 14; // keep in step with the cache name in sw.js
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -19,7 +20,7 @@ const fmtDay = t => new Date(t).toLocaleDateString([], { weekday: 'long', month:
 function load(key, fallback) { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } }
 function save(key, v) { try { localStorage.setItem(key, JSON.stringify(v)); } catch { /* private mode */ } }
 
-const prefs = { sport: 'NBA', questionable: 'discount', count: 1, contest: 'cash', stack: '', ...load('ll.prefs', {}) };
+const prefs = { sport: 'NBA', questionable: 'discount', count: 1, contest: 'cash', stack: '', ceiling: false, ...load('ll.prefs', {}) };
 const state = {
   slates: null, error: '', slate: null, tab: 'lineup', open: null, search: '', pos: '', sort: 'proj',
   lineups: [], index: 0, solving: false, solveError: '', progress: null, loadedAt: 0, problems: [], injuriesFailed: '',
@@ -234,7 +235,7 @@ function rebuild() {
     const locked = pick.mode === 'lock' || played;
     if (!played && (p.started || p.disabled || (!locked && (pick.mode === 'out' || !(p.proj > 0))))) continue;
     players.push({
-      id: p.id, team: p.team, opp: p.opp, pos: p.pos, game: p.game, start: p.start, locked,
+      id: p.id, team: p.team, opp: p.opp, pos: p.pos, game: p.game, start: p.start, proj: p.proj, locked,
       options: p.options.filter(o => !played || o.slot === mine.get(p.id)).map(o => ({ slot: o.slot, salary: o.salary, points: p.proj * slate.slots[o.slot].mult })),
     });
   }
@@ -260,7 +261,7 @@ function rebuild() {
   };
   worker.onerror = e => { if (job === solveJob) { Object.assign(state, { solving: false, solveError: `The optimizer couldn't start: ${e.message || 'update your browser and try again'}` }); render(); } };
   const { cap, slots, order, minGames, minTeams } = slate;
-  worker.postMessage({ job, count: prefs.count, crowd: crowdView(slate), tournament: prefs.contest === 'gpp', problem: { cap, slots, order, minGames, minTeams, players, stack: stackFor(slate) } });
+  worker.postMessage({ job, count: prefs.count, crowd: crowdView(slate), tournament: prefs.contest === 'gpp', ceiling: prefs.ceiling && hasCeiling(slate.sport), problem: { sport: slate.sport, showdown: slate.showdown, cap, slots, order, minGames, minTeams, players, stack: stackFor(slate) } });
   render();
 }
 
@@ -367,7 +368,7 @@ function saveEntered(lineup) {
   state.entered = lineup ? all[s.id] : null;
 }
 
-const settingsNow = s => [prefs.contest, canStack(s) ? prefs.stack : '', prefs.questionable].join('|');
+const settingsNow = s => [prefs.contest, canStack(s) ? prefs.stack : '', hasCeiling(s.sport) && prefs.ceiling, prefs.questionable].join('|');
 
 /** Saved after every build, so the next visit can say what moved, even if the app was closed in between. */
 function remember(s) {
@@ -396,7 +397,7 @@ function changeNote(s) {
   return `<div class="note"><b>${state.entered ? 'Changes from the lineup you entered' : edited ? 'What your change did' : `Lineup changed since ${when(from.at)}`}</b>
     ${c.main ? `<p>Main reason: ${esc(c.main.name)}, ${esc(c.main.why[0])}.</p>` : ''}
     <div style="margin-top:6px">Out</div><ul>${c.out.map(row).join('')}</ul><div>In</div><ul>${c.in.map(row).join('')}</ul>
-    ${from.at && c.settings ? '<p>Your contest, stack or questionable setting is different from last time.</p>' : ''}
+    ${from.at && c.settings ? '<p>Your contest, stack, ceiling or questionable setting is different from last time.</p>' : ''}
     ${from.at && c.close && !c.settings ? '<p>Nobody here moved much. It was a close call that small changes tipped.</p>' : ''}
     ${c.main && settled ? '<p>The others were swapped to fit the salary cap and positions.</p>' : ''}
     <p>Old lineup would now project ${total(from.lineup).toFixed(1)}. This one projects ${total(state.lineups[0]).toFixed(1)}.</p></div>`;
@@ -515,7 +516,7 @@ function detail(p) {
   return `<div class="detail">
     ${p.injury ? injuryNote(p) : ''}
     <table>${steps}${p.out ? '<tr><td>Not expected to play</td><td class="num">0</td></tr>' : ''}<tr><td>Projection</td><td class="num">${p.model.toFixed(1)}</td></tr></table>
-    <p class="small muted">DraftKings average ${p.fppg}${p.last5 != null ? ` · last 5 games ${p.last5.toFixed(1)}` : ''}${p.oppRank ? ` · opponent ranks ${p.oppRank} vs position` : ''}</p>
+    <p class="small muted">DraftKings average ${p.fppg}${p.last5 != null ? ` · last 5 games ${p.last5.toFixed(1)}` : ''}${p.oppRank ? ` · opponent ranks ${p.oppRank} vs position` : ''}${hasCeiling(state.slate.sport) && p.proj > 0 && !['DST', 'K'].includes(p.pos) ? ` · ceiling ${playerCeiling(state.slate.sport, p).toFixed(0)} (1 game in 10)` : ''}</p>
     ${p.minutes != null && !p.out ? `<p class="small"><b>Expected minutes ${Math.round(p.minutes)}</b> <span class="muted">· usually ${Math.round(p.usualMinutes)}${p.usualStart !== null ? ` · started ${Math.round(p.usualStart * 100)}% lately` : ''}</span></p>` : ''}
     ${p.started ? '<p class="small muted">Game started.</p></div>' : `${p.games?.length ? `<p class="small muted" style="margin-bottom:4px">Late news? Mark it and teammates adjust.</p><div class="row">
       ${toggle(p, 'sits', 'out', 'Out')}${p.status || pick.sits === 'in' ? toggle(p, 'sits', 'in', 'Playing') : ''}${s0().sport === 'NBA' && pick.sits !== 'out' && p.usualStart !== null ? `${toggle(p, 'role', 'start', 'Starting')}${toggle(p, 'role', 'bench', 'Bench')}<label class="small muted">Minutes <input id="min${p.id}" type="number" inputmode="numeric" min="0" max="48" step="1" data-min="${p.id}" value="${pick.min ?? ''}" placeholder="${p.minutes != null ? Math.round(p.minutes) : ''}"></label>` : ''}</div>` : ''}
@@ -551,6 +552,7 @@ function lineupTab(s) {
   const controls = `<div class="row" style="margin-top:14px"><label class="field">Contest<select id="c" data-pref="contest">
       ${[['cash', '50/50 or head-to-head: highest projection'], ['gpp', 'Big tournament: fewer popular players']].map(([v, l]) => `<option value="${v}" ${prefs.contest === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label></div>
     ${canStack(s) ? `<div class="row" style="margin-top:10px"><label class="field">Stack<select id="stack" data-pref="stack"><option value="">None</option>${Object.entries(STACKS).map(([k, [l]]) => `<option value="${k}" ${prefs.stack === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label></div>` : ''}
+    ${hasCeiling(s.sport) ? `<label class="switch"><input id="ceil" type="checkbox" role="switch" ${prefs.ceiling ? 'checked' : ''}><span><b>Go for the ceiling</b><br><span class="small muted">Aims for a top 1% score instead of the best average${prefs.contest === 'gpp' && prefs.ceiling ? '. Big tournament also avoids popular players, which can lower the ceiling number slightly' : ''}</span></span></label>` : ''}
     <div class="row" style="margin-top:10px">
     <label class="field">Questionable players<select id="q" data-pref="questionable">
       ${[['discount', 'Lower by 15%'], ['play', 'Assume they play'], ['out', 'Leave them out']].map(([v, l]) => `<option value="${v}" ${prefs.questionable === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
@@ -570,6 +572,7 @@ function lineupTab(s) {
       <button class="btn icon" data-step="1" aria-label="Next lineup" ${state.index < state.lineups.length - 1 ? '' : 'disabled'}>›</button></div>` : ''}
     <ul class="list">${rows.map(r => playerRow(r.p, { slot: r.slot.name, salary: r.x.salary, points: r.p.proj * r.slot.mult, key: r.key })).join('')}
       <li class="totals"><span><b class="num">${total.toFixed(1)}</b> projected</span><span class="num">${money(s.cap - spent)} left of ${money(s.cap)}</span></li></ul>
+    ${hasCeiling(s.sport) ? `<p class="small muted">Ceiling about ${lineupCeiling(s.sport, rows.map(r => ({ p: r.p, mult: r.slot.mult }))).toFixed(0)}: this lineup should beat that about 1 time in 100.</p>` : ''}
     ${stackNote(s, rows.map(r => r.p))}
     ${crowd !== null ? `<p class="small muted">Total ownership about ${Math.round(crowd * 100)}% (${Math.round(crowd * 100 / rows.length)}% per player). Ownership is a rough guess, not real contest data.</p>` : ''}
     ${risky.length ? `<p class="note">Questionable: ${esc(risky.join(', '))}. Refresh before lock to check.</p>` : ''}
@@ -688,7 +691,8 @@ document.addEventListener('input', e => { if (e.target.id === 'search') { state.
 
 document.addEventListener('change', e => {
   const t = e.target;
-  if (t.id === 'file') { if (t.files[0]) openFile(t.files[0]); }
+  if (t.id === 'ceil') { prefs.ceiling = t.checked; save('ll.prefs', prefs); compareEdit(); rebuild(); }
+  else if (t.id === 'file') { if (t.files[0]) openFile(t.files[0]); }
   else if (t.id === 'pos') { state.pos = t.value; render(); }
   else if (t.id === 'sort') { state.sort = t.value; render(); }
   else if (t.dataset.pref) { prefs[t.dataset.pref] = t.dataset.pref === 'count' ? +t.value : t.value; save('ll.prefs', prefs); compareEdit(); rebuild(); }

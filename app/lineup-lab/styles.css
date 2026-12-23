@@ -87,3 +87,6 @@ ol { padding-left: 22px; } ol li { margin: 6px 0; }
 .cmp td { text-align: right; } .cmp td:first-child { text-align: left; } .cmp tr:first-child td { color: var(--muted); font-size: 13px; }
 .detail .cmp tr:last-child td { border-top: 0; font-weight: 400; }
 li.tap { cursor: default; }
+
+.switch { display: flex; gap: 12px; align-items: center; margin-top: 12px; cursor: pointer; }
+.switch input { width: 24px; height: 24px; min-height: 0; flex: none; accent-color: var(--accent); }

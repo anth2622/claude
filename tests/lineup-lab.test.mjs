@@ -410,3 +410,39 @@ test('says who changed since the last check, and why', async () => {
   assert.equal(compare(before, snapshot(same, pick([2, 3]), 'cash')).close, true);
   assert.deepEqual(compare(before, snapshot(same, pick([2, 3]), 'cash', { 2: { proj: 40 } })).in[0].why, ['you changed this player']);
 });
+
+test('ceiling: rewards linked players, keeps the rules, and never lowers the ceiling', async () => {
+  const { lineupCeiling, playerCeiling, solveCeiling } = await import('../app/lineup-lab/ceiling.js');
+  let n = 11;
+  const rand = () => { n = (n * 16807) % 2147483647; return n / 2147483647; };
+  const of = (pos, team, proj, game = 1) => ({ p: { pos, team, proj, game }, mult: 1 });
+  assert.ok(lineupCeiling('NFL', [of('QB', 'A', 20), of('WR', 'A', 15)]) > lineupCeiling('NFL', [of('QB', 'A', 20), of('WR', 'C', 15, 2)]) + 1);
+  assert.ok(playerCeiling('NFL', { pos: 'WR', proj: 15 }) > 25);
+  const slots = [{ name: 'QB', count: 1 }, { name: 'RB', count: 1 }, { name: 'WR', count: 2 }, { name: 'FLEX', count: 1 }].map(s => ({ ...s, mult: 1 }));
+  const opponent = { A: 'B', B: 'A', C: 'D', D: 'C' };
+  let higher = 0;
+  for (let round = 0; round < 25; round++) {
+    const players = Object.keys(opponent).flatMap(team => ['QB', 'RB', 'RB', 'WR', 'WR', 'TE'].map((pos, i) => {
+      const salary = 3000 + Math.floor(rand() * 60) * 100, points = 5 + salary / 500 + rand() * 6;
+      return { id: `${team}${i}`, team, opp: opponent[team], pos, proj: points, game: team < 'C' ? 1 : 2, start: 't', options: (pos === 'QB' ? [0] : pos === 'RB' ? [1, 3] : [2, 3]).map(slot => ({ slot, salary, points })) };
+    }));
+    const problem = { sport: 'NFL', cap: 27000, slots, order: [0, 1, 2, 2, 3], minGames: 2, minTeams: 1, players };
+    if (round % 4 === 0) players[4].locked = true;
+    const plain = solve(problem), got = solveCeiling(problem);
+    const top = l => lineupCeiling('NFL', l.map(x => ({ p: x.player, mult: 1 })));
+    assert.ok(top(got) >= top(plain) - 1e-6);
+    if (top(got) > top(plain) + 0.1) higher++;
+    assert.ok(got.reduce((s, x) => s + x.salary, 0) <= problem.cap && new Set(got.map(x => x.player.id)).size === 5 && new Set(got.map(x => x.player.game)).size === 2);
+    if (players[4].locked) assert.ok(got.some(x => x.player.id === 'A4'));
+    // Against every legal lineup: within 1% of the true highest ceiling.
+    let best = 0;
+    const by = (...pos) => players.filter(p => pos.includes(p.pos));
+    for (const q of by('QB')) for (const r of by('RB')) for (const [i, w] of by('WR', 'TE').entries()) for (const w2 of by('WR', 'TE').slice(i + 1)) for (const f of by('RB', 'WR', 'TE')) {
+      const ps = [q, r, w, w2, f];
+      if (f === r || f === w || f === w2 || ps.reduce((t, p) => t + p.options[0].salary, 0) > problem.cap || new Set(ps.map(p => p.game)).size < 2 || (players[4].locked && !ps.includes(players[4]))) continue;
+      best = Math.max(best, lineupCeiling('NFL', ps.map(p => ({ p, mult: 1 }))));
+    }
+    assert.ok(top(got) > best * 0.99, `round ${round}: ${top(got)} of ${best}`);
+  }
+  assert.ok(higher > 5);
+});
