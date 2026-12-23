@@ -18,12 +18,13 @@ const DECAY = 0.93; // recent games count more, as in model.js
 
 export const hasProps = sport => sport in LEAGUE;
 
-/** Credits left on this key. Asking is free. Throws if the key is refused. */
+/** Credits left on this key, or null if unknown. Asking is free. Throws if the key is refused. */
 export async function checkKey(key) {
   const r = await fetch(`${API}/?apiKey=${encodeURIComponent(key)}`, { signal: AbortSignal.timeout(15000) });
   if (r.status === 401) throw new Error('The Odds API didn\'t accept that key');
   if (!r.ok) throw new Error(`The Odds API answered ${r.status}`);
-  return Number(r.headers.get('x-requests-remaining'));
+  const left = parseInt(r.headers.get('x-requests-remaining'), 10);
+  return Number.isFinite(left) ? left : null;
 }
 
 /**
