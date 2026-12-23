@@ -1,7 +1,7 @@
-import { SPORTS, listSlates, loadSlate, loadInjuries, loadLines, loadRosterIds, loadGameLog, lastSeasonOf, findByName, normName, pool } from './sources.js';
+import { SPORTS, listSlates, loadSlate, loadInjuries, loadFinals, loadLines, loadRosterIds, loadGameLog, lastSeasonOf, findByName, normName, pool } from './sources.js';
 import { gamesFromLog } from './scoring.js';
 import { slateFromFile } from './salary-file.js';
-import { canTrack, gradeRecord, isDue, makeRecord, summarize, trackingProblems } from './record.js';
+import { canTrack, gradeRecord, isDue, makeRecord, summarize, trackingProblems, waitingFor } from './record.js';
 import { mergeInjuries, project } from './project.js';
 
 const $ = id => document.getElementById(id);
@@ -21,9 +21,9 @@ const state = {
   picks: {}, // playerId -> { mode: 'lock' | 'out', proj }
 };
 const logCache = new Map(); // `${sport}:${espnId}` -> { at, games }
-async function getGames(sport, id) {
+async function getGames(sport, id, fresh = false) {
   const key = `${sport}:${id}`, hit = logCache.get(key);
-  if (hit && Date.now() - hit.at < 2 * 36e5) return hit.games;
+  if (hit && !fresh && Date.now() - hit.at < 2 * 36e5) return hit.games;
   const games = gamesFromLog(sport, await loadGameLog(sport, id));
   logCache.set(key, { at: Date.now(), games });
   return games;
@@ -223,15 +223,17 @@ async function gradeDue() {
   const due = load('ll.record', []).filter(r => isDue(r));
   if (!due.length) return;
   state.grading = true;
+  state.gradeError = false;
   if (state.view === 'record') render();
   for (const r of due) {
     try {
+      const finals = await loadFinals(r.sport, r.players.map(p => p.start));
       const logs = {};
       const ids = [...new Set(r.players.map(p => p.espn).filter(Boolean))];
-      await pool(ids, 8, async id => { logs[id] = await getGames(r.sport, id); });
-      const graded = gradeRecord(r, logs);
+      await pool(ids, 8, async id => { logs[id] = await getGames(r.sport, id, true); });
+      const graded = gradeRecord(r, logs, finals);
       if (graded) save('ll.record', load('ll.record', []).map(x => (x.id === r.id ? graded : x)));
-    } catch { /* ESPN unavailable: try again next time */ }
+    } catch { state.gradeError = true; /* tries again next time */ }
   }
   state.grading = false;
   if (state.view === 'record' && !state.slate) render();
@@ -258,8 +260,8 @@ function recordView() {
       <p class="small muted">${x.players} player games, ${x.slates} slate${x.slates > 1 ? 's' : ''}${x.ties ? `, ${x.ties} tied` : ''}.${x.players ? ` Projections run ${f(Math.abs(x.bias))} points too ${x.bias > 0 ? 'high' : 'low'} on average.` : ''}${k === 'NFL' ? ' Defenses and kickers aren\'t scored.' : ''}</p></div>`;
   }).join('');
   const row = r => `<li class="tap"><span class="grow"><b>${r.sport} ${esc(r.label)}</b><br><span class="small muted">${r.type} · ${fmtDay(r.start)}</span></span>
-    <span class="small num" style="text-align:right">${!r.graded ? '<span class="muted">Waiting for results</span>' : r.lineup ? `<b>${f(r.lineup.model)}</b> vs ${f(r.lineup.average)}<br><span class="muted">projected ${f(r.lineup.expected)}</span>` : '<span class="muted">Lineup not scored</span>'}</span></li>`;
-  return `${intro}${state.grading ? '<p class="muted">Scoring finished slates…</p>' : ''}${cards}
+    <span class="small num" style="text-align:right">${!r.graded ? `<span class="muted">${waitingFor(r)}</span>` : r.lineup ? `<b>${f(r.lineup.model)}</b> vs ${f(r.lineup.average)}<br><span class="muted">projected ${f(r.lineup.expected)}</span>` : '<span class="muted">Lineup not scored</span>'}</span></li>`;
+  return `${intro}${state.grading ? '<p class="muted">Checking results…</p>' : state.gradeError ? '<p class="note bad">ESPN\'s results didn\'t load. Open this page again to retry.</p>' : ''}${cards}
     <h2>Slates</h2><p class="small muted">Actual score of the app's lineup vs the DK average lineup.</p>
     <ul class="list">${all.slice().sort((a, b) => b.start.localeCompare(a.start)).map(row).join('')}</ul>
     ${waiting.length < all.length ? '<p><button class="btn" data-act="record-csv">Download results</button></p>' : ''}
@@ -495,6 +497,7 @@ document.addEventListener('change', e => {
 // Coming back to the app after a while (phones keep it open for days): get today's slates and injuries.
 document.addEventListener('visibilitychange', () => {
   if (document.hidden || state.progress) return;
+  gradeDue();
   const old = t => Date.now() - (t || 0) > 5 * 60e3;
   if (!state.slate) { if (state.error || (state.slates && old(state.listedAt))) openList(); }
   else if (state.slate.players && old(state.loadedAt)) {

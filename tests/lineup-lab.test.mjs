@@ -8,7 +8,7 @@ import { readNote } from '../app/lineup-lab/news.js';
 import { gamesFromLog } from '../app/lineup-lab/scoring.js';
 import { findByName, parseLines } from '../app/lineup-lab/sources.js';
 import { easternTime, slateFromFile } from '../app/lineup-lab/salary-file.js';
-import { gradeRecord, isDue, makeRecord, summarize, trackingProblems } from '../app/lineup-lab/record.js';
+import { gradeRecord, isDue, makeRecord, summarize, trackingProblems, waitingFor } from '../app/lineup-lab/record.js';
 
 let seed = 7;
 const rnd = n => { seed = (seed * 1103515245 + 12345) % 2147483648; return Math.floor(seed / 65536) % n; };
@@ -164,10 +164,12 @@ function sampleRecord() {
 }
 
 test('track record: grades lineups, counts a player who sat as zero, skips ruled-out players', () => {
-  const { slate, rec } = sampleRecord(), t = Date.parse(slate.start), on = pts => [{ event: 1, date: t, pts }];
-  assert.ok(!isDue(rec, t + 2 * HOUR) && isDue(rec, t + 9 * HOUR));
-  assert.equal(gradeRecord(rec, {}, t + 9 * HOUR), null, 'waits when no results are posted');
-  const g = gradeRecord(rec, { e1: on(40), e2: on(10), e3: [{ event: 0, date: t - 48 * HOUR, pts: 50 }] }, t + 9 * HOUR);
+  const { slate, rec } = sampleRecord(), t = Date.parse(slate.start), on = pts => [{ event: 1, date: t, pts }], finals = new Set(['1']);
+  assert.ok(!isDue(rec, t + HOUR) && isDue(rec, t + 3 * HOUR));
+  assert.equal(gradeRecord(rec, {}, finals, t + 9 * HOUR), null, 'waits when no results are posted');
+  assert.equal(gradeRecord(rec, { e1: on(4), e2: on(1), e3: on(2) }, new Set(), t + 3 * HOUR), null, 'ignores a game still being played');
+  assert.deepEqual([-1, 1, 3].map(h => waitingFor(rec, t + h * HOUR)), ['Not started', 'Games in progress', 'Waiting for final results']);
+  const g = gradeRecord(rec, { e1: on(40), e2: on(10), e3: [{ event: 0, date: t - 48 * HOUR, pts: 50 }] }, finals, t + 9 * HOUR);
   assert.deepEqual(g.lineup, { expected: 70, model: 70, average: 15 });
   assert.deepEqual(g.players.map(p => p.actual), [40, 10, 0]);
   const s = summarize([g, { ...g, id: 10 }], 'NBA');
@@ -177,7 +179,7 @@ test('track record: grades lineups, counts a player who sat as zero, skips ruled
 
 test('track record: a postponed game is dropped, not scored as zeros', () => {
   const { slate, rec } = sampleRecord();
-  const g = gradeRecord(rec, {}, Date.parse(slate.start) + 80 * HOUR);
+  const g = gradeRecord(rec, {}, new Set(), Date.parse(slate.start) + 80 * HOUR);
   assert.equal(g.lineup, null);
   assert.equal(g.players.length, 0);
 });
