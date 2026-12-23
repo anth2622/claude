@@ -7,7 +7,7 @@ import { checkKey, hasProps, loadProps } from './props.js';
 import { crowdView } from './ownership.js';
 import { loadTonight, loadUsualStarters } from './starters.js';
 
-const VERSION = 9; // keep in step with the cache name in sw.js
+const VERSION = 10; // keep in step with the cache name in sw.js
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -20,7 +20,7 @@ function save(key, v) { try { localStorage.setItem(key, JSON.stringify(v)); } ca
 
 const prefs = { sport: 'NBA', questionable: 'discount', count: 1, contest: 'cash', ...load('ll.prefs', {}) };
 const state = {
-  slates: null, error: '', slate: null, tab: 'lineup', open: null, search: '', pos: '',
+  slates: null, error: '', slate: null, tab: 'lineup', open: null, search: '', pos: '', sort: 'proj',
   lineups: [], index: 0, solving: false, solveError: '', progress: null, loadedAt: 0, problems: [], injuriesFailed: '',
   view: 'slates', grading: false,
   picks: {}, // playerId -> { mode: 'lock' | 'out', proj, sits: 'out' | 'in', role: 'start' | 'bench', min }
@@ -454,6 +454,7 @@ function tags(p) {
     + (pick.mode === 'lock' ? '<span class="tag lock">LOCKED</span>' : pick.mode === 'out' ? '<span class="tag">EXCLUDED</span>' : '')
     + (pick.proj != null || pick.min != null ? '<span class="tag lock">EDITED</span>' : '');
 }
+const perThousand = (points, salary) => (points / salary * 1000).toFixed(1);
 const owned = own => (own < 0.01 ? '<1%' : `${Math.round(own * 100)}%`);
 const matchup = p => `${esc(p.team)} ${p.home ? 'vs' : '@'} ${esc(p.opp)} · ${fmtTime(p.start)}`;
 
@@ -461,7 +462,7 @@ function playerRow(p, { slot, salary = p.salary, points = p.proj, key = `p${p.id
   const open = state.open === key;
   return `<li><button class="tap" data-open="${key}" aria-expanded="${open}">
     ${slot ? `<span class="slot">${esc(slot)}</span>` : ''}
-    <span class="grow"><b>${esc(p.name)}</b>${tags(p)}<br><span class="small muted">${slot ? '' : `${esc(p.pos)} · `}${matchup(p)}${p.own != null && p.proj > 0 ? ` · ~${owned(p.own)} owned` : ''}</span></span>
+    <span class="grow"><b>${esc(p.name)}</b>${tags(p)}<br><span class="small muted">${slot ? '' : `${esc(p.pos)} · `}${matchup(p)}${p.proj > 0 ? `<br>${[salary > 0 ? `${perThousand(points, salary)} pts per $1K` : '', p.own != null ? `~${owned(p.own)} owned` : ''].filter(Boolean).join(' · ')}` : ''}</span></span>
     <span class="cells num"><span>${money(salary)}</span><b>${points.toFixed(1)}</b></span></button>${open ? detail(p) : ''}</li>`;
 }
 
@@ -536,13 +537,20 @@ function injuriesTab(s) {
   }).join('')}</ul>`).join('');
 }
 
+const SORTS = {
+  proj: ['Projection', p => p.proj],
+  value: ['Points per $1K', p => (p.salary ? p.proj / p.salary : 0)],
+  own: ['Ownership', p => (p.proj > 0 ? p.own ?? 0 : 0)],
+};
+
 function playersTab(s) {
   const positions = [...new Set(s.players.flatMap(p => p.pos.split('/')))];
   const q = normName(state.search);
   const list = s.players.filter(p => (!q || normName(p.name).includes(q) || p.team.toLowerCase() === q) && (!state.pos || p.pos.split('/').includes(state.pos)))
-    .sort((a, b) => b.proj - a.proj || b.fppg - a.fppg);
+    .sort((a, b) => SORTS[state.sort][1](b) - SORTS[state.sort][1](a) || b.proj - a.proj || b.fppg - a.fppg);
   return `<div class="row"><label class="field" style="flex:2">Search<input id="search" type="search" value="${esc(state.search)}" placeholder="Name or team" autocomplete="off"></label>
-    <label class="field">Position<select id="pos"><option value="">All</option>${positions.map(x => `<option ${x === state.pos ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></label></div>
+    <label class="field">Position<select id="pos"><option value="">All</option>${positions.map(x => `<option ${x === state.pos ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></label>
+    <label class="field">Sort by<select id="sort">${Object.entries(SORTS).map(([k, [l]]) => `<option value="${k}" ${k === state.sort ? 'selected' : ''}>${l}</option>`).join('')}</select></label></div>
     ${Object.keys(state.picks).length ? '<p><button class="btn" data-act="clear">Clear my locks, exclusions and edits</button></p>' : '<p></p>'}
     ${list.length ? `<ul class="list">${list.slice(0, 100).map(p => playerRow(p)).join('')}</ul>` : '<p class="muted">No players match.</p>'}
     ${list.length > 100 ? `<p class="small muted">Showing the top 100 of ${list.length}. Search to find others.</p>` : ''}`;
@@ -629,6 +637,7 @@ document.addEventListener('change', e => {
   const t = e.target;
   if (t.id === 'file') { if (t.files[0]) openFile(t.files[0]); }
   else if (t.id === 'pos') { state.pos = t.value; render(); }
+  else if (t.id === 'sort') { state.sort = t.value; render(); }
   else if (t.dataset.pref) { prefs[t.dataset.pref] = t.dataset.pref === 'count' ? +t.value : t.value; save('ll.prefs', prefs); rebuild(); }
   else if (t.dataset.min) { const v = parseInt(t.value, 10); setPick(t.dataset.min, { min: v >= 0 ? Math.min(v, 48) : null }); }
   else if (t.dataset.proj) { const v = parseFloat(t.value); setPick(t.dataset.proj, { proj: Number.isFinite(v) && v >= 0 ? Math.min(v, 300) : null }); }
