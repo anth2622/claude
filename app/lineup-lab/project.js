@@ -155,6 +155,7 @@ export function project(slate, { logs = {}, lastSeason = {}, lines = {}, props =
     const said = prop ? propPoints(sport, p.pos.split('/')[0], prop, p.games) : null;
     p.passingLine = p.pos === 'QB' && !!prop && prop[0] != null; // books only offer these for expected starters
     p.byProps = said !== null;
+    p.propsSay = said;
     if (!p.byProps) continue;
     const blend = PROPS[sport].weight * said + (1 - PROPS[sport].weight) * (p.proj - p.lateNews) + PROPS[sport].add + p.lateNews;
     p.why.push({ label: `Sportsbook props point to ${said.toFixed(1)}`, value: blend - p.proj });

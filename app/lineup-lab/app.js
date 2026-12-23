@@ -4,10 +4,12 @@ import { slateFromFile } from './salary-file.js';
 import { canTrack, gradeRecord, isDue, makeRecord, summarize, trackingProblems, waitingFor } from './record.js';
 import { mergeInjuries, project } from './project.js';
 import { checkKey, hasProps, loadProps } from './props.js';
+import { hasCeiling, lineupCeiling, playerCeiling } from './ceiling.js';
+import { compare, snapshot } from './changes.js';
 import { crowdView } from './ownership.js';
 import { loadTonight, loadUsualStarters } from './starters.js';
 
-const VERSION = 12; // keep in step with the cache name in sw.js
+const VERSION = 14; // keep in step with the cache name in sw.js
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -18,13 +20,14 @@ const fmtDay = t => new Date(t).toLocaleDateString([], { weekday: 'long', month:
 function load(key, fallback) { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } }
 function save(key, v) { try { localStorage.setItem(key, JSON.stringify(v)); } catch { /* private mode */ } }
 
-const prefs = { sport: 'NBA', questionable: 'discount', count: 1, contest: 'cash', stack: '', ...load('ll.prefs', {}) };
+const prefs = { sport: 'NBA', questionable: 'discount', count: 1, contest: 'cash', stack: '', ceiling: false, ...load('ll.prefs', {}) };
 const state = {
   slates: null, error: '', slate: null, tab: 'lineup', open: null, search: '', pos: '', sort: 'proj',
   lineups: [], index: 0, solving: false, solveError: '', progress: null, loadedAt: 0, problems: [], injuriesFailed: '',
   view: 'slates', grading: false,
   picks: {}, // playerId -> { mode: 'lock' | 'out', proj, sits: 'out' | 'in', role: 'start' | 'bench', min }
-  entered: null, before: null, // lineups to compare with: the one the user entered, and the one before a refresh
+  entered: null, // { lineup, seen } the user entered
+  seen: null, base: null, baseKind: 'check', // snapshots: the latest build, and the one to compare it with
 };
 const logCache = new Map(); // `${sport}:${espnId}` -> { at, games }
 async function getGames(sport, id, fresh = false) {
@@ -79,8 +82,8 @@ async function openFile(file) {
 
 async function openSlate(info) {
   state.picks = load('ll.picks', {})[info.id] || {};
-  state.entered = load('ll.entered', {})[info.id]?.lineup || null;
-  state.before = null;
+  state.entered = load('ll.entered', {})[info.id] || null;
+  Object.assign(state, { seen: null, base: load('ll.seen', {})[info.id] || null, baseKind: 'check' });
   Object.assign(state, { slate: { ...info, players: null }, tab: 'lineup', open: null, search: '', pos: '', lineups: [], index: 0, solveError: '' });
   scrollTo(0, 0);
   await refresh();
@@ -173,7 +176,8 @@ async function refresh({ byHand = false, auto = false } = {}) {
       runModel(state.slate, {});
       track({ ...state.slate, players: state.slate.players.map(p => ({ ...p, model: p.proj })) });
     }
-    if (before) state.before = state.lineups[0] || state.before;
+    // Automatic reruns keep comparing with the last time the user looked.
+    if (before && state.seen && !(auto && state.base && state.baseKind === 'check')) Object.assign(state, { base: state.seen, baseKind: 'check' });
     rebuild();
     if (before && fresh) announceChanges(before, slate.players, auto);
   } catch (e) {
@@ -218,7 +222,7 @@ const runModel = (slate, manual) => project(slate, {
 function rebuild() {
   const { slate } = state;
   runModel(slate, state.picks);
-  const mine = new Map((state.entered || []).map(x => [x.id, x.slot]));
+  const mine = new Map((state.entered?.lineup || []).map(x => [x.id, x.slot]));
   const now = Date.now();
   const players = [];
   for (const p of slate.players) {
@@ -231,7 +235,7 @@ function rebuild() {
     const locked = pick.mode === 'lock' || played;
     if (!played && (p.started || p.disabled || (!locked && (pick.mode === 'out' || !(p.proj > 0))))) continue;
     players.push({
-      id: p.id, team: p.team, opp: p.opp, pos: p.pos, game: p.game, start: p.start, locked,
+      id: p.id, team: p.team, opp: p.opp, pos: p.pos, game: p.game, start: p.start, proj: p.proj, locked,
       options: p.options.filter(o => !played || o.slot === mine.get(p.id)).map(o => ({ slot: o.slot, salary: o.salary, points: p.proj * slate.slots[o.slot].mult })),
     });
   }
@@ -245,6 +249,7 @@ function rebuild() {
     if (data.lineups) state.lineups = data.lineups;
     if (data.done) {
       state.solving = false;
+      if (data.lineups?.length) remember(slate);
       if (data.error) state.solveError = `The optimizer stopped: ${data.error}`;
       else if (!data.lineups.length) {
         state.solveError = stackFor(slate) ? 'No legal lineup fits that stack with the players left. Choose another stack, or None.' : players.some(p => p.locked) ? 'No legal lineup fits those locked players. Unlock one and it will try again.'
@@ -256,7 +261,7 @@ function rebuild() {
   };
   worker.onerror = e => { if (job === solveJob) { Object.assign(state, { solving: false, solveError: `The optimizer couldn't start: ${e.message || 'update your browser and try again'}` }); render(); } };
   const { cap, slots, order, minGames, minTeams } = slate;
-  worker.postMessage({ job, count: prefs.count, crowd: crowdView(slate), tournament: prefs.contest === 'gpp', problem: { cap, slots, order, minGames, minTeams, players, stack: stackFor(slate) } });
+  worker.postMessage({ job, count: prefs.count, crowd: crowdView(slate), tournament: prefs.contest === 'gpp', ceiling: prefs.ceiling && hasCeiling(slate.sport), problem: { sport: slate.sport, showdown: slate.showdown, cap, slots, order, minGames, minTeams, players, stack: stackFor(slate) } });
   render();
 }
 
@@ -335,6 +340,8 @@ function recordView() {
     <p class="small muted">Saved only on this device, in this browser or installed app. Deleting the app or clearing site data erases it.</p>`;
 }
 
+const compareEdit = () => { if (state.seen) Object.assign(state, { base: state.seen, baseKind: 'edit' }); };
+
 function setPick(id, change) {
   const next = { ...state.picks[id], ...change };
   if (next.sits === 'out') { delete next.role; delete next.min; if (next.mode === 'lock') delete next.mode; }
@@ -344,6 +351,7 @@ function setPick(id, change) {
   delete all[state.slate.id];
   all[state.slate.id] = state.picks;
   save('ll.picks', Object.fromEntries(Object.entries(all).slice(-10)));
+  compareEdit();
   rebuild();
 }
 
@@ -354,21 +362,45 @@ function saveEntered(lineup) {
   delete all[s.id];
   if (lineup) {
     const { id, sport, gameType, showdown, type, label, start, games } = s;
-    all[id] = { info: { id, sport, gameType, showdown, type, label, start, games }, last: s.players.reduce((m, p) => (p.start > m ? p.start : m), ''), lineup };
+    all[id] = { info: { id, sport, gameType, showdown, type, label, start, games }, last: s.players.reduce((m, p) => (p.start > m ? p.start : m), ''), lineup, seen: state.seen && state.lineups[0] === lineup ? state.seen : { ...state.seen, lineup } };
   }
   save('ll.entered', Object.fromEntries(Object.entries(all).filter(([, x]) => Date.parse(x.last) > Date.now() - 864e5)));
-  state.entered = lineup;
+  state.entered = lineup ? all[s.id] : null;
 }
 
-/** What changed from the lineup the user entered, or else from before the last refresh. */
-function swapNote(s) {
-  const from = state.entered || state.before, to = state.lineups[0];
-  if (!from || !to || state.index) return '';
-  const players = byId(), name = x => esc(players.get(x.id)?.name || 'a player no longer listed');
-  const out = from.filter(x => !to.some(y => y.id === x.id)), into = to.filter(x => !from.some(y => y.id === x.id));
-  const total = l => l.reduce((n, x) => n + (players.get(x.id)?.proj || 0) * s.slots[x.slot].mult, 0);
-  if (!out.length) return state.entered ? '<p class="note good">This is still the lineup you entered. No changes needed.</p>' : '';
-  return `<p class="note"><b>${state.entered ? 'Changes from the lineup you entered' : 'Changed since the last update'}</b><br>Out: ${out.map(name).join(', ')}<br>In: ${into.map(name).join(', ')}<br>Projected ${total(from).toFixed(1)} → ${total(to).toFixed(1)}</p>`;
+const settingsNow = s => [prefs.contest, canStack(s) ? prefs.stack : '', hasCeiling(s.sport) && prefs.ceiling, prefs.questionable].join('|');
+
+/** Saved after every build, so the next visit can say what moved, even if the app was closed in between. */
+function remember(s) {
+  state.seen = snapshot(s, state.lineups[0], settingsNow(s), state.picks);
+  const all = load('ll.seen', {});
+  delete all[s.id];
+  save('ll.seen', Object.fromEntries([...Object.entries(all).slice(-4), [s.id, state.seen]]));
+}
+
+const when = t => `${new Date(t).toDateString() === new Date().toDateString() ? '' : `${new Date(t).toLocaleDateString([], { weekday: 'short' })} `}${fmtTime(t)}`;
+
+/** What changed from the lineup the user entered, or else from the last time they checked, and why. */
+function changeNote(s) {
+  const from = state.entered ? state.entered.seen || { lineup: state.entered.lineup, players: {} } : state.base;
+  if (!from || !state.seen || state.solving || state.index) return '';
+  const live = new Map(s.players.map(p => [String(p.id), p]));
+  const c = compare(from, state.seen, live), edited = !state.entered && state.baseKind === 'edit';
+  if (!c.out.length) {
+    return state.entered ? '<p class="note good">This is still the lineup you entered. No changes needed.</p>'
+      : edited ? '' : `<p class="small muted">No lineup change since ${when(from.at)}.</p>`;
+  }
+  const total = l => l.reduce((n, x) => n + (live.get(String(x.id))?.proj || 0) * s.slots[x.slot].mult, 0);
+  const row = r => `<li><b>${esc(r.name)}</b> ${r.from === null || Math.abs(r.from - r.to) < 0.05 ? r.to.toFixed(1) : `${r.from.toFixed(1)} → ${r.to.toFixed(1)}`}${
+    r.why.length ? `: ${esc(r.why.join('; '))}` : from.at ? ' (projection about the same)' : ''}</li>`;
+  const settled = from.at && [...c.out, ...c.in].some(r => !r.why.length);
+  return `<div class="note"><b>${state.entered ? 'Changes from the lineup you entered' : edited ? 'What your change did' : `Lineup changed since ${when(from.at)}`}</b>
+    ${c.main ? `<p>Main reason: ${esc(c.main.name)}, ${esc(c.main.why[0])}.</p>` : ''}
+    <div style="margin-top:6px">Out</div><ul>${c.out.map(row).join('')}</ul><div>In</div><ul>${c.in.map(row).join('')}</ul>
+    ${from.at && c.settings ? '<p>Your contest, stack, ceiling or questionable setting is different from last time.</p>' : ''}
+    ${from.at && c.close && !c.settings ? '<p>Nobody here moved much. It was a close call that small changes tipped.</p>' : ''}
+    ${c.main && settled ? '<p>The others were swapped to fit the salary cap and positions.</p>' : ''}
+    <p>Old lineup would now project ${total(from.lineup).toFixed(1)}. This one projects ${total(state.lineups[0]).toFixed(1)}.</p></div>`;
 }
 
 // ---------- views ----------
@@ -484,7 +516,7 @@ function detail(p) {
   return `<div class="detail">
     ${p.injury ? injuryNote(p) : ''}
     <table>${steps}${p.out ? '<tr><td>Not expected to play</td><td class="num">0</td></tr>' : ''}<tr><td>Projection</td><td class="num">${p.model.toFixed(1)}</td></tr></table>
-    <p class="small muted">DraftKings average ${p.fppg}${p.last5 != null ? ` · last 5 games ${p.last5.toFixed(1)}` : ''}${p.oppRank ? ` · opponent ranks ${p.oppRank} vs position` : ''}</p>
+    <p class="small muted">DraftKings average ${p.fppg}${p.last5 != null ? ` · last 5 games ${p.last5.toFixed(1)}` : ''}${p.oppRank ? ` · opponent ranks ${p.oppRank} vs position` : ''}${hasCeiling(state.slate.sport) && p.proj > 0 && !['DST', 'K'].includes(p.pos) ? ` · ceiling ${playerCeiling(state.slate.sport, p).toFixed(0)} (1 game in 10)` : ''}</p>
     ${p.minutes != null && !p.out ? `<p class="small"><b>Expected minutes ${Math.round(p.minutes)}</b> <span class="muted">· usually ${Math.round(p.usualMinutes)}${p.usualStart !== null ? ` · started ${Math.round(p.usualStart * 100)}% lately` : ''}</span></p>` : ''}
     ${p.started ? '<p class="small muted">Game started.</p></div>' : `${p.games?.length ? `<p class="small muted" style="margin-bottom:4px">Late news? Mark it and teammates adjust.</p><div class="row">
       ${toggle(p, 'sits', 'out', 'Out')}${p.status || pick.sits === 'in' ? toggle(p, 'sits', 'in', 'Playing') : ''}${s0().sport === 'NBA' && pick.sits !== 'out' && p.usualStart !== null ? `${toggle(p, 'role', 'start', 'Starting')}${toggle(p, 'role', 'bench', 'Bench')}<label class="small muted">Minutes <input id="min${p.id}" type="number" inputmode="numeric" min="0" max="48" step="1" data-min="${p.id}" value="${pick.min ?? ''}" placeholder="${p.minutes != null ? Math.round(p.minutes) : ''}"></label>` : ''}</div>` : ''}
@@ -520,6 +552,7 @@ function lineupTab(s) {
   const controls = `<div class="row" style="margin-top:14px"><label class="field">Contest<select id="c" data-pref="contest">
       ${[['cash', '50/50 or head-to-head: highest projection'], ['gpp', 'Big tournament: fewer popular players']].map(([v, l]) => `<option value="${v}" ${prefs.contest === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label></div>
     ${canStack(s) ? `<div class="row" style="margin-top:10px"><label class="field">Stack<select id="stack" data-pref="stack"><option value="">None</option>${Object.entries(STACKS).map(([k, [l]]) => `<option value="${k}" ${prefs.stack === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label></div>` : ''}
+    ${hasCeiling(s.sport) ? `<label class="switch"><input id="ceil" type="checkbox" role="switch" ${prefs.ceiling ? 'checked' : ''}><span><b>Go for the ceiling</b><br><span class="small muted">Aims for a top 1% score instead of the best average${prefs.contest === 'gpp' && prefs.ceiling ? '. Big tournament also avoids popular players, which can lower the ceiling number slightly' : ''}</span></span></label>` : ''}
     <div class="row" style="margin-top:10px">
     <label class="field">Questionable players<select id="q" data-pref="questionable">
       ${[['discount', 'Lower by 15%'], ['play', 'Assume they play'], ['out', 'Leave them out']].map(([v, l]) => `<option value="${v}" ${prefs.questionable === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
@@ -533,12 +566,13 @@ function lineupTab(s) {
   const crowd = rows.every(r => r.p.own != null) ? rows.reduce((n, r) => n + r.p.own, 0) : null;
   const risky = rows.filter(r => r.p.status === 'Q').map(r => r.p.name);
   const many = state.lineups.length > 1;
-  const same = state.entered && state.entered.every(x => state.lineups[state.index].some(y => y.id === x.id && y.slot === x.slot));
-  return `${swapNote(s)}${prefs.count > 1 ? `<div class="pager"><button class="btn icon" data-step="-1" aria-label="Previous lineup" ${state.index ? '' : 'disabled'}>‹</button>
+  const same = state.entered && state.entered.lineup.every(x => state.lineups[state.index].some(y => y.id === x.id && y.slot === x.slot));
+  return `${changeNote(s)}${prefs.count > 1 ? `<div class="pager"><button class="btn icon" data-step="-1" aria-label="Previous lineup" ${state.index ? '' : 'disabled'}>‹</button>
       <span><b>Lineup ${state.index + 1}</b> of ${state.lineups.length}${state.solving ? '…' : ''}${state.index ? '' : ' (best)'}</span>
       <button class="btn icon" data-step="1" aria-label="Next lineup" ${state.index < state.lineups.length - 1 ? '' : 'disabled'}>›</button></div>` : ''}
     <ul class="list">${rows.map(r => playerRow(r.p, { slot: r.slot.name, salary: r.x.salary, points: r.p.proj * r.slot.mult, key: r.key })).join('')}
       <li class="totals"><span><b class="num">${total.toFixed(1)}</b> projected</span><span class="num">${money(s.cap - spent)} left of ${money(s.cap)}</span></li></ul>
+    ${hasCeiling(s.sport) ? `<p class="small muted">Ceiling about ${lineupCeiling(s.sport, rows.map(r => ({ p: r.p, mult: r.slot.mult }))).toFixed(0)}: this lineup should beat that about 1 time in 100.</p>` : ''}
     ${stackNote(s, rows.map(r => r.p))}
     ${crowd !== null ? `<p class="small muted">Total ownership about ${Math.round(crowd * 100)}% (${Math.round(crowd * 100 / rows.length)}% per player). Ownership is a rough guess, not real contest data.</p>` : ''}
     ${risky.length ? `<p class="note">Questionable: ${esc(risky.join(', '))}. Refresh before lock to check.</p>` : ''}
@@ -632,7 +666,6 @@ document.addEventListener('click', e => {
   else if (d.entered) openSlate(load('ll.entered', {})[d.entered].info);
   else if (d.mark) {
     const [kind, value] = d.mark.split(':');
-    state.before = state.lineups[0] || state.before;
     setPick(d.id, { [kind]: state.picks[d.id]?.[kind] === value ? null : value });
   }
   else if (d.tab) { state.tab = d.tab; state.open = null; render(); }
@@ -658,10 +691,11 @@ document.addEventListener('input', e => { if (e.target.id === 'search') { state.
 
 document.addEventListener('change', e => {
   const t = e.target;
-  if (t.id === 'file') { if (t.files[0]) openFile(t.files[0]); }
+  if (t.id === 'ceil') { prefs.ceiling = t.checked; save('ll.prefs', prefs); compareEdit(); rebuild(); }
+  else if (t.id === 'file') { if (t.files[0]) openFile(t.files[0]); }
   else if (t.id === 'pos') { state.pos = t.value; render(); }
   else if (t.id === 'sort') { state.sort = t.value; render(); }
-  else if (t.dataset.pref) { prefs[t.dataset.pref] = t.dataset.pref === 'count' ? +t.value : t.value; save('ll.prefs', prefs); rebuild(); }
+  else if (t.dataset.pref) { prefs[t.dataset.pref] = t.dataset.pref === 'count' ? +t.value : t.value; save('ll.prefs', prefs); compareEdit(); rebuild(); }
   else if (t.dataset.min) { const v = parseInt(t.value, 10); setPick(t.dataset.min, { min: v >= 0 ? Math.min(v, 48) : null }); }
   else if (t.dataset.proj) { const v = parseFloat(t.value); setPick(t.dataset.proj, { proj: Number.isFinite(v) && v >= 0 ? Math.min(v, 300) : null }); }
 });

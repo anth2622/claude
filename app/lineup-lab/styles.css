@@ -68,6 +68,8 @@ input, select { background: var(--card); border: 1px solid var(--line); border-r
 .field select, .field input { width: 100%; color: var(--text); }
 
 .note { border-radius: 10px; padding: 10px 14px; margin: 10px 0; background: var(--q-soft); color: var(--q); font-size: 14px; }
+.note ul { margin: 2px 0 6px; padding-left: 18px; }
+.note p { margin: 6px 0 0; }
 .note.good { background: var(--soft); color: var(--accent); }
 .note.bad { background: var(--out-soft); color: var(--out); }
 .bar { height: 6px; background: var(--line); border-radius: 9px; overflow: hidden; margin: 12px 0; }
@@ -85,3 +87,6 @@ ol { padding-left: 22px; } ol li { margin: 6px 0; }
 .cmp td { text-align: right; } .cmp td:first-child { text-align: left; } .cmp tr:first-child td { color: var(--muted); font-size: 13px; }
 .detail .cmp tr:last-child td { border-top: 0; font-weight: 400; }
 li.tap { cursor: default; }
+
+.switch { display: flex; gap: 12px; align-items: center; margin-top: 12px; cursor: pointer; }
+.switch input { width: 24px; height: 24px; min-height: 0; flex: none; accent-color: var(--accent); }
