@@ -1,4 +1,4 @@
-import { SPORTS, listSlates, loadSlate, loadInjuries, loadFinals, loadLines, loadRosterIds, loadGameLog, lastSeasonOf, findByName, normName, pool } from './sources.js';
+import { SPORTS, listSlates, loadSlate, loadInjuries, loadCollegeTeams, loadFinals, loadLines, loadRosterIds, loadGameLog, lastSeasonOf, findByName, normName, pool } from './sources.js';
 import { gamesFromLog } from './scoring.js';
 import { slateFromFile } from './salary-file.js';
 import { canTrack, gradeRecord, isDue, makeRecord, summarize, trackingProblems, waitingFor } from './record.js';
@@ -102,13 +102,19 @@ async function refresh() {
       injuriesFailed = info.injuries ? `ESPN's injury report didn't load. Using the one from ${fmtTime(injuriesAt)}.`
         : "ESPN's injury report didn't load, so this lineup only knows about DraftKings' own injury tags. Refresh before you use it.";
     }
-    mergeInjuries(sport, slate.players, injuries);
+    if (sport === 'CFB') {
+      slate.teamMap = await optional('ESPN team pages', loadCollegeTeams(slate.matchups), {});
+      const lost = [...new Set(slate.players.map(p => p.team))].filter(t => !slate.teamMap[t]);
+      if (lost.length && Object.keys(slate.teamMap).length) problems.push(`Game logs and betting lines for ${lost.join(', ')} (school not found on ESPN)`);
+      if (job !== loadJob) return;
+    }
+    mergeInjuries(sport, slate.players, injuries, slate.teamMap);
     const teams = [...new Set(slate.players.map(p => p.team))];
     const wantsLogs = SPORTS[sport].logs;
     report(wantsLogs ? 'Getting game logs' : 'Getting betting lines', 0.25);
     const [lines, ids] = await Promise.all([
       optional('Betting lines', loadLines(sport, slate.players.map(p => p.start)), {}),
-      wantsLogs ? optional('Game logs', loadRosterIds(sport, teams), {}) : {},
+      wantsLogs ? optional('Game logs', loadRosterIds(sport, teams, slate.teamMap), {}) : {},
     ]);
     const logs = {};
     let lastSeason = {};
@@ -242,7 +248,7 @@ async function gradeDue() {
 function recordView() {
   const all = load('ll.record', []);
   const waiting = all.filter(r => !r.graded);
-  const intro = `<p class="small muted">Open an NBA or NFL slate before it locks and its projections are saved here, then scored after the games. Your locks and edits don't count, so this tests the app itself.</p>`;
+  const intro = `<p class="small muted">Open an NBA, NFL or college football slate before it locks and its projections are saved here, then scored after the games. Your locks and edits don't count, so this tests the app itself.</p>`;
   if (!all.length) return `${intro}<p>Nothing saved yet.</p>`;
   const VERDICT = {
     better: ['Beating the averages', 'The projections have been closer than DraftKings\' averages by more than luck would explain.'],
@@ -250,9 +256,9 @@ function recordView() {
     worse: ['Losing to the averages', 'DraftKings\' plain season averages have been closer than these projections.'],
   };
   const f = n => n.toFixed(1);
-  const cards = ['NBA', 'NFL'].map(k => [k, summarize(all, k)]).filter(([, x]) => x.slates).map(([k, x]) => {
+  const cards = ['NBA', 'NFL', 'CFB'].map(k => [k, summarize(all, k)]).filter(([, x]) => x.slates).map(([k, x]) => {
     const [title, text] = VERDICT[x.verdict] || ['Too early to tell', `${x.nights} of ${x.minNights} nights needed before the numbers mean much.`];
-    return `<h2>${k}</h2><div class="list detail" style="padding:14px"><b>${title}</b><p style="margin-top:2px">${text}</p>
+    return `<h2>${SPORTS[k].name}</h2><div class="list detail" style="padding:14px"><b>${title}</b><p style="margin-top:2px">${text}</p>
       <table class="cmp"><tr><td></td><td>This app</td><td>DK average</td></tr>
       ${x.players ? `<tr><td>Typical miss per player</td><td class="num">${f(x.missModel)}</td><td class="num">${f(x.missAverage)}</td></tr>` : ''}
       ${x.lineups ? `<tr><td>Average lineup score</td><td class="num">${f(x.lineupModel)}</td><td class="num">${f(x.lineupAverage)}</td></tr>

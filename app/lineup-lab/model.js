@@ -1,4 +1,4 @@
-// NBA and NFL projection model: a plain weighted sum, so every projection can be explained.
+// NBA, NFL and college football projection model: a plain weighted sum, so every projection can be explained.
 //
 // Weights were fitted on last season and checked on this season's games, which they hadn't seen, then refitted
 // on both seasons for use. A far more complex model (boosted trees) did no better on the same games.
@@ -9,7 +9,7 @@
 //   i_min   minutes trending up or down;  i_lmin  same, last game only
 //   i_imp   points the betting line expects from the team;  i_fav  the spread
 //   i_ret   back after missing 3+ games
-//   att/car/tgt  recent pass attempts, carries, targets
+//   att/car/tgt  recent pass attempts, carries, targets (catches in college, which has no target counts)
 
 export const WEIGHTS = {
   NBA: {
@@ -63,11 +63,48 @@ export const WEIGHTS = {
   },
 };
 
+WEIGHTS.CFB = {
+  QB: {
+    c: 4.7821,
+    formp: 0.4619,
+    dvacpos: 0.4061,
+    i_imp: 0.562,
+    i_fav: 0.0256,
+    att: 0.014,
+    car: 0.4565
+  },
+  RB: {
+    c: 0.6524,
+    formp: 0.3884,
+    dvacpos: 0.1717,
+    i_imp: 0.4635,
+    i_fav: -0.0064,
+    car: 0.4559,
+    tgt: 0.7361
+  },
+  WR: {
+    c: 2.1994,
+    formp: 0.4383,
+    dvacpos: 0.0066,
+    i_imp: 0.2356,
+    i_fav: -0.0029,
+    tgt: 1.0185
+  },
+  TE: {
+    c: 1.722,
+    formp: 0.3592,
+    dvacpos: -0.0155,
+    i_imp: 0.1355,
+    i_fav: 0.0181,
+    tgt: 1.0212
+  }
+};
+
 const DECAY = 0.93, FAST = 0.75;
-const NFL_LEAGUE_POINTS = 22.5;
 const SPORT = {
   NBA: { shrink: 4, bench: 15, key: () => 'all' },
-  NFL: { shrink: 2, bench: 8, key: pos => pos },
+  NFL: { shrink: 2, bench: 8, key: pos => pos, leaguePoints: 22.5 },
+  CFB: { shrink: 2, bench: 8, key: pos => pos, leaguePoints: 26.14 },
 };
 
 const decayed = (games, get, d = DECAY) => { // games newest first
@@ -147,7 +184,7 @@ export function forecastTeam({ sport, team, members, implied, line }, weights = 
       const trend = rate * (w.i_min * (decayed(m.games, g => g.min, FAST) - min) + w.i_lmin * (m.games[0].min - min));
       parts.push([trend >= 0 ? 'Playing more minutes lately' : 'Playing fewer minutes lately', trend]);
     }
-    if (w.i_imp && implied > 0) parts.push([`Team expected to score ${implied.toFixed(1)}`, form * (w.i_imp * (implied / NFL_LEAGUE_POINTS - 1) + w.i_fav * line / 10)]);
+    if (w.i_imp && implied > 0) parts.push([`Team expected to score ${implied.toFixed(1)}`, form * (w.i_imp * (implied / cfg.leaguePoints - 1) + w.i_fav * line / 10)]);
     if (w.i_ret && missed >= 3) parts.push([`Back after missing ${missed} games`, w.i_ret * form * Math.min(missed, 10) / 10]);
     result.set(m.id, { value: Math.max(0, parts.reduce((s, x) => s + x[1], 0)), form: raw, parts, played, missed });
   }

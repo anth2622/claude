@@ -18,6 +18,8 @@ const SCORE = {
   },
 };
 
+SCORE.CFB = SCORE.NFL;
+
 /** [{ event, date, team, pts, + minutes or attempts/carries/targets }] newest first, preseason and did-not-plays removed. */
 export function gamesFromLog(sport, log, now = Date.now(), days = 300) {
   if (!log?.names || !log.events) return [];
@@ -33,7 +35,7 @@ export function gamesFromLog(sport, log, now = Date.now(), days = 300) {
         if (sport === 'NBA' && !made(s.minutes)) continue;
         out.push({
           event: eventId, date, team: log.events[eventId].team?.abbreviation, pts: Math.round(SCORE[sport](s) * 100) / 100,
-          ...(sport === 'NBA' ? { min: made(s.minutes) } : { att: made(s.passingAttempts), car: made(s.rushingAttempts), tgt: made(s.receivingTargets) }),
+          ...(sport === 'NBA' ? { min: made(s.minutes) } : { att: made(s.passingAttempts), car: made(s.rushingAttempts), tgt: made(sport === 'CFB' ? s.receptions : s.receivingTargets) }),
         });
       }
     }

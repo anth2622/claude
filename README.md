@@ -185,8 +185,8 @@ Pick a DraftKings slate and it builds the highest-projected legal lineup, with i
   Add `--lan` to use it from a phone on the same Wi-Fi.
 
 **How projections work:**
-- **NBA and NFL** use a weighted model (`model.js`) built from every game log this season: recent form, minutes
-  or touches, last season's average, which teammates are out compared with recent games and, for the NFL, the
+- **NBA, NFL and college football** use a weighted model (`model.js`) built from every game log this season: recent form, minutes
+  or touches, last season's average, which teammates are out compared with recent games and, for football, the
   betting line. NBA betting lines, opponent, home court and back-to-backs were tested and didn't help, so they're not used.
 - **ESPN's written injury notes** are read as well as its tags: "probable", "won't play", "will start at
   quarterback", minutes restrictions. They only count when they're about the right game.
@@ -200,12 +200,13 @@ Pick a DraftKings slate and it builds the highest-projected legal lineup, with i
 |---|---|---|---|
 | NBA | 8.1 | 8.0 | 2% smaller |
 | NFL | 6.8 | 6.4 | 5% smaller |
+| College football (2,383 games, 65 teams) | 7.6 | 7.1 | 4% smaller |
 
 A much more complex model did no better on the same data. The weights in the app were then refitted on both seasons.
 Still judgment calls: the 15% cut for questionable players, the 20% cut for limited minutes, and how much salary
 counts for players with few games.
 
-**Track record:** opening an NBA or NFL slate before lock saves its projections on your device, without your
+**Track record:** opening an NBA, NFL or college football slate before lock saves its projections on your device, without your
 locks or edits. The next time you open the app after every game is final, it scores them against
 the real results and against simply using DraftKings' averages. It gives a verdict after 10 nights. NFL
 defenses and kickers aren't scored. The record keeps the latest 120 slates, and **Download results** exports it.
