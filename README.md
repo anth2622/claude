@@ -201,6 +201,8 @@ Pick a DraftKings slate and it builds the highest-projected legal lineup, with i
 | NBA | 8.1 | 8.0 | 2% smaller |
 | NBA with sportsbook props (1,406 games, Nov-Dec 2026) | 8.3 | 7.9 | 5% smaller |
 | NFL | 6.8 | 6.4 | 5% smaller |
+| NFL with sportsbook props (428 games) | 5.5 | 5.0 | 7% smaller |
+| College football with sportsbook props (143 games, small sample) | 6.9 | 6.5 | 6% smaller |
 | College football (2,383 games, 65 teams) | 7.6 | 7.1 | 4% smaller |
 
 A much more complex model did no better on the same data. The weights in the app were then refitted on both seasons.

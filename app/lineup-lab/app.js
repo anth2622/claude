@@ -345,8 +345,8 @@ function listView() {
 function propsSetup() {
   const on = !!load('ll.oddsKey', '');
   return `<h2>Sportsbook props</h2>${on
-    ? `<p class="small muted">On for NBA slates.${state.credits != null ? ` ${state.credits.toLocaleString('en-US')} credits left.` : ''}</p><button class="btn" data-act="key-remove">Remove key</button>`
-    : `<p class="small muted">Add your key from the-odds-api.com to make NBA projections more accurate. A full night uses about 60 credits each time prices update. The key stays on this device.</p>
+    ? `<p class="small muted">On for NBA, NFL and college football slates.${state.credits != null ? ` ${state.credits.toLocaleString('en-US')} credits left.` : ''}</p><button class="btn" data-act="key-remove">Remove key</button>`
+    : `<p class="small muted">Add your key from the-odds-api.com to make NBA, NFL and college football projections more accurate. A big slate uses about 60 to 80 credits each time prices update. The key stays on this device.</p>
       <div class="row"><label class="field">API key<input id="oddskey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"></label><button class="btn primary" data-act="key-save">Save key</button></div>`}`;
 }
 
@@ -357,7 +357,7 @@ async function saveKey() {
     state.credits = await checkKey(key);
     save('ll.oddsKey', key);
     render();
-    toast('Key saved. Open an NBA slate to use it.');
+    toast('Key saved. Open a slate to use it.');
   } catch (e) { toast(e.message); }
 }
 

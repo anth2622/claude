@@ -13,8 +13,9 @@ const PRIOR_WEIGHT_NO_LOGS = 0.25;
 const Q_DISCOUNT = 0.85;
 // What QBs averaging under 8 points really scored when they took over (63 NFL and 68 college games).
 const BACKUP_QB = { NFL: 13, CFB: 14 };
-// Tested on 1,406 player games in Nov-Dec 2026: 70% props, 30% model beat either alone. Props run a little low.
-const PROPS = { weight: 0.7, add: 0.7 };
+// How much props count against the model, tested on 2026 games: 1,406 player games in the NBA (where props also run a
+// little low), 428 in the NFL and 143 in college.
+const PROPS = { NBA: { weight: 0.7, add: 0.7 }, NFL: { weight: 0.5, add: 0 }, CFB: { weight: 0.5, add: 0 } };
 
 const SEVERITY = { '': 0, Q: 1, D: 2, OUT: 3 };
 export function normStatus(s) {
@@ -64,7 +65,7 @@ function salaryFit(points) {
 /**
  * Sets p.proj (and p.why, the steps behind it) on every player.
  * logs: { playerId: games newest first }, lastSeason: { playerId: { avg, n } }, lines: { espnAbbr: {implied, line} }.
- * props: { normalized name: expected stats } from props.js.
+ * props: { team: { normalized name: expected stats } } from props.js.
  * questionable: 'discount' | 'play' | 'out'.
  */
 export function project(slate, { logs = {}, lastSeason = {}, lines = {}, props = {}, questionable = 'discount' } = {}) {
@@ -131,10 +132,12 @@ export function project(slate, { logs = {}, lastSeason = {}, lines = {}, props =
   // 2b. Sportsbook props, which already reflect expected minutes, matchup and late news.
   const names = new Set(players.map(p => normName(p.name)));
   for (const p of players) {
-    const said = isOut(p) ? null : propPoints(findByName(props, p.name, names), p.games);
+    const prop = isOut(p) ? null : findByName(props[p.team] || {}, p.name, names);
+    const said = prop ? propPoints(sport, p.pos.split('/')[0], prop, p.games) : null;
+    p.passingLine = p.pos === 'QB' && !!prop && prop[0] != null; // books only offer these for expected starters
     p.byProps = said !== null;
     if (!p.byProps) continue;
-    const blend = PROPS.weight * said + (1 - PROPS.weight) * p.proj + PROPS.add;
+    const blend = PROPS[sport].weight * said + (1 - PROPS[sport].weight) * p.proj + PROPS[sport].add;
     p.why.push({ label: `Sportsbook props point to ${said.toFixed(1)}`, value: blend - p.proj });
     p.proj = blend;
   }
@@ -142,13 +145,13 @@ export function project(slate, { logs = {}, lastSeason = {}, lines = {}, props =
   // 3. Who is starting, where only one player can.
   for (const team of byTeam.values()) {
     if (sport === 'NFL' || sport === 'CFB') {
-      const qbs = team.filter(p => p.pos === 'QB' && !isOut(p)).sort((a, b) => !!b.namedStarter - !!a.namedStarter || b.salary - a.salary || b.fppg - a.fppg);
-      if (qbs[0]?.namedStarter && qbs[0].proj < worth(qbs[0])) {
+      const qbs = team.filter(p => p.pos === 'QB' && !isOut(p)).sort((a, b) => !!b.namedStarter - !!a.namedStarter || b.passingLine - a.passingLine || b.salary - a.salary || b.fppg - a.fppg);
+      if ((qbs[0]?.namedStarter || qbs[0]?.passingLine) && !qbs[0].byProps && qbs[0].proj < worth(qbs[0])) {
         const [q] = qbs;
-        q.why.push({ label: 'Named the starter, valued by salary', value: worth(q) - q.proj });
+        q.why.push({ label: 'Expected to start, valued by salary', value: worth(q) - q.proj });
         q.proj = worth(q);
       }
-      if (qbs[0]?.fppg < 8 && qbs[0].proj > BACKUP_QB[sport]) {
+      if (qbs[0]?.fppg < 8 && !qbs[0].byProps && qbs[0].proj > BACKUP_QB[sport]) {
         qbs[0].why.push({ label: `Backups who start average about ${BACKUP_QB[sport]}`, value: BACKUP_QB[sport] - qbs[0].proj });
         qbs[0].proj = BACKUP_QB[sport];
       }
