@@ -386,3 +386,27 @@ test('stacks: the best lineup that has one, matching brute force', () => {
     assert.ok(has(got.map(x => x.player), stack));
   }
 });
+
+test('says who changed since the last check, and why', async () => {
+  const { compare, snapshot } = await import('../app/lineup-lab/changes.js');
+  const make = (id, proj, more = {}) => ({ id, name: `P${id}`, proj, fppg: 20, status: '', games: [{}, {}], implied: 24, propsSay: null, why: [{ label: 'Form over 2 games', value: proj }], ...more });
+  const pick = ids => ids.map(id => ({ id, slot: 0 }));
+  const slate = (...players) => ({ players });
+  const before = snapshot(slate(make(1, 30), make(2, 20), make(3, 25), make(4, 18)), pick([1, 3]), 'cash');
+  const now = slate(
+    make(1, 0, { status: 'OUT' }),
+    make(2, 26, { why: [{ label: 'Form over 2 games', value: 20 }, { label: 'P1 out, compared with recent games', value: 6 }] }),
+    make(3, 25),
+    make(4, 21, { propsSay: 22.4, implied: 27, why: [{ label: 'Form over 2 games', value: 18 }, { label: 'Team expected to score 27.0', value: 1 }, { label: 'Sportsbook props point to 22.4', value: 2 }] }),
+  );
+  const live = new Map(now.players.map(p => [String(p.id), p]));
+  const c = compare(JSON.parse(JSON.stringify(before)), snapshot(now, pick([2, 3]), 'cash'), live);
+  assert.deepEqual(c.out, [{ name: 'P1', from: 30, to: 0, why: ['ruled out'] }]);
+  assert.deepEqual(c.in, [{ name: 'P2', from: 20, to: 26, why: ['P1 out'] }]);
+  const props = compare(before, snapshot(now, pick([4, 3]), 'gpp'), live);
+  assert.deepEqual(props.in[0].why, ['sportsbook props posted, pointing to 22.4', "team's expected score moved from 24.0 to 27.0"]);
+  assert.equal(props.settings, true);
+  const same = slate(make(1, 30), make(2, 20.1), make(3, 25), make(4, 18));
+  assert.equal(compare(before, snapshot(same, pick([2, 3]), 'cash')).close, true);
+  assert.deepEqual(compare(before, snapshot(same, pick([2, 3]), 'cash', { 2: { proj: 40 } })).in[0].why, ['you changed this player']);
+});

@@ -68,6 +68,8 @@ input, select { background: var(--card); border: 1px solid var(--line); border-r
 .field select, .field input { width: 100%; color: var(--text); }
 
 .note { border-radius: 10px; padding: 10px 14px; margin: 10px 0; background: var(--q-soft); color: var(--q); font-size: 14px; }
+.note ul { margin: 2px 0 6px; padding-left: 18px; }
+.note p { margin: 6px 0 0; }
 .note.good { background: var(--soft); color: var(--accent); }
 .note.bad { background: var(--out-soft); color: var(--out); }
 .bar { height: 6px; background: var(--line); border-radius: 9px; overflow: hidden; margin: 12px 0; }

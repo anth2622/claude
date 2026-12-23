@@ -4,10 +4,11 @@ import { slateFromFile } from './salary-file.js';
 import { canTrack, gradeRecord, isDue, makeRecord, summarize, trackingProblems, waitingFor } from './record.js';
 import { mergeInjuries, project } from './project.js';
 import { checkKey, hasProps, loadProps } from './props.js';
+import { compare, snapshot } from './changes.js';
 import { crowdView } from './ownership.js';
 import { loadTonight, loadUsualStarters } from './starters.js';
 
-const VERSION = 12; // keep in step with the cache name in sw.js
+const VERSION = 13; // keep in step with the cache name in sw.js
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -24,7 +25,8 @@ const state = {
   lineups: [], index: 0, solving: false, solveError: '', progress: null, loadedAt: 0, problems: [], injuriesFailed: '',
   view: 'slates', grading: false,
   picks: {}, // playerId -> { mode: 'lock' | 'out', proj, sits: 'out' | 'in', role: 'start' | 'bench', min }
-  entered: null, before: null, // lineups to compare with: the one the user entered, and the one before a refresh
+  entered: null, // { lineup, seen } the user entered
+  seen: null, base: null, baseKind: 'check', // snapshots: the latest build, and the one to compare it with
 };
 const logCache = new Map(); // `${sport}:${espnId}` -> { at, games }
 async function getGames(sport, id, fresh = false) {
@@ -79,8 +81,8 @@ async function openFile(file) {
 
 async function openSlate(info) {
   state.picks = load('ll.picks', {})[info.id] || {};
-  state.entered = load('ll.entered', {})[info.id]?.lineup || null;
-  state.before = null;
+  state.entered = load('ll.entered', {})[info.id] || null;
+  Object.assign(state, { seen: null, base: load('ll.seen', {})[info.id] || null, baseKind: 'check' });
   Object.assign(state, { slate: { ...info, players: null }, tab: 'lineup', open: null, search: '', pos: '', lineups: [], index: 0, solveError: '' });
   scrollTo(0, 0);
   await refresh();
@@ -173,7 +175,8 @@ async function refresh({ byHand = false, auto = false } = {}) {
       runModel(state.slate, {});
       track({ ...state.slate, players: state.slate.players.map(p => ({ ...p, model: p.proj })) });
     }
-    if (before) state.before = state.lineups[0] || state.before;
+    // Automatic reruns keep comparing with the last time the user looked.
+    if (before && state.seen && !(auto && state.base && state.baseKind === 'check')) Object.assign(state, { base: state.seen, baseKind: 'check' });
     rebuild();
     if (before && fresh) announceChanges(before, slate.players, auto);
   } catch (e) {
@@ -218,7 +221,7 @@ const runModel = (slate, manual) => project(slate, {
 function rebuild() {
   const { slate } = state;
   runModel(slate, state.picks);
-  const mine = new Map((state.entered || []).map(x => [x.id, x.slot]));
+  const mine = new Map((state.entered?.lineup || []).map(x => [x.id, x.slot]));
   const now = Date.now();
   const players = [];
   for (const p of slate.players) {
@@ -245,6 +248,7 @@ function rebuild() {
     if (data.lineups) state.lineups = data.lineups;
     if (data.done) {
       state.solving = false;
+      if (data.lineups?.length) remember(slate);
       if (data.error) state.solveError = `The optimizer stopped: ${data.error}`;
       else if (!data.lineups.length) {
         state.solveError = stackFor(slate) ? 'No legal lineup fits that stack with the players left. Choose another stack, or None.' : players.some(p => p.locked) ? 'No legal lineup fits those locked players. Unlock one and it will try again.'
@@ -335,6 +339,8 @@ function recordView() {
     <p class="small muted">Saved only on this device, in this browser or installed app. Deleting the app or clearing site data erases it.</p>`;
 }
 
+const compareEdit = () => { if (state.seen) Object.assign(state, { base: state.seen, baseKind: 'edit' }); };
+
 function setPick(id, change) {
   const next = { ...state.picks[id], ...change };
   if (next.sits === 'out') { delete next.role; delete next.min; if (next.mode === 'lock') delete next.mode; }
@@ -344,6 +350,7 @@ function setPick(id, change) {
   delete all[state.slate.id];
   all[state.slate.id] = state.picks;
   save('ll.picks', Object.fromEntries(Object.entries(all).slice(-10)));
+  compareEdit();
   rebuild();
 }
 
@@ -354,21 +361,45 @@ function saveEntered(lineup) {
   delete all[s.id];
   if (lineup) {
     const { id, sport, gameType, showdown, type, label, start, games } = s;
-    all[id] = { info: { id, sport, gameType, showdown, type, label, start, games }, last: s.players.reduce((m, p) => (p.start > m ? p.start : m), ''), lineup };
+    all[id] = { info: { id, sport, gameType, showdown, type, label, start, games }, last: s.players.reduce((m, p) => (p.start > m ? p.start : m), ''), lineup, seen: state.seen && state.lineups[0] === lineup ? state.seen : { ...state.seen, lineup } };
   }
   save('ll.entered', Object.fromEntries(Object.entries(all).filter(([, x]) => Date.parse(x.last) > Date.now() - 864e5)));
-  state.entered = lineup;
+  state.entered = lineup ? all[s.id] : null;
 }
 
-/** What changed from the lineup the user entered, or else from before the last refresh. */
-function swapNote(s) {
-  const from = state.entered || state.before, to = state.lineups[0];
-  if (!from || !to || state.index) return '';
-  const players = byId(), name = x => esc(players.get(x.id)?.name || 'a player no longer listed');
-  const out = from.filter(x => !to.some(y => y.id === x.id)), into = to.filter(x => !from.some(y => y.id === x.id));
-  const total = l => l.reduce((n, x) => n + (players.get(x.id)?.proj || 0) * s.slots[x.slot].mult, 0);
-  if (!out.length) return state.entered ? '<p class="note good">This is still the lineup you entered. No changes needed.</p>' : '';
-  return `<p class="note"><b>${state.entered ? 'Changes from the lineup you entered' : 'Changed since the last update'}</b><br>Out: ${out.map(name).join(', ')}<br>In: ${into.map(name).join(', ')}<br>Projected ${total(from).toFixed(1)} → ${total(to).toFixed(1)}</p>`;
+const settingsNow = s => [prefs.contest, canStack(s) ? prefs.stack : '', prefs.questionable].join('|');
+
+/** Saved after every build, so the next visit can say what moved, even if the app was closed in between. */
+function remember(s) {
+  state.seen = snapshot(s, state.lineups[0], settingsNow(s), state.picks);
+  const all = load('ll.seen', {});
+  delete all[s.id];
+  save('ll.seen', Object.fromEntries([...Object.entries(all).slice(-4), [s.id, state.seen]]));
+}
+
+const when = t => `${new Date(t).toDateString() === new Date().toDateString() ? '' : `${new Date(t).toLocaleDateString([], { weekday: 'short' })} `}${fmtTime(t)}`;
+
+/** What changed from the lineup the user entered, or else from the last time they checked, and why. */
+function changeNote(s) {
+  const from = state.entered ? state.entered.seen || { lineup: state.entered.lineup, players: {} } : state.base;
+  if (!from || !state.seen || state.solving || state.index) return '';
+  const live = new Map(s.players.map(p => [String(p.id), p]));
+  const c = compare(from, state.seen, live), edited = !state.entered && state.baseKind === 'edit';
+  if (!c.out.length) {
+    return state.entered ? '<p class="note good">This is still the lineup you entered. No changes needed.</p>'
+      : edited ? '' : `<p class="small muted">No lineup change since ${when(from.at)}.</p>`;
+  }
+  const total = l => l.reduce((n, x) => n + (live.get(String(x.id))?.proj || 0) * s.slots[x.slot].mult, 0);
+  const row = r => `<li><b>${esc(r.name)}</b> ${r.from === null || Math.abs(r.from - r.to) < 0.05 ? r.to.toFixed(1) : `${r.from.toFixed(1)} → ${r.to.toFixed(1)}`}${
+    r.why.length ? `: ${esc(r.why.join('; '))}` : from.at ? ' (projection about the same)' : ''}</li>`;
+  const settled = from.at && [...c.out, ...c.in].some(r => !r.why.length);
+  return `<div class="note"><b>${state.entered ? 'Changes from the lineup you entered' : edited ? 'What your change did' : `Lineup changed since ${when(from.at)}`}</b>
+    ${c.main ? `<p>Main reason: ${esc(c.main.name)}, ${esc(c.main.why[0])}.</p>` : ''}
+    <div style="margin-top:6px">Out</div><ul>${c.out.map(row).join('')}</ul><div>In</div><ul>${c.in.map(row).join('')}</ul>
+    ${from.at && c.settings ? '<p>Your contest, stack or questionable setting is different from last time.</p>' : ''}
+    ${from.at && c.close && !c.settings ? '<p>Nobody here moved much. It was a close call that small changes tipped.</p>' : ''}
+    ${c.main && settled ? '<p>The others were swapped to fit the salary cap and positions.</p>' : ''}
+    <p>Old lineup would now project ${total(from.lineup).toFixed(1)}. This one projects ${total(state.lineups[0]).toFixed(1)}.</p></div>`;
 }
 
 // ---------- views ----------
@@ -533,8 +564,8 @@ function lineupTab(s) {
   const crowd = rows.every(r => r.p.own != null) ? rows.reduce((n, r) => n + r.p.own, 0) : null;
   const risky = rows.filter(r => r.p.status === 'Q').map(r => r.p.name);
   const many = state.lineups.length > 1;
-  const same = state.entered && state.entered.every(x => state.lineups[state.index].some(y => y.id === x.id && y.slot === x.slot));
-  return `${swapNote(s)}${prefs.count > 1 ? `<div class="pager"><button class="btn icon" data-step="-1" aria-label="Previous lineup" ${state.index ? '' : 'disabled'}>‹</button>
+  const same = state.entered && state.entered.lineup.every(x => state.lineups[state.index].some(y => y.id === x.id && y.slot === x.slot));
+  return `${changeNote(s)}${prefs.count > 1 ? `<div class="pager"><button class="btn icon" data-step="-1" aria-label="Previous lineup" ${state.index ? '' : 'disabled'}>‹</button>
       <span><b>Lineup ${state.index + 1}</b> of ${state.lineups.length}${state.solving ? '…' : ''}${state.index ? '' : ' (best)'}</span>
       <button class="btn icon" data-step="1" aria-label="Next lineup" ${state.index < state.lineups.length - 1 ? '' : 'disabled'}>›</button></div>` : ''}
     <ul class="list">${rows.map(r => playerRow(r.p, { slot: r.slot.name, salary: r.x.salary, points: r.p.proj * r.slot.mult, key: r.key })).join('')}
@@ -632,7 +663,6 @@ document.addEventListener('click', e => {
   else if (d.entered) openSlate(load('ll.entered', {})[d.entered].info);
   else if (d.mark) {
     const [kind, value] = d.mark.split(':');
-    state.before = state.lineups[0] || state.before;
     setPick(d.id, { [kind]: state.picks[d.id]?.[kind] === value ? null : value });
   }
   else if (d.tab) { state.tab = d.tab; state.open = null; render(); }
@@ -661,7 +691,7 @@ document.addEventListener('change', e => {
   if (t.id === 'file') { if (t.files[0]) openFile(t.files[0]); }
   else if (t.id === 'pos') { state.pos = t.value; render(); }
   else if (t.id === 'sort') { state.sort = t.value; render(); }
-  else if (t.dataset.pref) { prefs[t.dataset.pref] = t.dataset.pref === 'count' ? +t.value : t.value; save('ll.prefs', prefs); rebuild(); }
+  else if (t.dataset.pref) { prefs[t.dataset.pref] = t.dataset.pref === 'count' ? +t.value : t.value; save('ll.prefs', prefs); compareEdit(); rebuild(); }
   else if (t.dataset.min) { const v = parseInt(t.value, 10); setPick(t.dataset.min, { min: v >= 0 ? Math.min(v, 48) : null }); }
   else if (t.dataset.proj) { const v = parseFloat(t.value); setPick(t.dataset.proj, { proj: Number.isFinite(v) && v >= 0 ? Math.min(v, 300) : null }); }
 });
