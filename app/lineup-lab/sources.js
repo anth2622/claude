@@ -170,12 +170,22 @@ export function parseInjuries(data) {
   })));
 }
 
+function easternDays(startTimes) {
+  const et = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' });
+  return [...new Set(startTimes.map(t => et.format(new Date(t)).replace(/-/g, '')))];
+}
+
+/** ESPN ids of the games that have finished on the days of these start times. */
+export async function loadFinals(sport, startTimes) {
+  const boards = await pool(easternDays(startTimes), 4, d => getJson(`${ESPN}/${SPORTS[sport].espn}/scoreboard?dates=${d}`));
+  return new Set(boards.flatMap(b => b.events || []).filter(e => (e.status || e.competitions[0].status)?.type?.completed).map(e => String(e.id)));
+}
+
 /** Implied points per team from the betting spread and total, keyed by ESPN abbreviation. */
 export async function loadLines(sport, startTimes) {
   const path = SPORTS[sport].espn;
   if (!path) return {};
-  const et = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' });
-  const days = [...new Set(startTimes.map(t => et.format(new Date(t)).replace(/-/g, '')))];
+  const days = easternDays(startTimes);
   const wide = sport === 'CFB' ? '&groups=80&limit=200' : sport === 'CBB' ? '&groups=50&limit=400' : '';
   const boards = await pool(days, 4, d => getJson(`${ESPN}/${path}/scoreboard?dates=${d}${wide}`));
   return Object.assign({}, ...boards.map(b => parseLines(b, sport === 'NHL' || sport === 'MLB')));

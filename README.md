@@ -206,7 +206,7 @@ Still judgment calls: the 15% cut for questionable players, the 20% cut for limi
 counts for players with few games.
 
 **Track record:** opening an NBA or NFL slate before lock saves its projections on your device, without your
-locks or edits. The next time you open the app at least 8 hours after the last game starts, it scores them against
+locks or edits. The next time you open the app after every game is final, it scores them against
 the real results and against simply using DraftKings' averages. It gives a verdict after 10 nights. NFL
 defenses and kickers aren't scored. The record keeps the latest 120 slates, and **Download results** exports it.
 

@@ -30,16 +30,20 @@ export function makeRecord(slate, lineups, now = Date.now()) {
   };
 }
 
-export const isDue = (r, now = Date.now()) => !r.graded && now > Math.max(...r.players.map(p => Date.parse(p.start))) + 8 * HOUR;
+const lastStart = r => Math.max(...r.players.map(p => Date.parse(p.start)));
+// No game ends sooner than this; after it, gradeRecord checks that each one is really final.
+export const isDue = (r, now = Date.now()) => !r.graded && now > lastStart(r) + 2 * HOUR;
 
-/** logs: espn id -> games. Returns the graded record, or null if results aren't posted yet. */
-export function gradeRecord(r, logs, now = Date.now()) {
-  const gameOf = p => (logs[p.espn] || []).find(g => Math.abs(g.date - Date.parse(p.start)) < 6 * HOUR);
+export const waitingFor = (r, now = Date.now()) => (now < Date.parse(r.start) ? 'Not started'
+  : now < lastStart(r) + 2 * HOUR ? 'Games in progress' : 'Waiting for final results');
+
+/** logs: espn id -> games; finals: ids of finished games. Returns the graded record, or null if results aren't posted yet. */
+export function gradeRecord(r, logs, finals, now = Date.now()) {
+  const gameOf = p => (logs[p.espn] || []).find(g => finals.has(String(g.event)) && Math.abs(g.date - Date.parse(p.start)) < 6 * HOUR);
   const seen = {};
   for (const p of r.players) if (gameOf(p)) seen[p.game] = (seen[p.game] || 0) + 1;
   const missing = [...new Set(r.players.map(p => p.game))].filter(g => !(seen[g] >= 2));
-  const last = Math.max(...r.players.map(p => Date.parse(p.start)));
-  if (missing.length && now < last + 72 * HOUR) return null; // later than that: postponed
+  if (missing.length && now < lastStart(r) + 72 * HOUR) return null; // later than that: postponed
   // Played game but no line in the log: the player sat, which is a real zero.
   const actual = p => (missing.includes(p.game) || !p.espn || UNGRADED.has(p.pos) ? null : gameOf(p)?.pts ?? 0);
   const byId = new Map(r.players.map(p => [String(p.id), p]));
