@@ -354,3 +354,35 @@ test('the version shown in the app matches the one being cached, and every file 
   assert.equal(/lineup-lab-v(\d+)/.exec(read('sw.js'))[1], /const VERSION = (\d+)/.exec(read('app.js'))[1]);
   for (const f of readdirSync(dir).filter(x => x.endsWith('.js') && x !== 'sw.js')) assert.ok(read('sw.js').includes(`'${f}'`), f);
 });
+
+test('stacks: the best lineup that has one, matching brute force', () => {
+  let n = 5;
+  const rand = () => { n = (n * 16807) % 2147483647; return n / 2147483647; };
+  const slots = [{ name: 'QB', count: 1 }, { name: 'RB', count: 1 }, { name: 'WR', count: 2 }, { name: 'FLEX', count: 1 }];
+  const opponent = { A: 'B', B: 'A', C: 'D', D: 'C' };
+  const has = (ps, stack) => {
+    const qb = ps.find(p => p.pos === 'QB');
+    return [['own', qb.team], ['opp', qb.opp]].every(([side, t]) => Object.entries(stack[side] || {}).every(([pos, k]) => ps.filter(p => p.team === t && pos.split('/').includes(p.pos)).length >= k));
+  };
+  for (let round = 0; round < 40; round++) {
+    const players = Object.keys(opponent).flatMap(team => ['QB', 'RB', 'RB', 'WR', 'WR', 'TE'].map((pos, i) => {
+      const salary = 3000 + Math.floor(rand() * 60) * 100, points = 3 + rand() * 25;
+      return { id: `${team}${i}`, team, opp: opponent[team], pos, game: team < 'C' ? 1 : 2, start: 't', options: (pos === 'QB' ? [0] : pos === 'RB' ? [1, 3] : [2, 3]).map(slot => ({ slot, salary, points })) };
+    }));
+    const stack = [{ own: { 'WR/TE': 1 }, opp: { 'WR/TE': 1 } }, { own: { 'WR/TE': 2 }, opp: { 'WR/TE': 1 } }, { own: { RB: 1, 'WR/TE': 1 }, opp: { 'WR/TE': 1 } }, { own: { 'WR/TE': 1 } }, { own: { 'WR/TE': 2 } }, { own: { RB: 1, 'WR/TE': 1 } }][round % 6];
+    const problem = { cap: 26000, slots, order: [0, 1, 2, 2, 3], minGames: round % 2 + 1, minTeams: 1, players, stack };
+    if (round % 5 === 0) players[7].locked = true;
+    let want = -Infinity;
+    const by = pos => players.filter(p => p.pos === pos || (pos === 'WR' && p.pos === 'TE')), all = [...by('RB'), ...by('WR')];
+    for (const q of by('QB')) for (const r of by('RB')) for (const [i, w] of by('WR').entries()) for (const w2 of by('WR').slice(i + 1)) for (const f of all) {
+      const ps = [q, r, w, w2, f];
+      if (f === r || f === w || f === w2 || ps.reduce((t, p) => t + p.options[0].salary, 0) > problem.cap) continue;
+      if (new Set(ps.map(p => p.game)).size < problem.minGames || !has(ps, stack) || (players[7].locked && !ps.includes(players[7]))) continue;
+      want = Math.max(want, ps.reduce((t, p) => t + p.options[0].points, 0));
+    }
+    const got = solve(problem);
+    if (want === -Infinity) { assert.equal(got, null); continue; }
+    assert.ok(Math.abs(got.reduce((t, x) => t + x.points, 0) - want) < 1e-3, `round ${round}`);
+    assert.ok(has(got.map(x => x.player), stack));
+  }
+});

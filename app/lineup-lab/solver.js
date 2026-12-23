@@ -2,11 +2,14 @@
 // one player at a time, so the result is the highest projected lineup possible, not a good guess.
 //
 // problem: { cap, order: [slot...], slots: [{count}], minGames, minTeams,
-//            players: [{ id, team, game, start, locked, options: [{ slot, salary, points }] }] }
+//            players: [{ id, team, game, start, locked, options: [{ slot, salary, points }] }],
+//            stack: { own: { 'WR/TE': 2 }, opp: { 'WR/TE': 1 } } } - optional: at least these players from the quarterback's
+//            own team and his opponent. Players then also need pos and opp.
 
 const gcd = (a, b) => (b ? gcd(b, a % b) : a);
 
 export function solve(problem) {
+  if (problem.stack) return solveStack(problem);
   const cuts = [];
   for (;;) {
     const lineup = solveWithCuts(problem, cuts);
@@ -22,7 +25,57 @@ export function solve(problem) {
   }
 }
 
+/** The best lineup containing a stack. A quick pass gives the most any stack could lead to; then the most promising
+ *  are solved exactly until none of the rest can win. */
+function solveStack(problem) {
+  const { slots, players } = problem;
+  const open = { ...problem, stack: null, players: players.map(p => ({ ...p, locked: false })) };
+  const table = fillTable(open, [], false);
+  const full = slots.map(s => s.count);
+  const limit = members => { // over every way to seat them, points plus the best the other spots could add
+    let top = -Infinity;
+    const seat = (i, left, points, salary) => {
+      if (i === members.length) { top = Math.max(top, points + table.best(left, problem.cap - salary)); return; }
+      for (const o of members[i].options) if (left[o.slot]) { left[o.slot]--; seat(i + 1, left, points + o.points, salary + o.salary); left[o.slot]++; }
+    };
+    seat(0, full.slice(), 0, 0);
+    return top;
+  };
+  const live = players.filter(p => p.locked || p.options.some(o => o.points > 0));
+  const stacks = [];
+  for (const qb of live.filter(p => p.pos === 'QB')) {
+    let sets = [[qb]];
+    for (const [side, team] of [['own', qb.team], ['opp', qb.opp]]) {
+      for (const [pos, n] of Object.entries(problem.stack[side] || {})) {
+        const groups = choose(live.filter(p => p.team === team && pos.split('/').includes(p.pos)), n);
+        sets = sets.flatMap(s => groups.map(g => [...s, ...g]));
+      }
+    }
+    for (const set of sets) stacks.push({ set, limit: limit(set) });
+  }
+  stacks.sort((a, b) => b.limit - a.limit);
+  let best = null, bestPoints = -Infinity;
+  for (const { set, limit: most } of stacks) {
+    if (most <= bestPoints + 1e-3) break;
+    const ids = new Set(set.map(p => p.id));
+    // With the stack settled, its quarterback is the only one who can play.
+    const lineup = solve({ ...problem, stack: null, players: players.map(p => (ids.has(p.id) ? { ...p, locked: true } : p)) });
+    const points = lineup ? lineup.reduce((s, x) => s + x.points, 0) : -Infinity;
+    if (points > bestPoints) { best = lineup; bestPoints = points; }
+  }
+  return best;
+}
+
+function choose(list, n) {
+  if (!n) return [[]];
+  return list.flatMap((x, i) => choose(list.slice(i + 1), n - 1).map(rest => [x, ...rest]));
+}
+
 function solveWithCuts(problem, cuts) {
+  return fillTable(problem, cuts, true).lineup();
+}
+
+function fillTable(problem, cuts, traceable) {
   const { cap, slots } = problem;
   const spots = slots.reduce((n, s) => n + s.count, 0);
   const F = 1 << cuts.length;
@@ -42,7 +95,7 @@ function solveWithCuts(problem, cuts) {
   best.fill(0, 0, W); // nothing picked, no flags: 0 points at any budget
   const choices = [];
   for (const { player, flags, options } of players) {
-    const choice = new Uint8Array(M * F * W);
+    const choice = traceable ? new Uint8Array(M * F * W) : null;
     // Highest state first, so every source still excludes this player.
     for (let m = M - 1; m >= 0; m--) {
       for (let f = 0; f < F; f++) {
@@ -60,7 +113,7 @@ function solveWithCuts(problem, cuts) {
             const code = o * F + f0 + 1;
             for (let w = w0; w < W; w++) {
               const v = best[from + w - w0] + points;
-              if (v > best[at + w]) { best[at + w] = v; choice[at + w] = code; }
+              if (v > best[at + w]) { best[at + w] = v; if (choice) choice[at + w] = code; }
             }
             if (!sub) break;
           }
@@ -70,6 +123,13 @@ function solveWithCuts(problem, cuts) {
     choices.push(choice);
   }
 
+  return {
+    /** Most points from exactly these open spots within a budget. */
+    best: (counts, budget) => (budget < 0 ? -Infinity : best[counts.reduce((m, n, g) => m + n * stride[g], 0) * F * W + Math.floor(budget / unit)]),
+    lineup,
+  };
+
+  function lineup() {
   let m = M - 1, f = F - 1, w = W - 1;
   if (best[(m * F + f) * W + w] === -Infinity) return null;
   const picks = [];
@@ -81,6 +141,7 @@ function solveWithCuts(problem, cuts) {
     m -= stride[option.slot]; f = (code - 1) % F; w -= option.salary / unit;
   }
   return { picks };
+  }
 }
 
 // Drops players who can't be in an optimal lineup: if at least as many players as there are roster spots
