@@ -15,7 +15,7 @@ export const SPORTS = {
   NBA: { name: 'NBA', espn: 'basketball/nba', logs: true },
   NFL: { name: 'NFL', espn: 'football/nfl', logs: true },
   NHL: { name: 'NHL', espn: 'hockey/nhl' },
-  CFB: { name: 'College football', espn: 'football/college-football' },
+  CFB: { name: 'College football', espn: 'football/college-football', logs: true },
   CBB: { name: 'College basketball', espn: 'basketball/mens-college-basketball' },
   MLB: { name: 'MLB', espn: 'baseball/mlb' },
   SOC: { name: 'Soccer', espn: null },
@@ -29,6 +29,10 @@ const ESPN_ABBR = {
   MLB: { CWS: 'CHW', WAS: 'WSH' },
 };
 export const espnTeam = (sport, abbr) => ESPN_ABBR[sport]?.[abbr] || abbr;
+
+/** ESPN's abbreviation for a DraftKings team. College ones clash (DraftKings' UL is Louisville, ESPN's is
+ *  Louisiana), so those come only from matched games, and an unmatched school gets nothing, not a guess. */
+export const teamOnEspn = (sport, abbr, teamMap) => (sport === 'CFB' ? teamMap?.[abbr]?.abbr ?? null : espnTeam(sport, abbr));
 
 export async function getJson(url, tries = 2) {
   for (let i = 1; ; i++) {
@@ -147,6 +151,9 @@ export function parseSlate(slate, rules, data) {
     cap: rules.salaryCap.maxValue, minGames: rules.gameCount?.isEnabled ? rules.gameCount.minValue || 1 : 1,
     minTeams: rules.teamCount?.isEnabled ? rules.teamCount.minValue || 1 : 1,
     players: [...players.values()],
+    matchups: data.competitions.map(c => ({
+      start: c.startTime, teams: [c.awayTeam, c.homeTeam].map(t => ({ abbr: t.abbreviation, school: t.city, nick: t.teamName })),
+    })),
   };
 }
 
@@ -170,6 +177,37 @@ export function parseInjuries(data) {
   })));
 }
 
+// Without this, college scoreboards only list ranked teams.
+const wide = sport => (sport === 'CFB' ? '&groups=80&limit=200' : sport === 'CBB' ? '&groups=50&limit=400' : '');
+
+/** DraftKings abbreviation -> { id, abbr } on ESPN, by finding each game on ESPN's scoreboard. */
+export async function loadCollegeTeams(matchups) {
+  const boards = await pool(easternDays(matchups.map(m => m.start)), 4, d => getJson(`${ESPN}/${SPORTS.CFB.espn}/scoreboard?dates=${d}${wide('CFB')}`));
+  return matchTeams(matchups, boards.flatMap(b => b.events || []));
+}
+
+export function matchTeams(matchups, events) {
+  const clean = s => normName((s || '').replace(/\(.*?\)/g, '')).replace(/\bstate\b/, 'st');
+  const like = (a, b) => (a.school && clean(a.school) === clean(b.location) ? 3 : 0)
+    + (a.nick && clean(a.nick) === clean(b.name) ? 2 : 0) + (a.abbr === b.abbreviation ? 1 : 0);
+  const out = {};
+  for (const m of matchups) {
+    const near = events.filter(e => Math.abs(Date.parse(e.date) - Date.parse(m.start)) <= 36e5);
+    const options = near.flatMap(e => {
+      const [x, y] = e.competitions[0].competitors.map(c => c.team);
+      return [[x, y], [y, x]].map(pair => {
+        const each = pair.map((t, i) => like(m.teams[i], t));
+        return { pair, score: each[0] + each[1], weakest: Math.min(...each) };
+      });
+    }).sort((a, b) => b.score - a.score);
+    const [best, next] = options;
+    // Sure if both schools look right, or one does and no other game that hour fits as well.
+    if (!best || !(best.weakest >= 1 || (best.score >= 1 && best.score > (next?.score || 0)))) continue;
+    m.teams.forEach((t, i) => { out[t.abbr] = { id: best.pair[i].id, abbr: best.pair[i].abbreviation }; });
+  }
+  return out;
+}
+
 function easternDays(startTimes) {
   const et = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' });
   return [...new Set(startTimes.map(t => et.format(new Date(t)).replace(/-/g, '')))];
@@ -177,7 +215,7 @@ function easternDays(startTimes) {
 
 /** ESPN ids of the games that have finished on the days of these start times. */
 export async function loadFinals(sport, startTimes) {
-  const boards = await pool(easternDays(startTimes), 4, d => getJson(`${ESPN}/${SPORTS[sport].espn}/scoreboard?dates=${d}`));
+  const boards = await pool(easternDays(startTimes), 4, d => getJson(`${ESPN}/${SPORTS[sport].espn}/scoreboard?dates=${d}${wide(sport)}`));
   return new Set(boards.flatMap(b => b.events || []).filter(e => (e.status || e.competitions[0].status)?.type?.completed).map(e => String(e.id)));
 }
 
@@ -186,8 +224,7 @@ export async function loadLines(sport, startTimes) {
   const path = SPORTS[sport].espn;
   if (!path) return {};
   const days = easternDays(startTimes);
-  const wide = sport === 'CFB' ? '&groups=80&limit=200' : sport === 'CBB' ? '&groups=50&limit=400' : '';
-  const boards = await pool(days, 4, d => getJson(`${ESPN}/${path}/scoreboard?dates=${d}${wide}`));
+  const boards = await pool(days, 4, d => getJson(`${ESPN}/${path}/scoreboard?dates=${d}${wide(sport)}`));
   return Object.assign({}, ...boards.map(b => parseLines(b, sport === 'NHL' || sport === 'MLB')));
 }
 
@@ -231,11 +268,13 @@ export function findByName(map, name) {
 }
 
 /** name -> ESPN id for each team on the slate. */
-export async function loadRosterIds(sport, teams) {
+export async function loadRosterIds(sport, teams, teamMap) {
   const out = {};
+  // Without the limit ESPN stops at 100 names, and college rosters are longer.
   await pool(teams, 6, async t => {
-    const abbr = espnTeam(sport, t);
-    const data = await getJson(`${ESPN}/${SPORTS[sport].espn}/teams/${abbr.toLowerCase()}/roster`).catch(() => null);
+    const abbr = sport === 'CFB' ? teamMap?.[t]?.id : espnTeam(sport, t);
+    if (!abbr) { out[t] = {}; return; }
+    const data = await getJson(`${ESPN}/${SPORTS[sport].espn}/teams/${abbr.toLowerCase()}/roster?limit=300`).catch(() => null);
     const list = (data?.athletes || []).flatMap(a => a.items || [a]);
     out[t] = Object.fromEntries(list.map(a => [normName(a.displayName || a.fullName), a.id]));
   });

@@ -92,6 +92,7 @@ export function slateFromFile(text) {
     id: `file-${recs[0].ID}`, file: text, sport, showdown, type: showdown ? 'Showdown' : 'Classic',
     label: showdown ? games[0] : `${games.length} games`, start, games,
     slots, order: names.map(n => slots.findIndex(s => s.name === n)), cap: 50000,
+    matchups: games.map(g => ({ start: list.find(p => p.game === g).start, teams: g.split(/@| vs\.? /).map(x => ({ abbr: x.trim() })) })),
     minGames: showdown ? 1 : 2, minTeams: showdown ? 2 : MIN_TEAMS[sport] || 2, players: list,
   };
 }

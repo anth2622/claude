@@ -6,7 +6,7 @@ import { mergeInjuries, normStatus, project } from '../app/lineup-lab/project.js
 import { forecastTeam } from '../app/lineup-lab/model.js';
 import { readNote } from '../app/lineup-lab/news.js';
 import { gamesFromLog } from '../app/lineup-lab/scoring.js';
-import { findByName, parseLines } from '../app/lineup-lab/sources.js';
+import { findByName, matchTeams, parseLines, teamOnEspn } from '../app/lineup-lab/sources.js';
 import { easternTime, slateFromFile } from '../app/lineup-lab/salary-file.js';
 import { gradeRecord, isDue, makeRecord, summarize, trackingProblems, waitingFor } from '../app/lineup-lab/record.js';
 
@@ -222,6 +222,7 @@ test('a QB named the starter beats a pricier teammate', () => {
   project({ sport: 'NFL', players: ps });
   assert.equal(ps[0].proj, 0);
   assert.ok(ps[1].proj > 0);
+  assert.ok(ps[1].proj <= 13, 'held to what backups really score');
 });
 
 test('model: a teammate coming back lowers projections, and the parts add up', () => {
@@ -230,4 +231,19 @@ test('model: a teammate coming back lowers projections, and the parts add up', (
   const stillOut = run(true), back = run(false);
   assert.ok(back.value < stillOut.value - 1);
   assert.ok(Math.abs(back.parts.reduce((s, x) => s + x[1], 0) - back.value) < 1e-9);
+});
+
+test('college teams match by school, never by a clashing abbreviation', () => {
+  const ev = (date, ...t) => ({ date, competitions: [{ competitors: t.map(([id, abbreviation, location, name]) => ({ team: { id, abbreviation, location, name } })) }] });
+  const lou = ev('2026-12-30T16:30Z', ['2', 'AUB', 'Auburn', 'Tigers'], ['97', 'LOU', 'Louisville', 'Cardinals']);
+  const ull = ev('2026-12-30T16:30Z', ['309', 'UL', 'Louisiana', "Ragin' Cajuns"], ['55', 'JXST', 'Jacksonville State', 'Gamecocks']);
+  const start = '2026-12-30T16:30:00Z';
+  const map = matchTeams([{ start, teams: [{ abbr: 'UL', school: 'Louisville', nick: 'Cardinals' }, { abbr: 'AUB', school: 'Auburn', nick: 'Tigers' }] }], [ull, lou]);
+  assert.deepEqual(map, { UL: { id: '97', abbr: 'LOU' }, AUB: { id: '2', abbr: 'AUB' } });
+  // A salary file only has abbreviations: AUB settles it when nothing else fits, and a tie is left unmatched.
+  const file = [{ start, teams: [{ abbr: 'UL' }, { abbr: 'AUB' }] }];
+  assert.equal(matchTeams(file, [lou]).UL.id, '97');
+  assert.deepEqual(matchTeams(file, [ull, lou]), {});
+  assert.equal(teamOnEspn('CFB', 'UL', {}), null);
+  assert.equal(teamOnEspn('NBA', 'GSW'), 'GS');
 });

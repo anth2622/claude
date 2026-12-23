@@ -2,7 +2,7 @@
 // simply using DraftKings' season averages. Pure functions; storage and fetching live in app.js.
 
 const HOUR = 36e5;
-const REGULAR = { NBA: 15, NFL: 8 }; // season average that counts as a regular
+const REGULAR = { NBA: 15, NFL: 8, CFB: 8 }; // season average that counts as a regular
 const UNGRADED = new Set(['DST', 'K']); // ESPN game logs can't be scored for these
 const MIN_NIGHTS = 10;
 

@@ -1,15 +1,17 @@
 // Projects DraftKings points for every player on a slate.
 //
-// NBA and NFL use the tested model in model.js. Everything here on top of it (salary blend for players with
+// NBA, NFL and college football use the tested model in model.js. Everything here on top of it (salary blend for players with
 // few games, Q discount, limited-minutes cut, betting lines in other sports) is a judgment call.
 
 import { forecastTeam } from './model.js';
 import { readNote } from './news.js';
-import { espnTeam, findByName, normName } from './sources.js';
+import { findByName, normName, teamOnEspn } from './sources.js';
 
-const LAST_SEASON_GAMES = { NBA: 20, NFL: 6 }; // enough to use as a starting point
+const LAST_SEASON_GAMES = { NBA: 20, NFL: 6, CFB: 6 }; // enough to use as a starting point
 const PRIOR_WEIGHT_NO_LOGS = 0.25;
 const Q_DISCOUNT = 0.85;
+// What QBs averaging under 8 points really scored when they took over (63 NFL and 68 college games).
+const BACKUP_QB = { NFL: 13, CFB: 14 };
 
 const SEVERITY = { '': 0, Q: 1, D: 2, OUT: 3 };
 export function normStatus(s) {
@@ -21,11 +23,11 @@ export function normStatus(s) {
 }
 
 /** Combines DraftKings' tag with ESPN's report and keeps the more serious one. */
-export function mergeInjuries(sport, players, injuries) {
+export function mergeInjuries(sport, players, injuries, teamMap) {
   const teams = {};
   for (const i of injuries) (teams[i.team] ??= {})[normName(i.name)] = i;
   for (const p of players) {
-    const hit = findByName(teams[espnTeam(sport, p.team)] || {}, p.name);
+    const hit = findByName(teams[teamOnEspn(sport, p.team, teamMap)] || {}, p.name);
     const dk = normStatus(p.dkStatus);
     let espn = hit ? normStatus(hit.status) : '';
     // Ruled out of an earlier game but expected back by this one.
@@ -62,7 +64,8 @@ function salaryFit(points) {
  */
 export function project(slate, { logs = {}, lastSeason = {}, lines = {}, questionable = 'discount' } = {}) {
   const { sport, players } = slate;
-  const modeled = sport === 'NBA' || sport === 'NFL';
+  const modeled = sport in LAST_SEASON_GAMES;
+  const onEspn = t => teamOnEspn(sport, t, slate.teamMap);
   const posKey = p => (sport === 'NBA' || sport === 'CBB' ? 'all' : p.pos.split('/')[0]);
   const isOut = p => SEVERITY[p.status || ''] >= 2 || (p.status === 'Q' && questionable === 'out');
   const byTeam = groupBy(players, p => p.team);
@@ -95,10 +98,10 @@ export function project(slate, { logs = {}, lastSeason = {}, lines = {}, questio
   // 2. The model: form, minutes or touches, who is out, last season and (NFL) the betting line.
   if (modeled) {
     for (const [name, team] of byTeam) {
-      const line = lines[espnTeam(sport, name)];
+      const line = lines[onEspn(name)];
       const doubt = p => (p.status === 'Q' && questionable === 'discount' ? 1 - Q_DISCOUNT : 0);
       const forecast = forecastTeam({
-        sport, team: espnTeam(sport, name), implied: line?.implied, line: line?.line || 0,
+        sport, team: onEspn(name), implied: line?.implied, line: line?.line || 0,
         members: team.filter(p => p.usable).map(p => ({
           id: p.id, name: p.name, pos: p.pos.split('/')[0], games: p.games, out: isOut(p), doubt: doubt(p),
           prior: lastSeason[p.id]?.n >= LAST_SEASON_GAMES[sport] ? lastSeason[p.id].avg : worth(p),
@@ -129,6 +132,10 @@ export function project(slate, { logs = {}, lastSeason = {}, lines = {}, questio
         q.why.push({ label: 'Named the starter, valued by salary', value: worth(q) - q.proj });
         q.proj = worth(q);
       }
+      if (qbs[0]?.fppg < 8 && qbs[0].proj > BACKUP_QB[sport]) {
+        qbs[0].why.push({ label: `Backups who start average about ${BACKUP_QB[sport]}`, value: BACKUP_QB[sport] - qbs[0].proj });
+        qbs[0].proj = BACKUP_QB[sport];
+      }
       if (qbs[0]) qbs[0].played = null; // a new starter's games on the bench don't count against him
       qbs.slice(1).forEach(p => step(p, 0, `Backup to ${qbs[0].name}`));
     }
@@ -142,16 +149,16 @@ export function project(slate, { logs = {}, lastSeason = {}, lines = {}, questio
     }
   }
 
-  // 4. Betting lines. The NFL model already includes them; in the NBA they didn't help. Everyone else gets a
+  // 4. Betting lines. The football models already include them; in the NBA they didn't help. Everyone else gets a
   // nudge relative to the rest of the slate.
-  const teamsHere = [...byTeam.keys()].map(t => lines[espnTeam(sport, t)]?.implied).filter(v => v > 0);
+  const teamsHere = [...byTeam.keys()].map(t => lines[onEspn(t)]?.implied).filter(v => v > 0);
   if (teamsHere.length >= 2) {
     const avg = mean(teamsHere);
     const clamp = r => Math.min(1.12, Math.max(0.88, r));
     for (const p of players) {
-      const own = lines[espnTeam(sport, p.team)]?.implied, opp = lines[espnTeam(sport, p.opp)]?.implied;
+      const own = lines[onEspn(p.team)]?.implied, opp = lines[onEspn(p.opp)]?.implied;
       p.implied = own ?? null;
-      if (!(own > 0) || !(opp > 0) || sport === 'NBA' || (sport === 'NFL' && p.usable)) continue;
+      if (!(own > 0) || !(opp > 0) || sport === 'NBA' || (modeled && p.usable)) continue;
       const defense = p.pos === 'DST' || p.pos === 'G' && sport === 'NHL';
       if (defense) step(p, clamp(avg / opp), `Opponent expected to score ${opp.toFixed(1)}`);
       else step(p, clamp(Math.sqrt(own / avg)), `Team expected to score ${own.toFixed(1)}`);
