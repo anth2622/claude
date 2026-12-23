@@ -1,4 +1,4 @@
-import { SPORTS, listSlates, loadSlate, loadInjuries, loadLines, loadRosterIds, loadGameLog, findByName, normName, pool } from './sources.js';
+import { SPORTS, listSlates, loadSlate, loadInjuries, loadLines, loadRosterIds, loadGameLog, lastSeasonOf, findByName, normName, pool } from './sources.js';
 import { gamesFromLog } from './scoring.js';
 import { slateFromFile } from './salary-file.js';
 import { canTrack, gradeRecord, isDue, makeRecord, summarize, trackingProblems } from './record.js';
@@ -29,6 +29,22 @@ async function getGames(sport, id) {
   return games;
 }
 let loadJob = 0;
+
+// Last season never changes, so each player's average is fetched once and kept.
+async function loadLastSeason(sport, wanted, stillWanted) {
+  const season = lastSeasonOf(sport), key = `ll.last.${sport}`;
+  const saved = load(key, {});
+  const byId = saved.season === season ? saved.players : {};
+  await pool(wanted.filter(([, id]) => !(id in byId)), 10, async ([, id]) => {
+    if (!stillWanted()) return;
+    try {
+      const games = gamesFromLog(sport, await loadGameLog(sport, id, season), Date.now(), 900);
+      byId[id] = [games.length, games.length ? Math.round(games.reduce((s, g) => s + g.pts, 0) / games.length * 10) / 10 : 0];
+    } catch { /* no page for that season, or a blip: salary is used instead */ }
+  });
+  save(key, { season, players: byId });
+  return Object.fromEntries(wanted.filter(([, id]) => byId[id]).map(([p, id]) => [p.id, { n: byId[id][0], avg: byId[id][1] }]));
+}
 
 // ---------- loading ----------
 
@@ -95,6 +111,7 @@ async function refresh() {
       wantsLogs ? optional('Game logs', loadRosterIds(sport, teams), {}) : {},
     ]);
     const logs = {};
+    let lastSeason = {};
     if (wantsLogs) {
       const wanted = slate.players.filter(p => p.fppg > 0 && p.pos !== 'DST')
         .map(p => [p, findByName(ids[p.team] || {}, p.name) || p.injury?.espnId]).filter(x => x[1]);
@@ -105,13 +122,15 @@ async function refresh() {
         try {
           logs[p.id] = await getGames(sport, id);
         } catch { failed++; }
-        if (++done % 10 === 0) report('Getting game logs', 0.25 + 0.7 * done / wanted.length);
+        if (++done % 10 === 0) report('Getting game logs', 0.25 + 0.5 * done / wanted.length);
       });
+      report('Checking last season', 0.8);
+      lastSeason = await loadLastSeason(sport, wanted, () => job === loadJob);
       if (!wanted.length || failed > wanted.length / 10) problems.push(`Some game logs (${failed || 'all'} missing)`);
     }
     if (job !== loadJob) return;
     if (!SPORTS[sport].espn) problems.push('ESPN injury reports (not offered for this sport, so only DraftKings\' own tags are used)');
-    Object.assign(state, { slate: { ...slate, logs, lines, injuries: fresh || info.injuries, injuriesAt }, problems, injuriesFailed, loadedAt: Date.now(), progress: null });
+    Object.assign(state, { slate: { ...slate, logs, lastSeason, lines, injuries: fresh || info.injuries, injuriesAt }, problems, injuriesFailed, loadedAt: Date.now(), progress: null });
     if (before && fresh) announceChanges(before, slate.players);
     rebuild();
     // Only save a fair record: everything loaded, and before lock.
@@ -137,7 +156,7 @@ function stopSolver() { worker?.terminate(); worker = null; state.solving = fals
 
 function rebuild() {
   const { slate } = state;
-  project(slate, { logs: slate.logs, lines: slate.lines, questionable: prefs.questionable });
+  project(slate, { logs: slate.logs, lastSeason: slate.lastSeason, lines: slate.lines, questionable: prefs.questionable });
   const now = Date.now();
   const players = [];
   for (const p of slate.players) {
@@ -316,6 +335,7 @@ const TAGS = { OUT: 'OUT', D: 'DOUBTFUL', Q: 'Q' };
 function tags(p) {
   const pick = state.picks[p.id] || {};
   return (p.status ? `<span class="tag ${p.status === 'Q' ? '' : 'out'}">${TAGS[p.status]}</span>` : '')
+    + (p.limited ? '<span class="tag">LIMITED</span>' : '')
     + (pick.mode === 'lock' ? '<span class="tag lock">LOCKED</span>' : pick.mode === 'out' ? '<span class="tag">EXCLUDED</span>' : '')
     + (pick.proj != null ? '<span class="tag lock">EDITED</span>' : '');
 }

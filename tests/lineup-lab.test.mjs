@@ -3,6 +3,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { solve, buildLineups } from '../app/lineup-lab/solver.js';
 import { mergeInjuries, normStatus, project } from '../app/lineup-lab/project.js';
+import { forecastTeam } from '../app/lineup-lab/model.js';
+import { readNote } from '../app/lineup-lab/news.js';
 import { gamesFromLog } from '../app/lineup-lab/scoring.js';
 import { findByName, parseLines } from '../app/lineup-lab/sources.js';
 import { easternTime, slateFromFile } from '../app/lineup-lab/salary-file.js';
@@ -87,23 +89,22 @@ test('injury merge keeps the worse status, matches odd names, and honors return 
     { name: 'Jalen Green', team: 'PHX', status: 'Day-To-Day' },
     { name: 'Same Name', team: 'MIA', status: 'Out' }]);
   assert.deepEqual(ps.map(p => p.status), ['OUT', 'Q', 'OUT', '']);
-  assert.match(ps[0].statusConflict, /ESPN lists Out/);
+  assert.match(ps[0].statusConflict, /ESPN: out/);
 });
 
-test('teammates gain when a regular is newly out, not when he has been out for weeks', () => {
+test('teammates gain more when a regular is newly out than when he has been out a while', () => {
   const run = starPlayed => {
     const ps = Array.from({ length: 8 }, (_, i) => player(i, `P ${i}`, 'LAL', { salary: 4000 + 500 * i }));
     ps[0].dkStatus = 'OUT';
     mergeInjuries('NBA', ps, []);
-    const logs = Object.fromEntries(ps.map(p => [p.id, Array.from({ length: 12 }, (_, g) => ({ event: g, date: 100 - g, pts: 30 }))]));
+    const logs = Object.fromEntries(ps.map(p => [p.id, Array.from({ length: 12 }, (_, g) => ({ event: g, date: 100 - g, team: 'LAL', pts: 30, min: 30 }))]));
     if (!starPlayed) logs[0] = logs[0].slice(5);
     project({ sport: 'NBA', players: ps }, { logs });
     return ps;
   };
   const fresh = run(true), old = run(false);
   assert.equal(fresh[0].proj, 0);
-  assert.ok(fresh[3].proj > old[3].proj + 1);
-  assert.ok(!old[3].why.some(w => /out/.test(w.label)));
+  assert.ok(fresh[3].proj > old[3].proj + 0.5, `${fresh[3].proj} vs ${old[3].proj}`);
 });
 
 test('only one QB per team is projected, and the backup steps in when the starter is out', () => {
@@ -195,4 +196,36 @@ test('track record: both lineups are built from the same available players', () 
   const p = trackingProblems({ ...slate, cap: 1, order: [], minGames: 1, minTeams: 1 }, 0);
   assert.deepEqual(p.model.players.map(x => x.id), [1, 2, 3]);
   assert.deepEqual(p.average.players.map(x => x.options[1].points), [30, 42, 33]);
+});
+
+test('injury notes: real ESPN wording', () => {
+  const wed = '2026-12-24T00:30:00Z', at = '2026-12-22T21:02:00Z'; // Wednesday night game
+  const read = (n, start = wed) => readNote(n, at, start).status;
+  assert.equal(read("Queta (right knee contusion) is listed as probable for Wednesday's game against Portland, per Taylor Snow."), '');
+  assert.equal(read("James (back) won't play in Wednesday's game against the Rockets."), 'OUT');
+  assert.equal(read("Smith (knee) has been ruled out for Tuesday's game against the Suns."), null, "another day's game");
+  assert.equal(read("De Larrea (knee) is probable for Tuesday's game against the Warriors."), 'Q');
+  assert.equal(read("Hicks (toe) isn't expected to play on Wednesday."), 'D');
+  assert.equal(read('Head coach Dan Campbell said Tuesday that Pacheco (ankle) is uncertain to be available.'), null);
+  assert.equal(read("Coach X said Tuesday that Jones won't play Wednesday."), 'OUT');
+  assert.ok(readNote("Jones will be on a minutes restriction Wednesday.", at, wed).limited);
+  assert.ok(!readNote("Jones won't be on a minutes restriction Wednesday.", at, wed).limited);
+  const thu = readNote("Nick Sirianni said Tuesday in his appearance on SportsRadio 94WIP that McKee will start at quarterback in Thursday's game versus the Texans", at, '2026-12-25T01:15:00Z');
+  assert.deepEqual([thu.startsQb, thu.status], [true, null]);
+});
+
+test('a QB named the starter beats a pricier teammate', () => {
+  const ps = [player(1, 'Star Ter', 'PHI', { pos: 'QB', salary: 6500, fppg: 20 }), player(2, 'Back Up', 'PHI', { pos: 'QB', salary: 4500, fppg: 3 })];
+  mergeInjuries('NFL', ps, [{ name: 'Back Up', team: 'PHI', status: 'Active', updated: '2026-12-23T12:00:00Z', note: 'Up will start at quarterback in Wednesday\'s game.' }]);
+  project({ sport: 'NFL', players: ps });
+  assert.equal(ps[0].proj, 0);
+  assert.ok(ps[1].proj > 0);
+});
+
+test('model: a teammate coming back lowers projections, and the parts add up', () => {
+  const games = (skip = 0) => Array.from({ length: 20 }, (_, i) => ({ event: i, date: 1000 - i, team: 'X', pts: 30, min: 30 })).slice(skip);
+  const run = out => forecastTeam({ sport: 'NBA', team: 'X', members: [1, 2, 3, 4, 5].map(id => ({ id, name: `A ${id}`, pos: 'G', prior: 30, games: games(id === 1 ? 8 : 0), out: id === 1 && out })) }).get(2);
+  const stillOut = run(true), back = run(false);
+  assert.ok(back.value < stillOut.value - 1);
+  assert.ok(Math.abs(back.parts.reduce((s, x) => s + x[1], 0) - back.value) < 1e-9);
 });

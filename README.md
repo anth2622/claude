@@ -185,16 +185,25 @@ Pick a DraftKings slate and it builds the highest-projected legal lineup, with i
   Add `--lan` to use it from a phone on the same Wi-Fi.
 
 **How projections work:**
-- NBA and NFL use every game log this season, scored with DraftKings rules and weighted toward recent games.
-  Other sports use DraftKings' season average.
-- That is blended with what the salary implies, which matters most for players with few games.
-- When an NBA player or an NFL back or receiver is newly out, teammates get a bump.
-- Betting lines nudge teams expected to score more or less than the rest of the slate.
+- **NBA and NFL** use a weighted model (`model.js`) built from every game log this season: recent form, minutes
+  or touches, last season's average, which teammates are out compared with recent games and, for the NFL, the
+  betting line. NBA betting lines, opponent, home court and back-to-backs were tested and didn't help, so they're not used.
+- **ESPN's written injury notes** are read as well as its tags: "probable", "won't play", "will start at
+  quarterback", minutes restrictions. They only count when they're about the right game.
+- **Other sports** use DraftKings' season average, salary and a nudge for the betting line.
 - Backup quarterbacks, and goalies who aren't expected to start, are zeroed.
 
-The recency weight and teammate bump were fitted to games already played this season. The other weights are
-judgment calls. Single games are mostly noise: in that test the typical miss was about 10 points per
-player in the NBA and 8 in the NFL, so treat projections as a starting point.
+**How good they are:** the model was fitted on last season and tested on this season's games through late December
+(5,345 NBA and 1,434 NFL player games, regulars only, assuming you know who is out):
+
+| | Typical miss, season average | Typical miss, this model | Size of the errors (RMSE) |
+|---|---|---|---|
+| NBA | 8.1 | 8.0 | 2% smaller |
+| NFL | 6.8 | 6.4 | 5% smaller |
+
+A much more complex model did no better on the same data. The weights in the app were then refitted on both seasons.
+Still judgment calls: the 15% cut for questionable players, the 20% cut for limited minutes, and how much salary
+counts for players with few games.
 
 **Track record:** opening an NBA or NFL slate before lock saves its projections on your device, without your
 locks or edits. The next time you open the app at least 8 hours after the last game starts, it scores them against

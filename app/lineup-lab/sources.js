@@ -232,4 +232,11 @@ export async function loadRosterIds(sport, teams) {
   return out;
 }
 
-export const loadGameLog = (sport, espnId) => getJson(`${ESPN_WEB}/${SPORTS[sport].espn}/athletes/${espnId}/gamelog`);
+export const loadGameLog = (sport, espnId, season) =>
+  getJson(`${ESPN_WEB}/${SPORTS[sport].espn}/athletes/${espnId}/gamelog${season ? `?season=${season}` : ''}`);
+
+/** ESPN's name for last season: the NBA uses the year it ended, the NFL the year it started. */
+export function lastSeasonOf(sport, now = new Date()) {
+  const y = now.getFullYear(), m = now.getMonth() + 1;
+  return sport === 'NBA' ? (m >= 9 ? y : y - 1) : (m >= 8 ? y - 1 : y - 2);
+}
