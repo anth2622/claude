@@ -18,8 +18,8 @@ const SCORE = {
   },
 };
 
-/** [{ event, date, pts, min }] newest first, preseason and did-not-plays removed. */
-export function gamesFromLog(sport, log, now = Date.now()) {
+/** [{ event, date, team, pts, + minutes or attempts/carries/targets }] newest first, preseason and did-not-plays removed. */
+export function gamesFromLog(sport, log, now = Date.now(), days = 300) {
   if (!log?.names || !log.events) return [];
   const out = [];
   for (const season of log.seasonTypes || []) {
@@ -28,10 +28,13 @@ export function gamesFromLog(sport, log, now = Date.now()) {
       if (cat.type !== 'event') continue;
       for (const { eventId, stats } of cat.events || []) {
         const date = Date.parse(log.events[eventId]?.gameDate);
-        if (!stats?.length || !(now - date < 300 * 864e5)) continue;
+        if (!stats?.length || !(now - date < days * 864e5)) continue;
         const s = Object.fromEntries(log.names.map((n, i) => [n, stats[i]]));
         if (sport === 'NBA' && !made(s.minutes)) continue;
-        out.push({ event: eventId, date, pts: Math.round(SCORE[sport](s) * 100) / 100, min: made(s.minutes) });
+        out.push({
+          event: eventId, date, team: log.events[eventId].team?.abbreviation, pts: Math.round(SCORE[sport](s) * 100) / 100,
+          ...(sport === 'NBA' ? { min: made(s.minutes) } : { att: made(s.passingAttempts), car: made(s.rushingAttempts), tgt: made(s.receivingTargets) }),
+        });
       }
     }
   }

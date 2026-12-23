@@ -1,6 +1,7 @@
-import { SPORTS, listSlates, loadSlate, loadInjuries, loadLines, loadRosterIds, loadGameLog, findByName, normName, pool } from './sources.js';
+import { SPORTS, listSlates, loadSlate, loadInjuries, loadLines, loadRosterIds, loadGameLog, lastSeasonOf, findByName, normName, pool } from './sources.js';
 import { gamesFromLog } from './scoring.js';
 import { slateFromFile } from './salary-file.js';
+import { canTrack, gradeRecord, isDue, makeRecord, summarize, trackingProblems } from './record.js';
 import { mergeInjuries, project } from './project.js';
 
 const $ = id => document.getElementById(id);
@@ -16,14 +17,39 @@ const prefs = { sport: 'NBA', questionable: 'discount', count: 1, ...load('ll.pr
 const state = {
   slates: null, error: '', slate: null, tab: 'lineup', open: null, search: '', pos: '',
   lineups: [], index: 0, solving: false, solveError: '', progress: null, loadedAt: 0, problems: [], injuriesFailed: '',
+  view: 'slates', grading: false,
   picks: {}, // playerId -> { mode: 'lock' | 'out', proj }
 };
-const logCache = new Map(); // `${sport}:${espnId}` -> games
+const logCache = new Map(); // `${sport}:${espnId}` -> { at, games }
+async function getGames(sport, id) {
+  const key = `${sport}:${id}`, hit = logCache.get(key);
+  if (hit && Date.now() - hit.at < 2 * 36e5) return hit.games;
+  const games = gamesFromLog(sport, await loadGameLog(sport, id));
+  logCache.set(key, { at: Date.now(), games });
+  return games;
+}
 let loadJob = 0;
+
+// Last season never changes, so each player's average is fetched once and kept.
+async function loadLastSeason(sport, wanted, stillWanted) {
+  const season = lastSeasonOf(sport), key = `ll.last.${sport}`;
+  const saved = load(key, {});
+  const byId = saved.season === season ? saved.players : {};
+  await pool(wanted.filter(([, id]) => !(id in byId)), 10, async ([, id]) => {
+    if (!stillWanted()) return;
+    try {
+      const games = gamesFromLog(sport, await loadGameLog(sport, id, season), Date.now(), 900);
+      byId[id] = [games.length, games.length ? Math.round(games.reduce((s, g) => s + g.pts, 0) / games.length * 10) / 10 : 0];
+    } catch { /* no page for that season, or a blip: salary is used instead */ }
+  });
+  save(key, { season, players: byId });
+  return Object.fromEntries(wanted.filter(([, id]) => byId[id]).map(([p, id]) => [p.id, { n: byId[id][0], avg: byId[id][1] }]));
+}
 
 // ---------- loading ----------
 
 async function openList() {
+  gradeDue();
   loadJob++;
   stopSolver();
   Object.assign(state, { slate: null, slates: null, error: '' });
@@ -85,26 +111,30 @@ async function refresh() {
       wantsLogs ? optional('Game logs', loadRosterIds(sport, teams), {}) : {},
     ]);
     const logs = {};
+    let lastSeason = {};
     if (wantsLogs) {
       const wanted = slate.players.filter(p => p.fppg > 0 && p.pos !== 'DST')
         .map(p => [p, findByName(ids[p.team] || {}, p.name) || p.injury?.espnId]).filter(x => x[1]);
       let done = 0, failed = 0;
       await pool(wanted, 10, async ([p, id]) => {
         if (job !== loadJob) return;
-        const key = `${sport}:${id}`;
+        p.espnId = id;
         try {
-          if (!logCache.has(key)) logCache.set(key, gamesFromLog(sport, await loadGameLog(sport, id)));
-          logs[p.id] = logCache.get(key);
+          logs[p.id] = await getGames(sport, id);
         } catch { failed++; }
-        if (++done % 10 === 0) report('Getting game logs', 0.25 + 0.7 * done / wanted.length);
+        if (++done % 10 === 0) report('Getting game logs', 0.25 + 0.5 * done / wanted.length);
       });
+      report('Checking last season', 0.8);
+      lastSeason = await loadLastSeason(sport, wanted, () => job === loadJob);
       if (!wanted.length || failed > wanted.length / 10) problems.push(`Some game logs (${failed || 'all'} missing)`);
     }
     if (job !== loadJob) return;
     if (!SPORTS[sport].espn) problems.push('ESPN injury reports (not offered for this sport, so only DraftKings\' own tags are used)');
-    Object.assign(state, { slate: { ...slate, logs, lines, injuries: fresh || info.injuries, injuriesAt }, problems, injuriesFailed, loadedAt: Date.now(), progress: null });
+    Object.assign(state, { slate: { ...slate, logs, lastSeason, lines, injuries: fresh || info.injuries, injuriesAt }, problems, injuriesFailed, loadedAt: Date.now(), progress: null });
     if (before && fresh) announceChanges(before, slate.players);
     rebuild();
+    // Only save a fair record: everything loaded, and before lock.
+    if (fresh && !problems.length && canTrack(sport) && Date.parse(slate.start) > Date.now()) track(state.slate);
   } catch (e) {
     if (job !== loadJob) return;
     Object.assign(state, { progress: null, error: `Couldn't load this slate: ${e.message}` });
@@ -126,7 +156,7 @@ function stopSolver() { worker?.terminate(); worker = null; state.solving = fals
 
 function rebuild() {
   const { slate } = state;
-  project(slate, { logs: slate.logs, lines: slate.lines, questionable: prefs.questionable });
+  project(slate, { logs: slate.logs, lastSeason: slate.lastSeason, lines: slate.lines, questionable: prefs.questionable });
   const now = Date.now();
   const players = [];
   for (const p of slate.players) {
@@ -165,6 +195,77 @@ function rebuild() {
   render();
 }
 
+// ---------- track record ----------
+
+const MAX_RECORDS = 120; // about 2 MB; browsers allow around 5
+let trackWorker = null;
+
+/** Saves this slate's projections, replacing any earlier save, so the last look before lock counts. */
+function track(slate) {
+  trackWorker?.terminate();
+  const problems = trackingProblems(slate), lineups = {};
+  const w = trackWorker = new Worker('solver-worker.js', { type: 'module' });
+  w.onmessage = ({ data }) => {
+    if (!data.done) return;
+    lineups[data.job] = data.lineups?.[0];
+    if (!('model' in lineups && 'average' in lineups)) return;
+    w.terminate();
+    if (!lineups.model || !lineups.average || Date.parse(slate.start) <= Date.now()) return;
+    const all = load('ll.record', []).filter(r => r.id !== slate.id);
+    save('ll.record', [...all, makeRecord(slate, lineups)].slice(-MAX_RECORDS));
+  };
+  for (const job of ['model', 'average']) w.postMessage({ job, count: 1, problem: problems[job] });
+}
+
+/** Scores finished slates. Runs when the app opens; anything not posted yet waits for next time. */
+async function gradeDue() {
+  if (state.grading) return;
+  const due = load('ll.record', []).filter(r => isDue(r));
+  if (!due.length) return;
+  state.grading = true;
+  if (state.view === 'record') render();
+  for (const r of due) {
+    try {
+      const logs = {};
+      const ids = [...new Set(r.players.map(p => p.espn).filter(Boolean))];
+      await pool(ids, 8, async id => { logs[id] = await getGames(r.sport, id); });
+      const graded = gradeRecord(r, logs);
+      if (graded) save('ll.record', load('ll.record', []).map(x => (x.id === r.id ? graded : x)));
+    } catch { /* ESPN unavailable: try again next time */ }
+  }
+  state.grading = false;
+  if (state.view === 'record' && !state.slate) render();
+}
+
+function recordView() {
+  const all = load('ll.record', []);
+  const waiting = all.filter(r => !r.graded);
+  const intro = `<p class="small muted">Open an NBA or NFL slate before it locks and its projections are saved here, then scored after the games. Your locks and edits don't count, so this tests the app itself.</p>`;
+  if (!all.length) return `${intro}<p>Nothing saved yet.</p>`;
+  const VERDICT = {
+    better: ['Beating the averages', 'The projections have been closer than DraftKings\' averages by more than luck would explain.'],
+    same: ['No clear edge', 'So far you\'d have done about as well using DraftKings\' season averages.'],
+    worse: ['Losing to the averages', 'DraftKings\' plain season averages have been closer than these projections.'],
+  };
+  const f = n => n.toFixed(1);
+  const cards = ['NBA', 'NFL'].map(k => [k, summarize(all, k)]).filter(([, x]) => x.slates).map(([k, x]) => {
+    const [title, text] = VERDICT[x.verdict] || ['Too early to tell', `${x.nights} of ${x.minNights} nights needed before the numbers mean much.`];
+    return `<h2>${k}</h2><div class="list detail" style="padding:14px"><b>${title}</b><p style="margin-top:2px">${text}</p>
+      <table class="cmp"><tr><td></td><td>This app</td><td>DK average</td></tr>
+      ${x.players ? `<tr><td>Typical miss per player</td><td class="num">${f(x.missModel)}</td><td class="num">${f(x.missAverage)}</td></tr>` : ''}
+      ${x.lineups ? `<tr><td>Average lineup score</td><td class="num">${f(x.lineupModel)}</td><td class="num">${f(x.lineupAverage)}</td></tr>
+      <tr><td>Better lineup</td><td class="num">${x.wins}</td><td class="num">${x.lineups - x.wins - x.ties}</td></tr>` : ''}</table>
+      <p class="small muted">${x.players} player games, ${x.slates} slate${x.slates > 1 ? 's' : ''}${x.ties ? `, ${x.ties} tied` : ''}.${x.players ? ` Projections run ${f(Math.abs(x.bias))} points too ${x.bias > 0 ? 'high' : 'low'} on average.` : ''}${k === 'NFL' ? ' Defenses and kickers aren\'t scored.' : ''}</p></div>`;
+  }).join('');
+  const row = r => `<li class="tap"><span class="grow"><b>${r.sport} ${esc(r.label)}</b><br><span class="small muted">${r.type} · ${fmtDay(r.start)}</span></span>
+    <span class="small num" style="text-align:right">${!r.graded ? '<span class="muted">Waiting for results</span>' : r.lineup ? `<b>${f(r.lineup.model)}</b> vs ${f(r.lineup.average)}<br><span class="muted">projected ${f(r.lineup.expected)}</span>` : '<span class="muted">Lineup not scored</span>'}</span></li>`;
+  return `${intro}${state.grading ? '<p class="muted">Scoring finished slates…</p>' : ''}${cards}
+    <h2>Slates</h2><p class="small muted">Actual score of the app's lineup vs the DK average lineup.</p>
+    <ul class="list">${all.slice().sort((a, b) => b.start.localeCompare(a.start)).map(row).join('')}</ul>
+    ${waiting.length < all.length ? '<p><button class="btn" data-act="record-csv">Download results</button></p>' : ''}
+    <p class="small muted">Saved only on this device, in this browser or installed app. Deleting the app or clearing site data erases it.</p>`;
+}
+
 function setPick(id, change) {
   const next = { ...state.picks[id], ...change };
   for (const k in next) if (next[k] == null) delete next[k];
@@ -186,8 +287,9 @@ function render() {
     ? `<button class="btn icon" data-act="back" aria-label="Back to slates">‹</button>
        <div class="grow"><h1>${esc(s.sport)} ${esc(s.label)}</h1><div class="small muted">${s.type} · ${new Date(s.start).toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' })}, ${fmtTime(s.start)}</div></div>
        ${s.players && !state.progress ? '<button class="btn" data-act="refresh">Refresh</button>' : ''}`
-    : '<h1>Lineup Lab</h1>';
-  $('view').innerHTML = s ? slateView(s) : listView();
+    : state.view === 'record' ? '<button class="btn icon" data-act="slates" aria-label="Back to slates">‹</button><h1>Track record</h1>'
+      : '<h1 class="grow">Lineup Lab</h1><button class="btn" data-act="record">Track record</button>';
+  $('view').innerHTML = s ? slateView(s) : state.view === 'record' ? recordView() : listView();
   if (active && $(active)) { $(active).focus({ preventScroll: true }); if (caret != null && $(active).setSelectionRange) try { $(active).setSelectionRange(caret, caret); } catch { /* number input */ } }
 }
 
@@ -233,6 +335,7 @@ const TAGS = { OUT: 'OUT', D: 'DOUBTFUL', Q: 'Q' };
 function tags(p) {
   const pick = state.picks[p.id] || {};
   return (p.status ? `<span class="tag ${p.status === 'Q' ? '' : 'out'}">${TAGS[p.status]}</span>` : '')
+    + (p.limited ? '<span class="tag">LIMITED</span>' : '')
     + (pick.mode === 'lock' ? '<span class="tag lock">LOCKED</span>' : pick.mode === 'out' ? '<span class="tag">EXCLUDED</span>' : '')
     + (pick.proj != null ? '<span class="tag lock">EDITED</span>' : '');
 }
@@ -324,6 +427,20 @@ async function copyLineup() {
   try { await navigator.clipboard.writeText(`${s.sport} ${s.label} ${s.type}\n${lines.join('\n')}`); toast('Copied'); } catch { toast('Your browser blocked copying'); }
 }
 
+function downloadRecord() {
+  const rows = [['sport', 'slate', 'start', 'player', 'projected', 'dk_average', 'actual']];
+  for (const r of load('ll.record', []).filter(x => x.graded)) for (const p of r.players) rows.push([r.sport, `"${r.label.replace(/"/g, '""')}"`, p.night, `"${p.name.replace(/"/g, '""')}"`, p.proj, p.avg, p.actual]);
+  saveCsv(rows, 'lineup-lab-track-record.csv');
+}
+
+function saveCsv(rows, name) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([rows.map(r => r.join(',')).join('\r\n')], { type: 'text/csv' }));
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+}
+
 /** One row per lineup, one column per roster spot, using DraftKings' player IDs. */
 function downloadCsv() {
   const { slate: s } = state, players = byId();
@@ -331,11 +448,7 @@ function downloadCsv() {
     const p = players.get(x.id);
     return `"${p.name.replace(/"/g, '""')} (${p.options.find(o => o.slot === x.slot).draftableId})"`;
   }))];
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([rows.map(r => r.join(',')).join('\r\n')], { type: 'text/csv' }));
-  a.download = `${s.sport}-${s.label}-lineups.csv`.replace(/[^\w.-]+/g, '-');
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  saveCsv(rows, `${s.sport}-${s.label}-lineups.csv`.replace(/[^\w.-]+/g, '-'));
 }
 
 let toastTimer;
@@ -361,6 +474,8 @@ document.addEventListener('click', e => {
     setPick(id, { mode: state.picks[id]?.mode === mode ? null : mode });
   } else if (d.step) { state.index += +d.step; state.open = null; render(); }
   else if (d.act === 'back' || d.act === 'reload') openList();
+  else if (d.act === 'record' || d.act === 'slates') { state.view = d.act; scrollTo(0, 0); render(); if (d.act === 'record') gradeDue(); }
+  else if (d.act === 'record-csv') downloadRecord();
   else if (d.act === 'refresh') refresh();
   else if (d.act === 'copy') copyLineup();
   else if (d.act === 'csv') downloadCsv();
