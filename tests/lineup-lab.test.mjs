@@ -294,3 +294,36 @@ test('football props: touchdowns, the main line per position, and who starts at 
   assert.equal(players[0].proj, 0);
   assert.ok(players[1].proj > 0);
 });
+
+test('NBA starters, minutes and the user\'s late news', async () => {
+  const { startersIn } = await import('../app/lineup-lab/starters.js');
+  assert.equal(startersIn({ entries: [{ playerId: 1 }] }), null);
+  assert.deepEqual(startersIn({ entries: [1, 2, 3, 4, 5, 6].map(i => ({ playerId: i, starter: i < 6 })) }), ['1', '2', '3', '4', '5']);
+  const logs = {};
+  const make = (id, min, pts) => {
+    logs[id] = Array.from({ length: 12 }, (_, i) => ({ event: `e${i}`, date: Date.now() - (i + 1) * 2 * 864e5, team: 'BOS', min, pts, box: [pts, 0, 0, 0] }));
+    return { id, espnId: String(id), name: `P ${id}`, team: 'BOS', opp: 'NY', pos: 'PG', salary: 5000 + pts * 50, fppg: pts, status: '', confirmedStart: null };
+  };
+  const run = (options = {}, status = '') => {
+    const players = [make(1, 34, 40), make(2, 20, 20), make(3, 30, 30)];
+    players[1].status = status;
+    project({ sport: 'NBA', players }, { logs, starters: { tonight: { BOS: { starters: null } }, usual: { 1: 1, 2: 0, 3: 1 } }, ...options });
+    return players;
+  };
+  const base = run()[1];
+  assert.ok(Math.abs(base.minutes - 20) < 1.5);
+  const five = { tonight: { BOS: { starters: new Set(['1', '2', '7', '8', '9']) } }, usual: { 1: 1, 2: 0, 3: 1 } };
+  const confirmed = run({ starters: five }, 'Q');
+  assert.ok(confirmed[1].proj > base.proj + 4 && confirmed[1].minutes > base.minutes + 5, 'named starter: up, and no longer questionable');
+  assert.ok(confirmed[2].proj < run()[2].proj, 'moved to the bench');
+  assert.equal(run({ manual: { 2: { role: 'start' } } })[1].proj, confirmed[1].proj);
+  const out = run({ manual: { 1: { sits: 'out' } } });
+  assert.equal(out[0].proj, 0);
+  assert.ok(out[1].proj > base.proj + 1 && out[1].minutes > base.minutes + 1, 'teammates pick up the slack');
+  // With props the same news moves teammates just as much: the books may not have it yet.
+  const props = { BOS: { 'p 2': [20, 0, 0, 0] } };
+  const gain = run({ props, manual: { 1: { sits: 'out' } } })[1].proj - run({ props })[1].proj;
+  assert.ok(Math.abs(gain - (out[1].proj - base.proj)) < 0.11);
+  assert.ok(Math.abs(run({ manual: { 2: { min: 10 } } })[1].proj - base.proj * 10 / base.minutes) < 0.2);
+  assert.equal(run({ manual: { 2: { sits: 'in' } } }, 'Q')[1].proj, base.proj);
+});

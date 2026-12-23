@@ -185,6 +185,9 @@ Pick a DraftKings slate and it builds the highest-projected legal lineup, with i
   Add `--lan` to use it from a phone on the same Wi-Fi.
 
 **How projections work:**
+- **NBA starters and minutes:** confirmed starting fives (ESPN) and your own late news (out, playing, starting, bench, minutes)
+  change the projections, teammates included. Save the lineup you entered and later runs only swap players whose games
+  haven't started.
 - **NBA, NFL and college football** use a weighted model (`model.js`) built from every game log this season: recent form, minutes
   or touches, last season's average, which teammates are out compared with recent games and, for football, the
   betting line. NBA betting lines, opponent, home court and back-to-backs were tested and didn't help, so they're not used.

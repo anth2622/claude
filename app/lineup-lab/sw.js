@@ -1,6 +1,6 @@
 // Caches the app's own files. Slates, injuries and lines always come live from the network.
-const CACHE = 'lineup-lab-v6';
-const SHELL = ['./', 'index.html', 'styles.css', 'app.js', 'sources.js', 'salary-file.js', 'scoring.js', 'project.js', 'model.js', 'news.js', 'props.js', 'record.js', 'solver.js', 'solver-worker.js',
+const CACHE = 'lineup-lab-v7';
+const SHELL = ['./', 'index.html', 'styles.css', 'app.js', 'sources.js', 'salary-file.js', 'scoring.js', 'project.js', 'model.js', 'news.js', 'props.js', 'starters.js', 'record.js', 'solver.js', 'solver-worker.js',
   'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {

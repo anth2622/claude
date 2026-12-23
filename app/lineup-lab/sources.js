@@ -214,8 +214,10 @@ function easternDays(startTimes) {
 }
 
 /** ESPN ids of the games that have finished on the days of these start times. */
+export const scoreboards = (sport, startTimes) => pool(easternDays(startTimes), 4, d => getJson(`${ESPN}/${SPORTS[sport].espn}/scoreboard?dates=${d}${wide(sport)}`));
+
 export async function loadFinals(sport, startTimes) {
-  const boards = await pool(easternDays(startTimes), 4, d => getJson(`${ESPN}/${SPORTS[sport].espn}/scoreboard?dates=${d}${wide(sport)}`));
+  const boards = await scoreboards(sport, startTimes);
   return new Set(boards.flatMap(b => b.events || []).filter(e => (e.status || e.competitions[0].status)?.type?.completed).map(e => String(e.id)));
 }
 

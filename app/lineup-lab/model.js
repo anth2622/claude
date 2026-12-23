@@ -100,6 +100,16 @@ WEIGHTS.CFB = {
   }
 };
 
+// NBA starters, fitted on 7,721 player games this season. `up` and `down` are per game-share of starting gained or lost
+// (1 = never starts, starting tonight). Points are in minutes at the player's own scoring rate; `props` applies on
+// top of sportsbook lines, which already know part of it.
+export const STARTING = { up: 5, down: 3.7, props: { up: 3.3, down: 2.8 } };
+const MINUTES = { c: 0.78, usual: 0.364, fast: 0.534, last: 0.037, gap: 0.052, back: -0.45, up: 5.9, down: 4.5 };
+
+/** Expected minutes for one player. change: tonight's start (1 or 0) minus how often they usually start. */
+export const expectedMinutes = (m, change = 0) => Math.min(42, Math.max(0, MINUTES.c + MINUTES.usual * m.usual + MINUTES.fast * m.fast + MINUTES.last * m.last
+  + MINUTES.gap * m.gap + MINUTES.back * m.back + (change > 0 ? MINUTES.up : MINUTES.down) * change));
+
 const DECAY = 0.93, FAST = 0.75;
 const SPORT = {
   NBA: { shrink: 4, bench: 15, key: () => 'all' },
@@ -117,7 +127,7 @@ const decayed = (games, get, d = DECAY) => { // games newest first
  * Projects one team. members: [{ id, name, pos, games (newest first), prior, out, doubt }]
  *   prior: expected points before seeing this season (last season's average, or what the salary implies)
  *   out: won't play;  doubt: 0-1 chance of missing
- * Returns Map id -> { value, form, parts: [[label, points]], played, missed }.
+ * Returns Map id -> { value, form, parts: [[label, points]], played, missed, minutes (NBA) }.
  */
 export function forecastTeam({ sport, team, members, implied, line }, weights = WEIGHTS[sport]) {
   const cfg = SPORT[sport];
@@ -172,6 +182,7 @@ export function forecastTeam({ sport, team, members, implied, line }, weights = 
     const lastAt = order.findIndex(e => e.id === m.games[0].event);
     const missed = lastAt < 0 ? 0 : order.length - 1 - lastAt;
     const parts = [];
+    let minutes = null;
     let base = (w.c || 0) + w.formp * form;
     for (const k of ['att', 'car', 'tgt']) if (w[k]) base += w[k] * decayed(m.games, g => g[k] || 0);
     parts.push([`Form over ${n} game${n > 1 ? 's' : ''}`, base]);
@@ -181,12 +192,13 @@ export function forecastTeam({ sport, team, members, implied, line }, weights = 
     if (w.i_min) {
       const min = decayed(m.games, g => g.min), total = m.games.reduce((s, g) => s + g.min, 0);
       const rate = total ? m.games.reduce((s, g) => s + g.pts, 0) / total : 0;
+      minutes = { usual: min, fast: decayed(m.games, g => g.min, FAST), last: m.games[0].min, gap, back: missed >= 3 ? Math.min(missed, 10) : 0, rate };
       const trend = rate * (w.i_min * (decayed(m.games, g => g.min, FAST) - min) + w.i_lmin * (m.games[0].min - min));
       parts.push([trend >= 0 ? 'Playing more minutes lately' : 'Playing fewer minutes lately', trend]);
     }
     if (w.i_imp && implied > 0) parts.push([`Team expected to score ${implied.toFixed(1)}`, form * (w.i_imp * (implied / cfg.leaguePoints - 1) + w.i_fav * line / 10)]);
     if (w.i_ret && missed >= 3) parts.push([`Back after missing ${missed} games`, w.i_ret * form * Math.min(missed, 10) / 10]);
-    result.set(m.id, { value: Math.max(0, parts.reduce((s, x) => s + x[1], 0)), form: raw, parts, played, missed });
+    result.set(m.id, { value: Math.max(0, parts.reduce((s, x) => s + x[1], 0)), form: raw, parts, played, missed, minutes });
   }
   return result;
 }

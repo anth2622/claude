@@ -3,7 +3,7 @@
 // NBA, NFL and college football use the tested model in model.js. Everything here on top of it (salary blend for players with
 // few games, Q discount, limited-minutes cut, betting lines in other sports) is a judgment call.
 
-import { forecastTeam } from './model.js';
+import { STARTING, expectedMinutes, forecastTeam } from './model.js';
 import { readNote } from './news.js';
 import { propPoints } from './props.js';
 import { findByName, normName, teamOnEspn } from './sources.js';
@@ -66,14 +66,26 @@ function salaryFit(points) {
  * Sets p.proj (and p.why, the steps behind it) on every player.
  * logs: { playerId: games newest first }, lastSeason: { playerId: { avg, n } }, lines: { espnAbbr: {implied, line} }.
  * props: { team: { normalized name: expected stats } } from props.js.
+ * starters: { tonight: { team: { starters: Set or null } }, usual: { playerId: 0-1 } } from starters.js.
+ * manual: { playerId: { sits: 'out' | 'in', role: 'start' | 'bench', min } }, the user's own late news.
  * questionable: 'discount' | 'play' | 'out'.
  */
-export function project(slate, { logs = {}, lastSeason = {}, lines = {}, props = {}, questionable = 'discount' } = {}) {
+export function project(slate, { logs = {}, lastSeason = {}, lines = {}, props = {}, starters = {}, manual = {}, questionable = 'discount' } = {}) {
   const { sport, players } = slate;
   const modeled = sport in LAST_SEASON_GAMES;
   const onEspn = t => teamOnEspn(sport, t, slate.teamMap);
   const posKey = p => (sport === 'NBA' || sport === 'CBB' ? 'all' : p.pos.split('/')[0]);
-  const isOut = p => SEVERITY[p.status || ''] >= 2 || (p.status === 'Q' && questionable === 'out');
+  const five = p => starters.tonight?.[p.team]?.starters;
+  for (const p of players) {
+    const role = manual[p.id]?.role;
+    p.starting = role ? role === 'start' : five(p) && p.espnId ? five(p).has(String(p.espnId)) : null;
+    p.usualStart = starters.usual?.[p.id] ?? null;
+  }
+  // Someone named in tonight's starting five, or marked as playing, is playing.
+  const isIn = p => manual[p.id]?.sits === 'in' || (p.starting === true && manual[p.id]?.sits !== 'out');
+  const outBefore = p => !isIn(p) && (SEVERITY[p.status || ''] >= 2 || (p.status === 'Q' && questionable === 'out'));
+  const isOut = p => manual[p.id]?.sits === 'out' || outBefore(p);
+  const isQ = p => p.status === 'Q' && questionable === 'discount' && !isIn(p);
   const byTeam = groupBy(players, p => p.team);
 
   // What the salary alone says a player is worth.
@@ -92,6 +104,8 @@ export function project(slate, { logs = {}, lastSeason = {}, lines = {}, props =
     p.usable = modeled && p.games.length > 0 && Math.abs(avg - p.fppg) <= Math.max(2, 0.25 * p.fppg);
     p.last5 = p.usable ? mean(p.games.slice(0, 5).map(g => g.pts)) : null;
     p.played = null;
+    p.minutes = p.usualMinutes = null;
+    p.lateNews = 0;
     p.proj = p.fppg > 0 ? p.fppg * (1 - PRIOR_WEIGHT_NO_LOGS) + worth(p) * PRIOR_WEIGHT_NO_LOGS : 0;
     p.why = [{ label: p.fppg > 0 ? 'Season average and salary' : 'No games this season', value: p.proj }];
   }
@@ -105,20 +119,25 @@ export function project(slate, { logs = {}, lastSeason = {}, lines = {}, props =
   if (modeled) {
     for (const [name, team] of byTeam) {
       const line = lines[onEspn(name)];
-      const doubt = p => (p.status === 'Q' && questionable === 'discount' ? 1 - Q_DISCOUNT : 0);
-      const forecast = forecastTeam({
+      const doubt = p => (isQ(p) ? 1 - Q_DISCOUNT : 0);
+      const run = out => forecastTeam({
         sport, team: onEspn(name), implied: line?.implied, line: line?.line || 0,
         members: team.filter(p => p.usable).map(p => ({
-          id: p.id, name: p.name, pos: p.pos.split('/')[0], games: p.games, out: isOut(p), doubt: doubt(p),
+          id: p.id, name: p.name, pos: p.pos.split('/')[0], games: p.games, out: out(p), doubt: doubt(p),
           prior: lastSeason[p.id]?.n >= LAST_SEASON_GAMES[sport] ? lastSeason[p.id].avg : worth(p),
         })),
       });
+      const forecast = run(isOut);
+      // The books may not know yet about someone the user just marked, so that effect is kept apart.
+      const earlier = team.some(p => manual[p.id]?.sits) ? run(p => (manual[p.id]?.sits === 'in' ? SEVERITY[p.status || ''] >= 2 : outBefore(p))) : null;
       for (const p of team) {
         const f = forecast.get(p.id);
         if (!f) continue;
         p.played = f.played;
         p.why = f.parts.filter(([, v], i) => !i || Math.abs(v) >= 0.05).map(([label, value]) => ({ label, value }));
         p.proj = f.value;
+        p.minutes = f.minutes;
+        if (earlier?.has(p.id)) p.lateNews = f.value - earlier.get(p.id).value;
         const few = p.games.length < 3; // too little to go on: lean on salary
         if (few) {
           const blend = (p.games.length * p.proj + (3 - p.games.length) * worth(p)) / 3;
@@ -137,9 +156,28 @@ export function project(slate, { logs = {}, lastSeason = {}, lines = {}, props =
     p.passingLine = p.pos === 'QB' && !!prop && prop[0] != null; // books only offer these for expected starters
     p.byProps = said !== null;
     if (!p.byProps) continue;
-    const blend = PROPS[sport].weight * said + (1 - PROPS[sport].weight) * p.proj + PROPS[sport].add;
+    const blend = PROPS[sport].weight * said + (1 - PROPS[sport].weight) * (p.proj - p.lateNews) + PROPS[sport].add + p.lateNews;
     p.why.push({ label: `Sportsbook props point to ${said.toFixed(1)}`, value: blend - p.proj });
     p.proj = blend;
+  }
+
+  // 2c. NBA minutes, and a starter change if tonight differs from the usual.
+  for (const p of players) {
+    if (!p.minutes) continue;
+    const m = p.minutes, change = p.starting !== null && p.usualStart !== null ? p.starting - p.usualStart : 0;
+    if (Math.abs(change) >= 0.05) {
+      const k = p.byProps && !manual[p.id]?.role ? STARTING.props : STARTING;
+      const add = Math.max(-p.proj, (change > 0 ? k.up : k.down) * change * m.rate);
+      p.proj += add;
+      if (Math.abs(add) >= 0.05) p.why.push({ label: change > 0 ? 'Starting tonight' : 'Coming off the bench tonight', value: add });
+    }
+    p.usualMinutes = m.usual;
+    p.minutes = expectedMinutes(m, change);
+    const mine = manual[p.id]?.min;
+    if (mine != null && p.minutes > 0) {
+      step(p, mine / p.minutes, `Your ${mine} minutes instead of ${Math.round(p.minutes)}`);
+      p.minutes = mine;
+    }
   }
 
   // 3. Who is starting, where only one player can.
@@ -186,9 +224,10 @@ export function project(slate, { logs = {}, lastSeason = {}, lines = {}, props =
 
   // 5. Risk of not playing.
   for (const p of players) {
-    if (p.status === 'Q' && questionable === 'discount') step(p, Q_DISCOUNT, 'Questionable');
-    if (p.limited && !p.byProps) step(p, 0.8, 'Playing time may be limited');
-    if (!p.status && p.played !== null && !p.byProps) {
+    const mine = manual[p.id]?.min != null;
+    if (isQ(p)) step(p, Q_DISCOUNT, 'Questionable');
+    if (p.limited && !p.byProps && !mine) step(p, 0.8, 'Playing time may be limited');
+    if (!p.status && p.played !== null && !p.byProps && !mine && !isIn(p)) {
       if (p.played === 0) step(p, p.fppg >= (sport === 'NBA' ? 25 : 14) ? 0.8 : 0.5, 'Missed the last few games');
       else if (p.fppg < (sport === 'NBA' ? 15 : 8)) step(p, 0.5 + 0.5 * p.played, `Played ${Math.round(p.played * 100)}% of recent team games`);
     }

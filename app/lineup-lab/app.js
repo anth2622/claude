@@ -4,6 +4,7 @@ import { slateFromFile } from './salary-file.js';
 import { canTrack, gradeRecord, isDue, makeRecord, summarize, trackingProblems, waitingFor } from './record.js';
 import { mergeInjuries, project } from './project.js';
 import { checkKey, hasProps, loadProps } from './props.js';
+import { loadTonight, loadUsualStarters } from './starters.js';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -19,7 +20,8 @@ const state = {
   slates: null, error: '', slate: null, tab: 'lineup', open: null, search: '', pos: '',
   lineups: [], index: 0, solving: false, solveError: '', progress: null, loadedAt: 0, problems: [], injuriesFailed: '',
   view: 'slates', grading: false,
-  picks: {}, // playerId -> { mode: 'lock' | 'out', proj }
+  picks: {}, // playerId -> { mode: 'lock' | 'out', proj, sits: 'out' | 'in', role: 'start' | 'bench', min }
+  entered: null, before: null, // lineups to compare with: the one the user entered, and the one before a refresh
 };
 const logCache = new Map(); // `${sport}:${espnId}` -> { at, games }
 async function getGames(sport, id, fresh = false) {
@@ -74,13 +76,15 @@ async function openFile(file) {
 
 async function openSlate(info) {
   state.picks = load('ll.picks', {})[info.id] || {};
+  state.entered = load('ll.entered', {})[info.id]?.lineup || null;
+  state.before = null;
   Object.assign(state, { slate: { ...info, players: null }, tab: 'lineup', open: null, search: '', pos: '', lineups: [], index: 0, solveError: '' });
   scrollTo(0, 0);
   await refresh();
 }
 
 /** Pulls the player pool, injuries, lines and game logs, then rebuilds. */
-async function refresh({ byHand = false } = {}) {
+async function refresh({ byHand = false, auto = false } = {}) {
   const job = ++loadJob;
   const info = state.slate, { sport } = info;
   const before = info.players ? new Map(info.players.map(p => [p.id, p])) : null;
@@ -123,7 +127,7 @@ async function refresh({ byHand = false } = {}) {
     if (key) {
       const cache = load('ll.props', {});
       try {
-        const got = await loadProps(sport, slate.matchups, key, cache, byHand ? 2 * 60e3 : 10 * 60e3);
+        const got = await loadProps(sport, slate.matchups, key, cache, byHand ? 2 * 60e3 : auto ? 20 * 60e3 : 10 * 60e3);
         props = got.props;
         if (got.missing) propsNote = `No sportsbook props yet for ${got.missing} game${got.missing > 1 ? 's' : ''}. They're often posted later in the day.`;
       } catch (e) { propsNote = `Sportsbook props didn't load (${e.message}). Check your key on the slate list.`; }
@@ -148,13 +152,27 @@ async function refresh({ byHand = false } = {}) {
       lastSeason = await loadLastSeason(sport, wanted, () => job === loadJob);
       if (!wanted.length || failed > wanted.length / 10) problems.push(`Some game logs (${failed || 'all'} missing)`);
     }
+    let starters = {};
+    if (sport === 'NBA') {
+      report('Checking starting lineups', 0.9);
+      try {
+        const { teams: tonight } = await loadTonight(teams, slate.players.map(p => p.start));
+        const cache = load('ll.starters', {});
+        starters = { tonight, usual: await loadUsualStarters(slate.players, logs, tonight, cache) };
+        save('ll.starters', cache);
+      } catch (e) { problems.push(`Starting lineups (${e.message})`); }
+    }
     if (job !== loadJob) return;
     if (!SPORTS[sport].espn) problems.push('ESPN injury reports (not offered for this sport, so only DraftKings\' own tags are used)');
-    Object.assign(state, { slate: { ...slate, logs, lastSeason, lines, props, propsNote, injuries: fresh || info.injuries, injuriesAt }, problems, injuriesFailed, loadedAt: Date.now(), progress: null });
-    if (before && fresh) announceChanges(before, slate.players);
+    Object.assign(state, { slate: { ...slate, logs, lastSeason, lines, props, propsNote, starters, injuries: fresh || info.injuries, injuriesAt }, problems, injuriesFailed, loadedAt: Date.now(), progress: null });
+    // Only save a fair record: everything loaded, before lock, and without the user's own changes.
+    if (fresh && !problems.length && canTrack(sport) && Date.parse(slate.start) > Date.now()) {
+      runModel(state.slate, {});
+      track({ ...state.slate, players: state.slate.players.map(p => ({ ...p, model: p.proj })) });
+    }
+    if (before) state.before = state.lineups[0] || state.before;
     rebuild();
-    // Only save a fair record: everything loaded, and before lock.
-    if (fresh && !problems.length && canTrack(sport) && Date.parse(slate.start) > Date.now()) track(state.slate);
+    if (before && fresh) announceChanges(before, slate.players, auto);
   } catch (e) {
     if (job !== loadJob) return;
     Object.assign(state, { progress: null, error: `Couldn't load this slate: ${e.message}` });
@@ -162,11 +180,15 @@ async function refresh({ byHand = false } = {}) {
   }
 }
 
-function announceChanges(before, players) {
+function announceChanges(before, players, quiet) {
   const inLineup = new Set(state.lineups.flat().map(x => x.id));
   const news = players.filter(p => before.has(p.id) && (before.get(p.id).status || '') !== (p.status || '') && (p.fppg >= 10 || inLineup.has(p.id)));
+  const role = p => (p.starting === null || p.usualStart === null ? '' : p.starting && p.usualStart < 0.5 ? 'starting' : !p.starting && p.usualStart > 0.5 ? 'on the bench' : '');
+  const moved = players.filter(p => before.has(p.id) && before.get(p.id).starting !== p.starting && role(p));
   const words = { OUT: 'out', D: 'doubtful', Q: 'questionable', '': 'cleared' };
-  toast(news.length ? news.slice(0, 4).map(p => `${p.name}: ${words[p.status]}`).join(' · ') + (news.length > 4 ? ` · +${news.length - 4} more` : '') : 'Updated. No status changes.');
+  const all = [...news.map(p => `${p.name}: ${words[p.status]}`), ...moved.map(p => `${p.name}: ${role(p)}`)];
+  if (all.length) toast(all.slice(0, 4).join(' · ') + (all.length > 4 ? ` · +${all.length - 4} more` : ''));
+  else if (!quiet) toast('Updated. No status or starter changes.');
 }
 
 // ---------- optimizing ----------
@@ -174,9 +196,14 @@ function announceChanges(before, players) {
 let worker = null, solveJob = 0;
 function stopSolver() { worker?.terminate(); worker = null; state.solving = false; }
 
+const runModel = (slate, manual) => project(slate, {
+  logs: slate.logs, lastSeason: slate.lastSeason, lines: slate.lines, props: slate.props, starters: slate.starters, manual, questionable: prefs.questionable,
+});
+
 function rebuild() {
   const { slate } = state;
-  project(slate, { logs: slate.logs, lastSeason: slate.lastSeason, lines: slate.lines, props: slate.props, questionable: prefs.questionable });
+  runModel(slate, state.picks);
+  const mine = new Map((state.entered || []).map(x => [x.id, x.slot]));
   const now = Date.now();
   const players = [];
   for (const p of slate.players) {
@@ -184,11 +211,13 @@ function rebuild() {
     p.model = p.proj;
     if (pick.proj != null) p.proj = pick.proj;
     p.started = Date.parse(p.start) <= now;
-    const locked = pick.mode === 'lock';
-    if (p.started || p.disabled || (!locked && (pick.mode === 'out' || !(p.proj > 0)))) continue;
+    // Late swap: entered players whose games have started stay in their spots.
+    const played = p.started && mine.has(p.id);
+    const locked = pick.mode === 'lock' || played;
+    if (!played && (p.started || p.disabled || (!locked && (pick.mode === 'out' || !(p.proj > 0))))) continue;
     players.push({
       id: p.id, team: p.team, game: p.game, start: p.start, locked,
-      options: p.options.map(o => ({ slot: o.slot, salary: o.salary, points: p.proj * slate.slots[o.slot].mult })),
+      options: p.options.filter(o => !played || o.slot === mine.get(p.id)).map(o => ({ slot: o.slot, salary: o.salary, points: p.proj * slate.slots[o.slot].mult })),
     });
   }
   stopSolver();
@@ -290,6 +319,7 @@ function recordView() {
 
 function setPick(id, change) {
   const next = { ...state.picks[id], ...change };
+  if (next.sits === 'out') { delete next.role; delete next.min; if (next.mode === 'lock') delete next.mode; }
   for (const k in next) if (next[k] == null) delete next[k];
   if (Object.keys(next).length) state.picks[id] = next; else delete state.picks[id];
   const all = load('ll.picks', {});
@@ -297,6 +327,30 @@ function setPick(id, change) {
   all[state.slate.id] = state.picks;
   save('ll.picks', Object.fromEntries(Object.entries(all).slice(-10)));
   rebuild();
+}
+
+// ---------- late swap ----------
+
+function saveEntered(lineup) {
+  const { slate: s } = state, all = load('ll.entered', {});
+  delete all[s.id];
+  if (lineup) {
+    const { id, sport, gameType, showdown, type, label, start, games } = s;
+    all[id] = { info: { id, sport, gameType, showdown, type, label, start, games }, last: s.players.reduce((m, p) => (p.start > m ? p.start : m), ''), lineup };
+  }
+  save('ll.entered', Object.fromEntries(Object.entries(all).filter(([, x]) => Date.parse(x.last) > Date.now() - 864e5)));
+  state.entered = lineup;
+}
+
+/** What changed from the lineup the user entered, or else from before the last refresh. */
+function swapNote(s) {
+  const from = state.entered || state.before, to = state.lineups[0];
+  if (!from || !to || state.index) return '';
+  const players = byId(), name = x => esc(players.get(x.id)?.name || 'a player no longer listed');
+  const out = from.filter(x => !to.some(y => y.id === x.id)), into = to.filter(x => !from.some(y => y.id === x.id));
+  const total = l => l.reduce((n, x) => n + (players.get(x.id)?.proj || 0) * s.slots[x.slot].mult, 0);
+  if (!out.length) return state.entered ? '<p class="note good">This is still the lineup you entered. No changes needed.</p>' : '';
+  return `<p class="note"><b>${state.entered ? 'Changes from the lineup you entered' : 'Changed since the last update'}</b><br>Out: ${out.map(name).join(', ')}<br>In: ${into.map(name).join(', ')}<br>Projected ${total(from).toFixed(1)} → ${total(to).toFixed(1)}</p>`;
 }
 
 // ---------- views ----------
@@ -333,7 +387,8 @@ function listView() {
     const d = fmtDay(s.start);
     days.set(d, [...(days.get(d) || []), s]);
   }
-  return `<div class="chips" role="group" aria-label="Sport">${sports.map(k => `<button class="btn ${k === prefs.sport ? 'on' : ''}" aria-pressed="${k === prefs.sport}" data-sport="${k}">${SPORTS[k].name}</button>`).join('')}</div>
+  const live = Object.values(load('ll.entered', {})).filter(x => Date.parse(x.last) > Date.now());
+  return `${live.length ? `<h2 style="margin-top:0">Your entered lineups</h2><ul class="list">${live.map(x => `<li><button class="tap" data-entered="${x.info.id}"><span class="grow"><b>${esc(x.info.sport)} ${esc(x.info.label)}</b><br><span class="small muted">Check for late swaps</span></span><span class="num">${fmtTime(x.info.start)}</span></button></li>`).join('')}</ul><p></p>` : ''}<div class="chips" role="group" aria-label="Sport">${sports.map(k => `<button class="btn ${k === prefs.sport ? 'on' : ''}" aria-pressed="${k === prefs.sport}" data-sport="${k}">${SPORTS[k].name}</button>`).join('')}</div>
     ${[...days].map(([d, list]) => `<h2>${esc(d)}</h2><ul class="list">${list.map(s => `<li><button class="tap" data-slate="${s.id}">
       <span class="grow"><b>${esc(s.label)}</b><br><span class="small muted">${s.showdown ? 'Showdown' : `Classic · ${s.games.length} games${s.games.length <= 4 ? `: ${s.games.map(esc).join(', ')}` : ''}`}</span></span>
       <span class="num">${fmtTime(s.start)}</span></button></li>`).join('')}</ul>`).join('')}
@@ -370,8 +425,17 @@ function slateView(s) {
     ${state.injuriesFailed ? `<p class="note bad">${esc(state.injuriesFailed)}</p>` : ''}
     ${state.problems.length ? `<p class="note">Built without: ${esc(state.problems.join('; '))}.</p>` : ''}
     ${s.propsNote ? `<p class="note">${esc(s.propsNote)}</p>` : ''}
+    ${startersNote(s)}
     <div class="tabs" role="tablist">${[['lineup', 'Lineup'], ['injuries', `Injuries (${hurt})`], ['players', 'Players']].map(([k, l]) => `<button role="tab" aria-selected="${state.tab === k}" data-tab="${k}">${l}</button>`).join('')}</div>
     ${state.tab === 'lineup' ? lineupTab(s) : state.tab === 'injuries' ? injuriesTab(s) : playersTab(s)}`;
+}
+
+function startersNote(s) {
+  const waiting = s.players.filter(p => Date.parse(p.start) > Date.now());
+  const teams = [...new Set(waiting.map(p => p.team))].filter(t => s.starters?.tonight?.[t]);
+  if (!teams.length) return '';
+  const n = teams.filter(t => s.starters.tonight[t].starters).length;
+  return `<div class="small muted">Starting lineups: ${n ? `in for ${n} of ${teams.length} teams` : 'not posted yet'}</div>`;
 }
 
 const TAGS = { OUT: 'OUT', D: 'DOUBTFUL', Q: 'Q' };
@@ -379,8 +443,10 @@ function tags(p) {
   const pick = state.picks[p.id] || {};
   return (p.status ? `<span class="tag ${p.status === 'Q' ? '' : 'out'}">${TAGS[p.status]}</span>` : '')
     + (p.limited ? '<span class="tag">LIMITED</span>' : '')
+    + (p.starting && p.usualStart !== null && p.usualStart < 0.5 ? '<span class="tag lock">STARTING</span>' : p.starting === false && p.usualStart > 0.5 ? '<span class="tag">BENCH</span>' : '')
+    + (pick.sits ? `<span class="tag lock">YOU: ${pick.sits === 'out' ? 'OUT' : 'PLAYING'}</span>` : '')
     + (pick.mode === 'lock' ? '<span class="tag lock">LOCKED</span>' : pick.mode === 'out' ? '<span class="tag">EXCLUDED</span>' : '')
-    + (pick.proj != null ? '<span class="tag lock">EDITED</span>' : '');
+    + (pick.proj != null || pick.min != null ? '<span class="tag lock">EDITED</span>' : '');
 }
 const matchup = p => `${esc(p.team)} ${p.home ? 'vs' : '@'} ${esc(p.opp)} · ${fmtTime(p.start)}`;
 
@@ -399,12 +465,21 @@ function detail(p) {
     ${p.injury ? injuryNote(p) : ''}
     <table>${steps}${p.out ? '<tr><td>Not expected to play</td><td class="num">0</td></tr>' : ''}<tr><td>Projection</td><td class="num">${p.model.toFixed(1)}</td></tr></table>
     <p class="small muted">DraftKings average ${p.fppg}${p.last5 != null ? ` · last 5 games ${p.last5.toFixed(1)}` : ''}${p.oppRank ? ` · opponent ranks ${p.oppRank} vs position` : ''}</p>
+    ${p.minutes != null && !p.out ? `<p class="small"><b>Expected minutes ${Math.round(p.minutes)}</b> <span class="muted">· usually ${Math.round(p.usualMinutes)}${p.usualStart !== null ? ` · started ${Math.round(p.usualStart * 100)}% lately` : ''}</span></p>` : ''}
+    ${p.started ? '<p class="small muted">Game started.</p></div>' : `${p.games?.length ? `<p class="small muted" style="margin-bottom:4px">Late news? Mark it and teammates adjust.</p><div class="row">
+      ${toggle(p, 'sits', 'out', 'Out')}${p.status || pick.sits === 'in' ? toggle(p, 'sits', 'in', 'Playing') : ''}${s0().sport === 'NBA' && pick.sits !== 'out' && p.usualStart !== null ? `${toggle(p, 'role', 'start', 'Starting')}${toggle(p, 'role', 'bench', 'Bench')}<label class="small muted">Minutes <input id="min${p.id}" type="number" inputmode="numeric" min="0" max="48" step="1" data-min="${p.id}" value="${pick.min ?? ''}" placeholder="${p.minutes != null ? Math.round(p.minutes) : ''}"></label>` : ''}</div>` : ''}
     <div class="row">
       <button class="btn ${pick.mode === 'lock' ? 'on' : ''}" aria-pressed="${pick.mode === 'lock'}" data-lock="${p.id}">${pick.mode === 'lock' ? 'Locked' : 'Lock'}</button>
       <button class="btn ${pick.mode === 'out' ? 'on' : ''}" aria-pressed="${pick.mode === 'out'}" data-exclude="${p.id}">${pick.mode === 'out' ? 'Excluded' : 'Exclude'}</button>
       <label class="small muted">My projection <input id="proj${p.id}" type="number" inputmode="decimal" min="0" max="300" step="0.1" data-proj="${p.id}" value="${pick.proj ?? ''}" placeholder="${p.model.toFixed(1)}"></label>
-    </div></div>`;
+    </div></div>`}`;
 }
+
+const s0 = () => state.slate;
+const toggle = (p, kind, value, label) => {
+  const on = state.picks[p.id]?.[kind] === value;
+  return `<button class="btn ${on ? 'on' : ''}" aria-pressed="${on}" data-mark="${kind}:${value}" data-id="${p.id}">${label}</button>`;
+};
 
 function injuryNote(p) {
   const i = p.injury;
@@ -425,13 +500,15 @@ function lineupTab(s) {
   const total = rows.reduce((n, r) => n + r.p.proj * r.slot.mult, 0);
   const risky = rows.filter(r => r.p.status === 'Q').map(r => r.p.name);
   const many = state.lineups.length > 1;
-  return `${prefs.count > 1 ? `<div class="pager"><button class="btn icon" data-step="-1" aria-label="Previous lineup" ${state.index ? '' : 'disabled'}>‹</button>
+  const same = state.entered && state.entered.every(x => state.lineups[state.index].some(y => y.id === x.id && y.slot === x.slot));
+  return `${swapNote(s)}${prefs.count > 1 ? `<div class="pager"><button class="btn icon" data-step="-1" aria-label="Previous lineup" ${state.index ? '' : 'disabled'}>‹</button>
       <span><b>Lineup ${state.index + 1}</b> of ${state.lineups.length}${state.solving ? '…' : ''}${state.index ? '' : ' (best)'}</span>
       <button class="btn icon" data-step="1" aria-label="Next lineup" ${state.index < state.lineups.length - 1 ? '' : 'disabled'}>›</button></div>` : ''}
     <ul class="list">${rows.map(r => playerRow(r.p, { slot: r.slot.name, salary: r.x.salary, points: r.p.proj * r.slot.mult, key: r.key })).join('')}
       <li class="totals"><span><b class="num">${total.toFixed(1)}</b> projected</span><span class="num">${money(s.cap - spent)} left of ${money(s.cap)}</span></li></ul>
     ${risky.length ? `<p class="note">Questionable: ${esc(risky.join(', '))}. Refresh before lock to check.</p>` : ''}
     <div class="row" style="margin-top:12px"><button class="btn primary" data-act="copy">Copy lineup</button>
+      ${s.file || same ? '' : `<button class="btn" data-act="entered" ${state.solving ? 'disabled' : ''}>I entered this</button>`}${state.entered ? '<button class="btn" data-act="unenter">Forget entered lineup</button>' : ''}
       <button class="btn" data-act="csv" ${state.solving ? 'disabled' : ''}>Download ${many ? `all ${state.lineups.length}` : 'CSV'}</button></div>
     ${controls}
     <p class="small muted">Tap a player to see why they were picked, lock or exclude them, or enter your own projection.${prefs.count > 1 ? ' Lineup 1 has the highest projection. The others vary the projections a little so you get different players.' : ''}</p>`;
@@ -510,6 +587,12 @@ document.addEventListener('click', e => {
   const d = b.dataset;
   if (d.sport) { prefs.sport = d.sport; save('ll.prefs', prefs); render(); }
   else if (d.slate) openSlate(state.slates.find(s => s.id === +d.slate));
+  else if (d.entered) openSlate(load('ll.entered', {})[d.entered].info);
+  else if (d.mark) {
+    const [kind, value] = d.mark.split(':');
+    state.before = state.lineups[0] || state.before;
+    setPick(d.id, { [kind]: state.picks[d.id]?.[kind] === value ? null : value });
+  }
   else if (d.tab) { state.tab = d.tab; state.open = null; render(); }
   else if (d.open) { state.open = state.open === d.open ? null : d.open; render(); }
   else if (d.lock || d.exclude) {
@@ -522,6 +605,8 @@ document.addEventListener('click', e => {
   else if (d.act === 'refresh') refresh({ byHand: true });
   else if (d.act === 'key-save') saveKey();
   else if (d.act === 'key-remove') { localStorage.removeItem('ll.oddsKey'); state.credits = null; render(); }
+  else if (d.act === 'entered') { saveEntered(state.lineups[state.index]); render(); toast('Saved. Refresh before each tip-off and the app will suggest swaps.'); }
+  else if (d.act === 'unenter') { saveEntered(null); rebuild(); }
   else if (d.act === 'copy') copyLineup();
   else if (d.act === 'csv') downloadCsv();
   else if (d.act === 'clear') { for (const id of Object.keys(state.picks)) delete state.picks[id]; setPick('none', {}); }
@@ -534,6 +619,7 @@ document.addEventListener('change', e => {
   if (t.id === 'file') { if (t.files[0]) openFile(t.files[0]); }
   else if (t.id === 'pos') { state.pos = t.value; render(); }
   else if (t.dataset.pref) { prefs[t.dataset.pref] = t.dataset.pref === 'count' ? +t.value : t.value; save('ll.prefs', prefs); rebuild(); }
+  else if (t.dataset.min) { const v = parseInt(t.value, 10); setPick(t.dataset.min, { min: v >= 0 ? Math.min(v, 48) : null }); }
   else if (t.dataset.proj) { const v = parseFloat(t.value); setPick(t.dataset.proj, { proj: Number.isFinite(v) && v >= 0 ? Math.min(v, 300) : null }); }
 });
 
@@ -548,6 +634,15 @@ document.addEventListener('visibilitychange', () => {
     if (state.slate.players.every(p => Date.parse(p.start) <= Date.now())) openList(); else refresh();
   }
 });
+
+// In the last half hour before any tip-off, keep checking while the app is open.
+setInterval(() => {
+  const s = state.slate;
+  if (document.hidden || !s?.players || state.progress || state.solving || state.error || Date.now() - state.loadedAt < 5 * 60e3) return;
+  if (/INPUT|SELECT/.test(document.activeElement?.tagName)) return;
+  const wait = Math.min(...s.players.map(p => Date.parse(p.start) - Date.now()).filter(t => t > 0));
+  if (wait < 30 * 60e3) refresh({ auto: true });
+}, 60e3);
 
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 openList();
