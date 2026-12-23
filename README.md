@@ -245,8 +245,8 @@ Tracks StubHub prices for Knicks home games at Madison Square Garden. The schedu
 **Where prices come from.** StubHub's terms don't allow robots or scrapers, and its official API gives only the lowest price per
 game, not individual listings. So there are two ways in:
 
-1. **Paste (every listing, bridge included):** open a game on StubHub, select all, copy, and paste it under **Add**. Tick
-   "I copied every listing" only if you scrolled through all of them. Without it, the app won't guess what's new or gone.
+1. **Paste (every listing, bridge included):** open a game on StubHub, select all, copy, and paste it under **Add**. Say
+   whether you copied every bridge listing, every listing, or just some. With "some", the app won't guess what's new or gone.
    One check per game per day is kept, on your device. **Download backup** saves it.
 2. **Automatic (lowest price per game only):** with StubHub API keys, run this on a computer that stays on:
    `STUBHUB_CLIENT_ID=... STUBHUB_CLIENT_SECRET=... node server/knicks-tickets.mjs --lan`, and open the address it prints.

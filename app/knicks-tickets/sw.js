@@ -1,5 +1,5 @@
 // Caches the app's own files, so it opens offline. Prices are kept separately (store.js).
-const CACHE = 'knicks-tickets-v1';
+const CACHE = 'knicks-tickets-v2';
 const SHELL = ['./', 'index.html', 'styles.css', 'app.js', 'core.js', 'schedule.js', 'store.js', 'sample.js',
   'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/apple-touch-icon.png'];
 

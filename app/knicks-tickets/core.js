@@ -1,7 +1,8 @@
 // The ticket logic: which seats are on the bridge, reading pasted listings, and what changed between two checks.
 //
 // A check ("snapshot") is { gameId, at, source, complete, listings: [{ id?, section, row, qty, price }] }.
-// `complete` means every listing for the game is in it. Without that, a missing listing proves nothing.
+// `complete` is true when every listing for the game is in it, or 'bridge' when every bridge listing is and nothing
+// else. Without either, a missing listing proves nothing.
 
 const NY = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' });
 export const dayOf = t => NY.format(new Date(t)); // 2026-12-23, New York time
@@ -68,14 +69,17 @@ export function stats(listings) {
 }
 
 export const summarize = snap => ({
-  at: snap.at, day: dayOf(snap.at), all: stats(snap.listings), bridge: stats(snap.listings.filter(bridgeOf)),
+  at: snap.at, day: dayOf(snap.at), all: snap.complete === 'bridge' ? stats([]) : stats(snap.listings), bridge: stats(snap.listings.filter(bridgeOf)),
 });
 
-// One check per day per source is kept: the latest.
+// One check per day per source is kept: the latest. A bridge-only check updates just the bridge seats of a fuller one.
 export function addSnapshot(history, snap) {
   const same = s => s.source === snap.source && dayOf(s.at) === dayOf(snap.at);
   const old = history.find(same);
   if (old && old.at > snap.at) return history;
+  if (snap.complete === 'bridge' && old && old.complete !== 'bridge') {
+    snap = { ...snap, complete: old.complete, listings: [...old.listings.filter(l => !bridgeOf(l)), ...snap.listings] };
+  }
   return [...history.filter(s => !same(s)), snap].sort((a, b) => a.at - b.at);
 }
 
@@ -114,9 +118,11 @@ export function diff(prev, next) {
     unmatched.push(...ls.filter(l => !used.has(l)));
   }
   const moved = pairs.map(([a, b]) => ({ ...b, was: a.price, change: b.price - a.price, pct: (b.price - a.price) / a.price }));
+  // If either check is bridge-only, only bridge seats can be called new or gone.
+  const known = ls => prev.complete === 'bridge' || next.complete === 'bridge' ? ls.filter(bridgeOf) : ls;
   return {
-    fresh: prev.complete ? unmatched : null,
-    gone: next.complete ? [...left] : null,
+    fresh: prev.complete ? known(unmatched) : null,
+    gone: next.complete ? known([...left]) : null,
     drops: moved.filter(l => l.change <= -1).sort((a, b) => a.pct - b.pct),
     rises: moved.filter(l => l.change >= 1).sort((a, b) => b.pct - a.pct),
     partSold: pairs.filter(([a, b]) => b.id && b.qty < a.qty).map(([a, b]) => ({ ...b, wasQty: a.qty })),

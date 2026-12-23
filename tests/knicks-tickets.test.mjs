@@ -95,3 +95,16 @@ test("StubHub's lowest prices: matching, one a day, and next to listings", () =>
   assert.deepEqual(v.series.map(s => [s.all.low, s.bridge.low]), [[100, 150], [88, null]]);
   assert.equal(gameView({ id: 'g' }, [], lows).low, 88);
 });
+
+test('bridge-only checks', () => {
+  const full = snap(22, [L('310', '1', 2, 200), L('311', '1', 2, 210), L('210', '1', 2, 90)]);
+  const bridge = snap(23, [L('310', '1', 2, 180), L('325', '1', 2, 220)], { complete: 'bridge' });
+  const v = gameView({ id: '1' }, [full, bridge]);
+  assert.deepEqual([v.low, v.now.bridge.low, v.bridgeMove, v.move], [null, 180, -20, null]);
+  assert.deepEqual([v.changes.fresh.map(l => l.section), v.changes.gone.map(l => l.section)], [['325'], ['311']]);
+  assert.deepEqual(diff(bridge, snap(24, [L('325', '1', 2, 220), L('101', '1', 2, 900)])).fresh, []);
+  const same = addSnapshot([full], { ...bridge, at: day(22) + 1 });
+  assert.equal(same.length, 1);
+  assert.equal(same[0].complete, true);
+  assert.deepEqual(same[0].listings.map(l => l.section), ['210', '310', '325']);
+});

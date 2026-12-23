@@ -18,7 +18,7 @@ const prefs = { sort: 'date', bridgeSort: 'price', ...load('kt.prefs', {}) };
 const state = {
   tab: 'games', gameId: null, games: load('kt.games', []), history: {}, lows: {}, sample: false, loading: true, error: '',
   bridge: { game: '', side: '', row: '', qty: '' }, updates: { game: '', kind: '', bridge: false }, seats: { q: '', sort: 'price', limit: 40 },
-  add: { game: '', text: '', complete: false },
+  add: { game: '', text: '', scope: 'bridge' },
 };
 
 // ---------- data ----------
@@ -75,10 +75,12 @@ function spark(series, key) {
   return `<svg class="spark" viewBox="0 0 72 30" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="var(--${key})" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`;
 }
 
-const LINES = [['all', 'Cheapest seat'], ['bridge', 'Cheapest bridge seat']];
+const ALL_LINES = [['all', 'Cheapest seat'], ['bridge', 'Cheapest bridge seat']];
 let plot = null;
 function chart(series) {
   if (series.length < 2) return '<p class="muted small">The price chart starts after a second day of prices.</p>';
+  const LINES = ALL_LINES.filter(([k]) => series.some(s => s[k].low != null));
+  if (!LINES.length) return '<p class="muted small">No prices to chart.</p>';
   const W = Math.min(728, document.documentElement.clientWidth - 32) - 30, H = 190, L = 48, R = 50, T = 12, B = 24;
   const values = series.flatMap(s => LINES.map(([k]) => s[k].low)).filter(v => v != null);
   let lo = Math.min(...values), hi = Math.max(...values);
@@ -108,7 +110,7 @@ function chart(series) {
   return `<div class="legend">${LINES.map(([k, n]) => `<span><i style="background:var(--${k})"></i>${n}</span>`).join('')}</div>
     <div class="chart" id="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Cheapest seat and cheapest bridge seat by day. The same numbers are in the table below.">${svg}<line id="cross" y1="${T}" y2="${H - B}" stroke="var(--muted)" visibility="hidden"/></svg><div class="tip" id="tip" hidden></div></div>
     <details><summary>Day by day</summary><table><tr><th>Day</th><th>Cheapest</th><th>Middle price</th><th>Bridge</th><th>Listings</th></tr>
-    ${series.toReversed().map(s => `<tr><td>${shortDay(s.at)}</td><td>${money(s.all.low)}</td><td>${money(s.all.median)}</td><td>${money(s.bridge.low)}</td><td>${s.all.count ?? '–'}</td></tr>`).join('')}</table></details>`;
+    ${series.toReversed().map(s => `<tr><td>${shortDay(s.at)}</td><td>${money(s.all.low)}</td><td>${money(s.all.median)}</td><td>${money(s.bridge.low)}</td><td>${s.all.count || s.bridge.count || '–'}</td></tr>`).join('')}</table></details>`;
 }
 
 function hover(e) {
@@ -120,7 +122,7 @@ function hover(e) {
   const rect = box.getBoundingClientRect(), scale = rect.width / plot.W, at = (e.clientX - rect.left) / scale;
   const i = plot.xs.reduce((best, v, j) => Math.abs(v - at) < Math.abs(plot.xs[best] - at) ? j : best, 0), s = plot.series[i];
   $('cross').setAttribute('x1', plot.xs[i]); $('cross').setAttribute('x2', plot.xs[i]);
-  tip.innerHTML = `<b>${shortDay(s.at)}</b><br>Cheapest ${money(s.all.low)}<br>Bridge ${money(s.bridge.low)}`;
+  tip.innerHTML = `<b>${shortDay(s.at)}</b>${s.all.low == null ? '' : `<br>Cheapest ${money(s.all.low)}`}${s.bridge.low == null ? '' : `<br>Bridge ${money(s.bridge.low)}`}`;
   const px = plot.xs[i] * scale;
   tip.style.left = `${px > rect.width / 2 ? px - tip.offsetWidth - 10 : px + 10}px`;
 }
@@ -149,8 +151,8 @@ function gamesScreen() {
       <span class="grow"><b>${esc(v.game.short)}</b>${v.fresh ? `<span class="tag">${v.fresh} new</span>` : ''}
         <span class="sub">${fmtDate(v.game.date)}${v.game.timeKnown ? `, ${fmtTime(v.game.date)}` : ''}</span>
         ${v.now?.bridge.low != null ? `<span class="sub">Bridge from ${money(v.now.bridge.low)} ${v.bridgeMove ? moveText(v.bridgeMove) : ''}</span>` : ''}</span>
-      ${spark(v.series, 'all')}
-      <span class="price num"><b>${money(v.low)}</b><span class="sub">${v.lowAt ? moveText(v.move) || shortDay(v.lowAt) : 'no prices'}</span></span></button></li>`).join('')}</ul>
+      ${spark(v.series, v.series.some(s => s.all.low != null) ? 'all' : 'bridge')}
+      <span class="price num"><b>${money(v.low)}</b><span class="sub">${v.lowAt ? moveText(v.move) || (v.low == null ? 'bridge only' : shortDay(v.lowAt)) : 'no prices'}</span></span></button></li>`).join('')}</ul>
     <p class="muted small">Prices are the cheapest listing, per ticket. Moves compare with the last earlier day you have.</p>`;
 }
 
@@ -161,7 +163,7 @@ function gameScreen() {
   const link = v.url && /^https:\/\/www\.stubhub\.com\//.test(v.url) ? `<a class="btn" href="${esc(v.url)}" target="_blank" rel="noopener">Open on StubHub</a>` : '';
   const lowTile = `<div class="tile"><span class="small muted">Cheapest seat</span><b>${money(v.low)}</b><span class="small">${moveText(v.move, v.moveSince && shortDay(v.moveSince))}</span></div>`;
   if (!v.now) return `${head}${v.lowAt ? `<div class="tiles">${lowTile}</div><div class="row">${link}${add}</div><h2>Price by day</h2><div class="card">${chart(v.series)}</div><p class="muted">Add listings to see bridge seats, new listings and price changes by seat.</p>` : noPrices()}`;
-  const countMove = v.before && v.next.complete && v.prev.complete ? v.now.all.count - v.before.all.count : null;
+  const countMove = v.before && v.next.complete === true && v.prev.complete === true ? v.now.all.count - v.before.all.count : null;
   const q = state.seats.q.trim().toLowerCase();
   const fresh = new Set(v.changes.fresh || []);
   const seats = v.next.listings.filter(l => !q || `${l.section}`.toLowerCase().includes(q) || (q === 'bridge' && bridgeOf(l)))
@@ -170,13 +172,13 @@ function gameScreen() {
     <div class="tiles">
       ${lowTile}
       <div class="tile"><span class="small muted">Cheapest bridge seat</span><b>${money(v.now.bridge.low)}</b><span class="small">${moveText(v.bridgeMove, since)}</span></div>
-      <div class="tile"><span class="small muted">Middle price</span><b>${money(v.now.all.median)}</b><span class="small">${v.before && moveText(v.now.all.median - v.before.all.median, since) || ''}</span></div>
-      <div class="tile"><span class="small muted">${v.next.complete ? 'Listings' : 'Listings you added'}</span><b>${v.now.all.count}</b><span class="small muted">${countMove ? `${countMove > 0 ? '+' : ''}${countMove} since ${since}` : ''}</span></div>
+      <div class="tile"><span class="small muted">Middle price</span><b>${money(v.now.all.median)}</b><span class="small">${v.now.all.median != null && v.before?.all.median != null ? moveText(v.now.all.median - v.before.all.median, since) : ''}</span></div>
+      <div class="tile"><span class="small muted">${v.next.complete === 'bridge' ? 'Bridge listings' : v.next.complete ? 'Listings' : 'Listings you added'}</span><b>${v.next.listings.length}</b><span class="small muted">${countMove ? `${countMove > 0 ? '+' : ''}${countMove} since ${since}` : ''}</span></div>
     </div>
     <div class="row">${link}${add}</div>
     <h2>Price by day</h2><div class="card">${chart(v.series)}</div>
     <h2>What changed ${since ? `<span class="muted">since ${since}</span>` : ''}</h2>${changesBlock([v])}
-    <h2>All listings <span class="muted">from ${shortDay(v.next.at)}, ${fmtTime(v.next.at)}</span></h2>
+    <h2>${v.next.complete === 'bridge' ? 'Bridge listings' : 'All listings'} <span class="muted">from ${shortDay(v.next.at)}, ${fmtTime(v.next.at)}</span></h2>
     <div class="filters"><label class="field">Section<input data-set="seats.q" value="${esc(state.seats.q)}" placeholder="310, or bridge" autocapitalize="off"></label>
       ${select('Sort by', 'seats.sort', [['price', 'Price'], ['section', 'Section']], state.seats.sort)}</div>
     ${seats.length ? `<ul class="list">${seats.slice(0, state.seats.limit).map(l => seatRow(l, { kind: fresh.has(l) ? 'fresh' : '' })).join('')}</ul>` : '<p class="muted">No listings match.</p>'}
@@ -232,17 +234,18 @@ function updatesScreen() {
 }
 
 function addScreen() {
-  const a = state.add, g = upcoming().find(x => x.id === a.game), read = a.text ? parsePasted(a.text) : null;
+  const a = state.add, read = a.text ? parsePasted(a.text) : null;
   if (state.sample) return '<p class="muted">Turn off sample prices to add real ones.</p>';
   return `<ol><li>Open the game on <a href="https://www.stubhub.com/" target="_blank" rel="noopener">StubHub</a> and scroll through the listings.</li><li>Select everything on the page and copy it.</li><li>Pick the game here and paste.</li></ol>
-    <div class="filters">${select('Game', 'add.game', gameOptions('Choose a game'), a.game)}</div>
+    <div class="filters">${select('Game', 'add.game', gameOptions('Choose a game'), a.game)}${select('What you copied', 'add.scope', Object.entries(SCOPES), a.scope)}</div>
     <label class="field">Copied StubHub page<textarea data-set="add.text" placeholder="Section 310&#10;Row 1&#10;2 tickets&#10;$245 incl. fees">${esc(a.text)}</textarea></label>
-    <label class="check"><input type="checkbox" data-set="add.complete"${a.complete ? ' checked' : ''}><span>I copied every listing <span class="muted small">(needed to spot new and sold seats)</span></span></label>
+    <p class="muted small">Pick “every” only if you scrolled through them all. That’s how the app knows which seats are new or gone.</p>
     <div id="read">${readNote(read)}</div>
     <p><button class="btn primary" data-act="save-paste">Save prices</button></p>
     <h2>Backup</h2><p class="muted">Prices you add are kept only on this device.</p>
     <div class="row"><button class="btn" data-act="backup">Download backup</button><label class="btn">Restore backup<input type="file" accept="application/json,.json" data-act-file="restore"></label></div>`;
 }
+const SCOPES = { bridge: 'Every bridge listing', all: 'Every listing', some: 'Some listings' };
 const readNote = read => !read ? '' : read.listings.length
   ? `<div class="note plain">Found ${plural(read.listings.length, 'listing')} from ${money(stats(read.listings).low)}, ${read.listings.filter(bridgeOf).length} on the bridge.${read.skipped ? ` Skipped ${read.skipped} with no price.` : ''}</div>`
   : '<div class="note">No listings found. The text needs lines like “Section 310” followed by a price.</div>';
@@ -270,11 +273,11 @@ const actions = {
   'bridge-all'() { state.bridgeAll = true; },
   'add-game'() { state.add.game = state.gameId; state.gameId = null; state.tab = 'add'; },
   async 'save-paste'() {
-    const a = state.add, { listings } = parsePasted(a.text);
+    const a = state.add, read = parsePasted(a.text).listings, listings = a.scope === 'bridge' ? read.filter(bridgeOf) : read;
     if (!a.game) return toast('Choose a game first.');
-    if (!listings.length) return toast('No listings found in that text.');
-    await record({ gameId: a.game, at: Date.now(), source: 'pasted', complete: a.complete, listings });
-    Object.assign(state, { gameId: a.game, tab: 'games', seats: { q: '', sort: 'price', limit: 40 }, add: { game: '', text: '', complete: false } });
+    if (!listings.length) return toast(read.length ? 'No bridge seats found in that text.' : 'No listings found in that text.');
+    await record({ gameId: a.game, at: Date.now(), source: 'pasted', complete: { bridge: 'bridge', all: true, some: false }[a.scope], listings });
+    Object.assign(state, { gameId: a.game, tab: 'games', seats: { q: '', sort: 'price', limit: 40 }, add: { game: '', text: '', scope: 'bridge' } });
     toast(`Saved ${plural(listings.length, 'listing')}.`);
   },
   backup() {
