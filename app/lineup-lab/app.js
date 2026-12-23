@@ -4,6 +4,7 @@ import { slateFromFile } from './salary-file.js';
 import { canTrack, gradeRecord, isDue, makeRecord, summarize, trackingProblems, waitingFor } from './record.js';
 import { mergeInjuries, project } from './project.js';
 import { checkKey, hasProps, loadProps } from './props.js';
+import { crowdView } from './ownership.js';
 import { loadTonight, loadUsualStarters } from './starters.js';
 
 const $ = id => document.getElementById(id);
@@ -15,7 +16,7 @@ const fmtDay = t => new Date(t).toLocaleDateString([], { weekday: 'long', month:
 function load(key, fallback) { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } }
 function save(key, v) { try { localStorage.setItem(key, JSON.stringify(v)); } catch { /* private mode */ } }
 
-const prefs = { sport: 'NBA', questionable: 'discount', count: 1, ...load('ll.prefs', {}) };
+const prefs = { sport: 'NBA', questionable: 'discount', count: 1, contest: 'cash', ...load('ll.prefs', {}) };
 const state = {
   slates: null, error: '', slate: null, tab: 'lineup', open: null, search: '', pos: '',
   lineups: [], index: 0, solving: false, solveError: '', progress: null, loadedAt: 0, problems: [], injuriesFailed: '',
@@ -226,6 +227,7 @@ function rebuild() {
   worker = new Worker('solver-worker.js', { type: 'module' });
   worker.onmessage = ({ data }) => {
     if (data.job !== solveJob) return;
+    if (data.own) { for (const p of slate.players) p.own = data.own.get(p.id) ?? null; render(); return; }
     if (data.lineups) state.lineups = data.lineups;
     if (data.done) {
       state.solving = false;
@@ -240,7 +242,7 @@ function rebuild() {
   };
   worker.onerror = e => { if (job === solveJob) { Object.assign(state, { solving: false, solveError: `The optimizer couldn't start: ${e.message || 'update your browser and try again'}` }); render(); } };
   const { cap, slots, order, minGames, minTeams } = slate;
-  worker.postMessage({ job, count: prefs.count, problem: { cap, slots, order, minGames, minTeams, players } });
+  worker.postMessage({ job, count: prefs.count, crowd: crowdView(slate), tournament: prefs.contest === 'gpp', problem: { cap, slots, order, minGames, minTeams, players } });
   render();
 }
 
@@ -253,17 +255,19 @@ let trackWorker = null;
 function track(slate) {
   trackWorker?.terminate();
   const problems = trackingProblems(slate), lineups = {};
+  let own;
   const w = trackWorker = new Worker('solver-worker.js', { type: 'module' });
   w.onmessage = ({ data }) => {
+    if (data.own) own = data.own;
     if (!data.done) return;
     lineups[data.job] = data.lineups?.[0];
     if (!('model' in lineups && 'average' in lineups)) return;
     w.terminate();
     if (!lineups.model || !lineups.average || Date.parse(slate.start) <= Date.now()) return;
     const all = load('ll.record', []).filter(r => r.id !== slate.id);
-    save('ll.record', [...all, makeRecord(slate, lineups)].slice(-MAX_RECORDS));
+    save('ll.record', [...all, makeRecord(slate, lineups, Date.now(), own)].slice(-MAX_RECORDS));
   };
-  for (const job of ['model', 'average']) w.postMessage({ job, count: 1, problem: problems[job] });
+  for (const job of ['model', 'average']) w.postMessage({ job, count: 1, problem: problems[job], crowd: job === 'model' ? crowdView(slate) : null });
 }
 
 /** Scores finished slates. Runs when the app opens; anything not posted yet waits for next time. */
@@ -448,13 +452,14 @@ function tags(p) {
     + (pick.mode === 'lock' ? '<span class="tag lock">LOCKED</span>' : pick.mode === 'out' ? '<span class="tag">EXCLUDED</span>' : '')
     + (pick.proj != null || pick.min != null ? '<span class="tag lock">EDITED</span>' : '');
 }
+const owned = own => (own < 0.01 ? '<1%' : `${Math.round(own * 100)}%`);
 const matchup = p => `${esc(p.team)} ${p.home ? 'vs' : '@'} ${esc(p.opp)} · ${fmtTime(p.start)}`;
 
 function playerRow(p, { slot, salary = p.salary, points = p.proj, key = `p${p.id}` } = {}) {
   const open = state.open === key;
   return `<li><button class="tap" data-open="${key}" aria-expanded="${open}">
     ${slot ? `<span class="slot">${esc(slot)}</span>` : ''}
-    <span class="grow"><b>${esc(p.name)}</b>${tags(p)}<br><span class="small muted">${slot ? '' : `${esc(p.pos)} · `}${matchup(p)}</span></span>
+    <span class="grow"><b>${esc(p.name)}</b>${tags(p)}<br><span class="small muted">${slot ? '' : `${esc(p.pos)} · `}${matchup(p)}${p.own != null && p.proj > 0 ? ` · ~${owned(p.own)} owned` : ''}</span></span>
     <span class="cells num"><span>${money(salary)}</span><b>${points.toFixed(1)}</b></span></button>${open ? detail(p) : ''}</li>`;
 }
 
@@ -488,7 +493,9 @@ function injuryNote(p) {
 }
 
 function lineupTab(s) {
-  const controls = `<div class="row" style="margin-top:14px">
+  const controls = `<div class="row" style="margin-top:14px"><label class="field">Contest<select id="c" data-pref="contest">
+      ${[['cash', '50/50 or head-to-head: highest projection'], ['gpp', 'Big tournament: fewer popular players']].map(([v, l]) => `<option value="${v}" ${prefs.contest === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label></div>
+    <div class="row" style="margin-top:10px">
     <label class="field">Questionable players<select id="q" data-pref="questionable">
       ${[['discount', 'Lower by 15%'], ['play', 'Assume they play'], ['out', 'Leave them out']].map(([v, l]) => `<option value="${v}" ${prefs.questionable === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
     <label class="field">Lineups<select id="n" data-pref="count">${[1, 3, 5, 10, 20].map(n => `<option value="${n}" ${prefs.count === n ? 'selected' : ''}>${n === 1 ? '1 (best)' : n}</option>`).join('')}</select></label></div>`;
@@ -498,6 +505,7 @@ function lineupTab(s) {
   const rows = state.lineups[state.index].map((x, i) => ({ p: byId.get(x.id), x, key: `l${i}-${x.id}`, slot: s.slots[x.slot] }));
   const spent = rows.reduce((n, r) => n + r.x.salary, 0);
   const total = rows.reduce((n, r) => n + r.p.proj * r.slot.mult, 0);
+  const crowd = rows.every(r => r.p.own != null) ? rows.reduce((n, r) => n + r.p.own, 0) : null;
   const risky = rows.filter(r => r.p.status === 'Q').map(r => r.p.name);
   const many = state.lineups.length > 1;
   const same = state.entered && state.entered.every(x => state.lineups[state.index].some(y => y.id === x.id && y.slot === x.slot));
@@ -506,12 +514,13 @@ function lineupTab(s) {
       <button class="btn icon" data-step="1" aria-label="Next lineup" ${state.index < state.lineups.length - 1 ? '' : 'disabled'}>›</button></div>` : ''}
     <ul class="list">${rows.map(r => playerRow(r.p, { slot: r.slot.name, salary: r.x.salary, points: r.p.proj * r.slot.mult, key: r.key })).join('')}
       <li class="totals"><span><b class="num">${total.toFixed(1)}</b> projected</span><span class="num">${money(s.cap - spent)} left of ${money(s.cap)}</span></li></ul>
+    ${crowd !== null ? `<p class="small muted">Total ownership about ${Math.round(crowd * 100)}% (${Math.round(crowd * 100 / rows.length)}% per player). Ownership is a rough guess, not real contest data.</p>` : ''}
     ${risky.length ? `<p class="note">Questionable: ${esc(risky.join(', '))}. Refresh before lock to check.</p>` : ''}
     <div class="row" style="margin-top:12px"><button class="btn primary" data-act="copy">Copy lineup</button>
       ${s.file || same ? '' : `<button class="btn" data-act="entered" ${state.solving ? 'disabled' : ''}>I entered this</button>`}${state.entered ? '<button class="btn" data-act="unenter">Forget entered lineup</button>' : ''}
       <button class="btn" data-act="csv" ${state.solving ? 'disabled' : ''}>Download ${many ? `all ${state.lineups.length}` : 'CSV'}</button></div>
     ${controls}
-    <p class="small muted">Tap a player to see why they were picked, lock or exclude them, or enter your own projection.${prefs.count > 1 ? ' Lineup 1 has the highest projection. The others vary the projections a little so you get different players.' : ''}</p>`;
+    <p class="small muted">Tap a player to see why they were picked, lock or exclude them, or enter your own projection.${prefs.count > 1 ? ' Lineup 1 is the best fit for your contest type. The others vary the projections a little so you get different players.' : ''}</p>`;
 }
 
 function injuriesTab(s) {
@@ -548,8 +557,8 @@ async function copyLineup() {
 }
 
 function downloadRecord() {
-  const rows = [['sport', 'slate', 'start', 'player', 'projected', 'dk_average', 'actual']];
-  for (const r of load('ll.record', []).filter(x => x.graded)) for (const p of r.players) rows.push([r.sport, `"${r.label.replace(/"/g, '""')}"`, p.night, `"${p.name.replace(/"/g, '""')}"`, p.proj, p.avg, p.actual]);
+  const rows = [['sport', 'slate', 'start', 'player', 'projected', 'dk_average', 'actual', 'estimated_ownership']];
+  for (const r of load('ll.record', []).filter(x => x.graded)) for (const p of r.players) rows.push([r.sport, `"${r.label.replace(/"/g, '""')}"`, p.night, `"${p.name.replace(/"/g, '""')}"`, p.proj, p.avg, p.actual, p.own ?? '']);
   saveCsv(rows, 'lineup-lab-track-record.csv');
 }
 

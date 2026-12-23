@@ -1,7 +1,15 @@
+import { estimateOwnership, tournamentPoints } from './ownership.js';
 import { buildLineups } from './solver.js';
 
-self.onmessage = ({ data: { job, problem, count } }) => {
+// crowd: a slate to estimate ownership for first. tournament: lean away from popular players.
+self.onmessage = ({ data: { job, problem, count, crowd, tournament } }) => {
   try {
+    if (crowd) {
+      estimateOwnership(crowd);
+      const own = new Map(crowd.players.map(p => [p.id, p.own]));
+      self.postMessage({ job, own, done: false });
+      if (tournament) for (const p of problem.players) for (const o of p.options) o.points = tournamentPoints(o.points, own.get(p.id));
+    }
     const lineups = buildLineups(problem, count, { onLineup: l => self.postMessage({ job, lineups: l, done: false }) });
     self.postMessage({ job, lineups, done: true });
   } catch (e) {
