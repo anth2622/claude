@@ -215,3 +215,34 @@ DraftKings and ESPN don't officially support these feeds, so they could change w
 **Tests:** `node --test tests/*.test.mjs`
 
 **Install it:** `https://<your-username>.github.io/claude/lineup-lab/`, then **Add to Home Screen** as above.
+
+---
+
+# Audit Lab: insurer audit data from statutory filings (`app/audit-lab/`)
+
+Reads insurers' state statutory filings and builds one list: auditor, office location, opinion date and type, legal and
+audit fees, audit partner, the partner's experience, and material weaknesses. Every value shows its file, page and wording.
+Files are read in your browser and never uploaded.
+
+1. In S&P Capital IQ Pro, export your insurer list to Excel, with NAIC company code and any fee columns you have. Add the file and check the column matches.
+2. Download the filings as PDFs and add them together. They match to companies by NAIC code or name.
+3. Work through **To check** and **Filings missing**, then **Download CSV**.
+
+| Item | Read from |
+|---|---|
+| Auditor, address | Annual statement, General Interrogatories; audited report signature |
+| Legal and audit fees | Annual statement expense exhibits |
+| Opinion date, type, signing office | Audited statutory report |
+| Partner, experience | Accountant's letter of qualifications |
+| Material weakness | Internal control letter |
+
+**Limits**
+- It doesn't sign in to Capital IQ or download from it. S&P data has to come in as an export, or later through a licensed S&P API.
+- The P&C blank reports legal and auditing as **one combined number**. Life and health audit lines also include actuaries or consultants. None is a pure audit fee.
+- "Not found" never means "none". A material weakness shows **None reported** only when a letter says so.
+- The letters may not be public or in Capital IQ. Without them, partner and material weakness stay blank.
+- Scanned PDFs need OCR first (Adobe Acrobat: Scan & OCR). Old `.xls` files need saving as `.xlsx`.
+- It has been tested only on made-up filings. Check a sample of real ones against the PDFs before relying on it.
+
+**Bundled libraries:** `vendor/pdf*.mjs` is `pdfjs-dist` 4.10.38 (Apache 2.0). `vendor/xlsx.js` is `read-excel-file` 9.3.32 (MIT),
+`universal-single-thread` entry, bundled with esbuild.
