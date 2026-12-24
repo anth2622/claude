@@ -1,4 +1,1002 @@
 {
+ "401909097": [
+  {
+   "gameId": "401909097",
+   "at": 1798122000000,
+   "source": "pasted",
+   "complete": [
+    "100",
+    "bridge",
+    "400"
+   ],
+   "listings": [
+    {
+     "section": "417",
+     "row": "7",
+     "qty": 4,
+     "price": 445
+    },
+    {
+     "section": "416",
+     "row": "3",
+     "qty": 2,
+     "price": 450
+    },
+    {
+     "section": "316",
+     "row": "2",
+     "qty": 2,
+     "price": 451
+    },
+    {
+     "section": "413",
+     "row": "7",
+     "qty": 2,
+     "price": 454
+    },
+    {
+     "section": "416",
+     "row": "2",
+     "qty": 4,
+     "price": 456
+    },
+    {
+     "section": "419",
+     "row": "7",
+     "qty": 2,
+     "price": 463
+    },
+    {
+     "section": "419",
+     "row": "5",
+     "qty": 2,
+     "price": 466
+    },
+    {
+     "section": "414",
+     "row": "3",
+     "qty": 4,
+     "price": 472
+    },
+    {
+     "section": "414",
+     "row": "1",
+     "qty": 2,
+     "price": 474
+    },
+    {
+     "section": "415",
+     "row": "5",
+     "qty": 2,
+     "price": 476
+    },
+    {
+     "section": "418",
+     "row": "4",
+     "qty": 2,
+     "price": 485
+    },
+    {
+     "section": "311",
+     "row": "BS3",
+     "qty": 1,
+     "price": 486
+    },
+    {
+     "section": "315",
+     "row": "BS3",
+     "qty": 2,
+     "price": 492
+    },
+    {
+     "section": "416",
+     "row": "1",
+     "qty": 2,
+     "price": 502
+    },
+    {
+     "section": "417",
+     "row": "5",
+     "qty": 3,
+     "price": 506
+    },
+    {
+     "section": "417",
+     "row": "2",
+     "qty": 2,
+     "price": 511
+    },
+    {
+     "section": "419",
+     "row": "2",
+     "qty": 2,
+     "price": 513
+    },
+    {
+     "section": "413",
+     "row": "6",
+     "qty": 2,
+     "price": 514
+    },
+    {
+     "section": "418",
+     "row": "2",
+     "qty": 3,
+     "price": 518
+    },
+    {
+     "section": "413",
+     "row": "2",
+     "qty": 2,
+     "price": 538
+    },
+    {
+     "section": "316",
+     "row": "BS3",
+     "qty": 2,
+     "price": 543
+    },
+    {
+     "section": "310",
+     "row": "1",
+     "qty": 4,
+     "price": 551
+    },
+    {
+     "section": "412WC",
+     "row": "7",
+     "qty": 4,
+     "price": 565
+    },
+    {
+     "section": "415",
+     "row": "1",
+     "qty": 2,
+     "price": 579
+    },
+    {
+     "section": "419",
+     "row": "1",
+     "qty": 2,
+     "price": 599
+    },
+    {
+     "section": "312",
+     "row": "2",
+     "qty": 2,
+     "price": 616
+    },
+    {
+     "section": "314",
+     "row": "2",
+     "qty": 2,
+     "price": 658
+    },
+    {
+     "section": "311",
+     "row": "1",
+     "qty": 2,
+     "price": 688
+    },
+    {
+     "section": "111",
+     "row": "11",
+     "qty": 2,
+     "price": 692
+    },
+    {
+     "section": "102",
+     "row": "20",
+     "qty": 2,
+     "price": 692
+    },
+    {
+     "section": "327",
+     "row": "2",
+     "qty": 2,
+     "price": 693
+    },
+    {
+     "section": "113",
+     "row": "21",
+     "qty": 2,
+     "price": 693
+    },
+    {
+     "section": "111",
+     "row": "9",
+     "qty": 2,
+     "price": 698
+    },
+    {
+     "section": "312",
+     "row": "1",
+     "qty": 2,
+     "price": 699
+    },
+    {
+     "section": "420",
+     "row": "1",
+     "qty": 2,
+     "price": 705
+    },
+    {
+     "section": "103WC",
+     "row": "20",
+     "qty": 2,
+     "price": 709
+    },
+    {
+     "section": "103",
+     "row": "13",
+     "qty": 2,
+     "price": 718
+    },
+    {
+     "section": "112",
+     "row": "14",
+     "qty": 2,
+     "price": 721
+    },
+    {
+     "section": "110",
+     "row": "20",
+     "qty": 2,
+     "price": 722
+    },
+    {
+     "section": "101",
+     "row": "18",
+     "qty": 2,
+     "price": 722
+    },
+    {
+     "section": "414",
+     "row": "7",
+     "qty": 2,
+     "price": 743
+    },
+    {
+     "section": "104",
+     "row": "15",
+     "qty": 2,
+     "price": 747
+    },
+    {
+     "section": "114",
+     "row": "18",
+     "qty": 2,
+     "price": 750
+    },
+    {
+     "section": "102",
+     "row": "8",
+     "qty": 2,
+     "price": 752
+    },
+    {
+     "section": "113",
+     "row": "10",
+     "qty": 2,
+     "price": 757
+    },
+    {
+     "section": "102",
+     "row": "15",
+     "qty": 2,
+     "price": 760
+    },
+    {
+     "section": "110",
+     "row": "12",
+     "qty": 2,
+     "price": 769
+    },
+    {
+     "section": "104",
+     "row": "11",
+     "qty": 2,
+     "price": 776
+    },
+    {
+     "section": "313",
+     "row": "BS3",
+     "qty": 2,
+     "price": 789
+    },
+    {
+     "section": "314",
+     "row": "1",
+     "qty": 2,
+     "price": 790
+    },
+    {
+     "section": "112",
+     "row": "10",
+     "qty": 2,
+     "price": 791
+    },
+    {
+     "section": "421WC",
+     "row": "7",
+     "qty": 2,
+     "price": 793
+    },
+    {
+     "section": "312",
+     "row": "BS3",
+     "qty": 2,
+     "price": 793
+    },
+    {
+     "section": "104",
+     "row": "10",
+     "qty": 2,
+     "price": 793
+    },
+    {
+     "section": "316",
+     "row": "1",
+     "qty": 1,
+     "price": 796
+    },
+    {
+     "section": "103",
+     "row": "11",
+     "qty": 4,
+     "price": 808
+    },
+    {
+     "section": "120",
+     "row": "16",
+     "qty": 2,
+     "price": 814
+    },
+    {
+     "section": "120",
+     "row": "15",
+     "qty": 2,
+     "price": 821
+    },
+    {
+     "section": "101",
+     "row": "19",
+     "qty": 4,
+     "price": 823
+    },
+    {
+     "section": "101",
+     "row": "14",
+     "qty": 4,
+     "price": 828
+    },
+    {
+     "section": "120",
+     "row": "13",
+     "qty": 2,
+     "price": 834
+    },
+    {
+     "section": "114",
+     "row": "13",
+     "qty": 2,
+     "price": 834
+    },
+    {
+     "section": "112",
+     "row": "7",
+     "qty": 2,
+     "price": 841
+    },
+    {
+     "section": "120",
+     "row": "11",
+     "qty": 2,
+     "price": 872
+    },
+    {
+     "section": "119",
+     "row": "18",
+     "qty": 2,
+     "price": 877
+    },
+    {
+     "section": "312",
+     "row": "2",
+     "qty": 4,
+     "price": 905
+    },
+    {
+     "section": "110",
+     "row": "6",
+     "qty": 2,
+     "price": 906
+    },
+    {
+     "section": "103",
+     "row": "9",
+     "qty": 2,
+     "price": 909
+    },
+    {
+     "section": "101",
+     "row": "13",
+     "qty": 2,
+     "price": 911
+    },
+    {
+     "section": "115",
+     "row": "14",
+     "qty": 2,
+     "price": 917
+    },
+    {
+     "section": "109",
+     "row": "11",
+     "qty": 2,
+     "price": 917
+    },
+    {
+     "section": "114",
+     "row": "8",
+     "qty": 2,
+     "price": 923
+    },
+    {
+     "section": "114",
+     "row": "11",
+     "qty": 2,
+     "price": 923
+    },
+    {
+     "section": "113",
+     "row": "08",
+     "qty": 2,
+     "price": 923
+    },
+    {
+     "section": "113",
+     "row": "7",
+     "qty": 2,
+     "price": 939
+    },
+    {
+     "section": "101",
+     "row": "6",
+     "qty": 2,
+     "price": 939
+    },
+    {
+     "section": "111",
+     "row": "6",
+     "qty": 2,
+     "price": 946
+    },
+    {
+     "section": "313",
+     "row": "1",
+     "qty": 4,
+     "price": 949
+    },
+    {
+     "section": "328",
+     "row": "2",
+     "qty": 2,
+     "price": 951
+    },
+    {
+     "section": "102",
+     "row": "7",
+     "qty": 4,
+     "price": 962
+    },
+    {
+     "section": "120",
+     "row": "6",
+     "qty": 2,
+     "price": 978
+    },
+    {
+     "section": "104",
+     "row": "9",
+     "qty": 4,
+     "price": 1010
+    },
+    {
+     "section": "105",
+     "row": "16",
+     "qty": 2,
+     "price": 1015
+    },
+    {
+     "section": "314",
+     "row": "BS3",
+     "qty": 2,
+     "price": 1030
+    },
+    {
+     "section": "118",
+     "row": "20",
+     "qty": 2,
+     "price": 1032
+    },
+    {
+     "section": "119",
+     "row": "17",
+     "qty": 2,
+     "price": 1037
+    },
+    {
+     "section": "105",
+     "row": "11",
+     "qty": 1,
+     "price": 1038
+    },
+    {
+     "section": "313WC",
+     "row": "2",
+     "qty": 2,
+     "price": 1078
+    },
+    {
+     "section": "114",
+     "row": "6",
+     "qty": 2,
+     "price": 1084
+    },
+    {
+     "section": "107",
+     "row": "22",
+     "qty": 2,
+     "price": 1086
+    },
+    {
+     "section": "108",
+     "row": "14",
+     "qty": 2,
+     "price": 1090
+    },
+    {
+     "section": "115",
+     "row": "13",
+     "qty": 2,
+     "price": 1097
+    },
+    {
+     "section": "119",
+     "row": "15",
+     "qty": 2,
+     "price": 1106
+    },
+    {
+     "section": "119",
+     "row": "11",
+     "qty": 2,
+     "price": 1110
+    },
+    {
+     "section": "105",
+     "row": "9",
+     "qty": 2,
+     "price": 1124
+    },
+    {
+     "section": "102",
+     "row": "6",
+     "qty": 4,
+     "price": 1127
+    },
+    {
+     "section": "105",
+     "row": "8",
+     "qty": 2,
+     "price": 1129
+    },
+    {
+     "section": "115",
+     "row": "12",
+     "qty": 2,
+     "price": 1140
+    },
+    {
+     "section": "116",
+     "row": "22",
+     "qty": 2,
+     "price": 1145
+    },
+    {
+     "section": "107",
+     "row": "18",
+     "qty": 2,
+     "price": 1152
+    },
+    {
+     "section": "119",
+     "row": "5",
+     "qty": 2,
+     "price": 1153
+    },
+    {
+     "section": "115",
+     "row": "9",
+     "qty": 2,
+     "price": 1153
+    },
+    {
+     "section": "105",
+     "row": "3",
+     "qty": 2,
+     "price": 1174
+    },
+    {
+     "section": "109",
+     "row": "6",
+     "qty": 2,
+     "price": 1176
+    },
+    {
+     "section": "118",
+     "row": "16",
+     "qty": 2,
+     "price": 1176
+    },
+    {
+     "section": "103",
+     "row": "6",
+     "qty": 2,
+     "price": 1188
+    },
+    {
+     "section": "114",
+     "row": "15",
+     "qty": 2,
+     "price": 1192
+    },
+    {
+     "section": "120",
+     "row": "5",
+     "qty": 2,
+     "price": 1228
+    },
+    {
+     "section": "105",
+     "row": "2",
+     "qty": 2,
+     "price": 1236
+    },
+    {
+     "section": "112",
+     "row": "13",
+     "qty": 2,
+     "price": 1296
+    },
+    {
+     "section": "106",
+     "row": "19",
+     "qty": 2,
+     "price": 1310
+    },
+    {
+     "section": "115",
+     "row": "4",
+     "qty": 2,
+     "price": 1315
+    },
+    {
+     "section": "109",
+     "row": "2",
+     "qty": 2,
+     "price": 1329
+    },
+    {
+     "section": "109WC",
+     "row": "20",
+     "qty": 2,
+     "price": 1335
+    },
+    {
+     "section": "116",
+     "row": "21",
+     "qty": 2,
+     "price": 1337
+    },
+    {
+     "section": "116",
+     "row": "20",
+     "qty": 2,
+     "price": 1339
+    },
+    {
+     "section": "106",
+     "row": "14",
+     "qty": 2,
+     "price": 1340
+    },
+    {
+     "section": "106",
+     "row": "6",
+     "qty": 2,
+     "price": 1342
+    },
+    {
+     "section": "108",
+     "row": "11",
+     "qty": 2,
+     "price": 1354
+    },
+    {
+     "section": "104",
+     "row": "4",
+     "qty": 2,
+     "price": 1422
+    },
+    {
+     "section": "115",
+     "row": "3",
+     "qty": 2,
+     "price": 1423
+    },
+    {
+     "section": "120",
+     "row": "4",
+     "qty": 2,
+     "price": 1424
+    },
+    {
+     "section": "113",
+     "row": "22",
+     "qty": 2,
+     "price": 1439
+    },
+    {
+     "section": "113",
+     "row": "22",
+     "qty": 2,
+     "price": 1439
+    },
+    {
+     "section": "116",
+     "row": "17",
+     "qty": 1,
+     "price": 1474
+    },
+    {
+     "section": "113",
+     "row": "20",
+     "qty": 2,
+     "price": 1477
+    },
+    {
+     "section": "107",
+     "row": "16",
+     "qty": 2,
+     "price": 1485
+    },
+    {
+     "section": "120",
+     "row": "3",
+     "qty": 2,
+     "price": 1488
+    },
+    {
+     "section": "117",
+     "row": "20",
+     "qty": 2,
+     "price": 1521
+    },
+    {
+     "section": "108",
+     "row": "19",
+     "qty": 2,
+     "price": 1573
+    },
+    {
+     "section": "117",
+     "row": "16",
+     "qty": 2,
+     "price": 1631
+    },
+    {
+     "section": "108",
+     "row": "18",
+     "qty": 4,
+     "price": 1651
+    },
+    {
+     "section": "109",
+     "row": "1",
+     "qty": 2,
+     "price": 1673
+    },
+    {
+     "section": "113",
+     "row": "18",
+     "qty": 2,
+     "price": 1703
+    },
+    {
+     "section": "116",
+     "row": "13",
+     "qty": 2,
+     "price": 1739
+    },
+    {
+     "section": "108",
+     "row": "5",
+     "qty": 2,
+     "price": 1762
+    },
+    {
+     "section": "118",
+     "row": "8",
+     "qty": 2,
+     "price": 1810
+    },
+    {
+     "section": "117",
+     "row": "7",
+     "qty": 2,
+     "price": 1831
+    },
+    {
+     "section": "107",
+     "row": "11",
+     "qty": 2,
+     "price": 1875
+    },
+    {
+     "section": "116",
+     "row": "10",
+     "qty": 1,
+     "price": 1880
+    },
+    {
+     "section": "102",
+     "row": "22",
+     "qty": 2,
+     "price": 1924
+    },
+    {
+     "section": "102",
+     "row": "22",
+     "qty": 2,
+     "price": 1924
+    },
+    {
+     "section": "108",
+     "row": "3",
+     "qty": 2,
+     "price": 1967
+    },
+    {
+     "section": "116",
+     "row": "19",
+     "qty": 1,
+     "price": 1973
+    },
+    {
+     "section": "108",
+     "row": "2",
+     "qty": 2,
+     "price": 2003
+    },
+    {
+     "section": "107",
+     "row": "10",
+     "qty": 2,
+     "price": 2009
+    },
+    {
+     "section": "117",
+     "row": "10",
+     "qty": 1,
+     "price": 2032
+    },
+    {
+     "section": "117",
+     "row": "19",
+     "qty": 2,
+     "price": 2108
+    },
+    {
+     "section": "105",
+     "row": "1",
+     "qty": 3,
+     "price": 2128
+    },
+    {
+     "section": "106",
+     "row": "5",
+     "qty": 2,
+     "price": 2174
+    },
+    {
+     "section": "118",
+     "row": "19",
+     "qty": 8,
+     "price": 2276
+    },
+    {
+     "section": "116",
+     "row": "7",
+     "qty": 2,
+     "price": 2293
+    },
+    {
+     "section": "118",
+     "row": "11",
+     "qty": 4,
+     "price": 2300
+    },
+    {
+     "section": "105WC",
+     "row": "20",
+     "qty": 4,
+     "price": 2312
+    },
+    {
+     "section": "106",
+     "row": "3",
+     "qty": 2,
+     "price": 2333
+    },
+    {
+     "section": "106",
+     "row": "10",
+     "qty": 4,
+     "price": 2343
+    },
+    {
+     "section": "107",
+     "row": "7",
+     "qty": 2,
+     "price": 2410
+    },
+    {
+     "section": "118",
+     "row": "10",
+     "qty": 2,
+     "price": 2472
+    },
+    {
+     "section": "108",
+     "row": "1",
+     "qty": 2,
+     "price": 2503
+    },
+    {
+     "section": "118",
+     "row": "6",
+     "qty": 2,
+     "price": 2508
+    },
+    {
+     "section": "106",
+     "row": "2",
+     "qty": 4,
+     "price": 2546
+    },
+    {
+     "section": "107",
+     "row": "5",
+     "qty": 2,
+     "price": 2759
+    },
+    {
+     "section": "107",
+     "row": "9",
+     "qty": 4,
+     "price": 2959
+    },
+    {
+     "section": "106",
+     "row": "1",
+     "qty": 4,
+     "price": 3414
+    }
+   ]
+  }
+ ],
  "401909475": [
   {
    "gameId": "401909475",
@@ -849,6 +1847,11500 @@
      "row": "",
      "qty": 2,
      "price": 6431
+    }
+   ]
+  },
+  {
+   "gameId": "401909475",
+   "at": 1798121700000,
+   "source": "pasted",
+   "complete": [
+    "100",
+    "bridge",
+    "400"
+   ],
+   "listings": [
+    {
+     "section": "415",
+     "row": "7",
+     "qty": 2,
+     "price": 277
+    },
+    {
+     "section": "418",
+     "row": "6",
+     "qty": 2,
+     "price": 291
+    },
+    {
+     "section": "417",
+     "row": "7",
+     "qty": 2,
+     "price": 296
+    },
+    {
+     "section": "420",
+     "row": "",
+     "qty": 2,
+     "price": 300
+    },
+    {
+     "section": "414",
+     "row": "4",
+     "qty": 2,
+     "price": 300
+    },
+    {
+     "section": "420",
+     "row": "6",
+     "qty": 2,
+     "price": 304
+    },
+    {
+     "section": "416",
+     "row": "6",
+     "qty": 4,
+     "price": 305
+    },
+    {
+     "section": "416",
+     "row": "4",
+     "qty": 4,
+     "price": 315
+    },
+    {
+     "section": "413",
+     "row": "6",
+     "qty": 4,
+     "price": 318
+    },
+    {
+     "section": "418",
+     "row": "2",
+     "qty": 2,
+     "price": 323
+    },
+    {
+     "section": "417",
+     "row": "4",
+     "qty": 2,
+     "price": 326
+    },
+    {
+     "section": "419",
+     "row": "5",
+     "qty": 2,
+     "price": 327
+    },
+    {
+     "section": "415",
+     "row": "3",
+     "qty": 2,
+     "price": 338
+    },
+    {
+     "section": "417",
+     "row": "2",
+     "qty": 3,
+     "price": 339
+    },
+    {
+     "section": "421WC",
+     "row": "7",
+     "qty": 3,
+     "price": 343
+    },
+    {
+     "section": "415",
+     "row": "1",
+     "qty": 4,
+     "price": 343
+    },
+    {
+     "section": "416",
+     "row": "1",
+     "qty": 2,
+     "price": 345
+    },
+    {
+     "section": "419",
+     "row": "4",
+     "qty": 2,
+     "price": 353
+    },
+    {
+     "section": "414",
+     "row": "2",
+     "qty": 4,
+     "price": 355
+    },
+    {
+     "section": "412WC",
+     "row": "7",
+     "qty": 3,
+     "price": 360
+    },
+    {
+     "section": "418",
+     "row": "1",
+     "qty": 2,
+     "price": 371
+    },
+    {
+     "section": "413",
+     "row": "2",
+     "qty": 2,
+     "price": 383
+    },
+    {
+     "section": "316",
+     "row": "BS3",
+     "qty": 2,
+     "price": 403
+    },
+    {
+     "section": "310",
+     "row": "BS3",
+     "qty": 3,
+     "price": 423
+    },
+    {
+     "section": "419",
+     "row": "1",
+     "qty": 2,
+     "price": 425
+    },
+    {
+     "section": "328",
+     "row": "2",
+     "qty": 2,
+     "price": 428
+    },
+    {
+     "section": "312",
+     "row": "1",
+     "qty": 2,
+     "price": 447
+    },
+    {
+     "section": "314",
+     "row": "1",
+     "qty": 1,
+     "price": 451
+    },
+    {
+     "section": "311",
+     "row": "1",
+     "qty": 4,
+     "price": 457
+    },
+    {
+     "section": "113",
+     "row": "20",
+     "qty": 1,
+     "price": 459
+    },
+    {
+     "section": "313",
+     "row": "1",
+     "qty": 4,
+     "price": 467
+    },
+    {
+     "section": "112",
+     "row": "18",
+     "qty": 1,
+     "price": 474
+    },
+    {
+     "section": "414",
+     "row": "1",
+     "qty": 2,
+     "price": 475
+    },
+    {
+     "section": "112",
+     "row": "11",
+     "qty": 2,
+     "price": 475
+    },
+    {
+     "section": "103WC",
+     "row": "20",
+     "qty": 3,
+     "price": 503
+    },
+    {
+     "section": "112",
+     "row": "9",
+     "qty": 2,
+     "price": 514
+    },
+    {
+     "section": "102",
+     "row": "17",
+     "qty": 3,
+     "price": 517
+    },
+    {
+     "section": "113",
+     "row": "19",
+     "qty": 2,
+     "price": 520
+    },
+    {
+     "section": "110",
+     "row": "19",
+     "qty": 1,
+     "price": 526
+    },
+    {
+     "section": "316",
+     "row": "1",
+     "qty": 4,
+     "price": 528
+    },
+    {
+     "section": "102",
+     "row": "15",
+     "qty": 2,
+     "price": 528
+    },
+    {
+     "section": "314",
+     "row": "BS3",
+     "qty": 2,
+     "price": 532
+    },
+    {
+     "section": "101",
+     "row": "19",
+     "qty": 2,
+     "price": 533
+    },
+    {
+     "section": "120",
+     "row": "19",
+     "qty": 2,
+     "price": 535
+    },
+    {
+     "section": "111",
+     "row": "19",
+     "qty": 2,
+     "price": 544
+    },
+    {
+     "section": "118",
+     "row": "22",
+     "qty": 1,
+     "price": 545
+    },
+    {
+     "section": "104",
+     "row": "21",
+     "qty": 2,
+     "price": 550
+    },
+    {
+     "section": "114",
+     "row": "21",
+     "qty": 2,
+     "price": 553
+    },
+    {
+     "section": "102",
+     "row": "11",
+     "qty": 2,
+     "price": 562
+    },
+    {
+     "section": "115",
+     "row": "21",
+     "qty": 1,
+     "price": 570
+    },
+    {
+     "section": "103",
+     "row": "",
+     "qty": 2,
+     "price": 576
+    },
+    {
+     "section": "328",
+     "row": "1",
+     "qty": 2,
+     "price": 577
+    },
+    {
+     "section": "111",
+     "row": "18",
+     "qty": 3,
+     "price": 582
+    },
+    {
+     "section": "111",
+     "row": "14",
+     "qty": 2,
+     "price": 592
+    },
+    {
+     "section": "104",
+     "row": "19",
+     "qty": 2,
+     "price": 592
+    },
+    {
+     "section": "104",
+     "row": "18",
+     "qty": 4,
+     "price": 594
+    },
+    {
+     "section": "120",
+     "row": "18",
+     "qty": 2,
+     "price": 606
+    },
+    {
+     "section": "113",
+     "row": "18",
+     "qty": 3,
+     "price": 607
+    },
+    {
+     "section": "109",
+     "row": "21",
+     "qty": 1,
+     "price": 611
+    },
+    {
+     "section": "104",
+     "row": "9",
+     "qty": 2,
+     "price": 612
+    },
+    {
+     "section": "102",
+     "row": "8",
+     "qty": 4,
+     "price": 612
+    },
+    {
+     "section": "103",
+     "row": "16",
+     "qty": 4,
+     "price": 615
+    },
+    {
+     "section": "114",
+     "row": "19",
+     "qty": 4,
+     "price": 615
+    },
+    {
+     "section": "114",
+     "row": "18",
+     "qty": 2,
+     "price": 617
+    },
+    {
+     "section": "310",
+     "row": "2",
+     "qty": 2,
+     "price": 618
+    },
+    {
+     "section": "119",
+     "row": "",
+     "qty": 2,
+     "price": 622
+    },
+    {
+     "section": "119",
+     "row": "22",
+     "qty": 2,
+     "price": 630
+    },
+    {
+     "section": "103",
+     "row": "15",
+     "qty": 4,
+     "price": 630
+    },
+    {
+     "section": "111",
+     "row": "9",
+     "qty": 1,
+     "price": 633
+    },
+    {
+     "section": "114",
+     "row": "11",
+     "qty": 2,
+     "price": 635
+    },
+    {
+     "section": "113",
+     "row": "11",
+     "qty": 4,
+     "price": 647
+    },
+    {
+     "section": "119",
+     "row": "19",
+     "qty": 2,
+     "price": 653
+    },
+    {
+     "section": "101",
+     "row": "11",
+     "qty": 4,
+     "price": 654
+    },
+    {
+     "section": "310",
+     "row": "1",
+     "qty": 2,
+     "price": 658
+    },
+    {
+     "section": "313WC",
+     "row": "2",
+     "qty": 8,
+     "price": 659
+    },
+    {
+     "section": "105WC",
+     "row": "20",
+     "qty": 3,
+     "price": 665
+    },
+    {
+     "section": "120",
+     "row": "16",
+     "qty": 2,
+     "price": 665
+    },
+    {
+     "section": "109",
+     "row": "19",
+     "qty": 2,
+     "price": 673
+    },
+    {
+     "section": "112",
+     "row": "6",
+     "qty": 2,
+     "price": 679
+    },
+    {
+     "section": "110",
+     "row": "16",
+     "qty": 2,
+     "price": 683
+    },
+    {
+     "section": "105",
+     "row": "19",
+     "qty": 2,
+     "price": 690
+    },
+    {
+     "section": "103",
+     "row": "10",
+     "qty": 4,
+     "price": 710
+    },
+    {
+     "section": "120",
+     "row": "12",
+     "qty": 2,
+     "price": 724
+    },
+    {
+     "section": "114",
+     "row": "6",
+     "qty": 2,
+     "price": 746
+    },
+    {
+     "section": "115",
+     "row": "17",
+     "qty": 2,
+     "price": 750
+    },
+    {
+     "section": "120",
+     "row": "4",
+     "qty": 2,
+     "price": 756
+    },
+    {
+     "section": "115",
+     "row": "12",
+     "qty": 2,
+     "price": 764
+    },
+    {
+     "section": "119",
+     "row": "10",
+     "qty": 2,
+     "price": 768
+    },
+    {
+     "section": "113",
+     "row": "9",
+     "qty": 4,
+     "price": 775
+    },
+    {
+     "section": "109",
+     "row": "11",
+     "qty": 2,
+     "price": 783
+    },
+    {
+     "section": "105",
+     "row": "18",
+     "qty": 2,
+     "price": 808
+    },
+    {
+     "section": "107",
+     "row": "14",
+     "qty": 1,
+     "price": 825
+    },
+    {
+     "section": "102",
+     "row": "6",
+     "qty": 2,
+     "price": 829
+    },
+    {
+     "section": "105",
+     "row": "16",
+     "qty": 4,
+     "price": 873
+    },
+    {
+     "section": "110",
+     "row": "15",
+     "qty": 2,
+     "price": 881
+    },
+    {
+     "section": "105",
+     "row": "15",
+     "qty": 4,
+     "price": 887
+    },
+    {
+     "section": "110",
+     "row": "10",
+     "qty": 2,
+     "price": 890
+    },
+    {
+     "section": "105",
+     "row": "10",
+     "qty": 2,
+     "price": 891
+    },
+    {
+     "section": "110",
+     "row": "7",
+     "qty": 2,
+     "price": 905
+    },
+    {
+     "section": "104",
+     "row": "6",
+     "qty": 2,
+     "price": 909
+    },
+    {
+     "section": "104",
+     "row": "4",
+     "qty": 2,
+     "price": 909
+    },
+    {
+     "section": "106",
+     "row": "22",
+     "qty": 1,
+     "price": 911
+    },
+    {
+     "section": "119",
+     "row": "9",
+     "qty": 4,
+     "price": 936
+    },
+    {
+     "section": "115",
+     "row": "7",
+     "qty": 2,
+     "price": 939
+    },
+    {
+     "section": "115",
+     "row": "4",
+     "qty": 2,
+     "price": 940
+    },
+    {
+     "section": "103",
+     "row": "7",
+     "qty": 2,
+     "price": 947
+    },
+    {
+     "section": "110",
+     "row": "4",
+     "qty": 2,
+     "price": 962
+    },
+    {
+     "section": "109",
+     "row": "7",
+     "qty": 2,
+     "price": 972
+    },
+    {
+     "section": "118",
+     "row": "19",
+     "qty": 2,
+     "price": 972
+    },
+    {
+     "section": "109",
+     "row": "3",
+     "qty": 2,
+     "price": 1013
+    },
+    {
+     "section": "106",
+     "row": "19",
+     "qty": 4,
+     "price": 1051
+    },
+    {
+     "section": "111",
+     "row": "7",
+     "qty": 2,
+     "price": 1066
+    },
+    {
+     "section": "118",
+     "row": "18",
+     "qty": 2,
+     "price": 1073
+    },
+    {
+     "section": "108",
+     "row": "18",
+     "qty": 1,
+     "price": 1073
+    },
+    {
+     "section": "116",
+     "row": "10",
+     "qty": 2,
+     "price": 1084
+    },
+    {
+     "section": "108",
+     "row": "7",
+     "qty": 2,
+     "price": 1095
+    },
+    {
+     "section": "108",
+     "row": "16",
+     "qty": 4,
+     "price": 1140
+    },
+    {
+     "section": "105",
+     "row": "9",
+     "qty": 2,
+     "price": 1183
+    },
+    {
+     "section": "117",
+     "row": "",
+     "qty": 2,
+     "price": 1215
+    },
+    {
+     "section": "106",
+     "row": "10",
+     "qty": 2,
+     "price": 1222
+    },
+    {
+     "section": "108",
+     "row": "11",
+     "qty": 2,
+     "price": 1262
+    },
+    {
+     "section": "117",
+     "row": "22",
+     "qty": 1,
+     "price": 1270
+    },
+    {
+     "section": "115",
+     "row": "10",
+     "qty": 2,
+     "price": 1288
+    },
+    {
+     "section": "117",
+     "row": "19",
+     "qty": 2,
+     "price": 1318
+    },
+    {
+     "section": "116",
+     "row": "9",
+     "qty": 2,
+     "price": 1394
+    },
+    {
+     "section": "107",
+     "row": "22",
+     "qty": 2,
+     "price": 1396
+    },
+    {
+     "section": "105",
+     "row": "1",
+     "qty": 2,
+     "price": 1474
+    },
+    {
+     "section": "118",
+     "row": "8",
+     "qty": 2,
+     "price": 1498
+    },
+    {
+     "section": "117",
+     "row": "14",
+     "qty": 4,
+     "price": 1532
+    },
+    {
+     "section": "117",
+     "row": "8",
+     "qty": 2,
+     "price": 1555
+    },
+    {
+     "section": "115",
+     "row": "3",
+     "qty": 2,
+     "price": 1657
+    },
+    {
+     "section": "106",
+     "row": "4",
+     "qty": 2,
+     "price": 1670
+    },
+    {
+     "section": "118",
+     "row": "10",
+     "qty": 4,
+     "price": 1740
+    },
+    {
+     "section": "117",
+     "row": "13",
+     "qty": 2,
+     "price": 1800
+    },
+    {
+     "section": "117",
+     "row": "11",
+     "qty": 4,
+     "price": 1874
+    },
+    {
+     "section": "107",
+     "row": "21",
+     "qty": 1,
+     "price": 1916
+    },
+    {
+     "section": "107",
+     "row": "20",
+     "qty": 8,
+     "price": 1942
+    },
+    {
+     "section": "107",
+     "row": "10",
+     "qty": 2,
+     "price": 2011
+    },
+    {
+     "section": "108",
+     "row": "2",
+     "qty": 4,
+     "price": 2327
+    },
+    {
+     "section": "108",
+     "row": "1",
+     "qty": 2,
+     "price": 2477
+    },
+    {
+     "section": "117",
+     "row": "7",
+     "qty": 2,
+     "price": 2528
+    },
+    {
+     "section": "107",
+     "row": "7",
+     "qty": 6,
+     "price": 4550
+    },
+    {
+     "section": "116",
+     "row": "",
+     "qty": 2,
+     "price": 6431
+    }
+   ]
+  }
+ ],
+ "401910198": [
+  {
+   "gameId": "401910198",
+   "at": 1798122300000,
+   "source": "pasted",
+   "complete": [
+    "100",
+    "bridge",
+    "400"
+   ],
+   "listings": [
+    {
+     "section": "414",
+     "row": "7",
+     "qty": 4,
+     "price": 369
+    },
+    {
+     "section": "418",
+     "row": "4",
+     "qty": 1,
+     "price": 403
+    },
+    {
+     "section": "415",
+     "row": "4",
+     "qty": 2,
+     "price": 407
+    },
+    {
+     "section": "414",
+     "row": "6",
+     "qty": 4,
+     "price": 423
+    },
+    {
+     "section": "314",
+     "row": "1",
+     "qty": 2,
+     "price": 440
+    },
+    {
+     "section": "413",
+     "row": "4",
+     "qty": 4,
+     "price": 464
+    },
+    {
+     "section": "418",
+     "row": "2",
+     "qty": 4,
+     "price": 464
+    },
+    {
+     "section": "419",
+     "row": "6",
+     "qty": 4,
+     "price": 464
+    },
+    {
+     "section": "417",
+     "row": "7",
+     "qty": 4,
+     "price": 464
+    },
+    {
+     "section": "416",
+     "row": "1",
+     "qty": 2,
+     "price": 473
+    },
+    {
+     "section": "314",
+     "row": "BS3",
+     "qty": 2,
+     "price": 486
+    },
+    {
+     "section": "312",
+     "row": "2",
+     "qty": 2,
+     "price": 496
+    },
+    {
+     "section": "415",
+     "row": "1",
+     "qty": 4,
+     "price": 496
+    },
+    {
+     "section": "328WC",
+     "row": "2",
+     "qty": 3,
+     "price": 502
+    },
+    {
+     "section": "313WC",
+     "row": "2",
+     "qty": 2,
+     "price": 503
+    },
+    {
+     "section": "414",
+     "row": "5",
+     "qty": 4,
+     "price": 520
+    },
+    {
+     "section": "412WC",
+     "row": "7",
+     "qty": 4,
+     "price": 525
+    },
+    {
+     "section": "420",
+     "row": "3",
+     "qty": 3,
+     "price": 531
+    },
+    {
+     "section": "419",
+     "row": "2",
+     "qty": 4,
+     "price": 547
+    },
+    {
+     "section": "418",
+     "row": "1",
+     "qty": 4,
+     "price": 596
+    },
+    {
+     "section": "120",
+     "row": "17",
+     "qty": 2,
+     "price": 606
+    },
+    {
+     "section": "110",
+     "row": "20",
+     "qty": 2,
+     "price": 606
+    },
+    {
+     "section": "421WC",
+     "row": "7",
+     "qty": 2,
+     "price": 627
+    },
+    {
+     "section": "414",
+     "row": "2",
+     "qty": 1,
+     "price": 637
+    },
+    {
+     "section": "101",
+     "row": "16",
+     "qty": 2,
+     "price": 644
+    },
+    {
+     "section": "113",
+     "row": "19",
+     "qty": 2,
+     "price": 665
+    },
+    {
+     "section": "112",
+     "row": "8",
+     "qty": 1,
+     "price": 669
+    },
+    {
+     "section": "313",
+     "row": "1",
+     "qty": 2,
+     "price": 670
+    },
+    {
+     "section": "103",
+     "row": "19",
+     "qty": 1,
+     "price": 671
+    },
+    {
+     "section": "110",
+     "row": "11",
+     "qty": 2,
+     "price": 671
+    },
+    {
+     "section": "104",
+     "row": "18",
+     "qty": 2,
+     "price": 673
+    },
+    {
+     "section": "113",
+     "row": "10",
+     "qty": 2,
+     "price": 679
+    },
+    {
+     "section": "101",
+     "row": "14",
+     "qty": 2,
+     "price": 693
+    },
+    {
+     "section": "110",
+     "row": "10",
+     "qty": 2,
+     "price": 708
+    },
+    {
+     "section": "111",
+     "row": "",
+     "qty": 2,
+     "price": 710
+    },
+    {
+     "section": "419",
+     "row": "1",
+     "qty": 4,
+     "price": 714
+    },
+    {
+     "section": "114",
+     "row": "14",
+     "qty": 1,
+     "price": 720
+    },
+    {
+     "section": "120",
+     "row": "19",
+     "qty": 2,
+     "price": 728
+    },
+    {
+     "section": "101WC",
+     "row": "20",
+     "qty": 1,
+     "price": 739
+    },
+    {
+     "section": "103WC",
+     "row": "20",
+     "qty": 2,
+     "price": 743
+    },
+    {
+     "section": "417",
+     "row": "2",
+     "qty": 4,
+     "price": 743
+    },
+    {
+     "section": "315",
+     "row": "BS3",
+     "qty": 2,
+     "price": 752
+    },
+    {
+     "section": "111",
+     "row": "19",
+     "qty": 2,
+     "price": 756
+    },
+    {
+     "section": "103",
+     "row": "6",
+     "qty": 2,
+     "price": 758
+    },
+    {
+     "section": "111",
+     "row": "18",
+     "qty": 2,
+     "price": 760
+    },
+    {
+     "section": "113",
+     "row": "9",
+     "qty": 2,
+     "price": 768
+    },
+    {
+     "section": "110",
+     "row": "7",
+     "qty": 2,
+     "price": 771
+    },
+    {
+     "section": "327",
+     "row": "2",
+     "qty": 2,
+     "price": 777
+    },
+    {
+     "section": "316",
+     "row": "1",
+     "qty": 2,
+     "price": 807
+    },
+    {
+     "section": "119",
+     "row": "13",
+     "qty": 2,
+     "price": 808
+    },
+    {
+     "section": "110",
+     "row": "4",
+     "qty": 2,
+     "price": 821
+    },
+    {
+     "section": "111",
+     "row": "14",
+     "qty": 2,
+     "price": 828
+    },
+    {
+     "section": "114",
+     "row": "8",
+     "qty": 2,
+     "price": 831
+    },
+    {
+     "section": "120",
+     "row": "15",
+     "qty": 2,
+     "price": 852
+    },
+    {
+     "section": "109",
+     "row": "16",
+     "qty": 2,
+     "price": 857
+    },
+    {
+     "section": "115",
+     "row": "10",
+     "qty": 2,
+     "price": 858
+    },
+    {
+     "section": "120",
+     "row": "8",
+     "qty": 2,
+     "price": 869
+    },
+    {
+     "section": "105WC",
+     "row": "20",
+     "qty": 2,
+     "price": 876
+    },
+    {
+     "section": "105",
+     "row": "18",
+     "qty": 2,
+     "price": 887
+    },
+    {
+     "section": "111",
+     "row": "13",
+     "qty": 4,
+     "price": 904
+    },
+    {
+     "section": "112",
+     "row": "7",
+     "qty": 4,
+     "price": 910
+    },
+    {
+     "section": "109",
+     "row": "15",
+     "qty": 2,
+     "price": 913
+    },
+    {
+     "section": "109",
+     "row": "10",
+     "qty": 2,
+     "price": 928
+    },
+    {
+     "section": "115",
+     "row": "9",
+     "qty": 2,
+     "price": 934
+    },
+    {
+     "section": "116",
+     "row": "19",
+     "qty": 1,
+     "price": 939
+    },
+    {
+     "section": "115",
+     "row": "4",
+     "qty": 2,
+     "price": 961
+    },
+    {
+     "section": "104",
+     "row": "12",
+     "qty": 2,
+     "price": 987
+    },
+    {
+     "section": "110",
+     "row": "3",
+     "qty": 2,
+     "price": 987
+    },
+    {
+     "section": "119",
+     "row": "3",
+     "qty": 2,
+     "price": 1009
+    },
+    {
+     "section": "105",
+     "row": "13",
+     "qty": 1,
+     "price": 1044
+    },
+    {
+     "section": "116",
+     "row": "7",
+     "qty": 2,
+     "price": 1080
+    },
+    {
+     "section": "118",
+     "row": "17",
+     "qty": 2,
+     "price": 1090
+    },
+    {
+     "section": "120",
+     "row": "5",
+     "qty": 2,
+     "price": 1095
+    },
+    {
+     "section": "106",
+     "row": "17",
+     "qty": 2,
+     "price": 1096
+    },
+    {
+     "section": "108",
+     "row": "19",
+     "qty": 2,
+     "price": 1128
+    },
+    {
+     "section": "102",
+     "row": "22",
+     "qty": 2,
+     "price": 1139
+    },
+    {
+     "section": "109",
+     "row": "7",
+     "qty": 2,
+     "price": 1140
+    },
+    {
+     "section": "119",
+     "row": "10",
+     "qty": 2,
+     "price": 1143
+    },
+    {
+     "section": "102",
+     "row": "17",
+     "qty": 3,
+     "price": 1163
+    },
+    {
+     "section": "118",
+     "row": "22",
+     "qty": 2,
+     "price": 1183
+    },
+    {
+     "section": "108",
+     "row": "16",
+     "qty": 2,
+     "price": 1202
+    },
+    {
+     "section": "105",
+     "row": "6",
+     "qty": 2,
+     "price": 1206
+    },
+    {
+     "section": "105",
+     "row": "12",
+     "qty": 4,
+     "price": 1227
+    },
+    {
+     "section": "116",
+     "row": "9",
+     "qty": 2,
+     "price": 1232
+    },
+    {
+     "section": "104",
+     "row": "11",
+     "qty": 4,
+     "price": 1237
+    },
+    {
+     "section": "106",
+     "row": "22",
+     "qty": 2,
+     "price": 1261
+    },
+    {
+     "section": "117",
+     "row": "20",
+     "qty": 2,
+     "price": 1266
+    },
+    {
+     "section": "106",
+     "row": "12",
+     "qty": 2,
+     "price": 1273
+    },
+    {
+     "section": "106",
+     "row": "8",
+     "qty": 2,
+     "price": 1280
+    },
+    {
+     "section": "108",
+     "row": "15",
+     "qty": 2,
+     "price": 1340
+    },
+    {
+     "section": "106",
+     "row": "5",
+     "qty": 2,
+     "price": 1388
+    },
+    {
+     "section": "108",
+     "row": "12",
+     "qty": 2,
+     "price": 1418
+    },
+    {
+     "section": "106",
+     "row": "18",
+     "qty": 1,
+     "price": 1421
+    },
+    {
+     "section": "117",
+     "row": "12",
+     "qty": 2,
+     "price": 1423
+    },
+    {
+     "section": "117",
+     "row": "19",
+     "qty": 2,
+     "price": 1438
+    },
+    {
+     "section": "115",
+     "row": "3",
+     "qty": 2,
+     "price": 1450
+    },
+    {
+     "section": "105",
+     "row": "4",
+     "qty": 2,
+     "price": 1464
+    },
+    {
+     "section": "117",
+     "row": "11",
+     "qty": 2,
+     "price": 1486
+    },
+    {
+     "section": "107",
+     "row": "16",
+     "qty": 2,
+     "price": 1504
+    },
+    {
+     "section": "107",
+     "row": "21",
+     "qty": 3,
+     "price": 1541
+    },
+    {
+     "section": "118",
+     "row": "19",
+     "qty": 4,
+     "price": 1541
+    },
+    {
+     "section": "118",
+     "row": "10",
+     "qty": 2,
+     "price": 1554
+    },
+    {
+     "section": "102",
+     "row": "10",
+     "qty": 6,
+     "price": 1593
+    },
+    {
+     "section": "106",
+     "row": "2",
+     "qty": 2,
+     "price": 1632
+    },
+    {
+     "section": "120",
+     "row": "3",
+     "qty": 1,
+     "price": 1643
+    },
+    {
+     "section": "107",
+     "row": "11",
+     "qty": 2,
+     "price": 1675
+    },
+    {
+     "section": "117",
+     "row": "10",
+     "qty": 2,
+     "price": 1694
+    },
+    {
+     "section": "109",
+     "row": "1",
+     "qty": 2,
+     "price": 1705
+    },
+    {
+     "section": "107",
+     "row": "8",
+     "qty": 2,
+     "price": 1705
+    },
+    {
+     "section": "108",
+     "row": "6",
+     "qty": 2,
+     "price": 1809
+    },
+    {
+     "section": "108",
+     "row": "1",
+     "qty": 1,
+     "price": 1814
+    },
+    {
+     "section": "117",
+     "row": "7",
+     "qty": 2,
+     "price": 1848
+    },
+    {
+     "section": "107",
+     "row": "20",
+     "qty": 2,
+     "price": 1874
+    },
+    {
+     "section": "114",
+     "row": "6",
+     "qty": 6,
+     "price": 1884
+    },
+    {
+     "section": "106",
+     "row": "1",
+     "qty": 2,
+     "price": 1899
+    },
+    {
+     "section": "105",
+     "row": "1",
+     "qty": 2,
+     "price": 2076
+    },
+    {
+     "section": "107",
+     "row": "10",
+     "qty": 3,
+     "price": 2343
+    },
+    {
+     "section": "118",
+     "row": "7",
+     "qty": 2,
+     "price": 2372
+    },
+    {
+     "section": "117",
+     "row": "6",
+     "qty": 2,
+     "price": 2400
+    },
+    {
+     "section": "107",
+     "row": "7",
+     "qty": 8,
+     "price": 3681
+    }
+   ]
+  }
+ ],
+ "401910337": [
+  {
+   "gameId": "401910337",
+   "at": 1798122360000,
+   "source": "pasted",
+   "complete": [
+    "100",
+    "bridge",
+    "400"
+   ],
+   "listings": [
+    {
+     "section": "415",
+     "row": "7",
+     "qty": 2,
+     "price": 275
+    },
+    {
+     "section": "416",
+     "row": "2",
+     "qty": 1,
+     "price": 279
+    },
+    {
+     "section": "418",
+     "row": "4",
+     "qty": 2,
+     "price": 280
+    },
+    {
+     "section": "413",
+     "row": "7",
+     "qty": 3,
+     "price": 300
+    },
+    {
+     "section": "415",
+     "row": "5",
+     "qty": 2,
+     "price": 300
+    },
+    {
+     "section": "418",
+     "row": "2",
+     "qty": 2,
+     "price": 304
+    },
+    {
+     "section": "419",
+     "row": "4",
+     "qty": 4,
+     "price": 310
+    },
+    {
+     "section": "413",
+     "row": "2",
+     "qty": 2,
+     "price": 317
+    },
+    {
+     "section": "414",
+     "row": "2",
+     "qty": 2,
+     "price": 323
+    },
+    {
+     "section": "417",
+     "row": "2",
+     "qty": 3,
+     "price": 338
+    },
+    {
+     "section": "415",
+     "row": "1",
+     "qty": 2,
+     "price": 343
+    },
+    {
+     "section": "416",
+     "row": "1",
+     "qty": 1,
+     "price": 347
+    },
+    {
+     "section": "419",
+     "row": "2",
+     "qty": 4,
+     "price": 349
+    },
+    {
+     "section": "419",
+     "row": "1",
+     "qty": 2,
+     "price": 357
+    },
+    {
+     "section": "418",
+     "row": "1",
+     "qty": 5,
+     "price": 360
+    },
+    {
+     "section": "412WC",
+     "row": "7",
+     "qty": 2,
+     "price": 379
+    },
+    {
+     "section": "421WC",
+     "row": "7",
+     "qty": 2,
+     "price": 379
+    },
+    {
+     "section": "420",
+     "row": "6",
+     "qty": 6,
+     "price": 382
+    },
+    {
+     "section": "310",
+     "row": "BS3",
+     "qty": 3,
+     "price": 388
+    },
+    {
+     "section": "310",
+     "row": "1",
+     "qty": 4,
+     "price": 392
+    },
+    {
+     "section": "421WC",
+     "row": "6",
+     "qty": 4,
+     "price": 397
+    },
+    {
+     "section": "315",
+     "row": "2",
+     "qty": 3,
+     "price": 400
+    },
+    {
+     "section": "101WC",
+     "row": "20",
+     "qty": 2,
+     "price": 400
+    },
+    {
+     "section": "421WC",
+     "row": "6",
+     "qty": 4,
+     "price": 413
+    },
+    {
+     "section": "412WC",
+     "row": "7",
+     "qty": 7,
+     "price": 413
+    },
+    {
+     "section": "421WC",
+     "row": "7",
+     "qty": 3,
+     "price": 413
+    },
+    {
+     "section": "415",
+     "row": "2",
+     "qty": 3,
+     "price": 413
+    },
+    {
+     "section": "420",
+     "row": "7",
+     "qty": 2,
+     "price": 413
+    },
+    {
+     "section": "415",
+     "row": "2",
+     "qty": 2,
+     "price": 413
+    },
+    {
+     "section": "418",
+     "row": "2",
+     "qty": 4,
+     "price": 413
+    },
+    {
+     "section": "418",
+     "row": "3",
+     "qty": 5,
+     "price": 413
+    },
+    {
+     "section": "419",
+     "row": "2",
+     "qty": 2,
+     "price": 413
+    },
+    {
+     "section": "417",
+     "row": "2",
+     "qty": 2,
+     "price": 413
+    },
+    {
+     "section": "419",
+     "row": "3",
+     "qty": 7,
+     "price": 413
+    },
+    {
+     "section": "414",
+     "row": "6",
+     "qty": 6,
+     "price": 413
+    },
+    {
+     "section": "416",
+     "row": "4",
+     "qty": 16,
+     "price": 413
+    },
+    {
+     "section": "414",
+     "row": "7",
+     "qty": 15,
+     "price": 413
+    },
+    {
+     "section": "416",
+     "row": "5",
+     "qty": 14,
+     "price": 413
+    },
+    {
+     "section": "417",
+     "row": "5",
+     "qty": 2,
+     "price": 413
+    },
+    {
+     "section": "417",
+     "row": "1",
+     "qty": 2,
+     "price": 417
+    },
+    {
+     "section": "113",
+     "row": "22",
+     "qty": 4,
+     "price": 423
+    },
+    {
+     "section": "311",
+     "row": "1",
+     "qty": 4,
+     "price": 425
+    },
+    {
+     "section": "314",
+     "row": "1",
+     "qty": 2,
+     "price": 428
+    },
+    {
+     "section": "413",
+     "row": "2",
+     "qty": 2,
+     "price": 430
+    },
+    {
+     "section": "413",
+     "row": "4",
+     "qty": 2,
+     "price": 430
+    },
+    {
+     "section": "413",
+     "row": "5",
+     "qty": 2,
+     "price": 430
+    },
+    {
+     "section": "413",
+     "row": "7",
+     "qty": 2,
+     "price": 430
+    },
+    {
+     "section": "420",
+     "row": "7",
+     "qty": 2,
+     "price": 430
+    },
+    {
+     "section": "414",
+     "row": "2",
+     "qty": 2,
+     "price": 430
+    },
+    {
+     "section": "415",
+     "row": "2",
+     "qty": 2,
+     "price": 430
+    },
+    {
+     "section": "415",
+     "row": "3",
+     "qty": 2,
+     "price": 430
+    },
+    {
+     "section": "418",
+     "row": "2",
+     "qty": 2,
+     "price": 430
+    },
+    {
+     "section": "419",
+     "row": "1",
+     "qty": 2,
+     "price": 430
+    },
+    {
+     "section": "419",
+     "row": "1",
+     "qty": 2,
+     "price": 430
+    },
+    {
+     "section": "418",
+     "row": "4",
+     "qty": 2,
+     "price": 430
+    },
+    {
+     "section": "417",
+     "row": "1",
+     "qty": 2,
+     "price": 430
+    },
+    {
+     "section": "417",
+     "row": "1",
+     "qty": 2,
+     "price": 430
+    },
+    {
+     "section": "416",
+     "row": "4",
+     "qty": 2,
+     "price": 430
+    },
+    {
+     "section": "416",
+     "row": "4",
+     "qty": 2,
+     "price": 430
+    },
+    {
+     "section": "414",
+     "row": "6",
+     "qty": 2,
+     "price": 430
+    },
+    {
+     "section": "327",
+     "row": "2",
+     "qty": 2,
+     "price": 431
+    },
+    {
+     "section": "101WC",
+     "row": "20",
+     "qty": 7,
+     "price": 436
+    },
+    {
+     "section": "103",
+     "row": "",
+     "qty": 2,
+     "price": 441
+    },
+    {
+     "section": "112",
+     "row": "21",
+     "qty": 4,
+     "price": 442
+    },
+    {
+     "section": "316",
+     "row": "1",
+     "qty": 2,
+     "price": 445
+    },
+    {
+     "section": "328",
+     "row": "2",
+     "qty": 2,
+     "price": 445
+    },
+    {
+     "section": "328WC",
+     "row": "2",
+     "qty": 2,
+     "price": 446
+    },
+    {
+     "section": "312",
+     "row": "2",
+     "qty": 2,
+     "price": 451
+    },
+    {
+     "section": "414",
+     "row": "1",
+     "qty": 2,
+     "price": 455
+    },
+    {
+     "section": "112",
+     "row": "20",
+     "qty": 3,
+     "price": 459
+    },
+    {
+     "section": "315",
+     "row": "1",
+     "qty": 4,
+     "price": 461
+    },
+    {
+     "section": "328",
+     "row": "1",
+     "qty": 4,
+     "price": 466
+    },
+    {
+     "section": "102",
+     "row": "15",
+     "qty": 2,
+     "price": 469
+    },
+    {
+     "section": "312",
+     "row": "1",
+     "qty": 4,
+     "price": 470
+    },
+    {
+     "section": "113",
+     "row": "19",
+     "qty": 2,
+     "price": 474
+    },
+    {
+     "section": "104",
+     "row": "21",
+     "qty": 4,
+     "price": 480
+    },
+    {
+     "section": "120",
+     "row": "21",
+     "qty": 4,
+     "price": 481
+    },
+    {
+     "section": "328WC",
+     "row": "2",
+     "qty": 6,
+     "price": 486
+    },
+    {
+     "section": "310",
+     "row": "1",
+     "qty": 2,
+     "price": 486
+    },
+    {
+     "section": "316",
+     "row": "1",
+     "qty": 2,
+     "price": 486
+    },
+    {
+     "section": "316",
+     "row": "1",
+     "qty": 4,
+     "price": 486
+    },
+    {
+     "section": "315",
+     "row": "1",
+     "qty": 16,
+     "price": 486
+    },
+    {
+     "section": "311",
+     "row": "1",
+     "qty": 3,
+     "price": 486
+    },
+    {
+     "section": "310",
+     "row": "2",
+     "qty": 4,
+     "price": 486
+    },
+    {
+     "section": "328",
+     "row": "1",
+     "qty": 5,
+     "price": 486
+    },
+    {
+     "section": "311",
+     "row": "2",
+     "qty": 6,
+     "price": 486
+    },
+    {
+     "section": "315",
+     "row": "2",
+     "qty": 2,
+     "price": 486
+    },
+    {
+     "section": "328",
+     "row": "2",
+     "qty": 2,
+     "price": 486
+    },
+    {
+     "section": "313WC",
+     "row": "2",
+     "qty": 2,
+     "price": 489
+    },
+    {
+     "section": "314",
+     "row": "BS3",
+     "qty": 2,
+     "price": 489
+    },
+    {
+     "section": "110",
+     "row": "21",
+     "qty": 2,
+     "price": 492
+    },
+    {
+     "section": "313",
+     "row": "1",
+     "qty": 2,
+     "price": 492
+    },
+    {
+     "section": "120",
+     "row": "20",
+     "qty": 4,
+     "price": 497
+    },
+    {
+     "section": "310",
+     "row": "1",
+     "qty": 2,
+     "price": 503
+    },
+    {
+     "section": "311",
+     "row": "1",
+     "qty": 2,
+     "price": 503
+    },
+    {
+     "section": "316",
+     "row": "1",
+     "qty": 2,
+     "price": 503
+    },
+    {
+     "section": "315",
+     "row": "1",
+     "qty": 2,
+     "price": 503
+    },
+    {
+     "section": "315",
+     "row": "1",
+     "qty": 2,
+     "price": 503
+    },
+    {
+     "section": "310",
+     "row": "2",
+     "qty": 2,
+     "price": 503
+    },
+    {
+     "section": "328",
+     "row": "1",
+     "qty": 2,
+     "price": 503
+    },
+    {
+     "section": "311",
+     "row": "2",
+     "qty": 2,
+     "price": 503
+    },
+    {
+     "section": "327",
+     "row": "2",
+     "qty": 2,
+     "price": 503
+    },
+    {
+     "section": "327",
+     "row": "2",
+     "qty": 2,
+     "price": 503
+    },
+    {
+     "section": "328",
+     "row": "2",
+     "qty": 2,
+     "price": 503
+    },
+    {
+     "section": "103",
+     "row": "16",
+     "qty": 1,
+     "price": 503
+    },
+    {
+     "section": "114",
+     "row": "21",
+     "qty": 2,
+     "price": 509
+    },
+    {
+     "section": "111",
+     "row": "19",
+     "qty": 2,
+     "price": 509
+    },
+    {
+     "section": "326",
+     "row": "1",
+     "qty": 4,
+     "price": 511
+    },
+    {
+     "section": "113",
+     "row": "13",
+     "qty": 2,
+     "price": 520
+    },
+    {
+     "section": "313",
+     "row": "BS3",
+     "qty": 2,
+     "price": 523
+    },
+    {
+     "section": "101",
+     "row": "14",
+     "qty": 4,
+     "price": 527
+    },
+    {
+     "section": "314",
+     "row": "1",
+     "qty": 2,
+     "price": 533
+    },
+    {
+     "section": "314",
+     "row": "2",
+     "qty": 2,
+     "price": 533
+    },
+    {
+     "section": "312",
+     "row": "2",
+     "qty": 8,
+     "price": 533
+    },
+    {
+     "section": "313WC",
+     "row": "2",
+     "qty": 6,
+     "price": 533
+    },
+    {
+     "section": "326",
+     "row": "1",
+     "qty": 4,
+     "price": 533
+    },
+    {
+     "section": "112",
+     "row": "16",
+     "qty": 8,
+     "price": 539
+    },
+    {
+     "section": "110",
+     "row": "12",
+     "qty": 1,
+     "price": 543
+    },
+    {
+     "section": "120",
+     "row": "18",
+     "qty": 2,
+     "price": 549
+    },
+    {
+     "section": "103WC",
+     "row": "20",
+     "qty": 1,
+     "price": 559
+    },
+    {
+     "section": "103",
+     "row": "15",
+     "qty": 4,
+     "price": 560
+    },
+    {
+     "section": "314",
+     "row": "1",
+     "qty": 2,
+     "price": 566
+    },
+    {
+     "section": "312",
+     "row": "1",
+     "qty": 2,
+     "price": 566
+    },
+    {
+     "section": "312",
+     "row": "1",
+     "qty": 2,
+     "price": 566
+    },
+    {
+     "section": "326",
+     "row": "1",
+     "qty": 2,
+     "price": 566
+    },
+    {
+     "section": "104",
+     "row": "9",
+     "qty": 2,
+     "price": 566
+    },
+    {
+     "section": "112",
+     "row": "13",
+     "qty": 3,
+     "price": 579
+    },
+    {
+     "section": "101",
+     "row": "12",
+     "qty": 4,
+     "price": 582
+    },
+    {
+     "section": "111",
+     "row": "18",
+     "qty": 3,
+     "price": 589
+    },
+    {
+     "section": "120",
+     "row": "14",
+     "qty": 2,
+     "price": 590
+    },
+    {
+     "section": "101",
+     "row": "7",
+     "qty": 3,
+     "price": 591
+    },
+    {
+     "section": "119",
+     "row": "",
+     "qty": 2,
+     "price": 595
+    },
+    {
+     "section": "114",
+     "row": "20",
+     "qty": 2,
+     "price": 602
+    },
+    {
+     "section": "102",
+     "row": "11",
+     "qty": 4,
+     "price": 603
+    },
+    {
+     "section": "119",
+     "row": "22",
+     "qty": 2,
+     "price": 605
+    },
+    {
+     "section": "114",
+     "row": "18",
+     "qty": 2,
+     "price": 617
+    },
+    {
+     "section": "102",
+     "row": "8",
+     "qty": 2,
+     "price": 621
+    },
+    {
+     "section": "112",
+     "row": "12",
+     "qty": 2,
+     "price": 622
+    },
+    {
+     "section": "112",
+     "row": "9",
+     "qty": 2,
+     "price": 626
+    },
+    {
+     "section": "112",
+     "row": "11",
+     "qty": 2,
+     "price": 626
+    },
+    {
+     "section": "114",
+     "row": "16",
+     "qty": 3,
+     "price": 627
+    },
+    {
+     "section": "120",
+     "row": "12",
+     "qty": 2,
+     "price": 640
+    },
+    {
+     "section": "112",
+     "row": "9",
+     "qty": 2,
+     "price": 652
+    },
+    {
+     "section": "112",
+     "row": "11",
+     "qty": 2,
+     "price": 652
+    },
+    {
+     "section": "102",
+     "row": "14",
+     "qty": 3,
+     "price": 652
+    },
+    {
+     "section": "102",
+     "row": "14",
+     "qty": 3,
+     "price": 652
+    },
+    {
+     "section": "102",
+     "row": "7",
+     "qty": 2,
+     "price": 663
+    },
+    {
+     "section": "111",
+     "row": "17",
+     "qty": 2,
+     "price": 670
+    },
+    {
+     "section": "119",
+     "row": "20",
+     "qty": 2,
+     "price": 671
+    },
+    {
+     "section": "312",
+     "row": "BS3",
+     "qty": 3,
+     "price": 677
+    },
+    {
+     "section": "109",
+     "row": "18",
+     "qty": 4,
+     "price": 683
+    },
+    {
+     "section": "101",
+     "row": "16",
+     "qty": 2,
+     "price": 685
+    },
+    {
+     "section": "102",
+     "row": "12",
+     "qty": 2,
+     "price": 685
+    },
+    {
+     "section": "102",
+     "row": "13",
+     "qty": 2,
+     "price": 685
+    },
+    {
+     "section": "113",
+     "row": "13",
+     "qty": 2,
+     "price": 685
+    },
+    {
+     "section": "113",
+     "row": "11",
+     "qty": 4,
+     "price": 686
+    },
+    {
+     "section": "114",
+     "row": "12",
+     "qty": 2,
+     "price": 693
+    },
+    {
+     "section": "119",
+     "row": "19",
+     "qty": 2,
+     "price": 699
+    },
+    {
+     "section": "119",
+     "row": "16",
+     "qty": 2,
+     "price": 703
+    },
+    {
+     "section": "105",
+     "row": "",
+     "qty": 2,
+     "price": 709
+    },
+    {
+     "section": "103",
+     "row": "10",
+     "qty": 4,
+     "price": 710
+    },
+    {
+     "section": "110",
+     "row": "9",
+     "qty": 2,
+     "price": 713
+    },
+    {
+     "section": "120",
+     "row": "9",
+     "qty": 2,
+     "price": 713
+    },
+    {
+     "section": "111",
+     "row": "15",
+     "qty": 2,
+     "price": 720
+    },
+    {
+     "section": "119",
+     "row": "8",
+     "qty": 1,
+     "price": 736
+    },
+    {
+     "section": "105WC",
+     "row": "20",
+     "qty": 2,
+     "price": 743
+    },
+    {
+     "section": "105",
+     "row": "19",
+     "qty": 2,
+     "price": 752
+    },
+    {
+     "section": "105",
+     "row": "18",
+     "qty": 2,
+     "price": 752
+    },
+    {
+     "section": "111",
+     "row": "6",
+     "qty": 2,
+     "price": 754
+    },
+    {
+     "section": "109",
+     "row": "16",
+     "qty": 4,
+     "price": 768
+    },
+    {
+     "section": "116",
+     "row": "19",
+     "qty": 4,
+     "price": 772
+    },
+    {
+     "section": "105WC",
+     "row": "20",
+     "qty": 2,
+     "price": 773
+    },
+    {
+     "section": "113",
+     "row": "9",
+     "qty": 4,
+     "price": 775
+    },
+    {
+     "section": "112",
+     "row": "7",
+     "qty": 2,
+     "price": 785
+    },
+    {
+     "section": "115",
+     "row": "19",
+     "qty": 2,
+     "price": 787
+    },
+    {
+     "section": "115",
+     "row": "14",
+     "qty": 2,
+     "price": 793
+    },
+    {
+     "section": "109",
+     "row": "10",
+     "qty": 1,
+     "price": 793
+    },
+    {
+     "section": "114",
+     "row": "9",
+     "qty": 2,
+     "price": 798
+    },
+    {
+     "section": "105",
+     "row": "16",
+     "qty": 4,
+     "price": 803
+    },
+    {
+     "section": "112",
+     "row": "7",
+     "qty": 2,
+     "price": 807
+    },
+    {
+     "section": "106",
+     "row": "22",
+     "qty": 2,
+     "price": 840
+    },
+    {
+     "section": "106",
+     "row": "19",
+     "qty": 4,
+     "price": 841
+    },
+    {
+     "section": "110",
+     "row": "4",
+     "qty": 2,
+     "price": 842
+    },
+    {
+     "section": "105",
+     "row": "10",
+     "qty": 2,
+     "price": 855
+    },
+    {
+     "section": "104",
+     "row": "6",
+     "qty": 5,
+     "price": 906
+    },
+    {
+     "section": "115",
+     "row": "11",
+     "qty": 4,
+     "price": 923
+    },
+    {
+     "section": "109",
+     "row": "9",
+     "qty": 2,
+     "price": 924
+    },
+    {
+     "section": "119",
+     "row": "15",
+     "qty": 5,
+     "price": 930
+    },
+    {
+     "section": "120",
+     "row": "6",
+     "qty": 4,
+     "price": 935
+    },
+    {
+     "section": "119",
+     "row": "13",
+     "qty": 2,
+     "price": 947
+    },
+    {
+     "section": "108",
+     "row": "14",
+     "qty": 1,
+     "price": 955
+    },
+    {
+     "section": "119",
+     "row": "9",
+     "qty": 3,
+     "price": 956
+    },
+    {
+     "section": "112",
+     "row": "6",
+     "qty": 1,
+     "price": 991
+    },
+    {
+     "section": "109WC",
+     "row": "20",
+     "qty": 2,
+     "price": 993
+    },
+    {
+     "section": "117",
+     "row": "22",
+     "qty": 2,
+     "price": 997
+    },
+    {
+     "section": "116",
+     "row": "15",
+     "qty": 2,
+     "price": 1009
+    },
+    {
+     "section": "105",
+     "row": "8",
+     "qty": 2,
+     "price": 1038
+    },
+    {
+     "section": "106",
+     "row": "17",
+     "qty": 2,
+     "price": 1073
+    },
+    {
+     "section": "107",
+     "row": "22",
+     "qty": 1,
+     "price": 1075
+    },
+    {
+     "section": "117",
+     "row": "21",
+     "qty": 2,
+     "price": 1089
+    },
+    {
+     "section": "106",
+     "row": "11",
+     "qty": 2,
+     "price": 1096
+    },
+    {
+     "section": "117",
+     "row": "19",
+     "qty": 2,
+     "price": 1103
+    },
+    {
+     "section": "104",
+     "row": "4",
+     "qty": 2,
+     "price": 1104
+    },
+    {
+     "section": "118",
+     "row": "19",
+     "qty": 4,
+     "price": 1114
+    },
+    {
+     "section": "107",
+     "row": "14",
+     "qty": 1,
+     "price": 1127
+    },
+    {
+     "section": "108",
+     "row": "22",
+     "qty": 2,
+     "price": 1131
+    },
+    {
+     "section": "108",
+     "row": "19",
+     "qty": 4,
+     "price": 1140
+    },
+    {
+     "section": "108",
+     "row": "11",
+     "qty": 2,
+     "price": 1158
+    },
+    {
+     "section": "107",
+     "row": "19",
+     "qty": 2,
+     "price": 1220
+    },
+    {
+     "section": "105",
+     "row": "7",
+     "qty": 3,
+     "price": 1272
+    },
+    {
+     "section": "115",
+     "row": "2",
+     "qty": 3,
+     "price": 1284
+    },
+    {
+     "section": "107",
+     "row": "13",
+     "qty": 2,
+     "price": 1289
+    },
+    {
+     "section": "115",
+     "row": "10",
+     "qty": 3,
+     "price": 1313
+    },
+    {
+     "section": "108",
+     "row": "18",
+     "qty": 3,
+     "price": 1340
+    },
+    {
+     "section": "108",
+     "row": "7",
+     "qty": 2,
+     "price": 1383
+    },
+    {
+     "section": "107",
+     "row": "11",
+     "qty": 2,
+     "price": 1418
+    },
+    {
+     "section": "118",
+     "row": "16",
+     "qty": 4,
+     "price": 1469
+    },
+    {
+     "section": "109",
+     "row": "3",
+     "qty": 4,
+     "price": 1538
+    },
+    {
+     "section": "118",
+     "row": "13",
+     "qty": 4,
+     "price": 1541
+    },
+    {
+     "section": "117",
+     "row": "8",
+     "qty": 2,
+     "price": 1613
+    },
+    {
+     "section": "117",
+     "row": "17",
+     "qty": 2,
+     "price": 1637
+    },
+    {
+     "section": "105",
+     "row": "3",
+     "qty": 2,
+     "price": 1655
+    },
+    {
+     "section": "116",
+     "row": "8",
+     "qty": 2,
+     "price": 1682
+    },
+    {
+     "section": "108",
+     "row": "2",
+     "qty": 4,
+     "price": 1710
+    },
+    {
+     "section": "107",
+     "row": "10",
+     "qty": 2,
+     "price": 1759
+    },
+    {
+     "section": "117",
+     "row": "15",
+     "qty": 2,
+     "price": 1837
+    },
+    {
+     "section": "107",
+     "row": "9",
+     "qty": 2,
+     "price": 1943
+    },
+    {
+     "section": "117",
+     "row": "13",
+     "qty": 2,
+     "price": 2003
+    },
+    {
+     "section": "106",
+     "row": "1",
+     "qty": 2,
+     "price": 2016
+    },
+    {
+     "section": "114",
+     "row": "4",
+     "qty": 4,
+     "price": 2029
+    },
+    {
+     "section": "107",
+     "row": "5",
+     "qty": 2,
+     "price": 2275
+    },
+    {
+     "section": "118",
+     "row": "7",
+     "qty": 2,
+     "price": 2297
+    },
+    {
+     "section": "109",
+     "row": "1",
+     "qty": 2,
+     "price": 2391
+    }
+   ]
+  }
+ ],
+ "401910353": [
+  {
+   "gameId": "401910353",
+   "at": 1798122480000,
+   "source": "pasted",
+   "complete": [
+    "100",
+    "bridge",
+    "400"
+   ],
+   "listings": [
+    {
+     "section": "413",
+     "row": "6",
+     "qty": 2,
+     "price": 291
+    },
+    {
+     "section": "415",
+     "row": "4",
+     "qty": 2,
+     "price": 294
+    },
+    {
+     "section": "414",
+     "row": "5",
+     "qty": 2,
+     "price": 305
+    },
+    {
+     "section": "418",
+     "row": "2",
+     "qty": 3,
+     "price": 312
+    },
+    {
+     "section": "413",
+     "row": "4",
+     "qty": 3,
+     "price": 312
+    },
+    {
+     "section": "416",
+     "row": "1",
+     "qty": 2,
+     "price": 314
+    },
+    {
+     "section": "420",
+     "row": "",
+     "qty": 1,
+     "price": 320
+    },
+    {
+     "section": "414",
+     "row": "2",
+     "qty": 4,
+     "price": 327
+    },
+    {
+     "section": "415",
+     "row": "1",
+     "qty": 4,
+     "price": 328
+    },
+    {
+     "section": "420",
+     "row": "6",
+     "qty": 3,
+     "price": 330
+    },
+    {
+     "section": "414",
+     "row": "1",
+     "qty": 2,
+     "price": 331
+    },
+    {
+     "section": "311",
+     "row": "BS3",
+     "qty": 2,
+     "price": 347
+    },
+    {
+     "section": "419",
+     "row": "1",
+     "qty": 4,
+     "price": 353
+    },
+    {
+     "section": "310",
+     "row": "BS3",
+     "qty": 3,
+     "price": 362
+    },
+    {
+     "section": "310",
+     "row": "2",
+     "qty": 2,
+     "price": 364
+    },
+    {
+     "section": "417",
+     "row": "7",
+     "qty": 4,
+     "price": 380
+    },
+    {
+     "section": "421WC",
+     "row": "7",
+     "qty": 2,
+     "price": 381
+    },
+    {
+     "section": "412WC",
+     "row": "7",
+     "qty": 2,
+     "price": 381
+    },
+    {
+     "section": "312",
+     "row": "2",
+     "qty": 2,
+     "price": 383
+    },
+    {
+     "section": "314",
+     "row": "BS3",
+     "qty": 2,
+     "price": 385
+    },
+    {
+     "section": "417",
+     "row": "6",
+     "qty": 18,
+     "price": 385
+    },
+    {
+     "section": "315",
+     "row": "2",
+     "qty": 3,
+     "price": 387
+    },
+    {
+     "section": "421WC",
+     "row": "6",
+     "qty": 4,
+     "price": 388
+    },
+    {
+     "section": "312",
+     "row": "BS3",
+     "qty": 2,
+     "price": 389
+    },
+    {
+     "section": "417",
+     "row": "2",
+     "qty": 4,
+     "price": 396
+    },
+    {
+     "section": "328",
+     "row": "1",
+     "qty": 2,
+     "price": 397
+    },
+    {
+     "section": "418",
+     "row": "1",
+     "qty": 6,
+     "price": 397
+    },
+    {
+     "section": "314",
+     "row": "2",
+     "qty": 4,
+     "price": 403
+    },
+    {
+     "section": "310",
+     "row": "1",
+     "qty": 2,
+     "price": 405
+    },
+    {
+     "section": "421WC",
+     "row": "6",
+     "qty": 6,
+     "price": 415
+    },
+    {
+     "section": "421WC",
+     "row": "7",
+     "qty": 3,
+     "price": 415
+    },
+    {
+     "section": "420",
+     "row": "7",
+     "qty": 2,
+     "price": 415
+    },
+    {
+     "section": "415",
+     "row": "4",
+     "qty": 9,
+     "price": 415
+    },
+    {
+     "section": "418",
+     "row": "4",
+     "qty": 4,
+     "price": 415
+    },
+    {
+     "section": "418",
+     "row": "4",
+     "qty": 3,
+     "price": 415
+    },
+    {
+     "section": "415",
+     "row": "5",
+     "qty": 3,
+     "price": 415
+    },
+    {
+     "section": "419",
+     "row": "3",
+     "qty": 3,
+     "price": 415
+    },
+    {
+     "section": "414",
+     "row": "6",
+     "qty": 2,
+     "price": 415
+    },
+    {
+     "section": "416",
+     "row": "4",
+     "qty": 16,
+     "price": 415
+    },
+    {
+     "section": "419",
+     "row": "4",
+     "qty": 2,
+     "price": 415
+    },
+    {
+     "section": "414",
+     "row": "7",
+     "qty": 8,
+     "price": 415
+    },
+    {
+     "section": "416",
+     "row": "5",
+     "qty": 14,
+     "price": 415
+    },
+    {
+     "section": "417",
+     "row": "7",
+     "qty": 17,
+     "price": 415
+    },
+    {
+     "section": "312",
+     "row": "1",
+     "qty": 4,
+     "price": 418
+    },
+    {
+     "section": "413",
+     "row": "7",
+     "qty": 2,
+     "price": 431
+    },
+    {
+     "section": "420",
+     "row": "7",
+     "qty": 2,
+     "price": 431
+    },
+    {
+     "section": "415",
+     "row": "3",
+     "qty": 2,
+     "price": 431
+    },
+    {
+     "section": "416",
+     "row": "1",
+     "qty": 3,
+     "price": 431
+    },
+    {
+     "section": "418",
+     "row": "4",
+     "qty": 2,
+     "price": 431
+    },
+    {
+     "section": "415",
+     "row": "5",
+     "qty": 2,
+     "price": 431
+    },
+    {
+     "section": "419",
+     "row": "3",
+     "qty": 2,
+     "price": 431
+    },
+    {
+     "section": "418",
+     "row": "5",
+     "qty": 2,
+     "price": 431
+    },
+    {
+     "section": "417",
+     "row": "3",
+     "qty": 2,
+     "price": 431
+    },
+    {
+     "section": "414",
+     "row": "6",
+     "qty": 2,
+     "price": 431
+    },
+    {
+     "section": "416",
+     "row": "4",
+     "qty": 2,
+     "price": 431
+    },
+    {
+     "section": "419",
+     "row": "4",
+     "qty": 2,
+     "price": 431
+    },
+    {
+     "section": "417",
+     "row": "6",
+     "qty": 2,
+     "price": 431
+    },
+    {
+     "section": "314",
+     "row": "1",
+     "qty": 2,
+     "price": 434
+    },
+    {
+     "section": "113",
+     "row": "22",
+     "qty": 2,
+     "price": 440
+    },
+    {
+     "section": "112",
+     "row": "22",
+     "qty": 2,
+     "price": 444
+    },
+    {
+     "section": "113",
+     "row": "21",
+     "qty": 2,
+     "price": 445
+    },
+    {
+     "section": "315",
+     "row": "1",
+     "qty": 2,
+     "price": 447
+    },
+    {
+     "section": "316",
+     "row": "2",
+     "qty": 2,
+     "price": 447
+    },
+    {
+     "section": "311",
+     "row": "2",
+     "qty": 2,
+     "price": 447
+    },
+    {
+     "section": "316",
+     "row": "1",
+     "qty": 2,
+     "price": 447
+    },
+    {
+     "section": "328WC",
+     "row": "2",
+     "qty": 2,
+     "price": 448
+    },
+    {
+     "section": "313",
+     "row": "2",
+     "qty": 3,
+     "price": 448
+    },
+    {
+     "section": "315",
+     "row": "BS3",
+     "qty": 1,
+     "price": 448
+    },
+    {
+     "section": "102",
+     "row": "21",
+     "qty": 4,
+     "price": 453
+    },
+    {
+     "section": "103WC",
+     "row": "20",
+     "qty": 2,
+     "price": 454
+    },
+    {
+     "section": "111",
+     "row": "19",
+     "qty": 2,
+     "price": 457
+    },
+    {
+     "section": "102",
+     "row": "20",
+     "qty": 2,
+     "price": 469
+    },
+    {
+     "section": "311",
+     "row": "1",
+     "qty": 4,
+     "price": 473
+    },
+    {
+     "section": "327",
+     "row": "1",
+     "qty": 1,
+     "price": 474
+    },
+    {
+     "section": "113",
+     "row": "19",
+     "qty": 2,
+     "price": 474
+    },
+    {
+     "section": "112",
+     "row": "20",
+     "qty": 2,
+     "price": 474
+    },
+    {
+     "section": "313",
+     "row": "1",
+     "qty": 4,
+     "price": 476
+    },
+    {
+     "section": "102",
+     "row": "15",
+     "qty": 2,
+     "price": 484
+    },
+    {
+     "section": "328WC",
+     "row": "2",
+     "qty": 6,
+     "price": 488
+    },
+    {
+     "section": "310",
+     "row": "1",
+     "qty": 2,
+     "price": 488
+    },
+    {
+     "section": "315",
+     "row": "1",
+     "qty": 16,
+     "price": 488
+    },
+    {
+     "section": "316",
+     "row": "1",
+     "qty": 4,
+     "price": 488
+    },
+    {
+     "section": "310",
+     "row": "2",
+     "qty": 4,
+     "price": 488
+    },
+    {
+     "section": "311",
+     "row": "2",
+     "qty": 6,
+     "price": 488
+    },
+    {
+     "section": "316",
+     "row": "2",
+     "qty": 8,
+     "price": 488
+    },
+    {
+     "section": "315",
+     "row": "BS3",
+     "qty": 2,
+     "price": 488
+    },
+    {
+     "section": "326",
+     "row": "1",
+     "qty": 2,
+     "price": 489
+    },
+    {
+     "section": "313WC",
+     "row": "2",
+     "qty": 2,
+     "price": 490
+    },
+    {
+     "section": "316",
+     "row": "1",
+     "qty": 2,
+     "price": 504
+    },
+    {
+     "section": "315",
+     "row": "1",
+     "qty": 2,
+     "price": 504
+    },
+    {
+     "section": "315",
+     "row": "1",
+     "qty": 2,
+     "price": 504
+    },
+    {
+     "section": "310",
+     "row": "2",
+     "qty": 3,
+     "price": 504
+    },
+    {
+     "section": "311",
+     "row": "2",
+     "qty": 2,
+     "price": 504
+    },
+    {
+     "section": "311",
+     "row": "2",
+     "qty": 2,
+     "price": 504
+    },
+    {
+     "section": "327",
+     "row": "1",
+     "qty": 2,
+     "price": 504
+    },
+    {
+     "section": "328",
+     "row": "1",
+     "qty": 2,
+     "price": 504
+    },
+    {
+     "section": "328",
+     "row": "2",
+     "qty": 2,
+     "price": 504
+    },
+    {
+     "section": "327",
+     "row": "2",
+     "qty": 2,
+     "price": 504
+    },
+    {
+     "section": "103",
+     "row": "19",
+     "qty": 3,
+     "price": 505
+    },
+    {
+     "section": "120",
+     "row": "19",
+     "qty": 2,
+     "price": 510
+    },
+    {
+     "section": "114",
+     "row": "21",
+     "qty": 2,
+     "price": 512
+    },
+    {
+     "section": "110",
+     "row": "19",
+     "qty": 1,
+     "price": 513
+    },
+    {
+     "section": "101",
+     "row": "18",
+     "qty": 4,
+     "price": 513
+    },
+    {
+     "section": "112",
+     "row": "11",
+     "qty": 4,
+     "price": 515
+    },
+    {
+     "section": "312",
+     "row": "2",
+     "qty": 7,
+     "price": 534
+    },
+    {
+     "section": "314",
+     "row": "2",
+     "qty": 2,
+     "price": 534
+    },
+    {
+     "section": "313WC",
+     "row": "2",
+     "qty": 6,
+     "price": 534
+    },
+    {
+     "section": "326",
+     "row": "1",
+     "qty": 2,
+     "price": 534
+    },
+    {
+     "section": "326",
+     "row": "1",
+     "qty": 6,
+     "price": 534
+    },
+    {
+     "section": "103",
+     "row": "18",
+     "qty": 2,
+     "price": 536
+    },
+    {
+     "section": "103",
+     "row": "16",
+     "qty": 4,
+     "price": 557
+    },
+    {
+     "section": "104",
+     "row": "22",
+     "qty": 2,
+     "price": 560
+    },
+    {
+     "section": "120",
+     "row": "18",
+     "qty": 2,
+     "price": 589
+    },
+    {
+     "section": "120",
+     "row": "16",
+     "qty": 2,
+     "price": 590
+    },
+    {
+     "section": "114",
+     "row": "19",
+     "qty": 4,
+     "price": 592
+    },
+    {
+     "section": "111",
+     "row": "18",
+     "qty": 3,
+     "price": 611
+    },
+    {
+     "section": "110",
+     "row": "16",
+     "qty": 4,
+     "price": 612
+    },
+    {
+     "section": "101",
+     "row": "16",
+     "qty": 4,
+     "price": 612
+    },
+    {
+     "section": "102",
+     "row": "14",
+     "qty": 2,
+     "price": 612
+    },
+    {
+     "section": "101",
+     "row": "15",
+     "qty": 2,
+     "price": 613
+    },
+    {
+     "section": "101",
+     "row": "13",
+     "qty": 2,
+     "price": 618
+    },
+    {
+     "section": "104",
+     "row": "20",
+     "qty": 3,
+     "price": 619
+    },
+    {
+     "section": "112",
+     "row": "9",
+     "qty": 2,
+     "price": 620
+    },
+    {
+     "section": "101",
+     "row": "7",
+     "qty": 2,
+     "price": 622
+    },
+    {
+     "section": "113",
+     "row": "13",
+     "qty": 2,
+     "price": 627
+    },
+    {
+     "section": "104",
+     "row": "9",
+     "qty": 2,
+     "price": 630
+    },
+    {
+     "section": "114",
+     "row": "18",
+     "qty": 2,
+     "price": 633
+    },
+    {
+     "section": "113",
+     "row": "12",
+     "qty": 2,
+     "price": 633
+    },
+    {
+     "section": "102",
+     "row": "11",
+     "qty": 2,
+     "price": 633
+    },
+    {
+     "section": "110",
+     "row": "14",
+     "qty": 1,
+     "price": 635
+    },
+    {
+     "section": "103",
+     "row": "12",
+     "qty": 1,
+     "price": 635
+    },
+    {
+     "section": "111",
+     "row": "17",
+     "qty": 1,
+     "price": 635
+    },
+    {
+     "section": "114",
+     "row": "13",
+     "qty": 2,
+     "price": 637
+    },
+    {
+     "section": "102",
+     "row": "6",
+     "qty": 2,
+     "price": 641
+    },
+    {
+     "section": "103",
+     "row": "10",
+     "qty": 4,
+     "price": 647
+    },
+    {
+     "section": "110",
+     "row": "13",
+     "qty": 2,
+     "price": 652
+    },
+    {
+     "section": "120",
+     "row": "11",
+     "qty": 4,
+     "price": 652
+    },
+    {
+     "section": "112",
+     "row": "9",
+     "qty": 2,
+     "price": 654
+    },
+    {
+     "section": "103",
+     "row": "16",
+     "qty": 2,
+     "price": 654
+    },
+    {
+     "section": "102",
+     "row": "14",
+     "qty": 4,
+     "price": 654
+    },
+    {
+     "section": "114",
+     "row": "12",
+     "qty": 2,
+     "price": 656
+    },
+    {
+     "section": "119",
+     "row": "",
+     "qty": 2,
+     "price": 661
+    },
+    {
+     "section": "119",
+     "row": "22",
+     "qty": 2,
+     "price": 673
+    },
+    {
+     "section": "101",
+     "row": "14",
+     "qty": 2,
+     "price": 687
+    },
+    {
+     "section": "101",
+     "row": "16",
+     "qty": 2,
+     "price": 687
+    },
+    {
+     "section": "113",
+     "row": "11",
+     "qty": 4,
+     "price": 706
+    },
+    {
+     "section": "113",
+     "row": "9",
+     "qty": 4,
+     "price": 710
+    },
+    {
+     "section": "109WC",
+     "row": "20",
+     "qty": 2,
+     "price": 711
+    },
+    {
+     "section": "110",
+     "row": "7",
+     "qty": 2,
+     "price": 713
+    },
+    {
+     "section": "109",
+     "row": "22",
+     "qty": 4,
+     "price": 715
+    },
+    {
+     "section": "105",
+     "row": "19",
+     "qty": 4,
+     "price": 740
+    },
+    {
+     "section": "119",
+     "row": "20",
+     "qty": 2,
+     "price": 749
+    },
+    {
+     "section": "111",
+     "row": "15",
+     "qty": 2,
+     "price": 750
+    },
+    {
+     "section": "120",
+     "row": "4",
+     "qty": 2,
+     "price": 756
+    },
+    {
+     "section": "119",
+     "row": "19",
+     "qty": 4,
+     "price": 761
+    },
+    {
+     "section": "109",
+     "row": "12",
+     "qty": 2,
+     "price": 767
+    },
+    {
+     "section": "115",
+     "row": "22",
+     "qty": 2,
+     "price": 768
+    },
+    {
+     "section": "112",
+     "row": "8",
+     "qty": 2,
+     "price": 769
+    },
+    {
+     "section": "102",
+     "row": "7",
+     "qty": 2,
+     "price": 775
+    },
+    {
+     "section": "109",
+     "row": "10",
+     "qty": 1,
+     "price": 779
+    },
+    {
+     "section": "115",
+     "row": "20",
+     "qty": 3,
+     "price": 780
+    },
+    {
+     "section": "111",
+     "row": "14",
+     "qty": 2,
+     "price": 798
+    },
+    {
+     "section": "119",
+     "row": "16",
+     "qty": 2,
+     "price": 808
+    },
+    {
+     "section": "105",
+     "row": "18",
+     "qty": 2,
+     "price": 808
+    },
+    {
+     "section": "112",
+     "row": "8",
+     "qty": 2,
+     "price": 808
+    },
+    {
+     "section": "115",
+     "row": "19",
+     "qty": 2,
+     "price": 820
+    },
+    {
+     "section": "111",
+     "row": "12",
+     "qty": 2,
+     "price": 820
+    },
+    {
+     "section": "105",
+     "row": "10",
+     "qty": 2,
+     "price": 824
+    },
+    {
+     "section": "112",
+     "row": "7",
+     "qty": 4,
+     "price": 833
+    },
+    {
+     "section": "119",
+     "row": "10",
+     "qty": 2,
+     "price": 845
+    },
+    {
+     "section": "103",
+     "row": "9",
+     "qty": 2,
+     "price": 856
+    },
+    {
+     "section": "111",
+     "row": "8",
+     "qty": 4,
+     "price": 865
+    },
+    {
+     "section": "114",
+     "row": "6",
+     "qty": 2,
+     "price": 868
+    },
+    {
+     "section": "115",
+     "row": "15",
+     "qty": 1,
+     "price": 909
+    },
+    {
+     "section": "119",
+     "row": "9",
+     "qty": 2,
+     "price": 910
+    },
+    {
+     "section": "106",
+     "row": "22",
+     "qty": 1,
+     "price": 919
+    },
+    {
+     "section": "105WC",
+     "row": "20",
+     "qty": 12,
+     "price": 929
+    },
+    {
+     "section": "116",
+     "row": "19",
+     "qty": 1,
+     "price": 939
+    },
+    {
+     "section": "104",
+     "row": "4",
+     "qty": 2,
+     "price": 947
+    },
+    {
+     "section": "115",
+     "row": "11",
+     "qty": 4,
+     "price": 957
+    },
+    {
+     "section": "106",
+     "row": "20",
+     "qty": 4,
+     "price": 961
+    },
+    {
+     "section": "118",
+     "row": "22",
+     "qty": 2,
+     "price": 986
+    },
+    {
+     "section": "110",
+     "row": "6",
+     "qty": 2,
+     "price": 1010
+    },
+    {
+     "section": "115",
+     "row": "10",
+     "qty": 3,
+     "price": 1020
+    },
+    {
+     "section": "108WC",
+     "row": "20",
+     "qty": 3,
+     "price": 1025
+    },
+    {
+     "section": "106",
+     "row": "19",
+     "qty": 4,
+     "price": 1052
+    },
+    {
+     "section": "108WC",
+     "row": "20",
+     "qty": 3,
+     "price": 1067
+    },
+    {
+     "section": "109",
+     "row": "7",
+     "qty": 2,
+     "price": 1073
+    },
+    {
+     "section": "108",
+     "row": "22",
+     "qty": 2,
+     "price": 1081
+    },
+    {
+     "section": "105",
+     "row": "6",
+     "qty": 2,
+     "price": 1106
+    },
+    {
+     "section": "107",
+     "row": "21",
+     "qty": 2,
+     "price": 1119
+    },
+    {
+     "section": "118",
+     "row": "14",
+     "qty": 2,
+     "price": 1139
+    },
+    {
+     "section": "116",
+     "row": "17",
+     "qty": 2,
+     "price": 1143
+    },
+    {
+     "section": "106",
+     "row": "16",
+     "qty": 4,
+     "price": 1150
+    },
+    {
+     "section": "119",
+     "row": "3",
+     "qty": 2,
+     "price": 1151
+    },
+    {
+     "section": "108",
+     "row": "16",
+     "qty": 2,
+     "price": 1158
+    },
+    {
+     "section": "117",
+     "row": "22",
+     "qty": 2,
+     "price": 1172
+    },
+    {
+     "section": "116",
+     "row": "12",
+     "qty": 2,
+     "price": 1183
+    },
+    {
+     "section": "109",
+     "row": "3",
+     "qty": 2,
+     "price": 1196
+    },
+    {
+     "section": "115",
+     "row": "7",
+     "qty": 3,
+     "price": 1197
+    },
+    {
+     "section": "107",
+     "row": "13",
+     "qty": 1,
+     "price": 1206
+    },
+    {
+     "section": "106",
+     "row": "14",
+     "qty": 2,
+     "price": 1206
+    },
+    {
+     "section": "107",
+     "row": "19",
+     "qty": 2,
+     "price": 1231
+    },
+    {
+     "section": "117",
+     "row": "21",
+     "qty": 3,
+     "price": 1233
+    },
+    {
+     "section": "108",
+     "row": "8",
+     "qty": 2,
+     "price": 1262
+    },
+    {
+     "section": "117",
+     "row": "19",
+     "qty": 2,
+     "price": 1274
+    },
+    {
+     "section": "108",
+     "row": "12",
+     "qty": 2,
+     "price": 1300
+    },
+    {
+     "section": "115",
+     "row": "3",
+     "qty": 3,
+     "price": 1306
+    },
+    {
+     "section": "108",
+     "row": "19",
+     "qty": 2,
+     "price": 1306
+    },
+    {
+     "section": "116",
+     "row": "18",
+     "qty": 7,
+     "price": 1307
+    },
+    {
+     "section": "118",
+     "row": "9",
+     "qty": 2,
+     "price": 1338
+    },
+    {
+     "section": "116",
+     "row": "9",
+     "qty": 2,
+     "price": 1394
+    },
+    {
+     "section": "107",
+     "row": "11",
+     "qty": 4,
+     "price": 1423
+    },
+    {
+     "section": "108",
+     "row": "18",
+     "qty": 6,
+     "price": 1474
+    },
+    {
+     "section": "118",
+     "row": "19",
+     "qty": 8,
+     "price": 1489
+    },
+    {
+     "section": "107",
+     "row": "18",
+     "qty": 2,
+     "price": 1497
+    },
+    {
+     "section": "108",
+     "row": "7",
+     "qty": 2,
+     "price": 1498
+    },
+    {
+     "section": "117",
+     "row": "13",
+     "qty": 4,
+     "price": 1579
+    },
+    {
+     "section": "117",
+     "row": "12",
+     "qty": 2,
+     "price": 1602
+    },
+    {
+     "section": "107",
+     "row": "10",
+     "qty": 2,
+     "price": 1674
+    },
+    {
+     "section": "117",
+     "row": "10",
+     "qty": 2,
+     "price": 1745
+    },
+    {
+     "section": "117",
+     "row": "11",
+     "qty": 4,
+     "price": 1745
+    },
+    {
+     "section": "115",
+     "row": "2",
+     "qty": 6,
+     "price": 1819
+    },
+    {
+     "section": "120",
+     "row": "19",
+     "qty": 2,
+     "price": 1895
+    },
+    {
+     "section": "107",
+     "row": "9",
+     "qty": 2,
+     "price": 1943
+    },
+    {
+     "section": "117",
+     "row": "6",
+     "qty": 1,
+     "price": 1952
+    },
+    {
+     "section": "114",
+     "row": "4",
+     "qty": 4,
+     "price": 2040
+    },
+    {
+     "section": "105",
+     "row": "1",
+     "qty": 5,
+     "price": 2143
+    },
+    {
+     "section": "118",
+     "row": "7",
+     "qty": 4,
+     "price": 2182
+    },
+    {
+     "section": "107",
+     "row": "5",
+     "qty": 2,
+     "price": 2275
+    },
+    {
+     "section": "116",
+     "row": "6",
+     "qty": 2,
+     "price": 2509
+    },
+    {
+     "section": "106",
+     "row": "2",
+     "qty": 2,
+     "price": 2549
+    },
+    {
+     "section": "108",
+     "row": "2",
+     "qty": 4,
+     "price": 2679
+    },
+    {
+     "section": "106",
+     "row": "1",
+     "qty": 4,
+     "price": 2844
+    },
+    {
+     "section": "108",
+     "row": "1",
+     "qty": 4,
+     "price": 4015
+    }
+   ]
+  }
+ ],
+ "401910411": [
+  {
+   "gameId": "401910411",
+   "at": 1798122600000,
+   "source": "pasted",
+   "complete": [
+    "100",
+    "bridge",
+    "400"
+   ],
+   "listings": [
+    {
+     "section": "416",
+     "row": "4",
+     "qty": 1,
+     "price": 202
+    },
+    {
+     "section": "420",
+     "row": "6",
+     "qty": 2,
+     "price": 202
+    },
+    {
+     "section": "414",
+     "row": "7",
+     "qty": 4,
+     "price": 207
+    },
+    {
+     "section": "418",
+     "row": "2",
+     "qty": 3,
+     "price": 207
+    },
+    {
+     "section": "416",
+     "row": "3",
+     "qty": 2,
+     "price": 209
+    },
+    {
+     "section": "413",
+     "row": "6",
+     "qty": 4,
+     "price": 210
+    },
+    {
+     "section": "414",
+     "row": "2",
+     "qty": 2,
+     "price": 212
+    },
+    {
+     "section": "415",
+     "row": "7",
+     "qty": 4,
+     "price": 213
+    },
+    {
+     "section": "415",
+     "row": "5",
+     "qty": 4,
+     "price": 216
+    },
+    {
+     "section": "416",
+     "row": "2",
+     "qty": 2,
+     "price": 217
+    },
+    {
+     "section": "417",
+     "row": "2",
+     "qty": 4,
+     "price": 219
+    },
+    {
+     "section": "419",
+     "row": "3",
+     "qty": 6,
+     "price": 221
+    },
+    {
+     "section": "419",
+     "row": "2",
+     "qty": 4,
+     "price": 227
+    },
+    {
+     "section": "314",
+     "row": "2",
+     "qty": 2,
+     "price": 228
+    },
+    {
+     "section": "315",
+     "row": "2",
+     "qty": 2,
+     "price": 230
+    },
+    {
+     "section": "314",
+     "row": "BS3",
+     "qty": 2,
+     "price": 232
+    },
+    {
+     "section": "316",
+     "row": "",
+     "qty": 2,
+     "price": 232
+    },
+    {
+     "section": "415",
+     "row": "2",
+     "qty": 4,
+     "price": 233
+    },
+    {
+     "section": "420",
+     "row": "5",
+     "qty": 2,
+     "price": 233
+    },
+    {
+     "section": "312",
+     "row": "2",
+     "qty": 2,
+     "price": 233
+    },
+    {
+     "section": "416",
+     "row": "1",
+     "qty": 2,
+     "price": 235
+    },
+    {
+     "section": "312",
+     "row": "BS3",
+     "qty": 2,
+     "price": 235
+    },
+    {
+     "section": "103",
+     "row": "18",
+     "qty": 1,
+     "price": 237
+    },
+    {
+     "section": "328",
+     "row": "1",
+     "qty": 2,
+     "price": 239
+    },
+    {
+     "section": "421WC",
+     "row": "7",
+     "qty": 2,
+     "price": 246
+    },
+    {
+     "section": "415",
+     "row": "1",
+     "qty": 4,
+     "price": 247
+    },
+    {
+     "section": "419",
+     "row": "1",
+     "qty": 4,
+     "price": 248
+    },
+    {
+     "section": "414",
+     "row": "1",
+     "qty": 2,
+     "price": 255
+    },
+    {
+     "section": "421WC",
+     "row": "6",
+     "qty": 4,
+     "price": 257
+    },
+    {
+     "section": "412WC",
+     "row": "7",
+     "qty": 3,
+     "price": 257
+    },
+    {
+     "section": "418",
+     "row": "1",
+     "qty": 8,
+     "price": 258
+    },
+    {
+     "section": "311",
+     "row": "BS3",
+     "qty": 2,
+     "price": 267
+    },
+    {
+     "section": "421WC",
+     "row": "6",
+     "qty": 6,
+     "price": 267
+    },
+    {
+     "section": "421WC",
+     "row": "7",
+     "qty": 3,
+     "price": 267
+    },
+    {
+     "section": "412WC",
+     "row": "7",
+     "qty": 5,
+     "price": 267
+    },
+    {
+     "section": "313",
+     "row": "2",
+     "qty": 3,
+     "price": 270
+    },
+    {
+     "section": "419",
+     "row": "3",
+     "qty": 2,
+     "price": 284
+    },
+    {
+     "section": "419",
+     "row": "3",
+     "qty": 2,
+     "price": 284
+    },
+    {
+     "section": "419",
+     "row": "4",
+     "qty": 2,
+     "price": 284
+    },
+    {
+     "section": "418",
+     "row": "7",
+     "qty": 2,
+     "price": 284
+    },
+    {
+     "section": "419",
+     "row": "6",
+     "qty": 2,
+     "price": 284
+    },
+    {
+     "section": "416",
+     "row": "6",
+     "qty": 2,
+     "price": 284
+    },
+    {
+     "section": "416",
+     "row": "7",
+     "qty": 2,
+     "price": 284
+    },
+    {
+     "section": "416",
+     "row": "7",
+     "qty": 2,
+     "price": 284
+    },
+    {
+     "section": "413",
+     "row": "3",
+     "qty": 2,
+     "price": 284
+    },
+    {
+     "section": "311",
+     "row": "1",
+     "qty": 4,
+     "price": 285
+    },
+    {
+     "section": "316",
+     "row": "2",
+     "qty": 2,
+     "price": 288
+    },
+    {
+     "section": "414",
+     "row": "6",
+     "qty": 2,
+     "price": 301
+    },
+    {
+     "section": "310",
+     "row": "2",
+     "qty": 4,
+     "price": 301
+    },
+    {
+     "section": "328WC",
+     "row": "2",
+     "qty": 4,
+     "price": 302
+    },
+    {
+     "section": "313",
+     "row": "1",
+     "qty": 2,
+     "price": 308
+    },
+    {
+     "section": "111",
+     "row": "22",
+     "qty": 2,
+     "price": 310
+    },
+    {
+     "section": "316",
+     "row": "1",
+     "qty": 2,
+     "price": 311
+    },
+    {
+     "section": "102",
+     "row": "20",
+     "qty": 2,
+     "price": 311
+    },
+    {
+     "section": "313WC",
+     "row": "2",
+     "qty": 2,
+     "price": 314
+    },
+    {
+     "section": "328WC",
+     "row": "2",
+     "qty": 4,
+     "price": 314
+    },
+    {
+     "section": "310",
+     "row": "2",
+     "qty": 4,
+     "price": 314
+    },
+    {
+     "section": "311",
+     "row": "2",
+     "qty": 2,
+     "price": 314
+    },
+    {
+     "section": "328",
+     "row": "1",
+     "qty": 5,
+     "price": 314
+    },
+    {
+     "section": "315",
+     "row": "2",
+     "qty": 2,
+     "price": 314
+    },
+    {
+     "section": "316",
+     "row": "2",
+     "qty": 8,
+     "price": 314
+    },
+    {
+     "section": "112",
+     "row": "16",
+     "qty": 2,
+     "price": 316
+    },
+    {
+     "section": "102",
+     "row": "17",
+     "qty": 2,
+     "price": 317
+    },
+    {
+     "section": "101",
+     "row": "19",
+     "qty": 2,
+     "price": 318
+    },
+    {
+     "section": "315",
+     "row": "1",
+     "qty": 2,
+     "price": 319
+    },
+    {
+     "section": "312",
+     "row": "1",
+     "qty": 4,
+     "price": 323
+    },
+    {
+     "section": "110",
+     "row": "19",
+     "qty": 1,
+     "price": 323
+    },
+    {
+     "section": "104",
+     "row": "21",
+     "qty": 2,
+     "price": 324
+    },
+    {
+     "section": "111",
+     "row": "19",
+     "qty": 2,
+     "price": 325
+    },
+    {
+     "section": "102",
+     "row": "14",
+     "qty": 4,
+     "price": 329
+    },
+    {
+     "section": "101",
+     "row": "11",
+     "qty": 4,
+     "price": 330
+    },
+    {
+     "section": "111",
+     "row": "17",
+     "qty": 2,
+     "price": 330
+    },
+    {
+     "section": "316",
+     "row": "1",
+     "qty": 2,
+     "price": 331
+    },
+    {
+     "section": "315",
+     "row": "1",
+     "qty": 2,
+     "price": 331
+    },
+    {
+     "section": "310",
+     "row": "2",
+     "qty": 3,
+     "price": 331
+    },
+    {
+     "section": "310",
+     "row": "2",
+     "qty": 2,
+     "price": 331
+    },
+    {
+     "section": "328",
+     "row": "1",
+     "qty": 2,
+     "price": 331
+    },
+    {
+     "section": "315",
+     "row": "2",
+     "qty": 2,
+     "price": 331
+    },
+    {
+     "section": "120",
+     "row": "22",
+     "qty": 4,
+     "price": 331
+    },
+    {
+     "section": "114",
+     "row": "22",
+     "qty": 3,
+     "price": 331
+    },
+    {
+     "section": "314",
+     "row": "1",
+     "qty": 1,
+     "price": 332
+    },
+    {
+     "section": "120",
+     "row": "21",
+     "qty": 4,
+     "price": 335
+    },
+    {
+     "section": "313WC",
+     "row": "2",
+     "qty": 6,
+     "price": 342
+    },
+    {
+     "section": "113",
+     "row": "22",
+     "qty": 2,
+     "price": 346
+    },
+    {
+     "section": "114",
+     "row": "21",
+     "qty": 4,
+     "price": 347
+    },
+    {
+     "section": "103WC",
+     "row": "20",
+     "qty": 6,
+     "price": 347
+    },
+    {
+     "section": "101WC",
+     "row": "20",
+     "qty": 4,
+     "price": 347
+    },
+    {
+     "section": "110",
+     "row": "14",
+     "qty": 2,
+     "price": 348
+    },
+    {
+     "section": "111",
+     "row": "16",
+     "qty": 2,
+     "price": 349
+    },
+    {
+     "section": "120",
+     "row": "19",
+     "qty": 2,
+     "price": 350
+    },
+    {
+     "section": "114",
+     "row": "20",
+     "qty": 3,
+     "price": 351
+    },
+    {
+     "section": "312",
+     "row": "2",
+     "qty": 2,
+     "price": 362
+    },
+    {
+     "section": "102",
+     "row": "8",
+     "qty": 2,
+     "price": 363
+    },
+    {
+     "section": "113",
+     "row": "17",
+     "qty": 4,
+     "price": 363
+    },
+    {
+     "section": "114",
+     "row": "13",
+     "qty": 2,
+     "price": 366
+    },
+    {
+     "section": "112",
+     "row": "11",
+     "qty": 4,
+     "price": 366
+    },
+    {
+     "section": "110",
+     "row": "10",
+     "qty": 2,
+     "price": 370
+    },
+    {
+     "section": "315",
+     "row": "BS3",
+     "qty": 3,
+     "price": 371
+    },
+    {
+     "section": "120",
+     "row": "16",
+     "qty": 4,
+     "price": 371
+    },
+    {
+     "section": "114",
+     "row": "12",
+     "qty": 2,
+     "price": 376
+    },
+    {
+     "section": "310",
+     "row": "1",
+     "qty": 2,
+     "price": 376
+    },
+    {
+     "section": "103WC",
+     "row": "20",
+     "qty": 2,
+     "price": 378
+    },
+    {
+     "section": "103WC",
+     "row": "20",
+     "qty": 18,
+     "price": 378
+    },
+    {
+     "section": "101WC",
+     "row": "20",
+     "qty": 17,
+     "price": 378
+    },
+    {
+     "section": "112",
+     "row": "19",
+     "qty": 2,
+     "price": 378
+    },
+    {
+     "section": "102",
+     "row": "20",
+     "qty": 3,
+     "price": 378
+    },
+    {
+     "section": "112",
+     "row": "20",
+     "qty": 2,
+     "price": 378
+    },
+    {
+     "section": "102",
+     "row": "21",
+     "qty": 12,
+     "price": 378
+    },
+    {
+     "section": "104",
+     "row": "9",
+     "qty": 2,
+     "price": 382
+    },
+    {
+     "section": "113",
+     "row": "16",
+     "qty": 2,
+     "price": 387
+    },
+    {
+     "section": "120",
+     "row": "15",
+     "qty": 4,
+     "price": 389
+    },
+    {
+     "section": "120",
+     "row": "11",
+     "qty": 2,
+     "price": 390
+    },
+    {
+     "section": "119",
+     "row": "",
+     "qty": 2,
+     "price": 394
+    },
+    {
+     "section": "113",
+     "row": "13",
+     "qty": 4,
+     "price": 396
+    },
+    {
+     "section": "103",
+     "row": "16",
+     "qty": 2,
+     "price": 398
+    },
+    {
+     "section": "102",
+     "row": "6",
+     "qty": 2,
+     "price": 403
+    },
+    {
+     "section": "119",
+     "row": "22",
+     "qty": 2,
+     "price": 404
+    },
+    {
+     "section": "114",
+     "row": "11",
+     "qty": 2,
+     "price": 405
+    },
+    {
+     "section": "119",
+     "row": "20",
+     "qty": 2,
+     "price": 414
+    },
+    {
+     "section": "109",
+     "row": "22",
+     "qty": 4,
+     "price": 416
+    },
+    {
+     "section": "101",
+     "row": "11",
+     "qty": 2,
+     "price": 418
+    },
+    {
+     "section": "103",
+     "row": "16",
+     "qty": 2,
+     "price": 418
+    },
+    {
+     "section": "113",
+     "row": "14",
+     "qty": 2,
+     "price": 418
+    },
+    {
+     "section": "113",
+     "row": "16",
+     "qty": 2,
+     "price": 418
+    },
+    {
+     "section": "113",
+     "row": "11",
+     "qty": 4,
+     "price": 424
+    },
+    {
+     "section": "105",
+     "row": "19",
+     "qty": 4,
+     "price": 428
+    },
+    {
+     "section": "109",
+     "row": "21",
+     "qty": 3,
+     "price": 433
+    },
+    {
+     "section": "103",
+     "row": "12",
+     "qty": 2,
+     "price": 436
+    },
+    {
+     "section": "119",
+     "row": "19",
+     "qty": 2,
+     "price": 439
+    },
+    {
+     "section": "115",
+     "row": "19",
+     "qty": 2,
+     "price": 440
+    },
+    {
+     "section": "119",
+     "row": "16",
+     "qty": 2,
+     "price": 446
+    },
+    {
+     "section": "101",
+     "row": "14",
+     "qty": 2,
+     "price": 451
+    },
+    {
+     "section": "113",
+     "row": "12",
+     "qty": 2,
+     "price": 451
+    },
+    {
+     "section": "113",
+     "row": "13",
+     "qty": 2,
+     "price": 451
+    },
+    {
+     "section": "103",
+     "row": "10",
+     "qty": 4,
+     "price": 453
+    },
+    {
+     "section": "109",
+     "row": "20",
+     "qty": 2,
+     "price": 457
+    },
+    {
+     "section": "119",
+     "row": "15",
+     "qty": 4,
+     "price": 460
+    },
+    {
+     "section": "110",
+     "row": "6",
+     "qty": 4,
+     "price": 463
+    },
+    {
+     "section": "112",
+     "row": "7",
+     "qty": 4,
+     "price": 467
+    },
+    {
+     "section": "103",
+     "row": "8",
+     "qty": 3,
+     "price": 469
+    },
+    {
+     "section": "105",
+     "row": "16",
+     "qty": 4,
+     "price": 471
+    },
+    {
+     "section": "109",
+     "row": "19",
+     "qty": 2,
+     "price": 471
+    },
+    {
+     "section": "111",
+     "row": "6",
+     "qty": 2,
+     "price": 473
+    },
+    {
+     "section": "105WC",
+     "row": "20",
+     "qty": 3,
+     "price": 474
+    },
+    {
+     "section": "115",
+     "row": "18",
+     "qty": 8,
+     "price": 474
+    },
+    {
+     "section": "109",
+     "row": "17",
+     "qty": 2,
+     "price": 478
+    },
+    {
+     "section": "113",
+     "row": "9",
+     "qty": 4,
+     "price": 478
+    },
+    {
+     "section": "105",
+     "row": "14",
+     "qty": 4,
+     "price": 490
+    },
+    {
+     "section": "119",
+     "row": "10",
+     "qty": 2,
+     "price": 492
+    },
+    {
+     "section": "105WC",
+     "row": "20",
+     "qty": 5,
+     "price": 493
+    },
+    {
+     "section": "111",
+     "row": "6",
+     "qty": 2,
+     "price": 493
+    },
+    {
+     "section": "103",
+     "row": "8",
+     "qty": 3,
+     "price": 493
+    },
+    {
+     "section": "103",
+     "row": "8",
+     "qty": 2,
+     "price": 493
+    },
+    {
+     "section": "120",
+     "row": "10",
+     "qty": 2,
+     "price": 505
+    },
+    {
+     "section": "109",
+     "row": "10",
+     "qty": 1,
+     "price": 508
+    },
+    {
+     "section": "105",
+     "row": "10",
+     "qty": 2,
+     "price": 508
+    },
+    {
+     "section": "112",
+     "row": "6",
+     "qty": 2,
+     "price": 509
+    },
+    {
+     "section": "115",
+     "row": "17",
+     "qty": 2,
+     "price": 520
+    },
+    {
+     "section": "116",
+     "row": "19",
+     "qty": 1,
+     "price": 524
+    },
+    {
+     "section": "112",
+     "row": "6",
+     "qty": 2,
+     "price": 526
+    },
+    {
+     "section": "112",
+     "row": "7",
+     "qty": 2,
+     "price": 526
+    },
+    {
+     "section": "102",
+     "row": "7",
+     "qty": 2,
+     "price": 526
+    },
+    {
+     "section": "102",
+     "row": "8",
+     "qty": 2,
+     "price": 526
+    },
+    {
+     "section": "106",
+     "row": "",
+     "qty": 2,
+     "price": 529
+    },
+    {
+     "section": "106",
+     "row": "21",
+     "qty": 4,
+     "price": 542
+    },
+    {
+     "section": "108",
+     "row": "22",
+     "qty": 2,
+     "price": 547
+    },
+    {
+     "section": "115",
+     "row": "12",
+     "qty": 2,
+     "price": 558
+    },
+    {
+     "section": "106",
+     "row": "12",
+     "qty": 2,
+     "price": 560
+    },
+    {
+     "section": "120",
+     "row": "7",
+     "qty": 2,
+     "price": 571
+    },
+    {
+     "section": "119",
+     "row": "16",
+     "qty": 2,
+     "price": 579
+    },
+    {
+     "section": "109",
+     "row": "16",
+     "qty": 2,
+     "price": 579
+    },
+    {
+     "section": "118",
+     "row": "19",
+     "qty": 2,
+     "price": 580
+    },
+    {
+     "section": "104",
+     "row": "6",
+     "qty": 5,
+     "price": 590
+    },
+    {
+     "section": "108",
+     "row": "18",
+     "qty": 4,
+     "price": 609
+    },
+    {
+     "section": "115",
+     "row": "15",
+     "qty": 4,
+     "price": 620
+    },
+    {
+     "section": "118",
+     "row": "18",
+     "qty": 3,
+     "price": 621
+    },
+    {
+     "section": "119",
+     "row": "9",
+     "qty": 3,
+     "price": 630
+    },
+    {
+     "section": "115",
+     "row": "11",
+     "qty": 4,
+     "price": 635
+    },
+    {
+     "section": "107",
+     "row": "21",
+     "qty": 1,
+     "price": 662
+    },
+    {
+     "section": "106",
+     "row": "11",
+     "qty": 2,
+     "price": 664
+    },
+    {
+     "section": "120",
+     "row": "6",
+     "qty": 4,
+     "price": 666
+    },
+    {
+     "section": "117",
+     "row": "21",
+     "qty": 3,
+     "price": 677
+    },
+    {
+     "section": "109",
+     "row": "6",
+     "qty": 2,
+     "price": 682
+    },
+    {
+     "section": "106",
+     "row": "19",
+     "qty": 4,
+     "price": 682
+    },
+    {
+     "section": "120",
+     "row": "4",
+     "qty": 2,
+     "price": 687
+    },
+    {
+     "section": "108WC",
+     "row": "20",
+     "qty": 3,
+     "price": 704
+    },
+    {
+     "section": "118",
+     "row": "16",
+     "qty": 3,
+     "price": 705
+    },
+    {
+     "section": "118",
+     "row": "14",
+     "qty": 2,
+     "price": 714
+    },
+    {
+     "section": "110",
+     "row": "4",
+     "qty": 2,
+     "price": 722
+    },
+    {
+     "section": "116",
+     "row": "20",
+     "qty": 3,
+     "price": 732
+    },
+    {
+     "section": "108",
+     "row": "19",
+     "qty": 2,
+     "price": 732
+    },
+    {
+     "section": "106",
+     "row": "20",
+     "qty": 4,
+     "price": 732
+    },
+    {
+     "section": "106",
+     "row": "21",
+     "qty": 2,
+     "price": 732
+    },
+    {
+     "section": "108WC",
+     "row": "20",
+     "qty": 4,
+     "price": 732
+    },
+    {
+     "section": "108",
+     "row": "11",
+     "qty": 2,
+     "price": 739
+    },
+    {
+     "section": "105",
+     "row": "2",
+     "qty": 2,
+     "price": 739
+    },
+    {
+     "section": "115",
+     "row": "10",
+     "qty": 3,
+     "price": 741
+    },
+    {
+     "section": "106",
+     "row": "10",
+     "qty": 2,
+     "price": 741
+    },
+    {
+     "section": "119",
+     "row": "3",
+     "qty": 2,
+     "price": 743
+    },
+    {
+     "section": "114",
+     "row": "10",
+     "qty": 2,
+     "price": 751
+    },
+    {
+     "section": "115",
+     "row": "6",
+     "qty": 2,
+     "price": 769
+    },
+    {
+     "section": "107",
+     "row": "19",
+     "qty": 2,
+     "price": 769
+    },
+    {
+     "section": "107",
+     "row": "13",
+     "qty": 1,
+     "price": 772
+    },
+    {
+     "section": "105",
+     "row": "1",
+     "qty": 2,
+     "price": 804
+    },
+    {
+     "section": "105",
+     "row": "7",
+     "qty": 2,
+     "price": 812
+    },
+    {
+     "section": "119",
+     "row": "6",
+     "qty": 2,
+     "price": 812
+    },
+    {
+     "section": "115",
+     "row": "6",
+     "qty": 2,
+     "price": 812
+    },
+    {
+     "section": "115",
+     "row": "8",
+     "qty": 2,
+     "price": 812
+    },
+    {
+     "section": "117",
+     "row": "19",
+     "qty": 4,
+     "price": 817
+    },
+    {
+     "section": "118",
+     "row": "10",
+     "qty": 2,
+     "price": 823
+    },
+    {
+     "section": "118",
+     "row": "9",
+     "qty": 4,
+     "price": 825
+    },
+    {
+     "section": "116",
+     "row": "9",
+     "qty": 4,
+     "price": 855
+    },
+    {
+     "section": "119",
+     "row": "2",
+     "qty": 4,
+     "price": 867
+    },
+    {
+     "section": "117",
+     "row": "13",
+     "qty": 2,
+     "price": 891
+    },
+    {
+     "section": "107",
+     "row": "11",
+     "qty": 2,
+     "price": 897
+    },
+    {
+     "section": "106",
+     "row": "6",
+     "qty": 2,
+     "price": 900
+    },
+    {
+     "section": "107",
+     "row": "10",
+     "qty": 2,
+     "price": 902
+    },
+    {
+     "section": "107",
+     "row": "7",
+     "qty": 2,
+     "price": 946
+    },
+    {
+     "section": "106",
+     "row": "12",
+     "qty": 2,
+     "price": 952
+    },
+    {
+     "section": "118",
+     "row": "15",
+     "qty": 2,
+     "price": 952
+    },
+    {
+     "section": "108",
+     "row": "16",
+     "qty": 2,
+     "price": 952
+    },
+    {
+     "section": "106",
+     "row": "16",
+     "qty": 2,
+     "price": 952
+    },
+    {
+     "section": "115",
+     "row": "3",
+     "qty": 3,
+     "price": 1014
+    },
+    {
+     "section": "117",
+     "row": "9",
+     "qty": 2,
+     "price": 1071
+    },
+    {
+     "section": "106",
+     "row": "4",
+     "qty": 2,
+     "price": 1114
+    },
+    {
+     "section": "117",
+     "row": "17",
+     "qty": 2,
+     "price": 1123
+    },
+    {
+     "section": "108",
+     "row": "7",
+     "qty": 2,
+     "price": 1130
+    },
+    {
+     "section": "115",
+     "row": "2",
+     "qty": 6,
+     "price": 1150
+    },
+    {
+     "section": "118",
+     "row": "7",
+     "qty": 2,
+     "price": 1543
+    },
+    {
+     "section": "117",
+     "row": "7",
+     "qty": 2,
+     "price": 1552
+    },
+    {
+     "section": "117",
+     "row": "6",
+     "qty": 1,
+     "price": 1608
+    },
+    {
+     "section": "108",
+     "row": "3",
+     "qty": 3,
+     "price": 1644
+    },
+    {
+     "section": "108",
+     "row": "2",
+     "qty": 4,
+     "price": 1659
+    },
+    {
+     "section": "106",
+     "row": "1",
+     "qty": 4,
+     "price": 1739
+    },
+    {
+     "section": "116",
+     "row": "6",
+     "qty": 2,
+     "price": 1850
+    },
+    {
+     "section": "108",
+     "row": "1",
+     "qty": 4,
+     "price": 1858
+    },
+    {
+     "section": "120",
+     "row": "19",
+     "qty": 2,
+     "price": 1895
+    },
+    {
+     "section": "107",
+     "row": "5",
+     "qty": 2,
+     "price": 1950
+    }
+   ]
+  }
+ ],
+ "401910438": [
+  {
+   "gameId": "401910438",
+   "at": 1798122840000,
+   "source": "pasted",
+   "complete": [
+    "100",
+    "bridge",
+    "400"
+   ],
+   "listings": [
+    {
+     "section": "415",
+     "row": "2",
+     "qty": 2,
+     "price": 210
+    },
+    {
+     "section": "418",
+     "row": "2",
+     "qty": 6,
+     "price": 210
+    },
+    {
+     "section": "414",
+     "row": "3",
+     "qty": 2,
+     "price": 218
+    },
+    {
+     "section": "420",
+     "row": "",
+     "qty": 1,
+     "price": 218
+    },
+    {
+     "section": "419",
+     "row": "6",
+     "qty": 4,
+     "price": 226
+    },
+    {
+     "section": "315",
+     "row": "2",
+     "qty": 2,
+     "price": 226
+    },
+    {
+     "section": "414",
+     "row": "1",
+     "qty": 4,
+     "price": 226
+    },
+    {
+     "section": "413",
+     "row": "5",
+     "qty": 4,
+     "price": 227
+    },
+    {
+     "section": "316",
+     "row": "",
+     "qty": 2,
+     "price": 227
+    },
+    {
+     "section": "417",
+     "row": "1",
+     "qty": 2,
+     "price": 230
+    },
+    {
+     "section": "420",
+     "row": "5",
+     "qty": 2,
+     "price": 230
+    },
+    {
+     "section": "415",
+     "row": "1",
+     "qty": 4,
+     "price": 231
+    },
+    {
+     "section": "419",
+     "row": "4",
+     "qty": 4,
+     "price": 232
+    },
+    {
+     "section": "312",
+     "row": "BS3",
+     "qty": 2,
+     "price": 234
+    },
+    {
+     "section": "314",
+     "row": "2",
+     "qty": 2,
+     "price": 238
+    },
+    {
+     "section": "315",
+     "row": "BS3",
+     "qty": 2,
+     "price": 238
+    },
+    {
+     "section": "102",
+     "row": "16",
+     "qty": 1,
+     "price": 240
+    },
+    {
+     "section": "413",
+     "row": "2",
+     "qty": 4,
+     "price": 244
+    },
+    {
+     "section": "412WC",
+     "row": "7",
+     "qty": 2,
+     "price": 246
+    },
+    {
+     "section": "421WC",
+     "row": "7",
+     "qty": 2,
+     "price": 246
+    },
+    {
+     "section": "419",
+     "row": "3",
+     "qty": 2,
+     "price": 247
+    },
+    {
+     "section": "310",
+     "row": "1",
+     "qty": 4,
+     "price": 250
+    },
+    {
+     "section": "421WC",
+     "row": "6",
+     "qty": 4,
+     "price": 250
+    },
+    {
+     "section": "419",
+     "row": "2",
+     "qty": 2,
+     "price": 253
+    },
+    {
+     "section": "311",
+     "row": "1",
+     "qty": 4,
+     "price": 265
+    },
+    {
+     "section": "313",
+     "row": "2",
+     "qty": 4,
+     "price": 267
+    },
+    {
+     "section": "421WC",
+     "row": "6",
+     "qty": 6,
+     "price": 267
+    },
+    {
+     "section": "421WC",
+     "row": "7",
+     "qty": 3,
+     "price": 267
+    },
+    {
+     "section": "412WC",
+     "row": "7",
+     "qty": 7,
+     "price": 267
+    },
+    {
+     "section": "420",
+     "row": "5",
+     "qty": 3,
+     "price": 267
+    },
+    {
+     "section": "415",
+     "row": "2",
+     "qty": 2,
+     "price": 267
+    },
+    {
+     "section": "414",
+     "row": "3",
+     "qty": 2,
+     "price": 267
+    },
+    {
+     "section": "414",
+     "row": "4",
+     "qty": 2,
+     "price": 267
+    },
+    {
+     "section": "418",
+     "row": "3",
+     "qty": 2,
+     "price": 267
+    },
+    {
+     "section": "415",
+     "row": "5",
+     "qty": 5,
+     "price": 267
+    },
+    {
+     "section": "418",
+     "row": "4",
+     "qty": 4,
+     "price": 267
+    },
+    {
+     "section": "417",
+     "row": "2",
+     "qty": 4,
+     "price": 267
+    },
+    {
+     "section": "419",
+     "row": "2",
+     "qty": 2,
+     "price": 267
+    },
+    {
+     "section": "419",
+     "row": "3",
+     "qty": 3,
+     "price": 267
+    },
+    {
+     "section": "420",
+     "row": "1",
+     "qty": 2,
+     "price": 268
+    },
+    {
+     "section": "416",
+     "row": "3",
+     "qty": 2,
+     "price": 268
+    },
+    {
+     "section": "311",
+     "row": "BS3",
+     "qty": 2,
+     "price": 279
+    },
+    {
+     "section": "316",
+     "row": "1",
+     "qty": 4,
+     "price": 281
+    },
+    {
+     "section": "413",
+     "row": "2",
+     "qty": 2,
+     "price": 284
+    },
+    {
+     "section": "420",
+     "row": "2",
+     "qty": 2,
+     "price": 284
+    },
+    {
+     "section": "420",
+     "row": "3",
+     "qty": 2,
+     "price": 284
+    },
+    {
+     "section": "413",
+     "row": "4",
+     "qty": 2,
+     "price": 284
+    },
+    {
+     "section": "413",
+     "row": "5",
+     "qty": 2,
+     "price": 284
+    },
+    {
+     "section": "413",
+     "row": "7",
+     "qty": 2,
+     "price": 284
+    },
+    {
+     "section": "415",
+     "row": "2",
+     "qty": 2,
+     "price": 284
+    },
+    {
+     "section": "414",
+     "row": "3",
+     "qty": 2,
+     "price": 284
+    },
+    {
+     "section": "418",
+     "row": "2",
+     "qty": 2,
+     "price": 284
+    },
+    {
+     "section": "418",
+     "row": "4",
+     "qty": 2,
+     "price": 284
+    },
+    {
+     "section": "415",
+     "row": "5",
+     "qty": 2,
+     "price": 284
+    },
+    {
+     "section": "419",
+     "row": "2",
+     "qty": 2,
+     "price": 284
+    },
+    {
+     "section": "419",
+     "row": "3",
+     "qty": 2,
+     "price": 284
+    },
+    {
+     "section": "416",
+     "row": "4",
+     "qty": 2,
+     "price": 284
+    },
+    {
+     "section": "416",
+     "row": "4",
+     "qty": 2,
+     "price": 284
+    },
+    {
+     "section": "414",
+     "row": "6",
+     "qty": 2,
+     "price": 284
+    },
+    {
+     "section": "416",
+     "row": "5",
+     "qty": 2,
+     "price": 284
+    },
+    {
+     "section": "416",
+     "row": "6",
+     "qty": 2,
+     "price": 284
+    },
+    {
+     "section": "417",
+     "row": "6",
+     "qty": 2,
+     "price": 284
+    },
+    {
+     "section": "417",
+     "row": "6",
+     "qty": 2,
+     "price": 284
+    },
+    {
+     "section": "310",
+     "row": "BS3",
+     "qty": 2,
+     "price": 284
+    },
+    {
+     "section": "327",
+     "row": "1",
+     "qty": 2,
+     "price": 288
+    },
+    {
+     "section": "416",
+     "row": "2",
+     "qty": 4,
+     "price": 293
+    },
+    {
+     "section": "112",
+     "row": "22",
+     "qty": 2,
+     "price": 293
+    },
+    {
+     "section": "114",
+     "row": "21",
+     "qty": 1,
+     "price": 300
+    },
+    {
+     "section": "328",
+     "row": "1",
+     "qty": 2,
+     "price": 301
+    },
+    {
+     "section": "328WC",
+     "row": "2",
+     "qty": 2,
+     "price": 302
+    },
+    {
+     "section": "102",
+     "row": "15",
+     "qty": 4,
+     "price": 304
+    },
+    {
+     "section": "102",
+     "row": "8",
+     "qty": 2,
+     "price": 306
+    },
+    {
+     "section": "313",
+     "row": "1",
+     "qty": 2,
+     "price": 308
+    },
+    {
+     "section": "111",
+     "row": "22",
+     "qty": 2,
+     "price": 309
+    },
+    {
+     "section": "312",
+     "row": "2",
+     "qty": 2,
+     "price": 314
+    },
+    {
+     "section": "328WC",
+     "row": "2",
+     "qty": 2,
+     "price": 314
+    },
+    {
+     "section": "310",
+     "row": "2",
+     "qty": 4,
+     "price": 314
+    },
+    {
+     "section": "328",
+     "row": "1",
+     "qty": 2,
+     "price": 314
+    },
+    {
+     "section": "327",
+     "row": "1",
+     "qty": 6,
+     "price": 314
+    },
+    {
+     "section": "311",
+     "row": "2",
+     "qty": 6,
+     "price": 314
+    },
+    {
+     "section": "316",
+     "row": "2",
+     "qty": 8,
+     "price": 314
+    },
+    {
+     "section": "110",
+     "row": "19",
+     "qty": 1,
+     "price": 318
+    },
+    {
+     "section": "418",
+     "row": "1",
+     "qty": 11,
+     "price": 318
+    },
+    {
+     "section": "315",
+     "row": "1",
+     "qty": 2,
+     "price": 319
+    },
+    {
+     "section": "313WC",
+     "row": "2",
+     "qty": 2,
+     "price": 320
+    },
+    {
+     "section": "120",
+     "row": "18",
+     "qty": 1,
+     "price": 320
+    },
+    {
+     "section": "113",
+     "row": "21",
+     "qty": 4,
+     "price": 324
+    },
+    {
+     "section": "113",
+     "row": "19",
+     "qty": 2,
+     "price": 325
+    },
+    {
+     "section": "314",
+     "row": "1",
+     "qty": 2,
+     "price": 327
+    },
+    {
+     "section": "315",
+     "row": "1",
+     "qty": 2,
+     "price": 331
+    },
+    {
+     "section": "315",
+     "row": "1",
+     "qty": 2,
+     "price": 331
+    },
+    {
+     "section": "310",
+     "row": "2",
+     "qty": 3,
+     "price": 331
+    },
+    {
+     "section": "310",
+     "row": "2",
+     "qty": 2,
+     "price": 331
+    },
+    {
+     "section": "311",
+     "row": "2",
+     "qty": 2,
+     "price": 331
+    },
+    {
+     "section": "315",
+     "row": "2",
+     "qty": 2,
+     "price": 331
+    },
+    {
+     "section": "327",
+     "row": "2",
+     "qty": 3,
+     "price": 331
+    },
+    {
+     "section": "327",
+     "row": "2",
+     "qty": 2,
+     "price": 331
+    },
+    {
+     "section": "312",
+     "row": "1",
+     "qty": 4,
+     "price": 336
+    },
+    {
+     "section": "314",
+     "row": "1",
+     "qty": 2,
+     "price": 342
+    },
+    {
+     "section": "312",
+     "row": "2",
+     "qty": 8,
+     "price": 342
+    },
+    {
+     "section": "313WC",
+     "row": "2",
+     "qty": 4,
+     "price": 342
+    },
+    {
+     "section": "102",
+     "row": "7",
+     "qty": 2,
+     "price": 342
+    },
+    {
+     "section": "103WC",
+     "row": "20",
+     "qty": 6,
+     "price": 347
+    },
+    {
+     "section": "101WC",
+     "row": "20",
+     "qty": 4,
+     "price": 347
+    },
+    {
+     "section": "103",
+     "row": "16",
+     "qty": 2,
+     "price": 348
+    },
+    {
+     "section": "112",
+     "row": "20",
+     "qty": 2,
+     "price": 350
+    },
+    {
+     "section": "326",
+     "row": "1",
+     "qty": 2,
+     "price": 356
+    },
+    {
+     "section": "112",
+     "row": "18",
+     "qty": 2,
+     "price": 358
+    },
+    {
+     "section": "104",
+     "row": "21",
+     "qty": 2,
+     "price": 361
+    },
+    {
+     "section": "112",
+     "row": "16",
+     "qty": 2,
+     "price": 363
+    },
+    {
+     "section": "101",
+     "row": "15",
+     "qty": 4,
+     "price": 368
+    },
+    {
+     "section": "114",
+     "row": "12",
+     "qty": 2,
+     "price": 371
+    },
+    {
+     "section": "110",
+     "row": "16",
+     "qty": 2,
+     "price": 371
+    },
+    {
+     "section": "101",
+     "row": "13",
+     "qty": 4,
+     "price": 373
+    },
+    {
+     "section": "312",
+     "row": "1",
+     "qty": 2,
+     "price": 375
+    },
+    {
+     "section": "312",
+     "row": "2",
+     "qty": 2,
+     "price": 375
+    },
+    {
+     "section": "326",
+     "row": "1",
+     "qty": 2,
+     "price": 375
+    },
+    {
+     "section": "110",
+     "row": "13",
+     "qty": 2,
+     "price": 376
+    },
+    {
+     "section": "103WC",
+     "row": "20",
+     "qty": 21,
+     "price": 378
+    },
+    {
+     "section": "101WC",
+     "row": "20",
+     "qty": 17,
+     "price": 378
+    },
+    {
+     "section": "112",
+     "row": "18",
+     "qty": 2,
+     "price": 378
+    },
+    {
+     "section": "102",
+     "row": "19",
+     "qty": 2,
+     "price": 378
+    },
+    {
+     "section": "112",
+     "row": "20",
+     "qty": 2,
+     "price": 378
+    },
+    {
+     "section": "102",
+     "row": "20",
+     "qty": 9,
+     "price": 378
+    },
+    {
+     "section": "101",
+     "row": "11",
+     "qty": 4,
+     "price": 380
+    },
+    {
+     "section": "111",
+     "row": "21",
+     "qty": 3,
+     "price": 381
+    },
+    {
+     "section": "111",
+     "row": "20",
+     "qty": 4,
+     "price": 381
+    },
+    {
+     "section": "103",
+     "row": "15",
+     "qty": 2,
+     "price": 384
+    },
+    {
+     "section": "112",
+     "row": "14",
+     "qty": 2,
+     "price": 384
+    },
+    {
+     "section": "113",
+     "row": "18",
+     "qty": 7,
+     "price": 386
+    },
+    {
+     "section": "112",
+     "row": "12",
+     "qty": 4,
+     "price": 387
+    },
+    {
+     "section": "103",
+     "row": "14",
+     "qty": 4,
+     "price": 391
+    },
+    {
+     "section": "110",
+     "row": "11",
+     "qty": 4,
+     "price": 394
+    },
+    {
+     "section": "111",
+     "row": "16",
+     "qty": 2,
+     "price": 396
+    },
+    {
+     "section": "111",
+     "row": "17",
+     "qty": 3,
+     "price": 396
+    },
+    {
+     "section": "112",
+     "row": "9",
+     "qty": 4,
+     "price": 396
+    },
+    {
+     "section": "113",
+     "row": "10",
+     "qty": 2,
+     "price": 401
+    },
+    {
+     "section": "419",
+     "row": "1",
+     "qty": 2,
+     "price": 403
+    },
+    {
+     "section": "104",
+     "row": "9",
+     "qty": 2,
+     "price": 405
+    },
+    {
+     "section": "119",
+     "row": "",
+     "qty": 2,
+     "price": 410
+    },
+    {
+     "section": "416",
+     "row": "1",
+     "qty": 1,
+     "price": 413
+    },
+    {
+     "section": "101",
+     "row": "12",
+     "qty": 2,
+     "price": 418
+    },
+    {
+     "section": "103",
+     "row": "14",
+     "qty": 2,
+     "price": 418
+    },
+    {
+     "section": "103",
+     "row": "14",
+     "qty": 5,
+     "price": 418
+    },
+    {
+     "section": "113",
+     "row": "10",
+     "qty": 2,
+     "price": 418
+    },
+    {
+     "section": "111",
+     "row": "16",
+     "qty": 2,
+     "price": 418
+    },
+    {
+     "section": "111",
+     "row": "17",
+     "qty": 3,
+     "price": 418
+    },
+    {
+     "section": "103",
+     "row": "13",
+     "qty": 2,
+     "price": 418
+    },
+    {
+     "section": "109",
+     "row": "20",
+     "qty": 2,
+     "price": 428
+    },
+    {
+     "section": "120",
+     "row": "15",
+     "qty": 4,
+     "price": 433
+    },
+    {
+     "section": "111",
+     "row": "8",
+     "qty": 4,
+     "price": 434
+    },
+    {
+     "section": "120",
+     "row": "14",
+     "qty": 2,
+     "price": 434
+    },
+    {
+     "section": "103",
+     "row": "12",
+     "qty": 2,
+     "price": 436
+    },
+    {
+     "section": "113",
+     "row": "9",
+     "qty": 2,
+     "price": 436
+    },
+    {
+     "section": "118",
+     "row": "22",
+     "qty": 1,
+     "price": 444
+    },
+    {
+     "section": "114",
+     "row": "11",
+     "qty": 2,
+     "price": 449
+    },
+    {
+     "section": "119",
+     "row": "22",
+     "qty": 2,
+     "price": 450
+    },
+    {
+     "section": "104",
+     "row": "13",
+     "qty": 2,
+     "price": 451
+    },
+    {
+     "section": "110",
+     "row": "16",
+     "qty": 2,
+     "price": 451
+    },
+    {
+     "section": "104",
+     "row": "16",
+     "qty": 2,
+     "price": 451
+    },
+    {
+     "section": "101",
+     "row": "14",
+     "qty": 2,
+     "price": 451
+    },
+    {
+     "section": "101",
+     "row": "16",
+     "qty": 2,
+     "price": 451
+    },
+    {
+     "section": "112",
+     "row": "8",
+     "qty": 8,
+     "price": 452
+    },
+    {
+     "section": "119",
+     "row": "20",
+     "qty": 2,
+     "price": 456
+    },
+    {
+     "section": "119",
+     "row": "19",
+     "qty": 4,
+     "price": 458
+    },
+    {
+     "section": "113",
+     "row": "7",
+     "qty": 4,
+     "price": 461
+    },
+    {
+     "section": "109WC",
+     "row": "20",
+     "qty": 2,
+     "price": 461
+    },
+    {
+     "section": "109",
+     "row": "16",
+     "qty": 2,
+     "price": 465
+    },
+    {
+     "section": "103",
+     "row": "10",
+     "qty": 4,
+     "price": 465
+    },
+    {
+     "section": "119",
+     "row": "15",
+     "qty": 4,
+     "price": 466
+    },
+    {
+     "section": "110",
+     "row": "8",
+     "qty": 2,
+     "price": 466
+    },
+    {
+     "section": "103",
+     "row": "8",
+     "qty": 2,
+     "price": 467
+    },
+    {
+     "section": "112",
+     "row": "6",
+     "qty": 2,
+     "price": 467
+    },
+    {
+     "section": "119",
+     "row": "14",
+     "qty": 4,
+     "price": 470
+    },
+    {
+     "section": "105WC",
+     "row": "20",
+     "qty": 2,
+     "price": 474
+    },
+    {
+     "section": "105",
+     "row": "16",
+     "qty": 4,
+     "price": 483
+    },
+    {
+     "section": "110",
+     "row": "6",
+     "qty": 4,
+     "price": 492
+    },
+    {
+     "section": "110",
+     "row": "7",
+     "qty": 2,
+     "price": 492
+    },
+    {
+     "section": "105WC",
+     "row": "20",
+     "qty": 2,
+     "price": 493
+    },
+    {
+     "section": "109WC",
+     "row": "20",
+     "qty": 4,
+     "price": 493
+    },
+    {
+     "section": "104",
+     "row": "8",
+     "qty": 2,
+     "price": 497
+    },
+    {
+     "section": "115",
+     "row": "20",
+     "qty": 3,
+     "price": 500
+    },
+    {
+     "section": "109",
+     "row": "16",
+     "qty": 2,
+     "price": 501
+    },
+    {
+     "section": "109",
+     "row": "10",
+     "qty": 1,
+     "price": 508
+    },
+    {
+     "section": "105",
+     "row": "15",
+     "qty": 4,
+     "price": 508
+    },
+    {
+     "section": "104",
+     "row": "7",
+     "qty": 2,
+     "price": 508
+    },
+    {
+     "section": "120",
+     "row": "6",
+     "qty": 2,
+     "price": 509
+    },
+    {
+     "section": "111",
+     "row": "7",
+     "qty": 2,
+     "price": 509
+    },
+    {
+     "section": "102",
+     "row": "6",
+     "qty": 2,
+     "price": 509
+    },
+    {
+     "section": "115",
+     "row": "15",
+     "qty": 2,
+     "price": 511
+    },
+    {
+     "section": "105",
+     "row": "14",
+     "qty": 4,
+     "price": 522
+    },
+    {
+     "section": "104",
+     "row": "8",
+     "qty": 2,
+     "price": 526
+    },
+    {
+     "section": "120",
+     "row": "6",
+     "qty": 2,
+     "price": 526
+    },
+    {
+     "section": "111",
+     "row": "7",
+     "qty": 2,
+     "price": 526
+    },
+    {
+     "section": "111",
+     "row": "7",
+     "qty": 2,
+     "price": 526
+    },
+    {
+     "section": "103",
+     "row": "8",
+     "qty": 2,
+     "price": 526
+    },
+    {
+     "section": "112",
+     "row": "6",
+     "qty": 2,
+     "price": 526
+    },
+    {
+     "section": "102",
+     "row": "6",
+     "qty": 2,
+     "price": 526
+    },
+    {
+     "section": "113",
+     "row": "7",
+     "qty": 2,
+     "price": 526
+    },
+    {
+     "section": "112",
+     "row": "7",
+     "qty": 2,
+     "price": 526
+    },
+    {
+     "section": "102",
+     "row": "7",
+     "qty": 2,
+     "price": 526
+    },
+    {
+     "section": "113",
+     "row": "8",
+     "qty": 2,
+     "price": 526
+    },
+    {
+     "section": "314",
+     "row": "BS3",
+     "qty": 2,
+     "price": 532
+    },
+    {
+     "section": "104",
+     "row": "10",
+     "qty": 2,
+     "price": 534
+    },
+    {
+     "section": "107",
+     "row": "22",
+     "qty": 2,
+     "price": 538
+    },
+    {
+     "section": "105",
+     "row": "10",
+     "qty": 2,
+     "price": 541
+    },
+    {
+     "section": "115",
+     "row": "15",
+     "qty": 4,
+     "price": 560
+    },
+    {
+     "section": "104",
+     "row": "6",
+     "qty": 5,
+     "price": 573
+    },
+    {
+     "section": "106",
+     "row": "",
+     "qty": 2,
+     "price": 576
+    },
+    {
+     "section": "114",
+     "row": "8",
+     "qty": 2,
+     "price": 578
+    },
+    {
+     "section": "109",
+     "row": "14",
+     "qty": 2,
+     "price": 579
+    },
+    {
+     "section": "115",
+     "row": "15",
+     "qty": 2,
+     "price": 579
+    },
+    {
+     "section": "108",
+     "row": "18",
+     "qty": 1,
+     "price": 589
+    },
+    {
+     "section": "106",
+     "row": "20",
+     "qty": 4,
+     "price": 590
+    },
+    {
+     "section": "118",
+     "row": "21",
+     "qty": 2,
+     "price": 590
+    },
+    {
+     "section": "119",
+     "row": "15",
+     "qty": 2,
+     "price": 612
+    },
+    {
+     "section": "119",
+     "row": "17",
+     "qty": 2,
+     "price": 612
+    },
+    {
+     "section": "100 Level",
+     "row": "",
+     "qty": 1,
+     "price": 658
+    },
+    {
+     "section": "100 Level",
+     "row": "",
+     "qty": 2,
+     "price": 658
+    },
+    {
+     "section": "119",
+     "row": "9",
+     "qty": 3,
+     "price": 664
+    },
+    {
+     "section": "108",
+     "row": "16",
+     "qty": 2,
+     "price": 670
+    },
+    {
+     "section": "106",
+     "row": "11",
+     "qty": 2,
+     "price": 693
+    },
+    {
+     "section": "108",
+     "row": "14",
+     "qty": 2,
+     "price": 693
+    },
+    {
+     "section": "118",
+     "row": "21",
+     "qty": 2,
+     "price": 732
+    },
+    {
+     "section": "108",
+     "row": "11",
+     "qty": 2,
+     "price": 739
+    },
+    {
+     "section": "118",
+     "row": "19",
+     "qty": 5,
+     "price": 741
+    },
+    {
+     "section": "107",
+     "row": "14",
+     "qty": 1,
+     "price": 764
+    },
+    {
+     "section": "118",
+     "row": "17",
+     "qty": 3,
+     "price": 776
+    },
+    {
+     "section": "115",
+     "row": "8",
+     "qty": 4,
+     "price": 776
+    },
+    {
+     "section": "105",
+     "row": "8",
+     "qty": 2,
+     "price": 779
+    },
+    {
+     "section": "120",
+     "row": "4",
+     "qty": 2,
+     "price": 802
+    },
+    {
+     "section": "105",
+     "row": "8",
+     "qty": 2,
+     "price": 812
+    },
+    {
+     "section": "117",
+     "row": "22",
+     "qty": 1,
+     "price": 816
+    },
+    {
+     "section": "118",
+     "row": "14",
+     "qty": 2,
+     "price": 823
+    },
+    {
+     "section": "115",
+     "row": "11",
+     "qty": 4,
+     "price": 831
+    },
+    {
+     "section": "108",
+     "row": "7",
+     "qty": 2,
+     "price": 836
+    },
+    {
+     "section": "117",
+     "row": "19",
+     "qty": 2,
+     "price": 837
+    },
+    {
+     "section": "115",
+     "row": "8",
+     "qty": 2,
+     "price": 843
+    },
+    {
+     "section": "106",
+     "row": "10",
+     "qty": 2,
+     "price": 869
+    },
+    {
+     "section": "109",
+     "row": "3",
+     "qty": 2,
+     "price": 918
+    },
+    {
+     "section": "118",
+     "row": "16",
+     "qty": 2,
+     "price": 919
+    },
+    {
+     "section": "115",
+     "row": "10",
+     "qty": 2,
+     "price": 929
+    },
+    {
+     "section": "118",
+     "row": "11",
+     "qty": 2,
+     "price": 940
+    },
+    {
+     "section": "105",
+     "row": "3",
+     "qty": 2,
+     "price": 947
+    },
+    {
+     "section": "116",
+     "row": "22",
+     "qty": 2,
+     "price": 949
+    },
+    {
+     "section": "106",
+     "row": "16",
+     "qty": 2,
+     "price": 952
+    },
+    {
+     "section": "117",
+     "row": "14",
+     "qty": 2,
+     "price": 958
+    },
+    {
+     "section": "107",
+     "row": "13",
+     "qty": 2,
+     "price": 967
+    },
+    {
+     "section": "118",
+     "row": "18",
+     "qty": 1,
+     "price": 980
+    },
+    {
+     "section": "107",
+     "row": "20",
+     "qty": 1,
+     "price": 1040
+    },
+    {
+     "section": "115",
+     "row": "7",
+     "qty": 1,
+     "price": 1040
+    },
+    {
+     "section": "117",
+     "row": "13",
+     "qty": 2,
+     "price": 1048
+    },
+    {
+     "section": "107",
+     "row": "11",
+     "qty": 2,
+     "price": 1064
+    },
+    {
+     "section": "116",
+     "row": "9",
+     "qty": 2,
+     "price": 1078
+    },
+    {
+     "section": "107",
+     "row": "10",
+     "qty": 2,
+     "price": 1084
+    },
+    {
+     "section": "109",
+     "row": "9",
+     "qty": 2,
+     "price": 1104
+    },
+    {
+     "section": "107",
+     "row": "13",
+     "qty": 2,
+     "price": 1123
+    },
+    {
+     "section": "119",
+     "row": "2",
+     "qty": 4,
+     "price": 1138
+    },
+    {
+     "section": "118",
+     "row": "7",
+     "qty": 2,
+     "price": 1187
+    },
+    {
+     "section": "115",
+     "row": "3",
+     "qty": 2,
+     "price": 1206
+    },
+    {
+     "section": "117",
+     "row": "11",
+     "qty": 4,
+     "price": 1229
+    },
+    {
+     "section": "117",
+     "row": "9",
+     "qty": 2,
+     "price": 1259
+    },
+    {
+     "section": "106",
+     "row": "4",
+     "qty": 2,
+     "price": 1268
+    },
+    {
+     "section": "108",
+     "row": "9",
+     "qty": 4,
+     "price": 1478
+    },
+    {
+     "section": "108",
+     "row": "3",
+     "qty": 3,
+     "price": 1581
+    },
+    {
+     "section": "107",
+     "row": "5",
+     "qty": 2,
+     "price": 1626
+    },
+    {
+     "section": "106",
+     "row": "1",
+     "qty": 4,
+     "price": 1897
+    },
+    {
+     "section": "116",
+     "row": "19",
+     "qty": 3,
+     "price": 2410
+    }
+   ]
+  }
+ ],
+ "401910457": [
+  {
+   "gameId": "401910457",
+   "at": 1798122900000,
+   "source": "pasted",
+   "complete": [
+    "100",
+    "bridge",
+    "400"
+   ],
+   "listings": [
+    {
+     "section": "414",
+     "row": "2",
+     "qty": 2,
+     "price": 435
+    },
+    {
+     "section": "417",
+     "row": "6",
+     "qty": 2,
+     "price": 436
+    },
+    {
+     "section": "420",
+     "row": "7",
+     "qty": 2,
+     "price": 436
+    },
+    {
+     "section": "416",
+     "row": "3",
+     "qty": 2,
+     "price": 440
+    },
+    {
+     "section": "417",
+     "row": "2",
+     "qty": 2,
+     "price": 440
+    },
+    {
+     "section": "413",
+     "row": "5",
+     "qty": 3,
+     "price": 445
+    },
+    {
+     "section": "415",
+     "row": "1",
+     "qty": 2,
+     "price": 448
+    },
+    {
+     "section": "414",
+     "row": "1",
+     "qty": 2,
+     "price": 451
+    },
+    {
+     "section": "412WC",
+     "row": "7",
+     "qty": 2,
+     "price": 455
+    },
+    {
+     "section": "419",
+     "row": "2",
+     "qty": 2,
+     "price": 468
+    },
+    {
+     "section": "418",
+     "row": "4",
+     "qty": 9,
+     "price": 483
+    },
+    {
+     "section": "416",
+     "row": "2",
+     "qty": 4,
+     "price": 490
+    },
+    {
+     "section": "420",
+     "row": "3",
+     "qty": 2,
+     "price": 506
+    },
+    {
+     "section": "418",
+     "row": "2",
+     "qty": 2,
+     "price": 506
+    },
+    {
+     "section": "311",
+     "row": "BS3",
+     "qty": 2,
+     "price": 509
+    },
+    {
+     "section": "314",
+     "row": "BS3",
+     "qty": 2,
+     "price": 513
+    },
+    {
+     "section": "417",
+     "row": "1",
+     "qty": 10,
+     "price": 513
+    },
+    {
+     "section": "315",
+     "row": "2",
+     "qty": 2,
+     "price": 518
+    },
+    {
+     "section": "315",
+     "row": "1",
+     "qty": 2,
+     "price": 531
+    },
+    {
+     "section": "311",
+     "row": "2",
+     "qty": 2,
+     "price": 531
+    },
+    {
+     "section": "316",
+     "row": "2",
+     "qty": 2,
+     "price": 531
+    },
+    {
+     "section": "312",
+     "row": "BS3",
+     "qty": 2,
+     "price": 536
+    },
+    {
+     "section": "311",
+     "row": "1",
+     "qty": 2,
+     "price": 542
+    },
+    {
+     "section": "310",
+     "row": "2",
+     "qty": 2,
+     "price": 542
+    },
+    {
+     "section": "316",
+     "row": "1",
+     "qty": 2,
+     "price": 549
+    },
+    {
+     "section": "328WC",
+     "row": "2",
+     "qty": 2,
+     "price": 557
+    },
+    {
+     "section": "414",
+     "row": "1",
+     "qty": 4,
+     "price": 563
+    },
+    {
+     "section": "312",
+     "row": "2",
+     "qty": 2,
+     "price": 577
+    },
+    {
+     "section": "413",
+     "row": "2",
+     "qty": 4,
+     "price": 582
+    },
+    {
+     "section": "327",
+     "row": "2",
+     "qty": 2,
+     "price": 588
+    },
+    {
+     "section": "313WC",
+     "row": "2",
+     "qty": 2,
+     "price": 589
+    },
+    {
+     "section": "420",
+     "row": "1",
+     "qty": 2,
+     "price": 595
+    },
+    {
+     "section": "312",
+     "row": "1",
+     "qty": 2,
+     "price": 596
+    },
+    {
+     "section": "328",
+     "row": "1",
+     "qty": 2,
+     "price": 604
+    },
+    {
+     "section": "416",
+     "row": "1",
+     "qty": 2,
+     "price": 616
+    },
+    {
+     "section": "310",
+     "row": "BS3",
+     "qty": 1,
+     "price": 618
+    },
+    {
+     "section": "313",
+     "row": "1",
+     "qty": 2,
+     "price": 624
+    },
+    {
+     "section": "419",
+     "row": "1",
+     "qty": 2,
+     "price": 626
+    },
+    {
+     "section": "421WC",
+     "row": "6",
+     "qty": 1,
+     "price": 635
+    },
+    {
+     "section": "421WC",
+     "row": "7",
+     "qty": 3,
+     "price": 635
+    },
+    {
+     "section": "314",
+     "row": "1",
+     "qty": 2,
+     "price": 636
+    },
+    {
+     "section": "111",
+     "row": "17",
+     "qty": 2,
+     "price": 702
+    },
+    {
+     "section": "418",
+     "row": "1",
+     "qty": 5,
+     "price": 719
+    },
+    {
+     "section": "327",
+     "row": "1",
+     "qty": 4,
+     "price": 721
+    },
+    {
+     "section": "114",
+     "row": "21",
+     "qty": 4,
+     "price": 732
+    },
+    {
+     "section": "112",
+     "row": "20",
+     "qty": 3,
+     "price": 740
+    },
+    {
+     "section": "113",
+     "row": "13",
+     "qty": 2,
+     "price": 750
+    },
+    {
+     "section": "112",
+     "row": "16",
+     "qty": 2,
+     "price": 752
+    },
+    {
+     "section": "110",
+     "row": "19",
+     "qty": 1,
+     "price": 760
+    },
+    {
+     "section": "110",
+     "row": "22",
+     "qty": 4,
+     "price": 760
+    },
+    {
+     "section": "111",
+     "row": "7",
+     "qty": 1,
+     "price": 761
+    },
+    {
+     "section": "101",
+     "row": "16",
+     "qty": 2,
+     "price": 761
+    },
+    {
+     "section": "112",
+     "row": "12",
+     "qty": 2,
+     "price": 770
+    },
+    {
+     "section": "120",
+     "row": "22",
+     "qty": 2,
+     "price": 771
+    },
+    {
+     "section": "114",
+     "row": "19",
+     "qty": 2,
+     "price": 772
+    },
+    {
+     "section": "104",
+     "row": "21",
+     "qty": 2,
+     "price": 787
+    },
+    {
+     "section": "113",
+     "row": "11",
+     "qty": 4,
+     "price": 789
+    },
+    {
+     "section": "102",
+     "row": "21",
+     "qty": 2,
+     "price": 792
+    },
+    {
+     "section": "103",
+     "row": "",
+     "qty": 4,
+     "price": 794
+    },
+    {
+     "section": "102",
+     "row": "8",
+     "qty": 2,
+     "price": 796
+    },
+    {
+     "section": "101",
+     "row": "11",
+     "qty": 4,
+     "price": 797
+    },
+    {
+     "section": "103",
+     "row": "18",
+     "qty": 2,
+     "price": 798
+    },
+    {
+     "section": "120",
+     "row": "21",
+     "qty": 2,
+     "price": 819
+    },
+    {
+     "section": "103",
+     "row": "9",
+     "qty": 2,
+     "price": 826
+    },
+    {
+     "section": "326",
+     "row": "1",
+     "qty": 3,
+     "price": 830
+    },
+    {
+     "section": "120",
+     "row": "15",
+     "qty": 2,
+     "price": 836
+    },
+    {
+     "section": "415",
+     "row": "6",
+     "qty": 2,
+     "price": 850
+    },
+    {
+     "section": "310",
+     "row": "1",
+     "qty": 2,
+     "price": 865
+    },
+    {
+     "section": "315",
+     "row": "BS3",
+     "qty": 2,
+     "price": 867
+    },
+    {
+     "section": "101WC",
+     "row": "20",
+     "qty": 2,
+     "price": 900
+    },
+    {
+     "section": "115",
+     "row": "16",
+     "qty": 4,
+     "price": 911
+    },
+    {
+     "section": "114",
+     "row": "13",
+     "qty": 2,
+     "price": 917
+    },
+    {
+     "section": "114",
+     "row": "10",
+     "qty": 2,
+     "price": 923
+    },
+    {
+     "section": "112",
+     "row": "10",
+     "qty": 4,
+     "price": 923
+    },
+    {
+     "section": "120",
+     "row": "11",
+     "qty": 3,
+     "price": 938
+    },
+    {
+     "section": "109",
+     "row": "21",
+     "qty": 2,
+     "price": 942
+    },
+    {
+     "section": "119",
+     "row": "19",
+     "qty": 2,
+     "price": 947
+    },
+    {
+     "section": "118",
+     "row": "22",
+     "qty": 1,
+     "price": 951
+    },
+    {
+     "section": "104",
+     "row": "20",
+     "qty": 3,
+     "price": 954
+    },
+    {
+     "section": "110",
+     "row": "18",
+     "qty": 2,
+     "price": 962
+    },
+    {
+     "section": "104",
+     "row": "17",
+     "qty": 3,
+     "price": 981
+    },
+    {
+     "section": "111",
+     "row": "6",
+     "qty": 2,
+     "price": 1010
+    },
+    {
+     "section": "105WC",
+     "row": "20",
+     "qty": 2,
+     "price": 1041
+    },
+    {
+     "section": "102",
+     "row": "7",
+     "qty": 2,
+     "price": 1090
+    },
+    {
+     "section": "119",
+     "row": "14",
+     "qty": 2,
+     "price": 1090
+    },
+    {
+     "section": "119",
+     "row": "10",
+     "qty": 2,
+     "price": 1095
+    },
+    {
+     "section": "104",
+     "row": "9",
+     "qty": 2,
+     "price": 1104
+    },
+    {
+     "section": "110",
+     "row": "13",
+     "qty": 2,
+     "price": 1136
+    },
+    {
+     "section": "110",
+     "row": "12",
+     "qty": 4,
+     "price": 1138
+    },
+    {
+     "section": "109",
+     "row": "12",
+     "qty": 2,
+     "price": 1153
+    },
+    {
+     "section": "120",
+     "row": "10",
+     "qty": 2,
+     "price": 1153
+    },
+    {
+     "section": "113",
+     "row": "9",
+     "qty": 4,
+     "price": 1163
+    },
+    {
+     "section": "109",
+     "row": "10",
+     "qty": 1,
+     "price": 1171
+    },
+    {
+     "section": "105",
+     "row": "16",
+     "qty": 4,
+     "price": 1186
+    },
+    {
+     "section": "110",
+     "row": "10",
+     "qty": 2,
+     "price": 1186
+    },
+    {
+     "section": "101",
+     "row": "10",
+     "qty": 4,
+     "price": 1187
+    },
+    {
+     "section": "114",
+     "row": "9",
+     "qty": 2,
+     "price": 1215
+    },
+    {
+     "section": "110",
+     "row": "9",
+     "qty": 2,
+     "price": 1223
+    },
+    {
+     "section": "110",
+     "row": "7",
+     "qty": 2,
+     "price": 1229
+    },
+    {
+     "section": "108",
+     "row": "22",
+     "qty": 2,
+     "price": 1232
+    },
+    {
+     "section": "115",
+     "row": "15",
+     "qty": 4,
+     "price": 1239
+    },
+    {
+     "section": "105",
+     "row": "10",
+     "qty": 2,
+     "price": 1240
+    },
+    {
+     "section": "108",
+     "row": "18",
+     "qty": 1,
+     "price": 1252
+    },
+    {
+     "section": "115",
+     "row": "9",
+     "qty": 2,
+     "price": 1257
+    },
+    {
+     "section": "120",
+     "row": "8",
+     "qty": 2,
+     "price": 1259
+    },
+    {
+     "section": "106",
+     "row": "22",
+     "qty": 2,
+     "price": 1338
+    },
+    {
+     "section": "106",
+     "row": "17",
+     "qty": 2,
+     "price": 1340
+    },
+    {
+     "section": "106",
+     "row": "19",
+     "qty": 4,
+     "price": 1350
+    },
+    {
+     "section": "118",
+     "row": "17",
+     "qty": 2,
+     "price": 1387
+    },
+    {
+     "section": "119",
+     "row": "9",
+     "qty": 4,
+     "price": 1426
+    },
+    {
+     "section": "107",
+     "row": "14",
+     "qty": 1,
+     "price": 1469
+    },
+    {
+     "section": "104",
+     "row": "8",
+     "qty": 3,
+     "price": 1470
+    },
+    {
+     "section": "114",
+     "row": "6",
+     "qty": 2,
+     "price": 1508
+    },
+    {
+     "section": "116",
+     "row": "10",
+     "qty": 4,
+     "price": 1515
+    },
+    {
+     "section": "108WC",
+     "row": "20",
+     "qty": 3,
+     "price": 1534
+    },
+    {
+     "section": "118",
+     "row": "18",
+     "qty": 2,
+     "price": 1614
+    },
+    {
+     "section": "119",
+     "row": "7",
+     "qty": 3,
+     "price": 1675
+    },
+    {
+     "section": "107",
+     "row": "22",
+     "qty": 1,
+     "price": 1677
+    },
+    {
+     "section": "117",
+     "row": "22",
+     "qty": 3,
+     "price": 1742
+    },
+    {
+     "section": "107",
+     "row": "19",
+     "qty": 2,
+     "price": 1783
+    },
+    {
+     "section": "108",
+     "row": "7",
+     "qty": 2,
+     "price": 1843
+    },
+    {
+     "section": "109",
+     "row": "6",
+     "qty": 4,
+     "price": 1855
+    },
+    {
+     "section": "117",
+     "row": "19",
+     "qty": 2,
+     "price": 1871
+    },
+    {
+     "section": "108",
+     "row": "11",
+     "qty": 2,
+     "price": 1872
+    },
+    {
+     "section": "115",
+     "row": "3",
+     "qty": 2,
+     "price": 1875
+    },
+    {
+     "section": "116",
+     "row": "18",
+     "qty": 4,
+     "price": 1875
+    },
+    {
+     "section": "118",
+     "row": "16",
+     "qty": 2,
+     "price": 1888
+    },
+    {
+     "section": "106",
+     "row": "14",
+     "qty": 2,
+     "price": 1919
+    },
+    {
+     "section": "104",
+     "row": "6",
+     "qty": 5,
+     "price": 1967
+    },
+    {
+     "section": "118",
+     "row": "13",
+     "qty": 4,
+     "price": 2143
+    },
+    {
+     "section": "118",
+     "row": "14",
+     "qty": 4,
+     "price": 2143
+    },
+    {
+     "section": "106",
+     "row": "6",
+     "qty": 2,
+     "price": 2188
+    },
+    {
+     "section": "119",
+     "row": "3",
+     "qty": 2,
+     "price": 2299
+    },
+    {
+     "section": "109",
+     "row": "4",
+     "qty": 4,
+     "price": 2326
+    },
+    {
+     "section": "109",
+     "row": "3",
+     "qty": 2,
+     "price": 2344
+    },
+    {
+     "section": "116",
+     "row": "9",
+     "qty": 2,
+     "price": 2345
+    },
+    {
+     "section": "102",
+     "row": "6",
+     "qty": 2,
+     "price": 2359
+    },
+    {
+     "section": "105",
+     "row": "2",
+     "qty": 2,
+     "price": 2362
+    },
+    {
+     "section": "118",
+     "row": "7",
+     "qty": 2,
+     "price": 2464
+    },
+    {
+     "section": "107",
+     "row": "11",
+     "qty": 4,
+     "price": 2533
+    },
+    {
+     "section": "119",
+     "row": "2",
+     "qty": 4,
+     "price": 2588
+    },
+    {
+     "section": "117",
+     "row": "17",
+     "qty": 2,
+     "price": 2817
+    },
+    {
+     "section": "108",
+     "row": "10",
+     "qty": 4,
+     "price": 2829
+    },
+    {
+     "section": "117",
+     "row": "13",
+     "qty": 2,
+     "price": 2878
+    },
+    {
+     "section": "116",
+     "row": "8",
+     "qty": 2,
+     "price": 2886
+    },
+    {
+     "section": "117",
+     "row": "9",
+     "qty": 2,
+     "price": 2947
+    },
+    {
+     "section": "107",
+     "row": "10",
+     "qty": 2,
+     "price": 2975
+    },
+    {
+     "section": "105",
+     "row": "1",
+     "qty": 2,
+     "price": 3297
+    },
+    {
+     "section": "108",
+     "row": "1",
+     "qty": 2,
+     "price": 3544
+    },
+    {
+     "section": "116",
+     "row": "6",
+     "qty": 2,
+     "price": 3653
+    },
+    {
+     "section": "107",
+     "row": "8",
+     "qty": 4,
+     "price": 3681
+    },
+    {
+     "section": "118",
+     "row": "10",
+     "qty": 4,
+     "price": 3681
+    },
+    {
+     "section": "107",
+     "row": "6",
+     "qty": 3,
+     "price": 3714
+    },
+    {
+     "section": "117",
+     "row": "7",
+     "qty": 2,
+     "price": 4057
+    },
+    {
+     "section": "107",
+     "row": "5",
+     "qty": 2,
+     "price": 4093
+    },
+    {
+     "section": "106",
+     "row": "1",
+     "qty": 4,
+     "price": 4422
+    },
+    {
+     "section": "107",
+     "row": "18",
+     "qty": 4,
+     "price": 6738
+    }
+   ]
+  }
+ ],
+ "401910492": [
+  {
+   "gameId": "401910492",
+   "at": 1798123020000,
+   "source": "pasted",
+   "complete": [
+    "100",
+    "bridge",
+    "400"
+   ],
+   "listings": [
+    {
+     "section": "420",
+     "row": "5",
+     "qty": 2,
+     "price": 219
+    },
+    {
+     "section": "419",
+     "row": "6",
+     "qty": 2,
+     "price": 227
+    },
+    {
+     "section": "417",
+     "row": "2",
+     "qty": 2,
+     "price": 232
+    },
+    {
+     "section": "415",
+     "row": "5",
+     "qty": 4,
+     "price": 237
+    },
+    {
+     "section": "414",
+     "row": "6",
+     "qty": 2,
+     "price": 238
+    },
+    {
+     "section": "418",
+     "row": "2",
+     "qty": 6,
+     "price": 238
+    },
+    {
+     "section": "420",
+     "row": "4",
+     "qty": 2,
+     "price": 240
+    },
+    {
+     "section": "413",
+     "row": "5",
+     "qty": 4,
+     "price": 241
+    },
+    {
+     "section": "315",
+     "row": "2",
+     "qty": 2,
+     "price": 241
+    },
+    {
+     "section": "414",
+     "row": "5",
+     "qty": 2,
+     "price": 243
+    },
+    {
+     "section": "419",
+     "row": "5",
+     "qty": 4,
+     "price": 245
+    },
+    {
+     "section": "419",
+     "row": "3",
+     "qty": 4,
+     "price": 247
+    },
+    {
+     "section": "311",
+     "row": "",
+     "qty": 2,
+     "price": 247
+    },
+    {
+     "section": "327",
+     "row": "2",
+     "qty": 4,
+     "price": 247
+    },
+    {
+     "section": "414",
+     "row": "4",
+     "qty": 2,
+     "price": 251
+    },
+    {
+     "section": "420",
+     "row": "2",
+     "qty": 3,
+     "price": 255
+    },
+    {
+     "section": "312",
+     "row": "BS3",
+     "qty": 2,
+     "price": 256
+    },
+    {
+     "section": "416",
+     "row": "4",
+     "qty": 2,
+     "price": 259
+    },
+    {
+     "section": "312",
+     "row": "2",
+     "qty": 2,
+     "price": 261
+    },
+    {
+     "section": "420",
+     "row": "2",
+     "qty": 3,
+     "price": 266
+    },
+    {
+     "section": "414",
+     "row": "4",
+     "qty": 2,
+     "price": 266
+    },
+    {
+     "section": "418",
+     "row": "5",
+     "qty": 2,
+     "price": 266
+    },
+    {
+     "section": "419",
+     "row": "4",
+     "qty": 3,
+     "price": 266
+    },
+    {
+     "section": "417",
+     "row": "5",
+     "qty": 3,
+     "price": 266
+    },
+    {
+     "section": "413",
+     "row": "4",
+     "qty": 2,
+     "price": 273
+    },
+    {
+     "section": "418",
+     "row": "1",
+     "qty": 2,
+     "price": 273
+    },
+    {
+     "section": "414",
+     "row": "3",
+     "qty": 2,
+     "price": 273
+    },
+    {
+     "section": "419",
+     "row": "1",
+     "qty": 2,
+     "price": 273
+    },
+    {
+     "section": "415",
+     "row": "1",
+     "qty": 4,
+     "price": 273
+    },
+    {
+     "section": "313",
+     "row": "2",
+     "qty": 2,
+     "price": 273
+    },
+    {
+     "section": "314",
+     "row": "2",
+     "qty": 4,
+     "price": 275
+    },
+    {
+     "section": "413",
+     "row": "3",
+     "qty": 2,
+     "price": 276
+    },
+    {
+     "section": "311",
+     "row": "BS3",
+     "qty": 2,
+     "price": 279
+    },
+    {
+     "section": "413",
+     "row": "4",
+     "qty": 2,
+     "price": 282
+    },
+    {
+     "section": "413",
+     "row": "7",
+     "qty": 2,
+     "price": 282
+    },
+    {
+     "section": "420",
+     "row": "7",
+     "qty": 2,
+     "price": 282
+    },
+    {
+     "section": "418",
+     "row": "1",
+     "qty": 2,
+     "price": 282
+    },
+    {
+     "section": "414",
+     "row": "3",
+     "qty": 2,
+     "price": 282
+    },
+    {
+     "section": "418",
+     "row": "2",
+     "qty": 2,
+     "price": 282
+    },
+    {
+     "section": "419",
+     "row": "1",
+     "qty": 2,
+     "price": 282
+    },
+    {
+     "section": "415",
+     "row": "5",
+     "qty": 2,
+     "price": 282
+    },
+    {
+     "section": "419",
+     "row": "3",
+     "qty": 2,
+     "price": 282
+    },
+    {
+     "section": "416",
+     "row": "4",
+     "qty": 2,
+     "price": 282
+    },
+    {
+     "section": "416",
+     "row": "4",
+     "qty": 2,
+     "price": 282
+    },
+    {
+     "section": "414",
+     "row": "6",
+     "qty": 2,
+     "price": 282
+    },
+    {
+     "section": "415",
+     "row": "7",
+     "qty": 2,
+     "price": 282
+    },
+    {
+     "section": "416",
+     "row": "5",
+     "qty": 2,
+     "price": 282
+    },
+    {
+     "section": "417",
+     "row": "5",
+     "qty": 2,
+     "price": 282
+    },
+    {
+     "section": "416",
+     "row": "6",
+     "qty": 2,
+     "price": 282
+    },
+    {
+     "section": "417",
+     "row": "6",
+     "qty": 2,
+     "price": 282
+    },
+    {
+     "section": "416",
+     "row": "3",
+     "qty": 2,
+     "price": 284
+    },
+    {
+     "section": "417",
+     "row": "1",
+     "qty": 6,
+     "price": 285
+    },
+    {
+     "section": "310",
+     "row": "2",
+     "qty": 2,
+     "price": 287
+    },
+    {
+     "section": "311",
+     "row": "2",
+     "qty": 2,
+     "price": 287
+    },
+    {
+     "section": "316",
+     "row": "2",
+     "qty": 2,
+     "price": 287
+    },
+    {
+     "section": "413",
+     "row": "2",
+     "qty": 2,
+     "price": 289
+    },
+    {
+     "section": "414",
+     "row": "2",
+     "qty": 2,
+     "price": 294
+    },
+    {
+     "section": "311",
+     "row": "1",
+     "qty": 4,
+     "price": 296
+    },
+    {
+     "section": "310",
+     "row": "1",
+     "qty": 2,
+     "price": 297
+    },
+    {
+     "section": "315",
+     "row": "BS3",
+     "qty": 3,
+     "price": 297
+    },
+    {
+     "section": "328",
+     "row": "2",
+     "qty": 2,
+     "price": 299
+    },
+    {
+     "section": "414",
+     "row": "1",
+     "qty": 4,
+     "price": 300
+    },
+    {
+     "section": "314",
+     "row": "1",
+     "qty": 2,
+     "price": 302
+    },
+    {
+     "section": "310",
+     "row": "1",
+     "qty": 2,
+     "price": 312
+    },
+    {
+     "section": "311",
+     "row": "1",
+     "qty": 4,
+     "price": 312
+    },
+    {
+     "section": "310",
+     "row": "2",
+     "qty": 4,
+     "price": 312
+    },
+    {
+     "section": "311",
+     "row": "2",
+     "qty": 6,
+     "price": 312
+    },
+    {
+     "section": "316",
+     "row": "2",
+     "qty": 8,
+     "price": 312
+    },
+    {
+     "section": "315",
+     "row": "BS3",
+     "qty": 3,
+     "price": 312
+    },
+    {
+     "section": "328",
+     "row": "2",
+     "qty": 2,
+     "price": 312
+    },
+    {
+     "section": "416",
+     "row": "1",
+     "qty": 2,
+     "price": 315
+    },
+    {
+     "section": "314",
+     "row": "BS3",
+     "qty": 3,
+     "price": 315
+    },
+    {
+     "section": "316",
+     "row": "1",
+     "qty": 2,
+     "price": 318
+    },
+    {
+     "section": "315",
+     "row": "1",
+     "qty": 2,
+     "price": 318
+    },
+    {
+     "section": "327",
+     "row": "1",
+     "qty": 2,
+     "price": 318
+    },
+    {
+     "section": "328",
+     "row": "1",
+     "qty": 2,
+     "price": 318
+    },
+    {
+     "section": "313",
+     "row": "1",
+     "qty": 2,
+     "price": 319
+    },
+    {
+     "section": "312",
+     "row": "1",
+     "qty": 2,
+     "price": 322
+    },
+    {
+     "section": "111",
+     "row": "22",
+     "qty": 2,
+     "price": 322
+    },
+    {
+     "section": "111",
+     "row": "17",
+     "qty": 2,
+     "price": 325
+    },
+    {
+     "section": "112",
+     "row": "20",
+     "qty": 2,
+     "price": 326
+    },
+    {
+     "section": "316",
+     "row": "1",
+     "qty": 2,
+     "price": 329
+    },
+    {
+     "section": "315",
+     "row": "1",
+     "qty": 2,
+     "price": 329
+    },
+    {
+     "section": "310",
+     "row": "2",
+     "qty": 2,
+     "price": 329
+    },
+    {
+     "section": "310",
+     "row": "2",
+     "qty": 3,
+     "price": 329
+    },
+    {
+     "section": "328",
+     "row": "1",
+     "qty": 2,
+     "price": 329
+    },
+    {
+     "section": "327",
+     "row": "1",
+     "qty": 2,
+     "price": 329
+    },
+    {
+     "section": "311",
+     "row": "2",
+     "qty": 2,
+     "price": 329
+    },
+    {
+     "section": "315",
+     "row": "2",
+     "qty": 2,
+     "price": 329
+    },
+    {
+     "section": "328",
+     "row": "2",
+     "qty": 2,
+     "price": 329
+    },
+    {
+     "section": "327",
+     "row": "2",
+     "qty": 3,
+     "price": 329
+    },
+    {
+     "section": "327",
+     "row": "2",
+     "qty": 2,
+     "price": 329
+    },
+    {
+     "section": "314",
+     "row": "1",
+     "qty": 2,
+     "price": 340
+    },
+    {
+     "section": "312",
+     "row": "1",
+     "qty": 2,
+     "price": 340
+    },
+    {
+     "section": "312",
+     "row": "2",
+     "qty": 8,
+     "price": 340
+    },
+    {
+     "section": "314",
+     "row": "BS3",
+     "qty": 3,
+     "price": 340
+    },
+    {
+     "section": "113",
+     "row": "22",
+     "qty": 4,
+     "price": 343
+    },
+    {
+     "section": "112",
+     "row": "18",
+     "qty": 2,
+     "price": 345
+    },
+    {
+     "section": "114",
+     "row": "20",
+     "qty": 1,
+     "price": 346
+    },
+    {
+     "section": "114",
+     "row": "21",
+     "qty": 1,
+     "price": 346
+    },
+    {
+     "section": "102",
+     "row": "20",
+     "qty": 4,
+     "price": 346
+    },
+    {
+     "section": "102",
+     "row": "14",
+     "qty": 2,
+     "price": 346
+    },
+    {
+     "section": "103",
+     "row": "16",
+     "qty": 2,
+     "price": 347
+    },
+    {
+     "section": "120",
+     "row": "10",
+     "qty": 2,
+     "price": 348
+    },
+    {
+     "section": "113",
+     "row": "19",
+     "qty": 2,
+     "price": 348
+    },
+    {
+     "section": "104",
+     "row": "17",
+     "qty": 1,
+     "price": 357
+    },
+    {
+     "section": "101",
+     "row": "13",
+     "qty": 2,
+     "price": 359
+    },
+    {
+     "section": "417",
+     "row": "6",
+     "qty": 2,
+     "price": 366
+    },
+    {
+     "section": "312",
+     "row": "2",
+     "qty": 2,
+     "price": 373
+    },
+    {
+     "section": "103",
+     "row": "19",
+     "qty": 3,
+     "price": 376
+    },
+    {
+     "section": "111",
+     "row": "22",
+     "qty": 4,
+     "price": 376
+    },
+    {
+     "section": "111",
+     "row": "22",
+     "qty": 3,
+     "price": 376
+    },
+    {
+     "section": "112",
+     "row": "20",
+     "qty": 2,
+     "price": 376
+    },
+    {
+     "section": "112",
+     "row": "20",
+     "qty": 2,
+     "price": 376
+    },
+    {
+     "section": "102",
+     "row": "20",
+     "qty": 5,
+     "price": 376
+    },
+    {
+     "section": "103",
+     "row": "9",
+     "qty": 2,
+     "price": 376
+    },
+    {
+     "section": "113",
+     "row": "17",
+     "qty": 4,
+     "price": 377
+    },
+    {
+     "section": "110",
+     "row": "16",
+     "qty": 2,
+     "price": 378
+    },
+    {
+     "section": "111",
+     "row": "15",
+     "qty": 5,
+     "price": 383
+    },
+    {
+     "section": "111",
+     "row": "13",
+     "qty": 4,
+     "price": 386
+    },
+    {
+     "section": "102",
+     "row": "10",
+     "qty": 4,
+     "price": 386
+    },
+    {
+     "section": "101",
+     "row": "11",
+     "qty": 4,
+     "price": 390
+    },
+    {
+     "section": "101",
+     "row": "9",
+     "qty": 2,
+     "price": 391
+    },
+    {
+     "section": "111",
+     "row": "10",
+     "qty": 4,
+     "price": 394
+    },
+    {
+     "section": "102",
+     "row": "9",
+     "qty": 3,
+     "price": 394
+    },
+    {
+     "section": "112",
+     "row": "9",
+     "qty": 4,
+     "price": 394
+    },
+    {
+     "section": "112",
+     "row": "11",
+     "qty": 4,
+     "price": 394
+    },
+    {
+     "section": "113",
+     "row": "13",
+     "qty": 2,
+     "price": 394
+    },
+    {
+     "section": "114",
+     "row": "18",
+     "qty": 2,
+     "price": 409
+    },
+    {
+     "section": "113",
+     "row": "20",
+     "qty": 3,
+     "price": 410
+    },
+    {
+     "section": "101",
+     "row": "9",
+     "qty": 2,
+     "price": 416
+    },
+    {
+     "section": "101",
+     "row": "14",
+     "qty": 3,
+     "price": 416
+    },
+    {
+     "section": "105",
+     "row": "17",
+     "qty": 2,
+     "price": 434
+    },
+    {
+     "section": "113",
+     "row": "12",
+     "qty": 2,
+     "price": 435
+    },
+    {
+     "section": "110",
+     "row": "13",
+     "qty": 2,
+     "price": 440
+    },
+    {
+     "section": "114",
+     "row": "15",
+     "qty": 3,
+     "price": 442
+    },
+    {
+     "section": "104",
+     "row": "16",
+     "qty": 4,
+     "price": 445
+    },
+    {
+     "section": "416",
+     "row": "7",
+     "qty": 2,
+     "price": 449
+    },
+    {
+     "section": "417",
+     "row": "7",
+     "qty": 2,
+     "price": 449
+    },
+    {
+     "section": "110",
+     "row": "17",
+     "qty": 2,
+     "price": 449
+    },
+    {
+     "section": "101",
+     "row": "14",
+     "qty": 2,
+     "price": 449
+    },
+    {
+     "section": "101",
+     "row": "16",
+     "qty": 2,
+     "price": 449
+    },
+    {
+     "section": "111",
+     "row": "7",
+     "qty": 3,
+     "price": 465
+    },
+    {
+     "section": "103",
+     "row": "8",
+     "qty": 2,
+     "price": 465
+    },
+    {
+     "section": "113",
+     "row": "7",
+     "qty": 4,
+     "price": 465
+    },
+    {
+     "section": "102",
+     "row": "7",
+     "qty": 2,
+     "price": 465
+    },
+    {
+     "section": "112",
+     "row": "7",
+     "qty": 4,
+     "price": 465
+    },
+    {
+     "section": "102",
+     "row": "8",
+     "qty": 4,
+     "price": 465
+    },
+    {
+     "section": "112",
+     "row": "8",
+     "qty": 4,
+     "price": 465
+    },
+    {
+     "section": "114",
+     "row": "11",
+     "qty": 2,
+     "price": 472
+    },
+    {
+     "section": "415",
+     "row": "7",
+     "qty": 2,
+     "price": 477
+    },
+    {
+     "section": "418",
+     "row": "7",
+     "qty": 2,
+     "price": 477
+    },
+    {
+     "section": "115",
+     "row": "12",
+     "qty": 2,
+     "price": 486
+    },
+    {
+     "section": "119",
+     "row": "",
+     "qty": 2,
+     "price": 488
+    },
+    {
+     "section": "102",
+     "row": "7",
+     "qty": 2,
+     "price": 491
+    },
+    {
+     "section": "102",
+     "row": "8",
+     "qty": 5,
+     "price": 491
+    },
+    {
+     "section": "110",
+     "row": "10",
+     "qty": 2,
+     "price": 492
+    },
+    {
+     "section": "119",
+     "row": "22",
+     "qty": 4,
+     "price": 495
+    },
+    {
+     "section": "104",
+     "row": "13",
+     "qty": 2,
+     "price": 504
+    },
+    {
+     "section": "119",
+     "row": "16",
+     "qty": 2,
+     "price": 516
+    },
+    {
+     "section": "119",
+     "row": "11",
+     "qty": 2,
+     "price": 520
+    },
+    {
+     "section": "119",
+     "row": "12",
+     "qty": 2,
+     "price": 520
+    },
+    {
+     "section": "110",
+     "row": "6",
+     "qty": 4,
+     "price": 520
+    },
+    {
+     "section": "109",
+     "row": "16",
+     "qty": 2,
+     "price": 520
+    },
+    {
+     "section": "111",
+     "row": "7",
+     "qty": 2,
+     "price": 524
+    },
+    {
+     "section": "111",
+     "row": "8",
+     "qty": 2,
+     "price": 524
+    },
+    {
+     "section": "103",
+     "row": "8",
+     "qty": 2,
+     "price": 524
+    },
+    {
+     "section": "113",
+     "row": "7",
+     "qty": 2,
+     "price": 524
+    },
+    {
+     "section": "112",
+     "row": "7",
+     "qty": 2,
+     "price": 524
+    },
+    {
+     "section": "112",
+     "row": "7",
+     "qty": 2,
+     "price": 524
+    },
+    {
+     "section": "113",
+     "row": "8",
+     "qty": 2,
+     "price": 524
+    },
+    {
+     "section": "313",
+     "row": "BS3",
+     "qty": 2,
+     "price": 538
+    },
+    {
+     "section": "414",
+     "row": "7",
+     "qty": 2,
+     "price": 540
+    },
+    {
+     "section": "419",
+     "row": "7",
+     "qty": 2,
+     "price": 540
+    },
+    {
+     "section": "114",
+     "row": "9",
+     "qty": 2,
+     "price": 549
+    },
+    {
+     "section": "109",
+     "row": "14",
+     "qty": 2,
+     "price": 554
+    },
+    {
+     "section": "118",
+     "row": "21",
+     "qty": 2,
+     "price": 555
+    },
+    {
+     "section": "106",
+     "row": "21",
+     "qty": 2,
+     "price": 563
+    },
+    {
+     "section": "105",
+     "row": "16",
+     "qty": 4,
+     "price": 569
+    },
+    {
+     "section": "116",
+     "row": "22",
+     "qty": 2,
+     "price": 570
+    },
+    {
+     "section": "106",
+     "row": "19",
+     "qty": 4,
+     "price": 572
+    },
+    {
+     "section": "109",
+     "row": "14",
+     "qty": 2,
+     "price": 577
+    },
+    {
+     "section": "104",
+     "row": "12",
+     "qty": 4,
+     "price": 581
+    },
+    {
+     "section": "105",
+     "row": "14",
+     "qty": 4,
+     "price": 586
+    },
+    {
+     "section": "104",
+     "row": "9",
+     "qty": 3,
+     "price": 589
+    },
+    {
+     "section": "109",
+     "row": "14",
+     "qty": 2,
+     "price": 611
+    },
+    {
+     "section": "119",
+     "row": "17",
+     "qty": 2,
+     "price": 611
+    },
+    {
+     "section": "109",
+     "row": "10",
+     "qty": 2,
+     "price": 615
+    },
+    {
+     "section": "120",
+     "row": "8",
+     "qty": 2,
+     "price": 627
+    },
+    {
+     "section": "110",
+     "row": "4",
+     "qty": 2,
+     "price": 632
+    },
+    {
+     "section": "120",
+     "row": "6",
+     "qty": 2,
+     "price": 633
+    },
+    {
+     "section": "118",
+     "row": "16",
+     "qty": 4,
+     "price": 647
+    },
+    {
+     "section": "116",
+     "row": "18",
+     "qty": 3,
+     "price": 647
+    },
+    {
+     "section": "100 Level",
+     "row": "",
+     "qty": 1,
+     "price": 658
+    },
+    {
+     "section": "100 Level",
+     "row": "",
+     "qty": 2,
+     "price": 658
+    },
+    {
+     "section": "108",
+     "row": "18",
+     "qty": 3,
+     "price": 659
+    },
+    {
+     "section": "105",
+     "row": "12",
+     "qty": 4,
+     "price": 678
+    },
+    {
+     "section": "117",
+     "row": "",
+     "qty": 2,
+     "price": 726
+    },
+    {
+     "section": "106",
+     "row": "20",
+     "qty": 4,
+     "price": 730
+    },
+    {
+     "section": "120",
+     "row": "4",
+     "qty": 2,
+     "price": 744
+    },
+    {
+     "section": "107",
+     "row": "22",
+     "qty": 2,
+     "price": 750
+    },
+    {
+     "section": "107",
+     "row": "16",
+     "qty": 2,
+     "price": 759
+    },
+    {
+     "section": "107",
+     "row": "21",
+     "qty": 2,
+     "price": 794
+    },
+    {
+     "section": "119",
+     "row": "6",
+     "qty": 2,
+     "price": 826
+    },
+    {
+     "section": "115",
+     "row": "11",
+     "qty": 2,
+     "price": 867
+    },
+    {
+     "section": "116",
+     "row": "12",
+     "qty": 4,
+     "price": 868
+    },
+    {
+     "section": "115",
+     "row": "15",
+     "qty": 4,
+     "price": 869
+    },
+    {
+     "section": "108",
+     "row": "11",
+     "qty": 2,
+     "price": 876
+    },
+    {
+     "section": "102",
+     "row": "22",
+     "qty": 2,
+     "price": 876
+    },
+    {
+     "section": "112",
+     "row": "22",
+     "qty": 2,
+     "price": 876
+    },
+    {
+     "section": "118",
+     "row": "19",
+     "qty": 2,
+     "price": 879
+    },
+    {
+     "section": "104",
+     "row": "6",
+     "qty": 5,
+     "price": 910
+    },
+    {
+     "section": "107",
+     "row": "20",
+     "qty": 1,
+     "price": 926
+    },
+    {
+     "section": "117",
+     "row": "22",
+     "qty": 2,
+     "price": 929
+    },
+    {
+     "section": "112",
+     "row": "",
+     "qty": 4,
+     "price": 963
+    },
+    {
+     "section": "102",
+     "row": "",
+     "qty": 4,
+     "price": 963
+    },
+    {
+     "section": "116",
+     "row": "11",
+     "qty": 4,
+     "price": 966
+    },
+    {
+     "section": "101",
+     "row": "19",
+     "qty": 2,
+     "price": 994
+    },
+    {
+     "section": "103",
+     "row": "19",
+     "qty": 2,
+     "price": 994
+    },
+    {
+     "section": "111",
+     "row": "22",
+     "qty": 2,
+     "price": 994
+    },
+    {
+     "section": "113",
+     "row": "22",
+     "qty": 2,
+     "price": 994
+    },
+    {
+     "section": "117",
+     "row": "19",
+     "qty": 2,
+     "price": 998
+    },
+    {
+     "section": "107",
+     "row": "13",
+     "qty": 2,
+     "price": 1000
+    },
+    {
+     "section": "118",
+     "row": "13",
+     "qty": 4,
+     "price": 1015
+    },
+    {
+     "section": "106",
+     "row": "10",
+     "qty": 2,
+     "price": 1029
+    },
+    {
+     "section": "118",
+     "row": "10",
+     "qty": 2,
+     "price": 1050
+    },
+    {
+     "section": "105",
+     "row": "10",
+     "qty": 3,
+     "price": 1061
+    },
+    {
+     "section": "107",
+     "row": "11",
+     "qty": 2,
+     "price": 1064
+    },
+    {
+     "section": "115",
+     "row": "10",
+     "qty": 2,
+     "price": 1071
+    },
+    {
+     "section": "103",
+     "row": "",
+     "qty": 4,
+     "price": 1092
+    },
+    {
+     "section": "111",
+     "row": "",
+     "qty": 4,
+     "price": 1092
+    },
+    {
+     "section": "113",
+     "row": "",
+     "qty": 4,
+     "price": 1092
+    },
+    {
+     "section": "101",
+     "row": "",
+     "qty": 4,
+     "price": 1092
+    },
+    {
+     "section": "117",
+     "row": "16",
+     "qty": 4,
+     "price": 1096
+    },
+    {
+     "section": "110",
+     "row": "22",
+     "qty": 2,
+     "price": 1110
+    },
+    {
+     "section": "104",
+     "row": "22",
+     "qty": 2,
+     "price": 1110
+    },
+    {
+     "section": "114",
+     "row": "22",
+     "qty": 2,
+     "price": 1110
+    },
+    {
+     "section": "120",
+     "row": "22",
+     "qty": 2,
+     "price": 1110
+    },
+    {
+     "section": "117",
+     "row": "13",
+     "qty": 4,
+     "price": 1116
+    },
+    {
+     "section": "115",
+     "row": "4",
+     "qty": 2,
+     "price": 1129
+    },
+    {
+     "section": "119",
+     "row": "10",
+     "qty": 2,
+     "price": 1153
+    },
+    {
+     "section": "109",
+     "row": "3",
+     "qty": 4,
+     "price": 1165
+    },
+    {
+     "section": "116",
+     "row": "9",
+     "qty": 2,
+     "price": 1198
+    },
+    {
+     "section": "119",
+     "row": "2",
+     "qty": 4,
+     "price": 1201
+    },
+    {
+     "section": "115",
+     "row": "3",
+     "qty": 2,
+     "price": 1206
+    },
+    {
+     "section": "120",
+     "row": "",
+     "qty": 4,
+     "price": 1220
+    },
+    {
+     "section": "110",
+     "row": "",
+     "qty": 4,
+     "price": 1220
+    },
+    {
+     "section": "114",
+     "row": "",
+     "qty": 4,
+     "price": 1220
+    },
+    {
+     "section": "104",
+     "row": "",
+     "qty": 4,
+     "price": 1220
+    },
+    {
+     "section": "119",
+     "row": "22",
+     "qty": 2,
+     "price": 1227
+    },
+    {
+     "section": "105",
+     "row": "19",
+     "qty": 2,
+     "price": 1227
+    },
+    {
+     "section": "115",
+     "row": "22",
+     "qty": 2,
+     "price": 1227
+    },
+    {
+     "section": "109",
+     "row": "19",
+     "qty": 2,
+     "price": 1227
+    },
+    {
+     "section": "106",
+     "row": "4",
+     "qty": 2,
+     "price": 1237
+    },
+    {
+     "section": "108",
+     "row": "9",
+     "qty": 4,
+     "price": 1237
+    },
+    {
+     "section": "116",
+     "row": "8",
+     "qty": 2,
+     "price": 1325
+    },
+    {
+     "section": "108",
+     "row": "19",
+     "qty": 2,
+     "price": 1343
+    },
+    {
+     "section": "116",
+     "row": "22",
+     "qty": 2,
+     "price": 1343
+    },
+    {
+     "section": "118",
+     "row": "22",
+     "qty": 2,
+     "price": 1343
+    },
+    {
+     "section": "106",
+     "row": "22",
+     "qty": 2,
+     "price": 1343
+    },
+    {
+     "section": "115",
+     "row": "",
+     "qty": 4,
+     "price": 1350
+    },
+    {
+     "section": "105",
+     "row": "",
+     "qty": 4,
+     "price": 1350
+    },
+    {
+     "section": "119",
+     "row": "",
+     "qty": 4,
+     "price": 1350
+    },
+    {
+     "section": "109",
+     "row": "",
+     "qty": 4,
+     "price": 1350
+    },
+    {
+     "section": "117",
+     "row": "22",
+     "qty": 2,
+     "price": 1459
+    },
+    {
+     "section": "107",
+     "row": "22",
+     "qty": 2,
+     "price": 1459
+    },
+    {
+     "section": "116",
+     "row": "",
+     "qty": 4,
+     "price": 1477
+    },
+    {
+     "section": "118",
+     "row": "",
+     "qty": 4,
+     "price": 1477
+    },
+    {
+     "section": "106",
+     "row": "",
+     "qty": 4,
+     "price": 1477
+    },
+    {
+     "section": "108",
+     "row": "",
+     "qty": 4,
+     "price": 1477
+    },
+    {
+     "section": "117",
+     "row": "10",
+     "qty": 4,
+     "price": 1487
+    },
+    {
+     "section": "117",
+     "row": "11",
+     "qty": 4,
+     "price": 1487
+    },
+    {
+     "section": "117",
+     "row": "",
+     "qty": 4,
+     "price": 1605
+    },
+    {
+     "section": "107",
+     "row": "",
+     "qty": 4,
+     "price": 1605
+    },
+    {
+     "section": "116",
+     "row": "6",
+     "qty": 2,
+     "price": 1693
+    },
+    {
+     "section": "107",
+     "row": "5",
+     "qty": 2,
+     "price": 1950
+    },
+    {
+     "section": "108",
+     "row": "1",
+     "qty": 2,
+     "price": 2009
+    },
+    {
+     "section": "118",
+     "row": "7",
+     "qty": 4,
+     "price": 2274
+    },
+    {
+     "section": "105",
+     "row": "1",
+     "qty": 5,
+     "price": 2477
+    }
+   ]
+  }
+ ],
+ "401910566": [
+  {
+   "gameId": "401910566",
+   "at": 1798123140000,
+   "source": "pasted",
+   "complete": [
+    "100",
+    "bridge",
+    "400"
+   ],
+   "listings": [
+    {
+     "section": "415",
+     "row": "2",
+     "qty": 2,
+     "price": 419
+    },
+    {
+     "section": "420",
+     "row": "6",
+     "qty": 3,
+     "price": 439
+    },
+    {
+     "section": "414",
+     "row": "6",
+     "qty": 4,
+     "price": 439
+    },
+    {
+     "section": "420",
+     "row": "5",
+     "qty": 2,
+     "price": 440
+    },
+    {
+     "section": "416",
+     "row": "3",
+     "qty": 2,
+     "price": 446
+    },
+    {
+     "section": "418",
+     "row": "6",
+     "qty": 3,
+     "price": 448
+    },
+    {
+     "section": "419",
+     "row": "5",
+     "qty": 4,
+     "price": 448
+    },
+    {
+     "section": "416",
+     "row": "7",
+     "qty": 2,
+     "price": 449
+    },
+    {
+     "section": "419",
+     "row": "4",
+     "qty": 4,
+     "price": 457
+    },
+    {
+     "section": "414",
+     "row": "2",
+     "qty": 4,
+     "price": 459
+    },
+    {
+     "section": "418",
+     "row": "5",
+     "qty": 4,
+     "price": 469
+    },
+    {
+     "section": "417",
+     "row": "6",
+     "qty": 2,
+     "price": 472
+    },
+    {
+     "section": "415",
+     "row": "7",
+     "qty": 2,
+     "price": 477
+    },
+    {
+     "section": "418",
+     "row": "7",
+     "qty": 2,
+     "price": 477
+    },
+    {
+     "section": "415",
+     "row": "1",
+     "qty": 3,
+     "price": 481
+    },
+    {
+     "section": "311",
+     "row": "2",
+     "qty": 3,
+     "price": 486
+    },
+    {
+     "section": "311",
+     "row": "BS3",
+     "qty": 2,
+     "price": 486
+    },
+    {
+     "section": "414",
+     "row": "4",
+     "qty": 2,
+     "price": 494
+    },
+    {
+     "section": "418",
+     "row": "6",
+     "qty": 2,
+     "price": 494
+    },
+    {
+     "section": "417",
+     "row": "6",
+     "qty": 2,
+     "price": 494
+    },
+    {
+     "section": "416",
+     "row": "1",
+     "qty": 2,
+     "price": 499
+    },
+    {
+     "section": "417",
+     "row": "7",
+     "qty": 2,
+     "price": 499
+    },
+    {
+     "section": "413",
+     "row": "4",
+     "qty": 2,
+     "price": 504
+    },
+    {
+     "section": "418",
+     "row": "2",
+     "qty": 2,
+     "price": 504
+    },
+    {
+     "section": "419",
+     "row": "3",
+     "qty": 2,
+     "price": 504
+    },
+    {
+     "section": "419",
+     "row": "1",
+     "qty": 2,
+     "price": 508
+    },
+    {
+     "section": "413",
+     "row": "4",
+     "qty": 2,
+     "price": 511
+    },
+    {
+     "section": "413",
+     "row": "7",
+     "qty": 2,
+     "price": 511
+    },
+    {
+     "section": "418",
+     "row": "2",
+     "qty": 2,
+     "price": 511
+    },
+    {
+     "section": "418",
+     "row": "5",
+     "qty": 2,
+     "price": 511
+    },
+    {
+     "section": "419",
+     "row": "3",
+     "qty": 2,
+     "price": 511
+    },
+    {
+     "section": "416",
+     "row": "4",
+     "qty": 2,
+     "price": 511
+    },
+    {
+     "section": "415",
+     "row": "7",
+     "qty": 2,
+     "price": 511
+    },
+    {
+     "section": "414",
+     "row": "7",
+     "qty": 2,
+     "price": 511
+    },
+    {
+     "section": "417",
+     "row": "5",
+     "qty": 2,
+     "price": 511
+    },
+    {
+     "section": "419",
+     "row": "6",
+     "qty": 2,
+     "price": 511
+    },
+    {
+     "section": "417",
+     "row": "6",
+     "qty": 2,
+     "price": 511
+    },
+    {
+     "section": "419",
+     "row": "6",
+     "qty": 2,
+     "price": 511
+    },
+    {
+     "section": "416",
+     "row": "6",
+     "qty": 2,
+     "price": 511
+    },
+    {
+     "section": "416",
+     "row": "6",
+     "qty": 2,
+     "price": 511
+    },
+    {
+     "section": "416",
+     "row": "7",
+     "qty": 2,
+     "price": 511
+    },
+    {
+     "section": "316",
+     "row": "2",
+     "qty": 2,
+     "price": 525
+    },
+    {
+     "section": "310",
+     "row": "2",
+     "qty": 2,
+     "price": 530
+    },
+    {
+     "section": "314",
+     "row": "2",
+     "qty": 2,
+     "price": 532
+    },
+    {
+     "section": "414",
+     "row": "7",
+     "qty": 2,
+     "price": 540
+    },
+    {
+     "section": "419",
+     "row": "7",
+     "qty": 2,
+     "price": 540
+    },
+    {
+     "section": "316",
+     "row": "1",
+     "qty": 2,
+     "price": 547
+    },
+    {
+     "section": "315",
+     "row": "2",
+     "qty": 2,
+     "price": 552
+    },
+    {
+     "section": "418",
+     "row": "1",
+     "qty": 2,
+     "price": 555
+    },
+    {
+     "section": "328",
+     "row": "2",
+     "qty": 2,
+     "price": 555
+    },
+    {
+     "section": "315",
+     "row": "BS3",
+     "qty": 3,
+     "price": 555
+    },
+    {
+     "section": "413",
+     "row": "2",
+     "qty": 2,
+     "price": 556
+    },
+    {
+     "section": "420",
+     "row": "1",
+     "qty": 2,
+     "price": 556
+    },
+    {
+     "section": "312",
+     "row": "2",
+     "qty": 2,
+     "price": 570
+    },
+    {
+     "section": "316",
+     "row": "1",
+     "qty": 2,
+     "price": 577
+    },
+    {
+     "section": "311",
+     "row": "2",
+     "qty": 4,
+     "price": 577
+    },
+    {
+     "section": "310",
+     "row": "2",
+     "qty": 4,
+     "price": 577
+    },
+    {
+     "section": "316",
+     "row": "2",
+     "qty": 8,
+     "price": 577
+    },
+    {
+     "section": "315",
+     "row": "BS3",
+     "qty": 3,
+     "price": 577
+    },
+    {
+     "section": "328",
+     "row": "2",
+     "qty": 2,
+     "price": 577
+    },
+    {
+     "section": "314",
+     "row": "1",
+     "qty": 2,
+     "price": 578
+    },
+    {
+     "section": "328",
+     "row": "1",
+     "qty": 3,
+     "price": 580
+    },
+    {
+     "section": "414",
+     "row": "1",
+     "qty": 2,
+     "price": 583
+    },
+    {
+     "section": "327",
+     "row": "2",
+     "qty": 2,
+     "price": 586
+    },
+    {
+     "section": "310",
+     "row": "1",
+     "qty": 2,
+     "price": 594
+    },
+    {
+     "section": "310",
+     "row": "2",
+     "qty": 2,
+     "price": 594
+    },
+    {
+     "section": "311",
+     "row": "2",
+     "qty": 2,
+     "price": 594
+    },
+    {
+     "section": "311",
+     "row": "2",
+     "qty": 2,
+     "price": 594
+    },
+    {
+     "section": "315",
+     "row": "2",
+     "qty": 2,
+     "price": 594
+    },
+    {
+     "section": "328",
+     "row": "2",
+     "qty": 2,
+     "price": 594
+    },
+    {
+     "section": "327",
+     "row": "2",
+     "qty": 2,
+     "price": 594
+    },
+    {
+     "section": "311",
+     "row": "1",
+     "qty": 4,
+     "price": 603
+    },
+    {
+     "section": "313",
+     "row": "1",
+     "qty": 2,
+     "price": 603
+    },
+    {
+     "section": "417",
+     "row": "2",
+     "qty": 4,
+     "price": 608
+    },
+    {
+     "section": "102",
+     "row": "20",
+     "qty": 2,
+     "price": 625
+    },
+    {
+     "section": "312",
+     "row": "2",
+     "qty": 6,
+     "price": 627
+    },
+    {
+     "section": "314",
+     "row": "2",
+     "qty": 2,
+     "price": 627
+    },
+    {
+     "section": "326",
+     "row": "1",
+     "qty": 3,
+     "price": 649
+    },
+    {
+     "section": "103",
+     "row": "19",
+     "qty": 2,
+     "price": 663
+    },
+    {
+     "section": "112",
+     "row": "22",
+     "qty": 2,
+     "price": 669
+    },
+    {
+     "section": "111",
+     "row": "22",
+     "qty": 2,
+     "price": 689
+    },
+    {
+     "section": "102",
+     "row": "16",
+     "qty": 2,
+     "price": 693
+    },
+    {
+     "section": "114",
+     "row": "20",
+     "qty": 1,
+     "price": 693
+    },
+    {
+     "section": "114",
+     "row": "21",
+     "qty": 1,
+     "price": 693
+    },
+    {
+     "section": "112",
+     "row": "21",
+     "qty": 8,
+     "price": 702
+    },
+    {
+     "section": "113",
+     "row": "13",
+     "qty": 2,
+     "price": 727
+    },
+    {
+     "section": "102",
+     "row": "6",
+     "qty": 1,
+     "price": 728
+    },
+    {
+     "section": "110",
+     "row": "21",
+     "qty": 2,
+     "price": 729
+    },
+    {
+     "section": "102",
+     "row": "21",
+     "qty": 2,
+     "price": 743
+    },
+    {
+     "section": "113",
+     "row": "9",
+     "qty": 2,
+     "price": 744
+    },
+    {
+     "section": "112",
+     "row": "10",
+     "qty": 2,
+     "price": 750
+    },
+    {
+     "section": "110",
+     "row": "17",
+     "qty": 2,
+     "price": 751
+    },
+    {
+     "section": "111",
+     "row": "21",
+     "qty": 4,
+     "price": 762
+    },
+    {
+     "section": "104",
+     "row": "18",
+     "qty": 2,
+     "price": 763
+    },
+    {
+     "section": "120",
+     "row": "18",
+     "qty": 2,
+     "price": 784
+    },
+    {
+     "section": "413",
+     "row": "1",
+     "qty": 2,
+     "price": 790
+    },
+    {
+     "section": "111",
+     "row": "20",
+     "qty": 4,
+     "price": 794
+    },
+    {
+     "section": "114",
+     "row": "19",
+     "qty": 2,
+     "price": 797
+    },
+    {
+     "section": "103",
+     "row": "18",
+     "qty": 2,
+     "price": 798
+    },
+    {
+     "section": "103",
+     "row": "9",
+     "qty": 2,
+     "price": 855
+    },
+    {
+     "section": "114",
+     "row": "18",
+     "qty": 2,
+     "price": 869
+    },
+    {
+     "section": "101",
+     "row": "12",
+     "qty": 4,
+     "price": 884
+    },
+    {
+     "section": "101",
+     "row": "11",
+     "qty": 4,
+     "price": 893
+    },
+    {
+     "section": "110",
+     "row": "16",
+     "qty": 2,
+     "price": 902
+    },
+    {
+     "section": "114",
+     "row": "11",
+     "qty": 2,
+     "price": 909
+    },
+    {
+     "section": "119",
+     "row": "",
+     "qty": 2,
+     "price": 927
+    },
+    {
+     "section": "119",
+     "row": "22",
+     "qty": 2,
+     "price": 933
+    },
+    {
+     "section": "120",
+     "row": "16",
+     "qty": 4,
+     "price": 958
+    },
+    {
+     "section": "110",
+     "row": "10",
+     "qty": 2,
+     "price": 959
+    },
+    {
+     "section": "111",
+     "row": "19",
+     "qty": 2,
+     "price": 967
+    },
+    {
+     "section": "111",
+     "row": "7",
+     "qty": 2,
+     "price": 978
+    },
+    {
+     "section": "119",
+     "row": "19",
+     "qty": 2,
+     "price": 980
+    },
+    {
+     "section": "120",
+     "row": "12",
+     "qty": 2,
+     "price": 1008
+    },
+    {
+     "section": "115",
+     "row": "17",
+     "qty": 2,
+     "price": 1009
+    },
+    {
+     "section": "103",
+     "row": "8",
+     "qty": 2,
+     "price": 1026
+    },
+    {
+     "section": "120",
+     "row": "11",
+     "qty": 3,
+     "price": 1027
+    },
+    {
+     "section": "119",
+     "row": "16",
+     "qty": 2,
+     "price": 1032
+    },
+    {
+     "section": "110",
+     "row": "6",
+     "qty": 4,
+     "price": 1038
+    },
+    {
+     "section": "104",
+     "row": "13",
+     "qty": 2,
+     "price": 1043
+    },
+    {
+     "section": "105",
+     "row": "19",
+     "qty": 4,
+     "price": 1063
+    },
+    {
+     "section": "109",
+     "row": "18",
+     "qty": 2,
+     "price": 1078
+    },
+    {
+     "section": "119",
+     "row": "14",
+     "qty": 4,
+     "price": 1078
+    },
+    {
+     "section": "109",
+     "row": "15",
+     "qty": 2,
+     "price": 1093
+    },
+    {
+     "section": "112",
+     "row": "7",
+     "qty": 2,
+     "price": 1104
+    },
+    {
+     "section": "111",
+     "row": "10",
+     "qty": 4,
+     "price": 1106
+    },
+    {
+     "section": "114",
+     "row": "9",
+     "qty": 2,
+     "price": 1138
+    },
+    {
+     "section": "104",
+     "row": "12",
+     "qty": 4,
+     "price": 1146
+    },
+    {
+     "section": "120",
+     "row": "4",
+     "qty": 2,
+     "price": 1147
+    },
+    {
+     "section": "106",
+     "row": "21",
+     "qty": 2,
+     "price": 1173
+    },
+    {
+     "section": "105",
+     "row": "16",
+     "qty": 4,
+     "price": 1173
+    },
+    {
+     "section": "104",
+     "row": "11",
+     "qty": 4,
+     "price": 1195
+    },
+    {
+     "section": "115",
+     "row": "12",
+     "qty": 4,
+     "price": 1199
+    },
+    {
+     "section": "106",
+     "row": "19",
+     "qty": 2,
+     "price": 1201
+    },
+    {
+     "section": "107",
+     "row": "20",
+     "qty": 1,
+     "price": 1205
+    },
+    {
+     "section": "115",
+     "row": "7",
+     "qty": 2,
+     "price": 1209
+    },
+    {
+     "section": "104",
+     "row": "9",
+     "qty": 3,
+     "price": 1231
+    },
+    {
+     "section": "113",
+     "row": "6",
+     "qty": 4,
+     "price": 1232
+    },
+    {
+     "section": "109",
+     "row": "11",
+     "qty": 1,
+     "price": 1242
+    },
+    {
+     "section": "105WC",
+     "row": "20",
+     "qty": 4,
+     "price": 1251
+    },
+    {
+     "section": "108",
+     "row": "20",
+     "qty": 4,
+     "price": 1293
+    },
+    {
+     "section": "109",
+     "row": "10",
+     "qty": 2,
+     "price": 1335
+    },
+    {
+     "section": "105",
+     "row": "10",
+     "qty": 2,
+     "price": 1353
+    },
+    {
+     "section": "119",
+     "row": "9",
+     "qty": 4,
+     "price": 1366
+    },
+    {
+     "section": "118",
+     "row": "21",
+     "qty": 2,
+     "price": 1383
+    },
+    {
+     "section": "108",
+     "row": "14",
+     "qty": 2,
+     "price": 1440
+    },
+    {
+     "section": "104",
+     "row": "8",
+     "qty": 6,
+     "price": 1441
+    },
+    {
+     "section": "106",
+     "row": "17",
+     "qty": 2,
+     "price": 1482
+    },
+    {
+     "section": "104",
+     "row": "6",
+     "qty": 5,
+     "price": 1535
+    },
+    {
+     "section": "107",
+     "row": "14",
+     "qty": 1,
+     "price": 1555
+    },
+    {
+     "section": "118",
+     "row": "18",
+     "qty": 3,
+     "price": 1564
+    },
+    {
+     "section": "108",
+     "row": "19",
+     "qty": 4,
+     "price": 1608
+    },
+    {
+     "section": "107",
+     "row": "19",
+     "qty": 2,
+     "price": 1626
+    },
+    {
+     "section": "118",
+     "row": "14",
+     "qty": 2,
+     "price": 1644
+    },
+    {
+     "section": "106",
+     "row": "11",
+     "qty": 2,
+     "price": 1670
+    },
+    {
+     "section": "117",
+     "row": "22",
+     "qty": 2,
+     "price": 1708
+    },
+    {
+     "section": "117",
+     "row": "19",
+     "qty": 2,
+     "price": 1715
+    },
+    {
+     "section": "108",
+     "row": "11",
+     "qty": 2,
+     "price": 1728
+    },
+    {
+     "section": "115",
+     "row": "3",
+     "qty": 2,
+     "price": 1728
+    },
+    {
+     "section": "116",
+     "row": "20",
+     "qty": 2,
+     "price": 1752
+    },
+    {
+     "section": "107",
+     "row": "12",
+     "qty": 2,
+     "price": 1832
+    },
+    {
+     "section": "115",
+     "row": "15",
+     "qty": 4,
+     "price": 1859
+    },
+    {
+     "section": "109",
+     "row": "6",
+     "qty": 4,
+     "price": 1886
+    },
+    {
+     "section": "118",
+     "row": "13",
+     "qty": 4,
+     "price": 1945
+    },
+    {
+     "section": "116",
+     "row": "9",
+     "qty": 2,
+     "price": 1996
+    },
+    {
+     "section": "109",
+     "row": "9",
+     "qty": 2,
+     "price": 2094
+    },
+    {
+     "section": "117",
+     "row": "10",
+     "qty": 2,
+     "price": 2167
+    },
+    {
+     "section": "102",
+     "row": "22",
+     "qty": 2,
+     "price": 2188
+    },
+    {
+     "section": "112",
+     "row": "22",
+     "qty": 2,
+     "price": 2188
+    },
+    {
+     "section": "106",
+     "row": "10",
+     "qty": 4,
+     "price": 2210
+    },
+    {
+     "section": "115",
+     "row": "11",
+     "qty": 4,
+     "price": 2211
+    },
+    {
+     "section": "109",
+     "row": "3",
+     "qty": 4,
+     "price": 2372
+    },
+    {
+     "section": "102",
+     "row": "",
+     "qty": 4,
+     "price": 2406
+    },
+    {
+     "section": "112",
+     "row": "",
+     "qty": 4,
+     "price": 2406
+    },
+    {
+     "section": "118",
+     "row": "12",
+     "qty": 8,
+     "price": 2477
+    },
+    {
+     "section": "103",
+     "row": "19",
+     "qty": 2,
+     "price": 2481
+    },
+    {
+     "section": "101",
+     "row": "19",
+     "qty": 2,
+     "price": 2481
+    },
+    {
+     "section": "111",
+     "row": "22",
+     "qty": 2,
+     "price": 2481
+    },
+    {
+     "section": "113",
+     "row": "22",
+     "qty": 2,
+     "price": 2481
+    },
+    {
+     "section": "107",
+     "row": "11",
+     "qty": 2,
+     "price": 2575
+    },
+    {
+     "section": "107",
+     "row": "10",
+     "qty": 6,
+     "price": 2611
+    },
+    {
+     "section": "101",
+     "row": "",
+     "qty": 4,
+     "price": 2729
+    },
+    {
+     "section": "103",
+     "row": "",
+     "qty": 4,
+     "price": 2729
+    },
+    {
+     "section": "111",
+     "row": "",
+     "qty": 4,
+     "price": 2729
+    },
+    {
+     "section": "113",
+     "row": "",
+     "qty": 4,
+     "price": 2729
+    },
+    {
+     "section": "118",
+     "row": "7",
+     "qty": 2,
+     "price": 2751
+    },
+    {
+     "section": "114",
+     "row": "22",
+     "qty": 2,
+     "price": 2771
+    },
+    {
+     "section": "120",
+     "row": "22",
+     "qty": 2,
+     "price": 2771
+    },
+    {
+     "section": "104",
+     "row": "22",
+     "qty": 2,
+     "price": 2771
+    },
+    {
+     "section": "110",
+     "row": "22",
+     "qty": 2,
+     "price": 2771
+    },
+    {
+     "section": "107",
+     "row": "6",
+     "qty": 3,
+     "price": 2904
+    },
+    {
+     "section": "104",
+     "row": "",
+     "qty": 4,
+     "price": 3047
+    },
+    {
+     "section": "110",
+     "row": "",
+     "qty": 4,
+     "price": 3047
+    },
+    {
+     "section": "114",
+     "row": "",
+     "qty": 4,
+     "price": 3047
+    },
+    {
+     "section": "120",
+     "row": "",
+     "qty": 4,
+     "price": 3047
+    },
+    {
+     "section": "105",
+     "row": "19",
+     "qty": 2,
+     "price": 3064
+    },
+    {
+     "section": "115",
+     "row": "22",
+     "qty": 2,
+     "price": 3064
+    },
+    {
+     "section": "119",
+     "row": "22",
+     "qty": 2,
+     "price": 3064
+    },
+    {
+     "section": "109",
+     "row": "19",
+     "qty": 2,
+     "price": 3064
+    },
+    {
+     "section": "106",
+     "row": "2",
+     "qty": 2,
+     "price": 3170
+    },
+    {
+     "section": "107",
+     "row": "5",
+     "qty": 2,
+     "price": 3249
+    },
+    {
+     "section": "106",
+     "row": "2",
+     "qty": 2,
+     "price": 3294
+    },
+    {
+     "section": "105",
+     "row": "1",
+     "qty": 2,
+     "price": 3313
+    },
+    {
+     "section": "116",
+     "row": "22",
+     "qty": 2,
+     "price": 3355
+    },
+    {
+     "section": "118",
+     "row": "22",
+     "qty": 2,
+     "price": 3355
+    },
+    {
+     "section": "108",
+     "row": "19",
+     "qty": 2,
+     "price": 3355
+    },
+    {
+     "section": "106",
+     "row": "22",
+     "qty": 2,
+     "price": 3355
+    },
+    {
+     "section": "119",
+     "row": "",
+     "qty": 4,
+     "price": 3370
+    },
+    {
+     "section": "115",
+     "row": "",
+     "qty": 4,
+     "price": 3370
+    },
+    {
+     "section": "109",
+     "row": "",
+     "qty": 4,
+     "price": 3370
+    },
+    {
+     "section": "105",
+     "row": "",
+     "qty": 4,
+     "price": 3370
+    },
+    {
+     "section": "116",
+     "row": "6",
+     "qty": 2,
+     "price": 3418
+    },
+    {
+     "section": "109",
+     "row": "1",
+     "qty": 2,
+     "price": 3536
+    },
+    {
+     "section": "117",
+     "row": "22",
+     "qty": 2,
+     "price": 3644
+    },
+    {
+     "section": "107",
+     "row": "22",
+     "qty": 2,
+     "price": 3644
+    },
+    {
+     "section": "108",
+     "row": "1",
+     "qty": 3,
+     "price": 3663
+    },
+    {
+     "section": "118",
+     "row": "",
+     "qty": 4,
+     "price": 3689
+    },
+    {
+     "section": "116",
+     "row": "",
+     "qty": 4,
+     "price": 3689
+    },
+    {
+     "section": "108",
+     "row": "",
+     "qty": 4,
+     "price": 3689
+    },
+    {
+     "section": "106",
+     "row": "",
+     "qty": 4,
+     "price": 3689
+    },
+    {
+     "section": "117",
+     "row": "",
+     "qty": 4,
+     "price": 4008
+    },
+    {
+     "section": "107",
+     "row": "",
+     "qty": 4,
+     "price": 4008
+    },
+    {
+     "section": "115",
+     "row": "2",
+     "qty": 6,
+     "price": 4285
     }
    ]
   }
