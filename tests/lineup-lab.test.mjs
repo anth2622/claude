@@ -463,11 +463,59 @@ test('past slates: kept through lock, recovered from older data, compared with r
   assert.equal(P.ownershipMiss(past), null);
   assert.throws(() => P.addStandings(past, { 'zed nobody': { own: 50, pts: 1 } }), /match this slate/);
   assert.throws(() => P.parseStandings('a,b\n1,2'), /standings file/);
-  assert.throws(() => P.parseStandings('PK\u0003'), /zipped/);
   const record = { id: 7, sport: 'CFB', label: 'Main', type: 'Classic', start: slate.start, savedAt: 5, players: [{ id: 1, name: 'Al One Jr.', pos: 'WR', proj: 10, own: 40 }] };
   const seen = { at: 4, lineup: [{ id: 1, slot: 0 }, { id: 2, slot: 0 }], players: { 1: { name: 'Al One Jr.', proj: 10 }, 2: { name: 'Bo Two', proj: 9 } } };
   const old = P.recoverPast(record, undefined, seen);
   assert.deepEqual([old.players.length, old.players[0].own, old.lineups[0].length, old.entered], [2, 40, 2, null]);
   assert.equal(P.recoverPast({ ...record, graded: true }), null);
   assert.equal(Object.keys(P.trimPast(Object.fromEntries(Array.from({ length: 30 }, (_, i) => [i, { id: i, start: String(i + 10) }])))).length, P.MAX_PAST);
+});
+
+test('late swap: never suggests a lower projected score, keeps started players, replaces anyone out', async () => {
+  const { lateSwap, MIN_GAIN } = await import('../app/lineup-lab/solver.js');
+  const { solveCeiling, solvedCeiling } = await import('../app/lineup-lab/ceiling.js');
+  let n = 5;
+  const rand = () => { n = (n * 16807) % 2147483647; return n / 2147483647; };
+  const slots = [{ name: 'G', count: 2, mult: 1 }, { name: 'F', count: 2, mult: 1 }, { name: 'UTIL', count: 1, mult: 1 }];
+  let kept = 0, swapped = 0, wouldDrop = 0;
+  for (let round = 0; round < 60; round++) {
+    const make = () => Array.from({ length: 24 }, (_, i) => {
+      const salary = 3500 + Math.floor(rand() * 70) * 100, proj = salary / 230 + rand() * 6, own = rand() * 0.6;
+      return { id: i, team: `T${i % 6}`, opp: '', pos: i % 2 ? 'G' : 'F', game: i % 3, start: `t${i % 3}`, proj, options: [i % 2 ? 0 : 1, 2].map(slot => ({ slot, salary, points: proj * (1 - 0.3 * own) })) };
+    });
+    const problem = { sport: 'NBA', cap: 32000, slots, order: [0, 0, 1, 1, 2], minGames: 2, minTeams: 2, players: make() };
+    const plain = { ...problem, players: problem.players.map(p => ({ ...p, options: p.options.map(o => ({ ...o, points: p.proj * (0.94 + rand() * 0.1) })) })) };
+    const entered = solve(plain).map(x => ({ id: x.player.id, slot: x.slot }));
+    const slot = new Map(entered.map(x => [x.id, x.slot]));
+    // Game 0 has started: entered players in it are fixed, everyone else in it is gone.
+    problem.players = problem.players.filter(p => p.game !== 0 || slot.has(p.id)).map(p => (p.game === 0 ? { ...p, locked: true, options: p.options.filter(o => o.slot === slot.get(p.id)) } : p));
+    const out = round % 3 === 0 ? entered.find(x => x.id % 3 !== 0)?.id : undefined;
+    problem.players = problem.players.filter(p => p.id !== out);
+    const proj = new Map(problem.players.map(p => [p.id, p.proj])), sum = l => l.reduce((s, x) => s + (proj.get(x.id) || 0), 0);
+    for (const opts of [{}, { solveOne: solveCeiling, value: l => solvedCeiling(problem, l) }]) {
+      const got = lateSwap(problem, entered, opts);
+      assert.ok(got && got.length === 5 && new Set(got.map(x => x.id)).size === 5 && got.reduce((s, x) => s + x.salary, 0) <= problem.cap);
+      for (const x of entered) if (x.id % 3 === 0) assert.ok(got.some(y => y.id === x.id && y.slot === x.slot));
+      if (got.every(x => slot.get(x.id) === x.slot)) { kept++; assert.equal(out, undefined); } else { swapped++; assert.ok(sum(got) >= sum(entered) + (out === undefined ? MIN_GAIN : 0) - 1e-6); }
+    }
+    if (sum(solve(problem).map(x => ({ id: x.player.id }))) < sum(entered) - 0.01) wouldDrop++;
+  }
+  assert.ok(kept > 5 && swapped > 5 && wouldDrop > 3, `${kept} ${swapped} ${wouldDrop}`);
+});
+
+test('contest standings open zipped or not', async () => {
+  const { standingsText } = await import('../app/lineup-lab/past.js');
+  const { deflateRawSync } = await import('node:zlib');
+  const text = 'Rank,Player\n'.repeat(500), name = Buffer.from('contest-standings-1.csv');
+  const buffer = b => b.buffer.slice(b.byteOffset, b.byteOffset + b.length);
+  for (const method of [8, 0]) {
+    const data = method ? deflateRawSync(text) : Buffer.from(text);
+    const local = Buffer.alloc(30), dir = Buffer.alloc(46), end = Buffer.alloc(22);
+    local.writeUInt32LE(0x04034b50, 0); local.writeUInt16LE(method, 8); local.writeUInt16LE(name.length, 26);
+    dir.writeUInt32LE(0x02014b50, 0); dir.writeUInt16LE(method, 10); dir.writeUInt32LE(data.length, 20); dir.writeUInt16LE(name.length, 28);
+    end.writeUInt32LE(0x06054b50, 0); end.writeUInt16LE(1, 10); end.writeUInt32LE(30 + name.length + data.length, 16);
+    assert.equal(await standingsText(buffer(Buffer.concat([local, name, data, dir, name, end]))), text);
+  }
+  assert.equal(await standingsText(buffer(Buffer.from('plain,csv\n1,2,3,4,5,6,7,8,9'))), 'plain,csv\n1,2,3,4,5,6,7,8,9');
+  await assert.rejects(standingsText(buffer(Buffer.concat([Buffer.from([0x50, 0x4b, 3, 4]), Buffer.alloc(40)]))), /Unzip it/);
 });

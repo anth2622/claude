@@ -49,9 +49,29 @@ function cells(line) {
   return [...out, cur].map(x => x.trim());
 }
 
+/** The CSV text of a standings file, whether it's zipped (as DraftKings sends it) or not. */
+export async function standingsText(buffer) {
+  const view = new DataView(buffer), bytes = new Uint8Array(buffer);
+  if (buffer.byteLength < 22 || view.getUint32(0, true) !== 0x04034b50) return new TextDecoder().decode(bytes);
+  try {
+    let end = buffer.byteLength - 22;
+    while (end >= 0 && view.getUint32(end, true) !== 0x06054b50) end--;
+    let at = view.getUint32(end + 16, true);
+    for (let i = view.getUint16(end + 10, true); i > 0; i--) {
+      const size = view.getUint32(at + 20, true), nameLength = view.getUint16(at + 28, true), local = view.getUint32(at + 42, true);
+      if (/\.csv$/i.test(new TextDecoder().decode(bytes.subarray(at + 46, at + 46 + nameLength)))) {
+        const from = local + 30 + view.getUint16(local + 26, true) + view.getUint16(local + 28, true);
+        const data = new Blob([bytes.subarray(from, from + size)]);
+        return await (view.getUint16(at + 10, true) ? new Response(data.stream().pipeThrough(new DecompressionStream('deflate-raw'))) : data).text();
+      }
+      at += 46 + nameLength + view.getUint16(at + 30, true) + view.getUint16(at + 32, true);
+    }
+  } catch { /* damaged, or a browser too old to unzip */ }
+  throw new Error("Couldn't read that zip. Unzip it in your Files app, then choose the CSV inside");
+}
+
 /** Real ownership and points by player name. Entrants' names in the file are never kept. */
 export function parseStandings(text) {
-  if (text.startsWith('PK')) throw new Error('That file is zipped. Open it in your Files app first, then choose the CSV inside');
   const lines = text.replace(/^\uFEFF/, '').split(/\r?\n/);
   const head = cells(lines[0]).map(x => x.toLowerCase().replace(/[^a-z%]/g, ''));
   const at = { name: head.indexOf('player'), own: head.findIndex(x => x === '%drafted' || x === 'drafted'), pts: head.indexOf('fpts') };

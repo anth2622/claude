@@ -208,3 +208,61 @@ export function buildLineups(problem, count, { spread = 0.12, seed = 1, onLineup
   }
   return found;
 }
+
+export const MIN_GAIN = 0.5; // projected points a swap must add; smaller ones aren't worth the trouble
+
+/**
+ * Best swaps for a lineup the user already entered: [{ id, slot }]. Tournament settings choose between swaps, but a swap
+ * is only suggested if it raises the projected score. Players need proj. value: how good a lineup is under the settings.
+ * Returns the entered lineup when it should stay, or null when it can't be played any more (then use a fresh build).
+ */
+export function lateSwap(problem, entered, { solveOne = solve, value = l => l.reduce((s, x) => s + x.points, 0) } = {}) {
+  const slotOf = new Map(entered.map(x => [x.id, x.slot])), byId = new Map(problem.players.map(p => [p.id, p]));
+  const lineup = entered.map(x => { const player = byId.get(x.id), o = player?.options.find(q => q.slot === x.slot); return o ? { player, ...o } : null; });
+  if (problem.players.some(p => p.locked && !slotOf.has(p.id))) return null; // the user wants someone new
+  const here = lineup.filter(Boolean);
+  const legal = here.length === lineup.length;
+  // Keep the chosen stack only if the entered lineup has it.
+  const stack = legal && problem.stack && hasStack(here, problem.stack) ? problem.stack : null;
+  const projected = l => l.reduce((s, x) => s + x.player.proj * (problem.slots[x.slot].mult || 1), 0);
+  const floor = projected(here) + (legal ? MIN_GAIN : 0) - 1e-9;
+  const spread = (l, key) => new Set(l.map(x => x.player[key])).size;
+  const allowed = l => spread(l, 'game') >= (problem.minGames || 1) && spread(l, 'team') >= (problem.minTeams || 1) && (!stack || hasStack(l, stack));
+  const found = [];
+  const full = solveOne({ ...problem, stack }, 0);
+  if (full && projected(full) >= floor) found.push(full);
+  // Changing only one or two players can beat the entered lineup even when a full rebuild gives up points.
+  const pools = problem.slots.map((_, slot) => problem.players.flatMap(p => {
+    const o = p.locked || slotOf.has(p.id) ? null : p.options.find(q => q.slot === slot);
+    return o ? [{ player: p, ...o, up: p.proj * (problem.slots[slot].mult || 1) }] : [];
+  }));
+  const spots = entered.map((_, k) => k).filter(k => !lineup[k]?.player.locked);
+  const broken = spots.filter(k => !lineup[k]);
+  for (const a of spots) for (const b of spots) {
+    if (b < a || !broken.every(k => k === a || k === b)) continue;
+    const rest = lineup.filter((_, k) => k !== a && k !== b);
+    const cash = problem.cap - rest.reduce((s, x) => s + x.salary, 0), need = floor - projected(rest);
+    let best = null, top = -Infinity;
+    for (const x of pools[entered[a].slot]) {
+      for (const y of a === b ? [null] : pools[entered[b].slot]) {
+        const points = x.points + (y ? y.points : 0);
+        if (points <= top || x.salary + (y ? y.salary : 0) > cash || x.up + (y ? y.up : 0) < need || y?.player === x.player) continue;
+        const l = y ? [...rest, x, y] : [...rest, x];
+        if (allowed(l)) { top = points; best = l; }
+      }
+    }
+    if (best) found.push(best);
+  }
+  if (!found.length) return legal ? here.map(x => ({ id: x.player.id, slot: x.slot, salary: x.salary })) : null;
+  let best = null, top = -Infinity;
+  for (const l of found) { const v = value(l); if (v > top) { top = v; best = l; } }
+  // Back into roster order.
+  const left = [...best].sort((x, y) => (x.player.start < y.player.start ? -1 : 1));
+  return problem.order.map(slot => left.splice(left.findIndex(x => x.slot === slot), 1)[0]).map(x => ({ id: x.player.id, slot: x.slot, salary: x.salary }));
+}
+
+function hasStack(lineup, { own = {}, opp = {} }) {
+  const qb = lineup.find(x => x.player.pos === 'QB')?.player;
+  const enough = (team, wants) => Object.entries(wants).every(([pos, n]) => lineup.filter(x => x.player !== qb && x.player.team === team && pos.split('/').includes(x.player.pos)).length >= n);
+  return !!qb && enough(qb.team, own) && enough(qb.opp, opp);
+}
