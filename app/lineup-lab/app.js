@@ -6,7 +6,7 @@ import { mergeInjuries, project } from './project.js';
 import { checkKey, hasProps, loadProps } from './props.js';
 import { hasCeiling, lineupCeiling, playerCeiling } from './ceiling.js';
 import { compare, snapshot } from './changes.js';
-import { addStandings, makePast, ownershipMiss, parseStandings, realFor, recoverPast, trimPast } from './past.js';
+import { addStandings, makePast, ownershipMiss, parseStandings, realFor, recoverPast, standingsText, trimPast } from './past.js';
 import { crowdView } from './ownership.js';
 import { loadTonight, loadUsualStarters } from './starters.js';
 
@@ -391,15 +391,15 @@ function pastView() {
     ${miss ? `<p class="note"><b>Estimates were off by ${miss.miss.toFixed(1)} points on average</b><br>Across ${miss.n} players at 5% or more, estimated or real.</p>` : ''}
     ${shown ? `<div class="pager">${lineups.length > 1 ? `<button class="btn icon" data-pstep="-1" aria-label="Previous lineup" ${at ? '' : 'disabled'}>‹</button>` : ''}<span><b>${shown[0]}</b></span>${lineups.length > 1 ? `<button class="btn icon" data-pstep="1" aria-label="Next lineup" ${at < lineups.length - 1 ? '' : 'disabled'}>›</button>` : ''}</div>
       <div class="list"><table class="cmp own">${head}${shown[1].map(([id, slot]) => (players.has(String(id)) ? line(players.get(String(id)), past.slots?.[slot]?.[0]) : '')).join('')}</table></div>` : '<p class="muted">No lineup was saved for this slate.</p>'}
-    <h2>Real ownership</h2><p class="small muted">DraftKings only shares this with people in the contest. After lock, open your contest's standings on the DraftKings website, export them to CSV, then open that file here. Only player ownership and points are kept, on this device.</p>
-    <label class="btn file">${past.real ? 'Replace contest file' : 'Open contest file'}<input id="standings" type="file" accept=".csv,text/csv"></label>
+    <h2>Real ownership</h2><p class="small muted">DraftKings only shares this with people in the contest. After lock, open your contest's standings on the DraftKings website, export them to CSV, then open that file here (zipped is fine). Only player ownership and points are kept, on this device.</p>
+    <label class="btn file">${past.real ? 'Replace contest file' : 'Open contest file'}<input id="standings" type="file" accept=".csv,.zip,text/csv,application/zip"></label>
     <h2>Most owned</h2>${popular.length ? `<div class="list"><table class="cmp own">${head}${popular.map(p => line(p)).join('')}</table></div>` : '<p class="muted">No ownership estimates were saved for this slate.</p>'}`;
 }
 
 async function openStandings(file) {
   const id = state.pastId;
   try {
-    const real = parseStandings(await file.text()), all = load('ll.past', {});
+    const real = parseStandings(await standingsText(await file.arrayBuffer())), all = load('ll.past', {});
     all[id] = addStandings(all[id], real);
     save('ll.past', all);
     render();

@@ -463,7 +463,6 @@ test('past slates: kept through lock, recovered from older data, compared with r
   assert.equal(P.ownershipMiss(past), null);
   assert.throws(() => P.addStandings(past, { 'zed nobody': { own: 50, pts: 1 } }), /match this slate/);
   assert.throws(() => P.parseStandings('a,b\n1,2'), /standings file/);
-  assert.throws(() => P.parseStandings('PK\u0003'), /zipped/);
   const record = { id: 7, sport: 'CFB', label: 'Main', type: 'Classic', start: slate.start, savedAt: 5, players: [{ id: 1, name: 'Al One Jr.', pos: 'WR', proj: 10, own: 40 }] };
   const seen = { at: 4, lineup: [{ id: 1, slot: 0 }, { id: 2, slot: 0 }], players: { 1: { name: 'Al One Jr.', proj: 10 }, 2: { name: 'Bo Two', proj: 9 } } };
   const old = P.recoverPast(record, undefined, seen);
@@ -502,4 +501,21 @@ test('late swap: never suggests a lower projected score, keeps started players, 
     if (sum(solve(problem).map(x => ({ id: x.player.id }))) < sum(entered) - 0.01) wouldDrop++;
   }
   assert.ok(kept > 5 && swapped > 5 && wouldDrop > 3, `${kept} ${swapped} ${wouldDrop}`);
+});
+
+test('contest standings open zipped or not', async () => {
+  const { standingsText } = await import('../app/lineup-lab/past.js');
+  const { deflateRawSync } = await import('node:zlib');
+  const text = 'Rank,Player\n'.repeat(500), name = Buffer.from('contest-standings-1.csv');
+  const buffer = b => b.buffer.slice(b.byteOffset, b.byteOffset + b.length);
+  for (const method of [8, 0]) {
+    const data = method ? deflateRawSync(text) : Buffer.from(text);
+    const local = Buffer.alloc(30), dir = Buffer.alloc(46), end = Buffer.alloc(22);
+    local.writeUInt32LE(0x04034b50, 0); local.writeUInt16LE(method, 8); local.writeUInt16LE(name.length, 26);
+    dir.writeUInt32LE(0x02014b50, 0); dir.writeUInt16LE(method, 10); dir.writeUInt32LE(data.length, 20); dir.writeUInt16LE(name.length, 28);
+    end.writeUInt32LE(0x06054b50, 0); end.writeUInt16LE(1, 10); end.writeUInt32LE(30 + name.length + data.length, 16);
+    assert.equal(await standingsText(buffer(Buffer.concat([local, name, data, dir, name, end]))), text);
+  }
+  assert.equal(await standingsText(buffer(Buffer.from('plain,csv\n1,2,3,4,5,6,7,8,9'))), 'plain,csv\n1,2,3,4,5,6,7,8,9');
+  await assert.rejects(standingsText(buffer(Buffer.concat([Buffer.from([0x50, 0x4b, 3, 4]), Buffer.alloc(40)]))), /Unzip it/);
 });
