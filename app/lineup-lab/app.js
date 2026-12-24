@@ -10,7 +10,7 @@ import { addStandings, makePast, ownershipMiss, parseStandings, realFor, recover
 import { crowdView } from './ownership.js';
 import { loadTonight, loadUsualStarters } from './starters.js';
 
-const VERSION = 15; // keep in step with the cache name in sw.js
+const VERSION = 16; // keep in step with the cache name in sw.js
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -263,7 +263,7 @@ function rebuild() {
   };
   worker.onerror = e => { if (job === solveJob) { Object.assign(state, { solving: false, solveError: `The optimizer couldn't start: ${e.message || 'update your browser and try again'}` }); render(); } };
   const { cap, slots, order, minGames, minTeams } = slate;
-  worker.postMessage({ job, count: prefs.count, crowd: crowdView(slate), tournament: prefs.contest === 'gpp', ceiling: prefs.ceiling && hasCeiling(slate.sport), problem: { sport: slate.sport, showdown: slate.showdown, cap, slots, order, minGames, minTeams, players, stack: stackFor(slate) } });
+  worker.postMessage({ job, count: prefs.count, crowd: crowdView(slate), tournament: prefs.contest === 'gpp', entered: state.entered?.lineup.map(x => ({ id: x.id, slot: x.slot })), ceiling: prefs.ceiling && hasCeiling(slate.sport), problem: { sport: slate.sport, showdown: slate.showdown, cap, slots, order, minGames, minTeams, players, stack: stackFor(slate) } });
   render();
 }
 
@@ -455,11 +455,14 @@ function changeNote(s) {
   if (!from || !state.seen || state.solving || state.index) return '';
   const live = new Map(s.players.map(p => [String(p.id), p]));
   const c = compare(from, state.seen, live), edited = !state.entered && state.baseKind === 'edit';
+  const captain = l => (s.showdown ? live.get(String(l.find(x => s.slots[x.slot].name === 'CPT')?.id)) : null), was = captain(from.lineup), now = captain(state.lineups[0]);
+  if (!c.out.length && was && now && was !== now) return `<p class="note"><b>Same players, different captain</b><br>${esc(was.name)} → ${esc(now.name)}</p>`;
   if (!c.out.length) {
-    return state.entered ? '<p class="note good">This is still the lineup you entered. No changes needed.</p>'
+    return state.entered ? '<p class="note good">Keep the lineup you entered. No swap found that raises your projected score by half a point or more.</p>'
       : edited ? '' : `<p class="small muted">No lineup change since ${when(from.at)}.</p>`;
   }
   const total = l => l.reduce((n, x) => n + (live.get(String(x.id))?.proj || 0) * s.slots[x.slot].mult, 0);
+  const then = total(from.lineup), next = total(state.lineups[0]);
   const row = r => `<li><b>${esc(r.name)}</b> ${r.from === null || Math.abs(r.from - r.to) < 0.05 ? r.to.toFixed(1) : `${r.from.toFixed(1)} → ${r.to.toFixed(1)}`}${
     r.why.length ? `: ${esc(r.why.join('; '))}` : from.at ? ' (projection about the same)' : ''}</li>`;
   const settled = from.at && [...c.out, ...c.in].some(r => !r.why.length);
@@ -469,7 +472,7 @@ function changeNote(s) {
     ${from.at && c.settings ? '<p>Your contest, stack, ceiling or questionable setting is different from last time.</p>' : ''}
     ${from.at && c.close && !c.settings ? '<p>Nobody here moved much. It was a close call that small changes tipped.</p>' : ''}
     ${c.main && settled ? '<p>The others were swapped to fit the salary cap and positions.</p>' : ''}
-    <p>Old lineup would now project ${total(from.lineup).toFixed(1)}. This one projects ${total(state.lineups[0]).toFixed(1)}.</p></div>`;
+    <p>Old lineup would now project ${then.toFixed(1)}. This one projects ${next.toFixed(1)}.${next < then - 0.05 && settingsNow(s) !== 'cash||false|' + prefs.questionable ? ' It gives up some points because of your contest, stack, ceiling or player choices.' : ''}</p></div>`;
 }
 
 // ---------- views ----------

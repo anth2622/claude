@@ -57,6 +57,9 @@ export const lineupCeiling = (sport, picks) => picks.reduce((s, x) => s + x.p.pr
 const RECEIVER = 'WR/TE';
 const STACKS = [null, { own: { [RECEIVER]: 1 } }, { own: { [RECEIVER]: 2 } }, { own: { [RECEIVER]: 1 }, opp: { [RECEIVER]: 1 } }, { own: { [RECEIVER]: 2 }, opp: { [RECEIVER]: 1 } }];
 
+/** A solved lineup's ceiling, from the points it was solved with (which may lean away from popular players). */
+export const solvedCeiling = ({ sport, slots }, l) => l.reduce((s, x) => s + x.points, 0) + TOP_1[sport] * Math.sqrt(lineupVariance(sport, l.map(x => ({ p: x.player, mult: slots[x.slot].mult || 1 }))));
+
 /**
  * The lineup with the highest ceiling. Ceilings don't simply add up, so this starts from several good lineups
  * (stacked and not), and keeps re-solving with each player credited for the upside they'd add until nothing improves.
