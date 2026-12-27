@@ -1,2 +1,5 @@
 server/knicks-lows.json*
 .movie-cache/
+app/leftovers/audio/
+app/leftovers/edition.json
+app/leftovers/lines.json

@@ -1,0 +1,69 @@
+:root{color-scheme:dark;--ink:#1d1433;--cream:#fff4dc;--sun:#ffc93c;--red:#d6373a;--plum:#2c1f4f}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--ink);color:var(--cream);font:600 16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,button,#who,#set text{font-family:"Lilita One","Arial Black",system-ui,sans-serif;font-weight:400}
+header,#controls,#note,#rundown,#settings,footer{width:min(1240px,100%);margin-inline:auto;padding-inline:max(16px,env(safe-area-inset-left),env(safe-area-inset-right))}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 20px;padding-block:calc(10px + env(safe-area-inset-top)) 10px}
+h1{margin:0;font-size:clamp(24px,5vw,34px);line-height:1.05}
+nav{display:flex;align-items:center;gap:8px}
+nav button{font-size:26px;line-height:1;padding:0;width:44px}
+button,select{min-height:44px;border:0;border-radius:12px;background:#46347a;color:var(--cream);font-size:17px;padding:8px 16px;cursor:pointer}
+select{width:100%;font:600 16px Nunito,system-ui,sans-serif}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+#stage{background:#ff7d4d;overflow:hidden;line-height:0}
+#set{display:block;width:100%;height:min(80vw,58vh);min-height:260px;overflow:visible}
+#tape{background:#000;line-height:1.4;padding-bottom:12px;text-align:center}#player{aspect-ratio:16/9;width:min(100%,calc(66vh*16/9));margin:0 auto 12px}
+iframe{border:0;width:100%;height:100%;display:block}
+.main{background:var(--sun)!important;color:var(--ink)!important}
+#caption{background:var(--cream);color:var(--ink);padding:14px max(16px,calc(50vw - 400px)) 16px;min-height:128px}
+#who{display:inline-block;padding:2px 12px;border-radius:8px;background:#0d7470;color:#fff;font-size:17px}
+[data-who=mort] #who{background:#5142ab}
+#line{margin:6px 0 0;font-size:clamp(18px,2.6vw,24px);line-height:1.35;font-weight:800;text-wrap:pretty}
+#track{height:8px;background:var(--plum)}#bar{height:100%;width:0;background:var(--sun)}
+#controls{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;padding-block:16px 8px}
+#controls .main{background:var(--sun);color:var(--ink);font-size:21px;min-width:170px}
+#note{margin-block:0;text-align:center}
+h2{font-size:28px;line-height:1.05;margin:28px 0 12px}
+ol{list-style:none;margin:0;padding:0;display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr))}
+li{background:var(--plum);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+li[aria-current]{background:#5142ab}
+li button{background:none;width:100%;flex:1;text-align:start;padding:12px 14px 8px;border-radius:14px;font:600 17px/1.3 Nunito,system-ui,sans-serif}
+li small{display:block;font-size:14px;margin-top:4px;color:#d9cdf2}
+.team{display:flex;align-items:center;gap:10px;padding:3px 0}
+.team i{font-style:normal;font-size:13px;font-weight:800;width:52px;text-align:center;border-radius:6px;padding:3px 0;flex:none}
+.team span{flex:1}.team b{font-size:21px;font-variant-numeric:tabular-nums}
+.won{font-weight:800}.won b{color:var(--sun)}
+li a{color:var(--sun);padding:10px 14px 12px;min-height:44px}
+#settings{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));align-items:start;padding-bottom:32px}
+#settings h2{grid-column:1/-1;margin-bottom:0}
+fieldset{border:0;padding:0;margin:0}legend,.field label{padding:0;margin-bottom:6px;display:block;font-weight:800}
+#leagues{display:flex;flex-wrap:wrap;gap:0 18px}#leagues label{display:flex;align-items:center;gap:8px;min-height:44px}
+input{width:22px;height:22px;accent-color:var(--sun)}
+.check{display:flex;align-items:center;gap:10px;min-height:44px}input{flex:none}#reload{justify-self:start}
+#favs{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}#favs button{font:600 15px Nunito,system-ui,sans-serif}
+.sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+footer{font-size:14px;color:#d9cdf2;padding-block:16px calc(24px + env(safe-area-inset-bottom))}
+
+/* puppets */
+.mouth{display:none;transform-box:fill-box;transform-origin:50% 0}
+.talk .mouth{display:block}.talk .shut{display:none}
+.toast{transform:translateY(62px)}
+@media(prefers-reduced-motion:no-preference){
+  .talk .mouth{animation:chat .26s infinite alternate ease-in-out}
+  .slow .mouth{animation-duration:.42s}
+  .talk .bob{animation:bob .5s infinite alternate ease-in-out}.talk .bob.slow{animation-duration:1.1s}
+  .pop .toast{animation:pop 1.1s cubic-bezier(.2,.9,.3,1)}.pop .lever{animation:lever 1.1s}
+  .eyes{transform-box:fill-box;transform-origin:center;animation:blink 4.6s infinite}#mort .eyes{animation-duration:6.3s}
+  .mug{transform-origin:688px 330px;animation:sway 3s infinite alternate ease-in-out}
+  .steam{animation:steam 2.4s infinite linear}
+}
+@keyframes chat{from{transform:scaleY(.25)}to{transform:scaleY(1)}}
+@keyframes bob{from{transform:none}to{transform:translateY(-7px)}}
+@keyframes pop{0%{transform:translateY(62px)}30%,60%{transform:translateY(-34px)}100%{transform:translateY(62px)}}
+@keyframes lever{0%,100%{transform:none}30%,60%{transform:translateY(-26px)}}
+@keyframes blink{0%,95%,100%{transform:none}97.5%{transform:scaleY(.08)}}
+@keyframes sway{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}
+@keyframes steam{0%{transform:translateY(8px);opacity:0}50%{opacity:.8}100%{transform:translateY(-10px);opacity:0}}
+#player a{display:grid;place-items:center;height:100%;padding:24px;color:var(--sun);font-size:24px;font-weight:800}
