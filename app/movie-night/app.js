@@ -1,5 +1,5 @@
 import { ALSO, STARTER } from './starter.js';
-import { allowed, buildIndex, features, filmId, joinPairs, mergeLibraries, parseCatalog, parseStarter, parseWords, recommend, strictest, tasteOf } from './engine.js';
+import { allowed, buildIndex, features, filmId, mergeLibraries, parseCatalog, parseStarter, recommend, strictest, tasteOf, understand } from './engine.js';
 import { bestOffers, makeTmdb } from './streaming.js';
 
 const $ = id => document.getElementById(id);
@@ -25,43 +25,50 @@ let tmdb = tmdbKey ? makeTmdb({ key: tmdbKey, region }) : null;
 let tab = 'all', lists = [], shown = [], passed = new Set(), turn = 0;
 const audience = () => people.filter(p => watching.includes(p.id));
 
-// ---- The words: any number, up to MAX. There is always an empty line after the last word.
+// ---- The lines: each holds a word or a whole sentence. There is always an empty one after the last.
 
-const EXAMPLE = ['cozy', 'funny', 'murder'], MAX = 12;
+const EXAMPLE = ['Something funny', 'with a dog in it', 'not too sad'], MAX = 12;
 const slots = [];
-const keep = () => { wordsBy[tab] = slots.map(s => s.value).filter(Boolean); write('words', wordsBy); };
+const keep = () => { wordsBy[tab] = slots.map(s => s.value.trim()).filter(Boolean); write('words', wordsBy); };
 function rows(n) {
   while (slots.length > n) slots.pop().remove();
   while (slots.length < n) addRow(slots.length);
 }
-const grow = () => rows(Math.max(slots.length, Math.min(MAX, slots.findLastIndex(s => s.value) + 2)));
-function addRow(i) {
-  const input = el('input', { id: `word-${i + 1}`, className: 'slot', placeholder: EXAMPLE[i] || '+', maxLength: 200, enterKeyHint: 'go', autocapitalize: 'none', spellcheck: false });
-  input.setAttribute('aria-label', `Word ${i + 1}${i ? ', optional' : ''}`);
-  input.addEventListener('input', () => {
-    if (/[\s,]/.test(input.value)) {
-      // A space (or a pasted sentence) moves on to the next line.
-      const parts = input.value.split(/[\s,]+/).filter(Boolean).slice(0, MAX - i), more = /[\s,]$/.test(input.value);
-      input.value = parts[0] || '';
-      if (parts.length) {
-        rows(Math.max(slots.length, Math.min(MAX, i + parts.length + 1)));
-        parts.slice(1).forEach((p, j) => { slots[i + 1 + j].value = p; });
-        slots[Math.min(MAX - 1, i + parts.length - (more ? 0 : 1))].focus();
-      }
-    }
-    grow(); keep();
-  });
-  input.addEventListener('keydown', e => {
-    if (e.key === 'Backspace' && !input.value && i) { e.preventDefault(); slots[i - 1].focus(); }
-  });
-  slots.push(input);
-  $('slots').append(input);
+const grow = () => rows(Math.max(slots.length, Math.min(MAX, slots.findLastIndex(s => s.value.trim()) + 2)));
+function fit(line) { // short words big, sentences smaller and as tall as they need
+  const n = (line.value || line.placeholder).length;
+  line.classList.toggle('mid', n > 10 && n <= 24);
+  line.classList.toggle('long', n > 24);
+  line.style.height = 'auto';
+  line.style.height = `${line.scrollHeight + 3}px`;
 }
+function addRow(i) {
+  const line = el('textarea', { id: `line-${i + 1}`, className: 'slot', rows: 1, placeholder: EXAMPLE[i] || '+', maxLength: 300, enterKeyHint: 'next' });
+  line.setAttribute('aria-label', `Line ${i + 1}${i ? ', optional' : ''}`);
+  line.addEventListener('input', () => {
+    if (/\n/.test(line.value)) line.value = line.value.replace(/\s*\n\s*/g, ' '); // pasted line breaks
+    grow(); fit(line); keep();
+  });
+  line.addEventListener('keydown', e => {
+    if (e.isComposing) return;
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      // Enter goes to the next line; on an empty line, or the last one, it picks.
+      if (line.value.trim() && slots[i + 1]) slots[i + 1].focus(); else $('form').requestSubmit();
+    }
+    if (e.key === 'Backspace' && !line.value && i) { e.preventDefault(); slots[i - 1].focus(); }
+  });
+  slots.push(line);
+  $('slots').append(line);
+  fit(line);
+}
+addEventListener('resize', () => slots.forEach(fit));
+document.fonts?.ready.then(() => slots.forEach(fit));
 function openTab(id) {
   tab = id;
   const words = (wordsBy[id] || []).filter(Boolean).slice(0, MAX);
   rows(Math.max(EXAMPLE.length, Math.min(MAX, words.length + 1)));
-  slots.forEach((s, i) => { s.value = words[i] || ''; });
+  slots.forEach((s, i) => { s.value = words[i] || ''; fit(s); });
   $('prompt').textContent = id === 'all' ? 'Tonight feels like' : (n => n === 'Me' ? 'I feel like' : `${n} feels like`)(people.find(p => p.id === id).name);
   drawTabs();
 }
@@ -117,17 +124,24 @@ function options() {
     tastes: a.map(p => tasteOf(seen.filter(s => s.thumbs[p.id]).map(s => ({ thumb: s.thumbs[p.id], features: s.features })))),
   };
 }
-const time = m => m ? `${Math.floor(m / 60)}h ${m % 60}m` : '';
+const time = m => m ? [m >= 60 && `${Math.floor(m / 60)}h`, m % 60 && `${m % 60}m`].filter(Boolean).join(' ') : '';
 const facts = f => [f.year || '', time(f.minutes), f.rating === 'NR' ? 'Not rated' : f.rating, f.genres.join(', ')].filter(Boolean).join(' · ');
 const names = list => list.map(p => p.name).join(', ');
 
 function search() {
   const ids = audience().length > 1 ? ['all', ...audience().map(p => p.id)] : ['all'];
-  lists = ids.map(id => joinPairs(library, parseWords((wordsBy[id] || []).join(' '), MAX))).filter(w => w.length);
-  if (!lists.length) { say('Type at least one word', 'A mood, a place, an animal, a decade, an actor. More words give a closer match.'); slots[0].focus(); return; }
+  const typed = ids.map(id => wordsBy[id] || []).filter(w => w.length);
+  if (!typed.length) { lists = []; say('Type a line first', 'A mood, a place, an actor, or a sentence like "a funny heist in Paris, nothing violent".'); slots[0].focus(); return; }
+  lists = typed.map(t => understand(library, t));
+  if (!lists.some(q => q.words.length || q.like.length)) {
+    const missing = lists.flatMap(q => q.unknown);
+    say('Say a little more', missing.length ? `The library has no match for ${missing.join(', ')}. Try simpler words.` : 'Add something you do want: a mood, a place, a kind of story, or "like" and a movie you enjoyed.');
+    return;
+  }
+  lists = lists.filter(q => q.words.length || q.like.length || q.avoid.length || q.maxMinutes);
   const { results, unknown } = recommend(library, lists, options(), chosen.length ? 150 : 6);
   if (results.length) return present(results, unknown);
-  say('Nothing fits', unknown.length === new Set(lists.flat()).size ? `The library has no match for ${unknown.join(', ')}. Try simpler words.` : 'Loosen the length, year or rating limit, or change a word.');
+  say('Nothing fits', 'Loosen the length, year or rating limit, or change a line.');
 }
 function surprise() {
   lists = [];
@@ -155,7 +169,7 @@ async function present(ranked, unknown) {
   }
   shown = found.slice(0, 6);
   if (shown.length) show(shown[0], unknown);
-  else say('Not on your services', `None of the ${ranked.length} closest matches is on ${names(chosen)}. Add a service, count rentals, or change a word.`);
+  else say('Not on your services', `None of the ${ranked.length} closest matches is on ${names(chosen)}. Add a service, count rentals, or change a line.`);
 }
 
 function say(title, text) { $('result').replaceChildren(el('div', { className: 'pick' }, el('div', {}, el('h2', { textContent: title }), el('p', { className: 'pitch', textContent: text })))); reveal(); }
@@ -167,6 +181,9 @@ function show(r, unknown = []) {
   const mine = ++turn, f = r.film, id = filmId(f);
   const why = el('p', { className: 'why' });
   if (r.hits.length) why.append('Matches ', el('b', { textContent: r.hits.join(', ') }), unknown.length ? `. No film in the library matches ${unknown.join(', ')}.` : '.');
+  const avoided = [...new Set(lists.flatMap(q => q.avoid))], most = Math.min(...lists.map(q => q.maxMinutes || Infinity));
+  if (r.hits.length && avoided.length) why.append(` Avoiding ${avoided.join(', ')}.`);
+  if (r.hits.length && most < Infinity) why.append(` Under ${time(most)}.`);
   const isSaved = saved.some(s => s.id === id), others = shown.filter(x => x !== r);
   const pitch = el('p', { className: 'pitch', textContent: f.pitch || '', hidden: !f.pitch });
   const watch = el('p', { className: 'watch', role: 'status' });
@@ -301,7 +318,7 @@ $('settings-form').addEventListener('submit', e => { e.preventDefault(); saveKey
 
 $('form').addEventListener('submit', e => { e.preventDefault(); passed = new Set(); document.activeElement?.blur(); search(); });
 $('surprise').addEventListener('click', surprise);
-$('clear').addEventListener('click', () => { slots.forEach(s => { s.value = ''; }); rows(EXAMPLE.length); keep(); passed = new Set(); turn++; $('result').replaceChildren(); slots[0].focus(); });
+$('clear').addEventListener('click', () => { slots.forEach(s => { s.value = ''; fit(s); }); rows(EXAMPLE.length); keep(); passed = new Set(); turn++; $('result').replaceChildren(); slots[0].focus(); });
 $('open-list').addEventListener('click', () => $('list').showModal());
 $('close-list').addEventListener('click', () => $('list').close());
 drawPeople(); openTab('all'); drawChosen(); drawList();

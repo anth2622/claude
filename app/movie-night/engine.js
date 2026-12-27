@@ -170,15 +170,87 @@ export function buildIndex(films) {
   return { films, index };
 }
 
-// Typed one word at a time, "new york" arrives as two words; put it back together when the library knows it.
-export function joinPairs({ index }, words) {
-  const out = [];
-  for (let i = 0; i < words.length; i++) {
-    const both = i + 1 < words.length && norm(words[i] + words[i + 1]);
-    if (both && (index.has(key(both)) || near.has(key(both)))) out.push(`${words[i]} ${words[++i]}`);
-    else out.push(words[i]);
+// ---- Reading sentences
+
+// Words that carry no wish when they turn up in a sentence.
+const FILLER = new Set([...STOP, ...`im ive id ill you your youre he she they them their he's his her us our who what when where which why how this these those there here
+am are was were been being do does did doing have has had having can could would should will shall may might must so too very much many more most some any all both each every few lot lots bit kind sort type
+if then than because while until into onto over under up down out off again also just only even still maybe perhaps please thanks tonight today night evening weekend time times year years day
+want wants wanted need needs looking look find show give get got make makes made making let lets go going come feel feels feeling mood think know see seen seeing watch watching watched keep keeps
+something anything everything someone anyone everyone nothing thing things stuff one ones good great nice best better cool awesome amazing fun enjoy loves loved based against hate prefer rather
+set takes place story stories plot character characters scene scenes end ending ends start real new old big little long short theme themed vibe vibes full other another same different way people person guy guys man men
+not no never without dont doesnt didnt isnt arent wont cant avoid except but bored tired work after before during around through between where that thats its`.split(/\s+/).map(norm)]);
+const NOT = new Set('not no without never nothing dont doesnt isnt arent avoid except hate minus neither nor'.split(' '));
+const ENDS_NOT = new Set('but just something with about that where instead rather prefer want maybe although though'.split(' '));
+const NUMBER = { one: 1, two: 2, three: 3, a: 1, an: 1, ninety: 90 };
+const strong = (index, k) => { const a = index.get(k); if (!a) return false; for (let j = 1; j < a.length; j += 2) if (a[j] >= .8) return true; return false; };
+
+// Exact title, then the start of a longer one ("Harry Potter"); the best known film wins.
+function filmNamed(lib, words) {
+  if (!lib.titles) {
+    lib.titles = new Map();
+    lib.films.forEach(f => {
+      const t = norm(f.title);
+      for (const k of [t, t.replace(/^the(?=.{3})/, '')]) if (!((lib.titles.get(k)?.fame || 0) >= (f.fame || 0) && lib.titles.has(k))) lib.titles.set(k, f);
+    });
   }
-  return out;
+  for (let n = Math.min(9, words.length); n; n--) {
+    const k = norm(words.slice(0, n).join('')), exact = lib.titles.get(k);
+    if (exact && (n > 1 || exact.fame >= .6) && !(n === 1 && FILLER.has(k))) return { film: exact, n };
+    if (n < 2 || n > 5 || k.length < 7 || words.slice(0, n).every(w => FILLER.has(norm(w)))) continue;
+    let best = null;
+    for (const [t, f] of lib.titles) if (t.startsWith(k) && f.fame >= .6 && f.fame > (best?.fame || 0)) best = f;
+    if (best) return { film: best, n };
+  }
+  return null;
+}
+
+// lines: what was typed, each a word or a whole sentence.
+// Returns { words, avoid, like: [films], maxMinutes, unknown }
+export function understand(lib, lines) {
+  const q = { words: [], avoid: [], like: [], maxMinutes: 0, unknown: [] };
+  const put = (list, w) => { const k = key(w); if (!list.some(x => key(x) === k)) list.push(w); };
+  for (const line of lines) {
+    let text = line.toLowerCase().replace(/[\u2018\u2019']/g, '')
+      .replace(/\b(?:under|below|less than|shorter than|no longer than|no more than|max(?:imum)?)\s+(\d+(?:\.\d+)?|one|two|three|an?|ninety)(\s+and an? half)?\s*(hours?|hrs?|h|minutes?|mins?)\b(\s+and an? half)?/g, (_, n, h1, unit, h2) => {
+        const v = (NUMBER[n] ?? +n) + (h1 || h2 ? .5 : 0); q.maxMinutes = Math.round(unit[0] === 'h' ? v * 60 : v); return ' , ';
+      })
+      // Company is not a wish: "with my wife" is not about marriage. Kids are.
+      .replace(/\b(?:with|for)\s+(?:my|the|our)\s+(?:whole\s+)?((?:wife|husband|kids?|children|family|son|daughter|friends?|girlfriend|boyfriend|parents|mom|dad)(?:\s*(?:,|and|&)\s*(?:my\s+|the\s+|our\s+)?(?:wife|husband|kids?|children|family|son|daughter|friends?|parents|mom|dad))*)\b/g, (_, who) => /kid|child|family|son|daughter/.test(who) ? ' , family , ' : ' , ')
+      .replace(/\b(?:my\s+)?\d+[\s-]years?[\s-]olds?\b/g, ' , family , ')
+      .replace(/\b(?:19|20)(\d0)s\b/g, (m, d) => m.startsWith('19') ? d + 's' : m)
+      .replace(/\bnot (?:only|just)\b|\bdont mind\b/g, ' ');
+    const tokens = text.match(/[\p{L}\p{N}&-]+|[,.;:!?]/gu) || [], sentence = tokens.length > 2;
+    let no = 0; // how many more words a "not" still covers
+    for (let i = 0; i < tokens.length; i++) {
+      const w = tokens[i], n = norm(w);
+      if (!n) { no = 0; continue; }
+      if (NOT.has(n) && sentence || NOT.has(n) && tokens.length > 1) { no = 4; continue; }
+      if (ENDS_NOT.has(n) || n === 'seen') { no = 0; if (n !== 'like') continue; }
+      if (n === 'like' || n === 'similar') {
+        const rest = tokens.slice(i + 1 + (norm(tokens[i + 1] || '') === 'to' ? 1 : 0)), cut = rest.findIndex(t => !norm(t));
+        const hit = filmNamed(lib, cut < 0 ? rest : rest.slice(0, cut));
+        if (hit && !no) { if (!q.like.includes(hit.film)) q.like.push(hit.film); i += hit.n + (rest.length < tokens.length - i - 1 ? 1 : 0); }
+        continue;
+      }
+      // "new york", "time travel", "tom hanks": the longest run the library knows.
+      let took = 0;
+      for (const size of [3, 2]) {
+        const run = tokens.slice(i, i + size), k = key(run.join(''));
+        if (run.length < size || run.some(t => !norm(t)) || !near.has(k) && FILLER.has(norm(run[0])) && FILLER.has(norm(run.at(-1)))) continue;
+        if (near.has(k) || strong(lib.index, k)) { put(no ? q.avoid : q.words, run.join(' ')); took = size; break; }
+      }
+      if (took) { i += took - 1; if (no) no--; continue; }
+      const k = key(w), known = near.has(k) || (sentence ? strong(lib.index, k) : lib.index.has(k));
+      if (no && (n === 'long' || n === 'old')) { put(q.avoid, w); no--; continue; }
+      if (sentence && FILLER.has(n) || STOP.has(n)) continue;
+      if (n === 'love' && /^(i|id|we|wed|they|you|kids|would|really|all|both|to)$/.test(norm(tokens[i - 1] || ''))) continue; // "we love", not a love story
+      if (known) { put(no ? q.avoid : q.words, w); if (no) no--; }
+      else if (!sentence) q.unknown.push(w);
+    }
+  }
+  q.avoid = q.avoid.filter(a => !q.words.some(w => key(w) === key(a)));
+  return q;
 }
 
 // Imported catalog, one film per line, tab separated:
@@ -223,8 +295,24 @@ export function likes(taste, f) { // about -1 to 1
   return Math.tanh(s / Math.sqrt(ks.length || 1));
 }
 
-function scoreWords({ films, index }, words) {
-  const score = new Map(), unknown = [];
+function scoreWords({ films, index }, query) {
+  const { words, like = [], unknown: missing = [] } = Array.isArray(query) ? { words: query } : query;
+  const score = new Map(), unknown = [...missing];
+  for (const film of like) {
+    const sum = new Map(), label = `like ${film.title}`;
+    for (const k of features(film)) {
+      const a = index.get(k);
+      if (!a) continue;
+      const idf = Math.log(films.length / (a.length / 2));
+      for (let j = 0; j < a.length; j += 2) if (a[j + 1] >= .8 && films[a[j]] !== film) sum.set(a[j], (sum.get(a[j]) || 0) + a[j + 1] * idf);
+    }
+    const most = Math.max(...[0].concat([...sum.values()].reduce((m, x) => Math.max(m, x), 0)));
+    for (const [i, s] of sum) if (s > most * .3) {
+      let r = score.get(i);
+      if (!r) score.set(i, r = { score: 0, hits: [] });
+      r.score += 4 * s / most; r.hits.push(label);
+    }
+  }
   for (const word of words) {
     const k = key(word), best = new Map();
     const add = (t, factor) => {
@@ -252,15 +340,32 @@ function scoreWords({ films, index }, words) {
   return { score, unknown };
 }
 
-// lists: one array of words per person (or a single shared one). options.tastes: one taste per person watching.
+// Films that match something the person asked to avoid.
+function unwanted({ films, index }, avoid) {
+  const out = new Set();
+  for (const word of avoid) {
+    const k = key(word);
+    if (k === 'long' || k === 'old') films.forEach((f, i) => { if (k === 'long' ? f.minutes > 125 : f.year && f.year < 1990) out.add(i); });
+    for (const t of [k, ...(near.get(k) || [])]) {
+      const a = index.get(t) || [];
+      for (let j = 0; j < a.length; j += 2) if (a[j + 1] >= .8) out.add(a[j]);
+    }
+  }
+  return out;
+}
+
+// lists: one array of words, or one understand() result, per person (or a single shared one). options.tastes: one taste per person watching.
 // Returns { results: [{ film, score, hits }], unknown: [words that match nothing in the library] }
 export function recommend(lib, lists, options = {}, limit = 12) {
-  if (!Array.isArray(lists[0])) lists = [lists];
+  if (!Array.isArray(lists) || typeof lists[0] === 'string') lists = [lists];
+  const out = unwanted(lib, lists.flatMap(l => l.avoid || [])), liked = new Set(lists.flatMap(l => l.like || []));
+  const limits = [options.maxMinutes, ...lists.map(l => l.maxMinutes)].filter(Boolean);
+  options = { ...options, maxMinutes: limits.length ? Math.min(...limits) : 0 };
   const scored = lists.map(words => scoreWords(lib, words)), tastes = options.tastes || [];
   const results = [];
   for (const i of new Set(scored.flatMap(s => [...s.score.keys()]))) {
     const film = lib.films[i];
-    if (!allowed(film, options)) continue;
+    if (out.has(i) || liked.has(film) || !allowed(film, options)) continue;
     const parts = scored.map(s => s.score.get(i)), each = parts.map(p => p?.score || 0);
     // Average, plus a share for whoever is served worst, so nobody's words are ignored.
     let score = each.reduce((a, b) => a + b, 0) / each.length + .5 * Math.min(...each) + .2 * (film.fame || 0);

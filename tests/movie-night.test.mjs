@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { STARTER } from '../app/movie-night/starter.js';
 import { bestOffers, makeTmdb } from '../app/movie-night/streaming.js';
-import { allowed, buildIndex, features, filmId, joinPairs, mergeLibraries, parseStarter, parseWords, recommend, strictest, tasteOf } from '../app/movie-night/engine.js';
+import { allowed, buildIndex, features, filmId, mergeLibraries, parseStarter, parseWords, recommend, strictest, tasteOf, understand } from '../app/movie-night/engine.js';
 
 const films = parseStarter(STARTER), lib = buildIndex(films);
 const top = (text, o, n = 5) => recommend(lib, parseWords(text), o, n).results.map(r => r.film.title);
@@ -41,7 +41,6 @@ test('merging keeps mood words and adds new films', () => {
   assert.ok(a.tags.includes('claustrophobic') && a.tags.includes('android'));
 });
 
-test('puts two-word places back together', () => assert.deepEqual(joinPairs(lib, ['new', 'york', 'heist']), ['new york', 'heist']));
 test('the youngest person sets the rating limit', () => {
   assert.equal(strictest(['', 'PG-13', 'PG', '']), 'PG');
   assert.equal(strictest(['', '']), '');
@@ -83,4 +82,27 @@ test('streaming: filter counts rentals only when asked', () => {
   assert.equal(bestOffers(d, [2]).length, 0);
   assert.equal(bestOffers(d, [2], true).length, 1);
   assert.equal(bestOffers(null, [2]).length, 0);
+});
+
+const hears = (...lines) => { const q = understand(lib, lines); return [q.words, q.avoid, q.like.map(f => f.title), q.maxMinutes]; };
+test('reads wishes out of sentences', () => {
+  assert.deepEqual(hears('I want something funny about a heist in New York'), [['funny', 'heist', 'new york'], [], [], 0]);
+  assert.deepEqual(hears('a sad movie set in the 1980s based on a true story'), [['sad', '80s', 'true story'], [], [], 0]);
+  assert.deepEqual(hears('a feel good movie about love')[0], ['feel good', 'love']);
+  assert.deepEqual(hears('we love westerns')[0], ['westerns']);
+  assert.deepEqual(hears('cozy'), [['cozy'], [], [], 0]);
+});
+test('reads what to avoid', () => {
+  assert.deepEqual(hears("spooky but not too scary, and don't make it violent").slice(0, 2), [['spooky'], ['scary', 'violent']]);
+  assert.deepEqual(hears('nothing sad or slow, but with a dog').slice(0, 2), [['dog'], ['sad', 'slow']]);
+  const got = recommend(lib, [understand(lib, ['a funny movie with friends', 'not scary'])], {}, 300).results;
+  assert.ok(got.length > 5 && got.every(r => !r.film.genres.includes('horror')));
+});
+test('reads movies you liked, length and company', () => {
+  assert.deepEqual(hears('something like Jurassic Park but funny'), [['funny'], [], ['Jurassic Park'], 0]);
+  assert.deepEqual(hears('like the matrix, under two hours')[3], 120);
+  assert.deepEqual(hears('under an hour and a half')[3], 90);
+  assert.deepEqual(hears('a western to watch with my wife')[0], ['western']);
+  const r = recommend(lib, [understand(lib, ['like Knives Out'])], {}, 3).results.map(x => x.film.title);
+  assert.ok(!r.includes('Knives Out') && r.includes('Glass Onion'), r.join());
 });
