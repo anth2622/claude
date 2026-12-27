@@ -1,5 +1,5 @@
 import { ALSO, STARTER } from './starter.js';
-import { allowed, buildIndex, features, filmId, mergeLibraries, parseCatalog, parseStarter, recommend, strictest, tasteOf, understand } from './engine.js';
+import { allowed, buildIndex, complaint, features, filmId, likes, mergeLibraries, parseCatalog, parseStarter, REASONS, recommend, strictest, tasteOf, understand } from './engine.js';
 import { bestOffers, makeTmdb } from './streaming.js';
 
 const $ = id => document.getElementById(id);
@@ -17,6 +17,7 @@ let people = read('people', [{ id: 'me', name: 'Me', limit: '' }]);
 let watching = read('watching', ['me']);
 let saved = read('saved', []); // [{ id, title, year, features }]
 let seen = read('seen', []); // the same, plus thumbs: { person id: 1 | -1 | 0 }
+let misses = read('misses', []); // bad picks: { id, title, year, why, features, who: [person ids] }
 let wordsBy = read('words', {}); // 'all' or a person id -> words
 let tmdbKey = read('tmdb', ''), region = read('region', 'US'), chosen = read('services', []); // [{ id, name }]
 $('rentals').checked = read('rentals', false);
@@ -120,8 +121,10 @@ function options() {
   return {
     maxRating: strictest([$('rating').value, ...a.map(p => p.limit)]), maxMinutes: +$('length').value || 0, from: from || 0, to: to || 0,
     // Seen by anyone on the couch counts as seen.
-    skip: new Set([...seen.filter(s => !a.length || a.some(p => p.id in s.thumbs)).map(s => s.id), ...passed]),
-    tastes: a.map(p => tasteOf(seen.filter(s => s.thumbs[p.id]).map(s => ({ thumb: s.thumbs[p.id], features: s.features })))),
+    kids: a.some(p => p.limit === 'G' || p.limit === 'PG'),
+    skip: new Set([...misses.filter(m => !a.length || a.some(p => m.who.includes(p.id))).map(m => m.id), ...seen.filter(s => !a.length || a.some(p => p.id in s.thumbs)).map(s => s.id), ...passed]),
+    tastes: a.map(p => tasteOf([...seen.filter(s => s.thumbs[p.id]).map(s => ({ thumb: s.thumbs[p.id], features: s.features })),
+      ...misses.filter(m => m.who.includes(p.id)).map(m => ({ thumb: -1, features: m.features }))])),
   };
 }
 const time = m => m ? [m >= 60 && `${Math.floor(m / 60)}h`, m % 60 && `${m % 60}m`].filter(Boolean).join(' ') : '';
@@ -138,14 +141,14 @@ function search() {
     say('Say a little more', missing.length ? `The library has no match for ${missing.join(', ')}. Try simpler words.` : 'Add something you do want: a mood, a place, a kind of story, or "like" and a movie you enjoyed.');
     return;
   }
-  lists = lists.filter(q => q.words.length || q.like.length || q.avoid.length || q.maxMinutes);
+  lists = lists.filter(q => q.words.length || q.like.length || q.avoid.length || q.maxMinutes || q.maxRating);
   const { results, unknown } = recommend(library, lists, options(), chosen.length ? 150 : 6);
   if (results.length) return present(results, unknown);
   say('Nothing fits', 'Loosen the length, year or rating limit, or change a line.');
 }
 function surprise() {
   lists = [];
-  const o = options(), pool = library.films.filter(f => f.picked && allowed(f, o)).map(film => ({ film, hits: [], at: Math.random() })).sort((a, b) => a.at - b.at);
+  const o = options(), pool = library.films.filter(f => f.picked && allowed(f, o)).map(film => ({ film, hits: [], at: Math.random() + o.tastes.reduce((n, t) => n + likes(t, film), 0) / (o.tastes.length || 1) })).sort((a, b) => b.at - a.at);
   if (!pool.length) return say('Nothing fits', 'Loosen the length, year or rating limit.');
   present(chosen.length ? pool : pool.slice(0, 1), []);
 }
@@ -183,6 +186,8 @@ function show(r, unknown = []) {
   if (r.hits.length) why.append('Matches ', el('b', { textContent: r.hits.join(', ') }), unknown.length ? `. No film in the library matches ${unknown.join(', ')}.` : '.');
   const avoided = [...new Set(lists.flatMap(q => q.avoid))], most = Math.min(...lists.map(q => q.maxMinutes || Infinity));
   if (r.hits.length && avoided.length) why.append(` Avoiding ${avoided.join(', ')}.`);
+  const o = options(), cap = strictest([o.maxRating, ...lists.map(q => q.maxRating)]);
+  if (cap) why.append(` Rated ${cap}${cap === 'G' ? '' : ' or milder'}.`);
   if (r.hits.length && most < Infinity) why.append(` Under ${time(most)}.`);
   const isSaved = saved.some(s => s.id === id), others = shown.filter(x => x !== r);
   const pitch = el('p', { className: 'pitch', textContent: f.pitch || '', hidden: !f.pitch });
@@ -194,6 +199,7 @@ function show(r, unknown = []) {
     el('div', { className: 'actions' },
       button(isSaved ? 'On my list' : 'Add to my list', () => { saved.unshift(entry(f)); store(); show(r, unknown); }, { className: 'primary', disabled: isSaved }),
       button('Not tonight', () => { passed.add(id); again(); }),
+      button('Bad pick', () => askWhy(f)),
       button('Seen it', () => askThumbs(f)),
       link('All watch options', `https://www.justwatch.com/${region.toLowerCase()}/search?q=${encodeURIComponent(f.title)}`),
       link('Trailer', `https://www.youtube.com/results?search_query=${encodeURIComponent(`${f.title} ${f.year || ''} trailer`)}`))));
@@ -244,7 +250,26 @@ function askThumbs(film) {
   draw(); reveal();
 }
 
-function store() { write('saved', saved); write('seen', seen); drawList(); }
+// A bad pick teaches the people watching, without marking the movie as seen.
+function askWhy(film) {
+  turn++;
+  const who = audience().length ? audience() : people;
+  const learn = why => {
+    misses.unshift({ id: filmId(film), title: film.title, year: film.year, why, features: why === 'Not for kids' ? [] : complaint(film, why), who: who.map(p => p.id) });
+    store(); again();
+  };
+  $('result').replaceChildren(el('div', { className: 'pick' }, el('div', {}, el('h2', { textContent: `What was wrong with ${film.title}?` }),
+    el('p', { className: 'pitch', textContent: `Your answer steers future picks for ${who.map(p => p.name === 'Me' ? 'you' : p.name).join(', ')}.` }),
+    el('div', { className: 'actions' }, ...Object.keys(REASONS).map(why => button(why, () => learn(why))),
+      button('Not for kids', () => { $('rating').value = strictest([$('rating').value, 'PG']); learn('Not for kids'); })),
+    el('p', { className: 'facts', textContent: '"Not for kids" also turns on the PG limit for tonight. To make it permanent, set a limit for your child under Who\'s watching.' }))));
+  reveal();
+}
+
+function store() {
+  write('misses', misses);
+  write('saved', saved); write('seen', seen); drawList();
+}
 function drawList() {
   $('list-count').textContent = saved.length;
   const label = s => el('span', { textContent: s.year ? `${s.title} (${s.year})` : s.title });
@@ -253,7 +278,8 @@ function drawList() {
       button('Seen it', () => markSeen(s, Object.fromEntries((audience().length ? audience() : people).map(p => [p.id, 0])))),
       button('Remove', () => { saved = saved.filter(x => x !== s); store(); }))))) : el('p', { textContent: 'Movies you add show up here.' }),
     el('h3', { textContent: 'Seen' }), seen.length ? el('ul', {}, ...seen.map(s => el('li', {}, label(s), button('Remove', () => { seen = seen.filter(x => x !== s); store(); }),
-      el('div', { className: 'rate', style: 'flex: 1 1 100%; display: grid; margin: 0' }, ...people.filter(p => p.id in s.thumbs).map(p => el('div', {}, el('span', { textContent: p.name }), ...thumbRow(p, s))))))) : el('p', { textContent: 'Movies someone has seen are not suggested to them again.' }));
+      el('div', { className: 'rate', style: 'flex: 1 1 100%; display: grid; margin: 0' }, ...people.filter(p => p.id in s.thumbs).map(p => el('div', {}, el('span', { textContent: p.name }), ...thumbRow(p, s))))))) : el('p', { textContent: 'Movies someone has seen are not suggested to them again.' }),
+    ...(misses.length ? [el('h3', { textContent: 'Bad picks' }), el('ul', {}, ...misses.map(m => el('li', {}, el('span', { textContent: `${m.title} (${m.why.toLowerCase()})` }), button('Undo', () => { misses = misses.filter(x => x !== m); store(); }))))] : []));
 }
 
 // ---- Streaming services and settings

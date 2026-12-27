@@ -75,6 +75,12 @@ facts.forEach((rows, i) => {
 console.log('genres, subjects, places, ratings');
 const props = await pool(base.map((b, i) => () =>
   query(`prop-${i}`, `SELECT ?f ?p ?v WHERE { VALUES ?f { ${values(b)} } VALUES ?p { wdt:P136 wdt:P921 wdt:P840 wdt:P1657 } ?f ?p ?v }`)));
+// Wikidata often says "animated film" as the type of film and not as its genre.
+for (const [genre, kind] of [['animation', 'Q202866'], ['documentary', 'Q93204'], ['short', 'Q24862']]) {
+  const rows = await query(`kind-${genre}`, `SELECT DISTINCT ?f WHERE { ?c wdt:P279* wd:${kind}. ?f wdt:P31 ?c }`);
+  console.log(`  ${rows.length} ${genre}`);
+  for (const [f] of rows) films.get(f)?.genres.add(genre);
+}
 console.log('TMDB numbers');
 for (const [f, v] of (await pool(base.map((b, i) => () =>
   query(`tmdb-${i}`, `SELECT ?f ?v WHERE { VALUES ?f { ${values(b)} } ?f wdt:P4947 ?v }`)))).flat()) films.get(f).tmdb = num(v);
@@ -116,7 +122,7 @@ for (const [f, ps] of kept) films.get(f).people = ps.map(p => labels.get(p)).fil
 
 const good = [...films].filter(([f, x]) => x.title && !/^Q\d+$/.test(x.title) && !adult.has(f)).map(([, x]) => x).sort((a, b) => b.links - a.links);
 const most = Math.log(1 + good[0].links);
-const line = x => [clean(x.title), x.year || '', x.minutes || '', x.rating, [...x.genres].slice(0, 5).join('|'), [...x.tags].slice(0, 8).join('|'), x.people.join('|'), (Math.log(1 + x.links) / most).toFixed(2), x.tmdb || ''].join('\t');
+const line = x => [clean(x.title), x.year || '', x.minutes || '', x.rating, [...x.genres].slice(0, 6).join('|'), [...x.tags].slice(0, 8).join('|'), x.people.join('|'), (Math.log(1 + x.links) / most).toFixed(2), x.tmdb || ''].join('\t');
 const main = good.filter(x => x.links >= 5), rest = good.filter(x => x.links < 5);
 fs.writeFileSync(path.join(out, 'films.tsv'), main.map(line).join('\n') + '\n');
 fs.writeFileSync(path.join(out, 'films-more.tsv'), rest.map(line).join('\n') + '\n');
