@@ -1,17 +1,34 @@
-import { STARTER } from './starter.js';
-import { allowed, buildIndex, filmId, joinPairs, mergeLibraries, parseCatalog, parseStarter, parseWords, recommend } from './engine.js';
+import { ALSO, STARTER } from './starter.js';
+import { allowed, buildIndex, features, filmId, joinPairs, mergeLibraries, parseCatalog, parseStarter, parseWords, recommend, strictest, tasteOf } from './engine.js';
+import { bestOffers, makeTmdb } from './streaming.js';
 
 const $ = id => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids.filter(k => k != null)); return n; };
+const button = (text, onclick, props = {}) => el('button', { type: 'button', textContent: text, onclick, ...props });
+const toggle = (text, on, onclick) => { const b = button(text, onclick); b.setAttribute('aria-pressed', on); return b; };
 const read = (k, d) => { try { return JSON.parse(localStorage.getItem('movie-night:' + k)) ?? d; } catch { return d; } };
 const write = (k, v) => { try { localStorage.setItem('movie-night:' + k, JSON.stringify(v)); } catch { /* private mode */ } };
 
 const starter = parseStarter(STARTER);
 let library = buildIndex(starter);
-let saved = read('saved', []), seen = read('seen', []); // [{ id, title, year }]
-let words = [], shown = [], current = null, passed = new Set();
+
+// Everything here stays on this device.
+let people = read('people', [{ id: 'me', name: 'Me', limit: '' }]);
+let watching = read('watching', ['me']);
+let saved = read('saved', []); // [{ id, title, year, features }]
+let seen = read('seen', []); // the same, plus thumbs: { person id: 1 | -1 | 0 }
+let wordsBy = read('words', {}); // 'all' or a person id -> five words
+let tmdbKey = read('tmdb', ''), region = read('region', 'US'), chosen = read('services', []); // [{ id, name }]
+$('rentals').checked = read('rentals', false);
+
+let tmdb = tmdbKey ? makeTmdb({ key: tmdbKey, region }) : null;
+let tab = 'all', lists = [], shown = [], passed = new Set(), turn = 0;
+const audience = () => people.filter(p => watching.includes(p.id));
+
+// ---- The five words
 
 const EXAMPLE = ['cozy', 'funny', 'murder', 'mansion', 'twisty'];
+const keep = () => { wordsBy[tab] = slots.map(s => s.value); write('words', wordsBy); };
 const slots = EXAMPLE.map((w, i) => {
   const input = el('input', { id: `word-${i + 1}`, className: 'slot', placeholder: w, maxLength: 60, enterKeyHint: i < 4 ? 'next' : 'go', autocapitalize: 'none', spellcheck: false });
   input.setAttribute('aria-label', `Word ${i + 1} of 5`);
@@ -33,86 +50,249 @@ slots.forEach((input, i) => {
     if (e.key === 'Backspace' && !input.value && i) { e.preventDefault(); slots[i - 1].focus(); }
   });
 });
-const keep = () => write('words', slots.map(s => s.value));
-read('words', []).forEach((w, i) => { if (slots[i]) slots[i].value = w; });
+function openTab(id) {
+  tab = id;
+  slots.forEach((s, i) => { s.value = wordsBy[id]?.[i] || ''; });
+  $('prompt').textContent = id === 'all' ? 'Tonight feels like' : (n => n === 'Me' ? 'I feel like' : `${n} feels like`)(people.find(p => p.id === id).name);
+  drawTabs();
+}
+
+// ---- Who's watching
+
+function drawPeople() {
+  $('people').replaceChildren(...people.map(p => el('span', {},
+    toggle(p.limit ? `${p.name} (${p.limit})` : p.name, watching.includes(p.id), () => {
+      watching = watching.includes(p.id) ? watching.filter(x => x !== p.id) : [...watching, p.id];
+      write('watching', watching); drawPeople();
+    }),
+    button('Edit', () => editPerson(p), { className: 'edit', ariaLabel: `Edit ${p.name}` }))),
+    button('Add person', () => editPerson(null)));
+  // Someone who is not watching has no say tonight.
+  if (tab !== 'all' && (audience().length < 2 || !watching.includes(tab))) openTab('all'); else drawTabs();
+}
+function drawTabs() {
+  const a = audience();
+  $('tabs').replaceChildren(...(a.length < 2 ? [] : [{ id: 'all', name: 'Shared words' }, ...a.map(p => ({ id: p.id, name: p.name === 'Me' ? 'My words' : `${p.name}'s words` }))]
+    .map(t => toggle(t.name, t.id === tab, () => openTab(t.id)))));
+}
+let editing = null;
+function editPerson(p) {
+  editing = p;
+  $('person-title').textContent = p ? `Edit ${p.name}` : 'Add a person';
+  $('person-name').value = p?.name || ''; $('person-limit').value = p?.limit || '';
+  $('person-remove').hidden = !p || people.length < 2;
+  $('person').showModal();
+}
+$('person-form').addEventListener('submit', e => {
+  e.preventDefault();
+  const name = $('person-name').value.trim(), limit = $('person-limit').value;
+  if (!name) return;
+  if (editing) Object.assign(editing, { name, limit });
+  else { const id = 'p' + Date.now().toString(36); people.push({ id, name, limit }); watching.push(id); }
+  write('people', people); write('watching', watching); drawPeople(); $('person').close();
+});
+$('person-cancel').addEventListener('click', () => $('person').close());
+$('person-remove').addEventListener('click', () => {
+  people = people.filter(p => p !== editing); watching = watching.filter(x => x !== editing.id); delete wordsBy[editing.id];
+  write('people', people); write('watching', watching); write('words', wordsBy); drawPeople(); $('person').close();
+});
+
+// ---- Picking
 
 function options() {
-  const [from, to] = $('era').value.split('-').map(Number);
-  return { family: $('family').checked, maxMinutes: +$('length').value || 0, from: from || 0, to: to || 0, skip: new Set([...seen.map(s => s.id), ...passed]) };
+  const [from, to] = $('era').value.split('-').map(Number), a = audience();
+  return {
+    maxRating: strictest([$('rating').value, ...a.map(p => p.limit)]), maxMinutes: +$('length').value || 0, from: from || 0, to: to || 0,
+    // Seen by anyone on the couch counts as seen.
+    skip: new Set([...seen.filter(s => !a.length || a.some(p => p.id in s.thumbs)).map(s => s.id), ...passed]),
+    tastes: a.map(p => tasteOf(seen.filter(s => s.thumbs[p.id]).map(s => ({ thumb: s.thumbs[p.id], features: s.features })))),
+  };
 }
-
 const time = m => m ? `${Math.floor(m / 60)}h ${m % 60}m` : '';
 const facts = f => [f.year || '', time(f.minutes), f.rating === 'NR' ? 'Not rated' : f.rating, f.genres.join(', ')].filter(Boolean).join(' · ');
+const names = list => list.map(p => p.name).join(', ');
 
 function search() {
-  const typed = parseWords(slots.map(s => s.value).join(' '));
-  words = joinPairs(library, typed);
-  if (!words.length) { say('Type at least one word', 'A mood, a place, an animal, a decade, an actor. Five words give the best match.'); slots[0].focus(); return; }
-  const { results, unknown } = recommend(library, words, options(), 6);
-  shown = results;
-  if (!results.length) {
-    say('Nothing fits', unknown.length === words.length ? `The library has no match for ${unknown.join(', ')}. Try simpler words.` : 'Loosen the length, year or kids setting, or change a word.');
+  const ids = audience().length > 1 ? ['all', ...audience().map(p => p.id)] : ['all'];
+  lists = ids.map(id => joinPairs(library, parseWords((wordsBy[id] || []).join(' ')))).filter(w => w.length);
+  if (!lists.length) { say('Type at least one word', 'A mood, a place, an animal, a decade, an actor. Five words give the best match.'); slots[0].focus(); return; }
+  const { results, unknown } = recommend(library, lists, options(), chosen.length ? 150 : 6);
+  if (results.length) return present(results, unknown);
+  say('Nothing fits', unknown.length === new Set(lists.flat()).size ? `The library has no match for ${unknown.join(', ')}. Try simpler words.` : 'Loosen the length, year or rating limit, or change a word.');
+}
+function surprise() {
+  lists = [];
+  const o = options(), pool = library.films.filter(f => f.picked && allowed(f, o)).map(film => ({ film, hits: [], at: Math.random() })).sort((a, b) => a.at - b.at);
+  if (!pool.length) return say('Nothing fits', 'Loosen the length, year or rating limit.');
+  present(chosen.length ? pool : pool.slice(0, 1), []);
+}
+const again = () => lists.length ? search() : surprise();
+
+// With services chosen, goes down the ranking until six films are on them.
+async function present(ranked, unknown) {
+  const mine = ++turn;
+  if (!chosen.length || !tmdb) { shown = ranked.slice(0, 6); return show(shown[0], unknown); }
+  const found = [], ids = chosen.map(s => s.id);
+  say('Checking your services', names(chosen));
+  try {
+    for (let i = 0; i < ranked.length && found.length < 6; i += 10) {
+      const batch = ranked.slice(i, i + 10), got = await Promise.all(batch.map(r => tmdb.details(r.film)));
+      if (mine !== turn) return;
+      batch.forEach((r, j) => { if (bestOffers(got[j], ids, $('rentals').checked).length) found.push(r); });
+    }
+  } catch (e) {
+    if (mine === turn) say('Could not check streaming', `${e.status ? e.message : 'TMDB could not be reached.'} Clear your streaming choices to pick without it.`);
     return;
   }
-  show(results[0], unknown);
+  shown = found.slice(0, 6);
+  if (shown.length) show(shown[0], unknown);
+  else say('Not on your services', `None of the ${ranked.length} closest matches is on ${names(chosen)}. Add a service, count rentals, or change a word.`);
 }
 
-function say(title, text) { $('result').replaceChildren(el('div', { className: 'pick' }, el('h2', { textContent: title }), el('p', { className: 'pitch', textContent: text }))); reveal(); }
+function say(title, text) { $('result').replaceChildren(el('div', { className: 'pick' }, el('div', {}, el('h2', { textContent: title }), el('p', { className: 'pitch', textContent: text })))); reveal(); }
 const reveal = () => $('result').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+const entry = f => ({ id: filmId(f), title: f.title, year: f.year, features: features(f) });
+const link = (text, href) => el('a', { textContent: text, href, target: '_blank', rel: 'noopener' });
 
 function show(r, unknown = []) {
-  current = r;
-  const f = r.film, id = filmId(f), q = encodeURIComponent(`${f.title} ${f.year || ''}`.trim());
+  const mine = ++turn, f = r.film, id = filmId(f);
   const why = el('p', { className: 'why' });
   if (r.hits.length) why.append('Matches ', el('b', { textContent: r.hits.join(', ') }), unknown.length ? `. No film in the library matches ${unknown.join(', ')}.` : '.');
-  const link = (text, href) => el('a', { textContent: text, href, target: '_blank', rel: 'noopener' });
-  const isSaved = saved.some(s => s.id === id);
-  const others = shown.filter(x => x !== r);
-  $('result').replaceChildren(
-    el('article', { className: 'pick' },
-      el('h2', { textContent: f.title }),
-      el('p', { className: 'facts', textContent: facts(f) }),
-      f.pitch ? el('p', { className: 'pitch', textContent: f.pitch }) : null,
-      f.people?.length ? el('p', { className: 'facts', textContent: `With ${f.people.slice(0, 5).join(', ')}` }) : null,
-      r.hits.length ? why : null,
-      el('div', { className: 'actions' },
-        el('button', { type: 'button', className: 'primary', textContent: isSaved ? 'On my list' : 'Add to my list', disabled: isSaved, onclick: () => { saved.unshift({ id, title: f.title, year: f.year }); store(); show(r, unknown); } }),
-        el('button', { type: 'button', textContent: 'Not this one', onclick: () => { passed.add(id); again(); } }),
-        el('button', { type: 'button', textContent: 'Seen it', onclick: () => { seen.unshift({ id, title: f.title, year: f.year }); saved = saved.filter(s => s.id !== id); store(); again(); } }),
-        link('Where to watch', `https://www.justwatch.com/us/search?q=${encodeURIComponent(f.title)}`),
-        link('Trailer', `https://www.youtube.com/results?search_query=${q}%20trailer`))),
-    others.length ? el('div', { className: 'more' }, el('h3', { textContent: 'Also close' }),
-      el('ul', {}, ...others.map(o => el('li', {}, el('button', { type: 'button', onclick: () => show(o, unknown) },
-        el('strong', { textContent: o.film.title }), el('span', { textContent: [o.film.year, time(o.film.minutes), o.hits.join(', ')].filter(Boolean).join(' · ') })))))) : '');
+  const isSaved = saved.some(s => s.id === id), others = shown.filter(x => x !== r);
+  const pitch = el('p', { className: 'pitch', textContent: f.pitch || '', hidden: !f.pitch });
+  const watch = el('p', { className: 'watch', role: 'status' });
+  const card = el('article', { className: 'pick' }, el('div', {},
+    el('h2', { textContent: f.title }), el('p', { className: 'facts', textContent: facts(f) }), pitch,
+    f.people?.length ? el('p', { className: 'facts', textContent: `With ${f.people.slice(0, 5).join(', ')}` }) : null,
+    r.hits.length ? why : null, watch,
+    el('div', { className: 'actions' },
+      button(isSaved ? 'On my list' : 'Add to my list', () => { saved.unshift(entry(f)); store(); show(r, unknown); }, { className: 'primary', disabled: isSaved }),
+      button('Not tonight', () => { passed.add(id); again(); }),
+      button('Seen it', () => askThumbs(f)),
+      link('All watch options', `https://www.justwatch.com/${region.toLowerCase()}/search?q=${encodeURIComponent(f.title)}`),
+      link('Trailer', `https://www.youtube.com/results?search_query=${encodeURIComponent(`${f.title} ${f.year || ''} trailer`)}`))));
+  $('result').replaceChildren(card, others.length ? el('div', { className: 'more' }, el('h3', { textContent: 'Also close' }),
+    el('ul', {}, ...others.map(o => el('li', {}, el('button', { type: 'button', onclick: () => show(o, unknown) },
+      el('strong', { textContent: o.film.title }), el('span', { textContent: [o.film.year, time(o.film.minutes), o.hits.join(', ')].filter(Boolean).join(' · ') })))))) : '');
   reveal();
+  if (!tmdb) { watch.append(button('Show where it is streaming', openSettings)); return; }
+  watch.textContent = 'Checking where it is streaming';
+  tmdb.details(f).then(d => {
+    if (mine !== turn) return;
+    if (!d) { watch.textContent = 'TMDB has no streaming listing for this one.'; return; }
+    if (d.poster) card.prepend(el('img', { className: 'poster', src: d.poster, alt: '' }));
+    if (!f.pitch && d.overview) { pitch.textContent = d.overview; pitch.hidden = false; }
+    const line = (label, list) => list.length ? [el('b', { textContent: label + ' ' }), names(list.slice(0, 8)) + (list.length > 8 ? ` and ${list.length - 8} more` : ''), el('br')] : [];
+    const on = line('Streaming on', d.stream), pay = line('Rent or buy on', d.rent);
+    watch.replaceChildren(...(on.length || pay.length ? [...on, ...pay] : ['Not streaming or for rent in your country right now.']), el('small', { textContent: 'Streaming data by JustWatch' }));
+  }, e => { if (mine === turn) watch.textContent = e.status ? e.message : 'Streaming options need a connection.'; });
 }
-const again = () => words.length ? search() : surprise();
 
-function surprise() {
-  words = [];
-  const o = options(), pool = library.films.filter(f => f.picked && allowed(f, o));
-  shown = [];
-  if (!pool.length) return say('Nothing fits', 'Loosen the length, year or kids setting.');
-  show({ film: pool[Math.floor(Math.random() * pool.length)], hits: [] });
+// ---- Seen it, and thumbs
+
+function markSeen(film, thumbs) {
+  const e = film.features ? film : entry(film);
+  seen = [{ ...e, thumbs }, ...seen.filter(s => s.id !== e.id)];
+  saved = saved.filter(s => s.id !== e.id);
+  store();
+}
+const thumbRow = (p, s) => {
+  const set = t => { s.thumbs[p.id] = s.thumbs[p.id] === t ? 0 : t; store(); };
+  return [toggle('Liked it', s.thumbs[p.id] === 1, () => set(1)), toggle('Not for me', s.thumbs[p.id] === -1, () => set(-1))];
+};
+function askThumbs(film) {
+  turn++;
+  const who = audience().length ? audience() : people;
+  markSeen(film, Object.fromEntries(who.map(p => [p.id, 0])));
+  const id = filmId(film);
+  const draw = () => {
+    const s = seen.find(x => x.id === id), rate = el('div', { className: 'rate' });
+    if (s) rate.append(...who.map(p => {
+      const row = el('div', {}, el('span', { textContent: p.name }), ...thumbRow(p, s));
+      row.addEventListener('click', () => draw());
+      return row;
+    }));
+    $('result').replaceChildren(el('div', { className: 'pick' }, el('div', {}, el('h2', { textContent: `How was ${film.title}?` }),
+      el('p', { className: 'pitch', textContent: 'Answers shape future picks for each person.' }), rate, el('div', { className: 'actions' }, button('Next pick', again, { className: 'primary' })))));
+  };
+  draw(); reveal();
 }
 
 function store() { write('saved', saved); write('seen', seen); drawList(); }
 function drawList() {
   $('list-count').textContent = saved.length;
-  const row = (s, from) => el('li', {}, el('span', { textContent: s.year ? `${s.title} (${s.year})` : s.title }), el('div', {},
-    from === 'saved' ? el('button', { type: 'button', textContent: 'Seen it', onclick: () => { saved = saved.filter(x => x.id !== s.id); seen.unshift(s); store(); } }) : null,
-    el('button', { type: 'button', textContent: 'Remove', onclick: () => { if (from === 'saved') saved = saved.filter(x => x.id !== s.id); else seen = seen.filter(x => x.id !== s.id); store(); } })));
+  const label = s => el('span', { textContent: s.year ? `${s.title} (${s.year})` : s.title });
   $('list-body').replaceChildren(
-    el('h3', { textContent: 'To watch' }), saved.length ? el('ul', {}, ...saved.map(s => row(s, 'saved'))) : el('p', { textContent: 'Movies you add show up here.' }),
-    el('h3', { textContent: 'Seen' }), seen.length ? el('ul', {}, ...seen.map(s => row(s, 'seen'))) : el('p', { textContent: 'Movies you mark as seen are never suggested again.' }));
+    el('h3', { textContent: 'To watch' }), saved.length ? el('ul', {}, ...saved.map(s => el('li', {}, label(s), el('div', {},
+      button('Seen it', () => markSeen(s, Object.fromEntries((audience().length ? audience() : people).map(p => [p.id, 0])))),
+      button('Remove', () => { saved = saved.filter(x => x !== s); store(); }))))) : el('p', { textContent: 'Movies you add show up here.' }),
+    el('h3', { textContent: 'Seen' }), seen.length ? el('ul', {}, ...seen.map(s => el('li', {}, label(s), button('Remove', () => { seen = seen.filter(x => x !== s); store(); }),
+      el('div', { className: 'rate', style: 'flex: 1 1 100%; display: grid; margin: 0' }, ...people.filter(p => p.id in s.thumbs).map(p => el('div', {}, el('span', { textContent: p.name }), ...thumbRow(p, s))))))) : el('p', { textContent: 'Movies someone has seen are not suggested to them again.' }));
 }
+
+// ---- Streaming services and settings
+
+function drawChosen() {
+  $('open-services').textContent = !chosen.length ? 'Streaming: any' : chosen.length < 3 ? `Streaming: ${names(chosen)}` : `Streaming: ${chosen.length} services`;
+  write('services', chosen);
+}
+let services = [];
+function drawServices() {
+  const q = $('service-find').value.trim().toLowerCase(), on = new Set(chosen.map(s => s.id));
+  $('service-list').replaceChildren(...services.filter(s => s.name.toLowerCase().includes(q)).sort((a, b) => on.has(b.id) - on.has(a.id)).map(s => el('label', { className: 'check' },
+    el('input', { type: 'checkbox', id: `service-${s.id}`, checked: on.has(s.id), onchange: e => { chosen = e.target.checked ? [...chosen, s] : chosen.filter(x => x.id !== s.id); drawChosen(); } }), s.name)));
+}
+async function openServices() {
+  $('services').showModal();
+  $('services-body').hidden = true;
+  const noteEl = $('services-note');
+  if (!tmdb) {
+    noteEl.replaceChildren('Choosing services needs a free TMDB key. ', button('Add the key', () => { $('services').close(); openSettings(); }));
+    return;
+  }
+  noteEl.textContent = 'Loading every service in your country';
+  try {
+    services = await tmdb.services();
+    noteEl.textContent = `${services.length} services. Picks will come only from the ones you tick; tick none for any.`;
+    $('services-body').hidden = false; drawServices();
+  } catch (e) { noteEl.textContent = e.status ? e.message : 'The list needs a connection. Try again when you are online.'; }
+}
+$('open-services').addEventListener('click', openServices);
+$('close-services').addEventListener('click', () => $('services').close());
+$('service-find').addEventListener('input', drawServices);
+$('services-clear').addEventListener('click', () => { chosen = []; drawChosen(); drawServices(); });
+$('rentals').addEventListener('change', () => write('rentals', $('rentals').checked));
+
+const COUNTRIES = 'US CA GB IE AU NZ DE FR ES IT NL SE NO DK FI PT BR MX AR IN JP KR ZA'.split(' ');
+const countryName = new Intl.DisplayNames(['en'], { type: 'region' });
+if (!COUNTRIES.includes(region)) region = 'US';
+$('region').append(...COUNTRIES.map(c => el('option', { value: c, textContent: countryName.of(c) })));
+function openSettings() { $('tmdb-key').value = tmdbKey; $('region').value = region; $('settings-note').textContent = ''; $('settings').showModal(); }
+$('open-settings').addEventListener('click', openSettings);
+$('close-settings').addEventListener('click', () => $('settings').close());
+$('settings-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const key = $('tmdb-key').value.trim(), where = $('region').value, noteEl = $('settings-note');
+  const next = key ? makeTmdb({ key, region: where }) : null;
+  noteEl.textContent = 'Checking';
+  try {
+    const n = next ? (await next.services()).length : 0;
+    // Service lists differ by country.
+    if (where !== region || !key) { chosen = []; drawChosen(); }
+    tmdb = next; tmdbKey = key; region = where;
+    write('tmdb', key); write('region', region);
+    noteEl.textContent = key ? `Works. ${n} services available.` : 'Saved without a key.';
+  } catch (err) { noteEl.textContent = err.status ? err.message : 'TMDB could not be reached. Nothing was changed.'; }
+});
+
+// ---- Page
 
 $('form').addEventListener('submit', e => { e.preventDefault(); passed = new Set(); document.activeElement?.blur(); search(); });
 $('surprise').addEventListener('click', surprise);
-$('clear').addEventListener('click', () => { slots.forEach(s => { s.value = ''; }); keep(); words = []; passed = new Set(); $('result').replaceChildren(); slots[0].focus(); });
+$('clear').addEventListener('click', () => { slots.forEach(s => { s.value = ''; }); keep(); passed = new Set(); turn++; $('result').replaceChildren(); slots[0].focus(); });
 $('open-list').addEventListener('click', () => $('list').showModal());
 $('close-list').addEventListener('click', () => $('list').close());
-drawList();
+drawPeople(); openTab('all'); drawChosen(); drawList();
 
 const count = n => n.toLocaleString('en-US');
 const note = t => { $('library').textContent = t; };
@@ -128,7 +308,7 @@ async function loadCatalog() {
   try {
     const main = await getPart('films'), more = deep ? await getPart('films-more') : [];
     if (deep !== $('deep').checked) return; // switched while loading
-    library = buildIndex(mergeLibraries(starter, more.length ? main.concat(more) : main));
+    library = buildIndex(mergeLibraries(starter, more.length ? main.concat(more) : main, ALSO));
     note(`${count(library.films.length)} movies in the library, ${count(starter.length)} of them hand-tagged for mood.${deep ? '' : ' Turn on Dig deeper for the rare ones.'} Catalog data from Wikidata.`);
   } catch {
     note(`The ${deep ? 'rare films' : 'catalog'} did not load. ${count(library.films.length)} movies are ready; reload when you are online for the rest.`);

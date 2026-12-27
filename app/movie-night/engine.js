@@ -160,8 +160,7 @@ export function buildIndex(films) {
   films.forEach((f, i) => {
     const mine = new Map();
     const put = (w, weight) => { const k = key(w); if (k && !STOP.has(k) && weight > (mine.get(k) || 0)) mine.set(k, weight); };
-    f.genres.forEach(g => put(g, 1));
-    f.tags.forEach(t => { put(t, 1); if (/\s/.test(t)) t.split(/\s+/).forEach(w => w.length > 2 && put(w, .8)); });
+    for (const t of [...f.genres, ...f.tags]) { put(t, 1); if (/\s/.test(t)) t.split(/\s+/).forEach(w => w.length > 2 && put(w, .8)); }
     (f.people || []).forEach(p => { put(p, 1); put(p.split(' ').at(-1), .9); });
     // A title word is a weak hint: Office Space is not about space.
     f.title.split(/[\s:,-]+/).forEach(w => w.length > 2 && put(w, .35));
@@ -183,28 +182,50 @@ export function joinPairs({ index }, words) {
 }
 
 // Imported catalog, one film per line, tab separated:
-// title, year, minutes, rating, genres, tags, people, fame (0-1). Lists use "|".
+// title, year, minutes, rating, genres, tags, people, fame (0-1), TMDB number. Lists use "|".
 export function parseCatalog(text) {
   const list = s => s ? s.split('|') : [];
   return text.split('\n').filter(Boolean).map(l => {
-    const [title, year, minutes, rating, genres, tags, people, fame] = l.split('\t');
-    return { title, year: +year || 0, minutes: +minutes || 0, rating, genres: list(genres), tags: list(tags), people: list(people), fame: +fame || 0 };
+    const [title, year, minutes, rating, genres, tags, people, fame, tmdb] = l.split('\t');
+    return { title, year: +year || 0, minutes: +minutes || 0, rating, genres: list(genres), tags: list(tags), people: list(people), fame: +fame || 0, tmdb: +tmdb || 0 };
   });
 }
 
-const FAMILY = new Set(['G', 'PG', 'TV-G', 'TV-Y', 'TV-Y7', 'TV-PG']);
+// Highest rating allowed. A film with no known rating never passes a limit.
+const LEVEL = { G: 1, PG: 2, 'PG-13': 3, R: 4, 'NC-17': 5 };
 export function allowed(f, o = {}) {
-  if (o.family && !FAMILY.has(f.rating)) return false;
+  if (o.maxRating && !(LEVEL[f.rating] <= LEVEL[o.maxRating])) return false;
   if (o.maxMinutes && !(f.minutes && f.minutes <= o.maxMinutes)) return false;
   if (o.from && !(f.year >= o.from)) return false;
   if (o.to && !(f.year <= o.to)) return false;
   return !o.skip?.has(filmId(f));
 }
+// The strictest limit among the people watching and the one picked by hand.
+export function strictest(ratings) {
+  return ratings.filter(r => LEVEL[r]).sort((a, b) => LEVEL[a] - LEVEL[b])[0] || '';
+}
 
-// Returns { results: [{ film, score, hits }], unknown: [words that match nothing in the library] }
-export function recommend({ films, index }, words, options = {}, limit = 12) {
+// Taste: what a person's thumbs up and down say about genres, themes and people.
+export const features = f => [...new Set([...f.genres, ...f.tags, ...(f.people || [])].map(key))];
+export function tasteOf(ratings) { // [{ thumb: 1 | -1, features }]
+  const sum = new Map();
+  for (const r of ratings) for (const k of r.features) {
+    const x = sum.get(k) || [0, 0];
+    sum.set(k, [x[0] + r.thumb, x[1] + 1]);
+  }
+  // One thumb is a hint, several in the same direction are a preference.
+  return new Map([...sum].map(([k, [s, n]]) => [k, s / (n + 2)]));
+}
+export function likes(taste, f) { // about -1 to 1
+  let s = 0;
+  const ks = features(f);
+  for (const k of ks) s += taste.get(k) || 0;
+  return Math.tanh(s / Math.sqrt(ks.length || 1));
+}
+
+function scoreWords({ films, index }, words) {
   const score = new Map(), unknown = [];
-  words.forEach((word, wi) => {
+  for (const word of words) {
     const k = key(word), best = new Map();
     const add = (t, factor) => {
       const a = index.get(t);
@@ -217,28 +238,50 @@ export function recommend({ films, index }, words, options = {}, limit = 12) {
     };
     add(k, 1);
     for (const n of near.get(k) || []) add(n, .6);
-    if (!best.size) { unknown.push(word); return; }
+    if (!best.size) { unknown.push(word); continue; }
     for (const [i, s] of best) {
       let r = score.get(i);
-      if (!r) score.set(i, r = { film: films[i], score: 0, hits: [] });
-      r.score += s; r.hits.push(words[wi]);
+      if (!r) score.set(i, r = { score: 0, hits: [] });
+      r.score += s; r.hits.push(word);
     }
-  });
-  const results = [...score.values()].filter(r => allowed(r.film, options));
-  // Matching more of the five words beats matching one word strongly; fame only settles close calls.
-  for (const r of results) r.score = r.score * (1 + .25 * (r.hits.length - 1)) + .5 * (r.film.fame || 0);
+  }
+  let top = 0;
+  // Matching more of the words beats matching one word strongly.
+  for (const r of score.values()) { r.score *= 1 + .25 * (r.hits.length - 1); top = Math.max(top, r.score); }
+  for (const r of score.values()) r.score /= top;
+  return { score, unknown };
+}
+
+// lists: one array of words per person (or a single shared one). options.tastes: one taste per person watching.
+// Returns { results: [{ film, score, hits }], unknown: [words that match nothing in the library] }
+export function recommend(lib, lists, options = {}, limit = 12) {
+  if (!Array.isArray(lists[0])) lists = [lists];
+  const scored = lists.map(words => scoreWords(lib, words)), tastes = options.tastes || [];
+  const results = [];
+  for (const i of new Set(scored.flatMap(s => [...s.score.keys()]))) {
+    const film = lib.films[i];
+    if (!allowed(film, options)) continue;
+    const parts = scored.map(s => s.score.get(i)), each = parts.map(p => p?.score || 0);
+    // Average, plus a share for whoever is served worst, so nobody's words are ignored.
+    let score = each.reduce((a, b) => a + b, 0) / each.length + .5 * Math.min(...each) + .2 * (film.fame || 0);
+    if (tastes.length) {
+      const t = tastes.map(x => likes(x, film));
+      score += .3 * t.reduce((a, b) => a + b, 0) / t.length + .2 * Math.min(0, ...t);
+    }
+    results.push({ film, score, hits: [...new Set(parts.flatMap(p => p?.hits || []))] });
+  }
   results.sort((a, b) => b.score - a.score || a.film.title.localeCompare(b.film.title));
-  return { results: results.slice(0, limit), unknown };
+  return { results: results.slice(0, limit), unknown: [...new Set(scored.flatMap(s => s.unknown))] };
 }
 
 // Starter entries win over imported ones because they carry mood words.
-export function mergeLibraries(starter, extra) {
-  const at = new Map(starter.map((f, i) => [filmId(f), i])), out = [...starter];
+export function mergeLibraries(starter, extra, also = {}) {
+  const at = new Map(starter.map((f, i) => [also[filmId(f)] || filmId(f), i])), out = [...starter];
   for (const f of extra) {
     const i = at.get(filmId(f));
     if (i === undefined) { out.push(f); continue; }
     const s = out[i];
-    out[i] = { ...s, people: f.people, tags: [...new Set([...s.tags, ...f.tags])] };
+    out[i] = { ...s, people: f.people, tmdb: f.tmdb, tags: [...new Set([...s.tags, ...f.tags])] };
   }
   return out;
 }

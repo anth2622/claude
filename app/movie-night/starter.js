@@ -234,3 +234,10 @@ Cast Away|2000|143|PG-13|drama,adventure|island,survival,lonely,plane,ocean,voll
 Into the Wild|2007|148|R|drama,adventure|alaska,nature,travel,truestory,lonely,young,sad|A graduate gives away his money and walks into Alaska.
 The Secret Life of Walter Mitty|2013|114|PG|adventure,comedy|travel,iceland,dreamy,uplifting,work,beautiful,feelgood|A daydreamer finally goes somewhere.
 `;
+
+// Films the catalog lists under another title or year: our id -> catalog id.
+export const ALSO = {
+  'se7en-1995': 'seven-1995', 'glassonion-2022': 'glassonionaknivesoutmystery-2022', 'starwars-1977': 'starwarsepisodeivanewhope-1977',
+  'theempirestrikesback-1980': 'starwarsepisodevtheempirestrikesback-1980', '300-2006': '300-2007', 'killbillvol1-2003': 'killbillvolume1-2003',
+  'harrypotterandthesorcerersstone-2001': 'harrypotterandthephilosophersstone-2001', 'anchorman-2004': 'anchormanthelegendofronburgundy-2004',
+};

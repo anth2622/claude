@@ -1,6 +1,6 @@
 // Caches the app and its library so it opens and works offline.
 const CACHE = 'movie-night-v1';
-const SHELL = ['./', 'index.html', 'styles.css', 'app.js', 'engine.js', 'starter.js',
+const SHELL = ['./', 'index.html', 'styles.css', 'app.js', 'engine.js', 'starter.js', 'streaming.js',
   'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {

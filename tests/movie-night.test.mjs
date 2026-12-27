@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { STARTER } from '../app/movie-night/starter.js';
-import { allowed, buildIndex, filmId, mergeLibraries, parseStarter, parseWords, recommend } from '../app/movie-night/engine.js';
+import { bestOffers, makeTmdb } from '../app/movie-night/streaming.js';
+import { allowed, buildIndex, features, filmId, joinPairs, mergeLibraries, parseStarter, parseWords, recommend, strictest, tasteOf } from '../app/movie-night/engine.js';
 
 const films = parseStarter(STARTER), lib = buildIndex(films);
 const top = (text, o, n = 5) => recommend(lib, parseWords(text), o, n).results.map(r => r.film.title);
@@ -26,11 +27,11 @@ test('five words find the film a person would expect', () => {
 });
 test('a title word alone does not beat the real subject', () => assert.ok(!top('space astronaut').includes('Office Space')));
 test('filters hold', () => {
-  const o = { family: true, maxMinutes: 100, from: 1990, to: 1999 };
+  const o = { maxRating: 'PG', maxMinutes: 100, from: 1990, to: 1999 };
   const r = recommend(lib, ['funny', 'adventure'], o, 50).results;
   assert.ok(r.length && r.every(x => /^P?G$/.test(x.film.rating) && x.film.minutes <= 100 && x.film.year >= 1990 && x.film.year <= 1999));
   assert.ok(!top('scary space monster isolated crew', { skip: new Set(['alien-1979']) }).includes('Alien'));
-  assert.equal(allowed({ title: 'x', year: 2000 }, { family: true }), false);
+  assert.equal(allowed({ title: 'x', year: 2000 }, { maxRating: 'PG' }), false);
 });
 test('says which words it did not know', () => assert.deepEqual(recommend(lib, ['heist', 'zxqv']).unknown, ['zxqv']));
 test('merging keeps mood words and adds new films', () => {
@@ -38,4 +39,48 @@ test('merging keeps mood words and adds new films', () => {
   assert.equal(m.length, films.length + 1);
   const a = m.find(f => f.title === 'Alien');
   assert.ok(a.tags.includes('claustrophobic') && a.tags.includes('android'));
+});
+
+test('puts two-word places back together', () => assert.deepEqual(joinPairs(lib, ['new', 'york', 'heist']), ['new york', 'heist']));
+test('the youngest person sets the rating limit', () => {
+  assert.equal(strictest(['', 'PG-13', 'PG', '']), 'PG');
+  assert.equal(strictest(['', '']), '');
+});
+test('a group pick serves everyone, not just the loudest', () => {
+  const r = recommend(lib, [['robot', 'space'], ['love', 'sweet']], { maxRating: 'PG' }, 3).results.map(x => x.film.title);
+  assert.equal(r[0], 'WALL-E');
+});
+test('thumbs move the picks', () => {
+  const rate = (title, thumb) => ({ thumb, features: features(films.find(f => f.title === title)) });
+  const words = ['funny', 'friends'], rank = (t, title) => recommend(lib, words, { tastes: t }, 300).results.findIndex(r => r.film.title === title);
+  const noGore = tasteOf([rate('The Shining', -1), rate('Hereditary', -1), rate('The Thing', -1), rate('Get Out', -1)]);
+  assert.ok(rank([noGore], 'Shaun of the Dead') > rank([], 'Shaun of the Dead'));
+  const horrorFan = tasteOf([rate('The Shining', 1), rate('Hereditary', 1), rate('The Thing', 1)]);
+  assert.ok(rank([horrorFan], 'Shaun of the Dead') <= rank([], 'Shaun of the Dead'));
+});
+
+// Stand-in for TMDB, in the shape its v3 documentation gives.
+const fake = calls => async url => {
+  const u = new URL(url); calls.push(u);
+  const body = {
+    '/3/watch/providers/movie': { results: [{ provider_id: 8, provider_name: 'Netflix', display_priorities: { US: 1 } }, { provider_id: 337, provider_name: 'Disney Plus', display_priorities: { US: 0 } }] },
+    '/3/search/movie': { results: [{ id: 5, title: 'Up There', release_date: '2009-01-01' }, { id: 14160, title: 'Up', release_date: '2009-05-28' }] },
+    '/3/movie/14160': { id: 14160, poster_path: '/up.jpg', overview: 'Balloons.', 'watch/providers': { results: { US: { link: 'https://www.themoviedb.org/movie/14160/watch', flatrate: [{ provider_id: 337, provider_name: 'Disney Plus' }], rent: [{ provider_id: 2, provider_name: 'Apple TV' }] } } } },
+  }[u.pathname];
+  return { ok: !!body, status: body ? 200 : 404, json: async () => body };
+};
+test('streaming: lists services, finds the exact film, reads offers', async () => {
+  const calls = [], t = makeTmdb({ key: 'a'.repeat(32), region: 'US', fetch: fake(calls) });
+  assert.deepEqual((await t.services()).map(s => s.name), ['Disney Plus', 'Netflix']);
+  const d = await t.details({ title: 'Up', year: 2009 });
+  assert.deepEqual([d.id, d.stream.map(s => s.name), d.rent.map(s => s.name)], [14160, ['Disney Plus'], ['Apple TV']]);
+  assert.equal(calls[0].searchParams.get('api_key').length, 32);
+  assert.equal(await t.details({ title: 'Gone', year: 1901, tmdb: 99 }), null);
+});
+test('streaming: filter counts rentals only when asked', () => {
+  const d = { stream: [{ id: 337, name: 'Disney Plus' }], rent: [{ id: 2, name: 'Apple TV' }] };
+  assert.equal(bestOffers(d, [337]).length, 1);
+  assert.equal(bestOffers(d, [2]).length, 0);
+  assert.equal(bestOffers(d, [2], true).length, 1);
+  assert.equal(bestOffers(null, [2]).length, 0);
 });

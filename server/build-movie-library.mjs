@@ -22,9 +22,9 @@ async function query(name, sparql) {
         headers: { Accept: 'text/tab-separated-values', 'User-Agent': 'movie-library-builder/1.0' },
       });
       const text = await res.text();
-      // A query that times out half way still says 200, with a Java stack trace at the end.
-      if (res.ok && !/TimeoutException|QueryTimeout/.test(text.slice(-3000))) {
-        const rows = text.trimEnd().split('\n').slice(1).map(l => l.split('\t').map(c =>
+      // A query that fails half way still says 200: it ends in a Java stack trace, or mid-line.
+      if (res.ok && text.endsWith('\n') && !/TimeoutException|QueryTimeout/.test(text.slice(-3000))) {
+        const rows = text.slice(0, -1).split('\n').slice(1).map(l => l.split('\t').map(c =>
           c.startsWith('<') ? id(c.slice(0, -1)) : c.startsWith('"') ? c.slice(1, c.lastIndexOf('"')).replace(/\\(.)/g, (_, x) => 'tnr'.includes(x) ? ' ' : x) + (/@mul$/.test(c) ? '\u0001' : '') : c));
         fs.writeFileSync(file + '.tmp', JSON.stringify(rows));
         fs.renameSync(file + '.tmp', file);
@@ -75,6 +75,9 @@ facts.forEach((rows, i) => {
 console.log('genres, subjects, places, ratings');
 const props = await pool(base.map((b, i) => () =>
   query(`prop-${i}`, `SELECT ?f ?p ?v WHERE { VALUES ?f { ${values(b)} } VALUES ?p { wdt:P136 wdt:P921 wdt:P840 wdt:P1657 } ?f ?p ?v }`)));
+console.log('TMDB numbers');
+for (const [f, v] of (await pool(base.map((b, i) => () =>
+  query(`tmdb-${i}`, `SELECT ?f ?v WHERE { VALUES ?f { ${values(b)} } ?f wdt:P4947 ?v }`)))).flat()) films.get(f).tmdb = num(v);
 console.log('people');
 const known = ids.filter(x => films.get(x).links >= 5);
 const cast = await pool(chunks(known, 800).map((b, i) => () =>
@@ -113,7 +116,7 @@ for (const [f, ps] of kept) films.get(f).people = ps.map(p => labels.get(p)).fil
 
 const good = [...films].filter(([f, x]) => x.title && !/^Q\d+$/.test(x.title) && !adult.has(f)).map(([, x]) => x).sort((a, b) => b.links - a.links);
 const most = Math.log(1 + good[0].links);
-const line = x => [clean(x.title), x.year || '', x.minutes || '', x.rating, [...x.genres].slice(0, 5).join('|'), [...x.tags].slice(0, 8).join('|'), x.people.join('|'), (Math.log(1 + x.links) / most).toFixed(2)].join('\t');
+const line = x => [clean(x.title), x.year || '', x.minutes || '', x.rating, [...x.genres].slice(0, 5).join('|'), [...x.tags].slice(0, 8).join('|'), x.people.join('|'), (Math.log(1 + x.links) / most).toFixed(2), x.tmdb || ''].join('\t');
 const main = good.filter(x => x.links >= 5), rest = good.filter(x => x.links < 5);
 fs.writeFileSync(path.join(out, 'films.tsv'), main.map(line).join('\n') + '\n');
 fs.writeFileSync(path.join(out, 'films-more.tsv'), rest.map(line).join('\n') + '\n');

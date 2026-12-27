@@ -263,10 +263,17 @@ quantity and price.
 
 Type five words for how tonight feels ("cozy funny murder mansion twisty") and get one movie, why it matched, and a few that came close.
 
-- **Your list:** add a movie to watch later, or mark it seen so it is never suggested again. Saved on your phone only.
-- **Limits:** kids watching (G or PG only), length, and years. Movies with no known US rating are left out when kids are watching.
+- **Who's watching:** add each person once, with a rating limit for kids. Tap who is on the couch. With two or more, each person can add their own five words, and the pick has to suit everyone. The strictest limit applies.
+- **Taste:** mark a movie seen and each person can say "Liked it" or "Not for me". That shifts their future picks.
+- **Streaming:** shows where a movie streams, and can limit picks to the services you tick. The list is every service TMDB knows in your country.
+- **Limits:** rating, length and years. Movies with no known US rating are left out whenever there is a rating limit.
 - **Dig deeper:** adds the rare films. It is a bigger download, so it is off until you ask.
-- **Where to watch / Trailer:** open a JustWatch or YouTube search.
+
+People, lists, thumbs and the key are saved on that phone only.
+
+## Streaming key
+
+Streaming needs a free TMDB key: create an account at <https://www.themoviedb.org/settings/api>, then paste the key into the app under **Settings**. If the form asks for an application URL, use this app's GitHub Pages address. Enter the key on each phone. Never commit it to this repo.
 
 ## The library
 
