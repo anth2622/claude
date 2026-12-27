@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { LEAGUES, parseEvent, facts, rank, dayKey, loadDay } from '../app/leftovers/feed.js';
+import { bigPlay, describe } from '../app/leftovers/plays.js';
 import { writeEdition, arrange, allLines, clipId } from '../app/leftovers/script.js';
 
 const L = id => LEAGUES.find(l => l.id === id);
@@ -81,4 +82,19 @@ test('the highlight clip rolls before the score is given away', () => {
   const beats = writeShow([{ ...nba, videoId: '5' }])[1].beats;
   assert.ok(beats.findIndex(b => b.tape) < beats.findIndex(b => /100 to 97/.test(b.text)));
   assert.ok(!writeShow([nba])[1].beats.some(b => b.tape));
+});
+
+const shot = (text, homeScore, awayScore, id, number, displayValue, scoreValue = 2) => ({ text, homeScore, awayScore, scoringPlay: true, scoreValue, team: { id }, period: { number }, clock: { displayValue } });
+test('the big play is the one that put the winner ahead for good', () => {
+  const plays = [shot('Bo Bee makes layup', 95, 97, '2', 4, '1:10'), shot('Ann Ace makes 26-foot three point jumper (Cy Dee assists)', 98, 97, '1', 4, '18.9', 3), shot('Ann Ace makes free throw 1 of 2', 100, 97, '1', 4, '2.0', 1)];
+  const play = bigPlay({ plays }, nba);
+  assert.deepEqual(play, { who: 'Ann Ace', what: 'hit a three-pointer from 26 feet', when: 'With 18 seconds left in the fourth quarter', lead: true });
+  assert.match(text(writeShow([{ ...nba, play }])), /Ann Ace hit a three-pointer from 26 feet! That put the Owls ahead for good!/);
+  assert.equal(bigPlay({ plays: plays.slice(0, 2) }, nba), null, 'log that stops short of the final is ignored');
+});
+
+test('plays are described only when understood', () => {
+  assert.equal(describe({ text: 'Al Fox 14 Yd pass from Vi Oak (Ed Elm Kick)' }, 'football').what, 'caught a 14-yard touchdown pass from Vi Oak');
+  assert.equal(describe({ text: 'Al Fox 37 Yd Field Goal  ' }, 'football').what, 'kicked a 37-yard field goal');
+  assert.equal(describe({ text: 'Team Safety' }, 'football'), null);
 });

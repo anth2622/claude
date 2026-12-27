@@ -73,6 +73,10 @@ const MORT = {
     n => `When I grow up, I want to be ${n}. I'm forty-one.`,
     n => `${n} gets my gold star sticker. It's stuck to my hoof, though.`,
   ],
+  play: [
+    "I was looking right at it! Then I blinked!", "Tell it again, Skip! Do the voices!", "I'd be so nervous, I'd eat the ball.",
+    "I practice that in my kitchen. With a potato.", "Did they get to keep the ball? I'd keep the ball.", "Wow! I almost spilled my cocoa!",
+  ],
   sign: [
     "And that one goes in the fridge!", "Is it lunch yet?",
     "I give it four pinecones out of five!", "Wrap it in foil! That's a keeper!",
@@ -179,6 +183,10 @@ function writeGame(g, pick) {
     if (learn) beats.push(at('skip', LEARN[learn]));
     if (mood) beats.push(at('mort', pick(MORT[mood])));
   }
+  if (g.play) {
+    const p = g.play;
+    beats.push(at('skip', `${pick(BIG)} ${p.when}, ${p.who} ${p.what}!${p.lead ? ` That put ${the(win)} ahead for good!` : ''}`), at('mort', pick(MORT.play)));
+  }
   if (win.star && !f.tie) {
     beats.push(at('skip', `${win.star.name} led the way with ${win.star.text}!${lose.star ? ` ${lose.star.name} had ${lose.star.text} for ${the(lose)}.` : ''}`, { star: win }));
     beats.push(at('mort', pick(MORT.star)(win.star.name)));
@@ -190,4 +198,5 @@ const OPENERS = [
   "Fresh out of the microwave!", "Next plate!", "Ooh, this one is still steaming!", "Lift the lid on this one!",
   "Ding! Order up!", "Straight from the back of the fridge!", "Grab a fork!", "This one's extra crispy!",
 ];
+const BIG = ["Now for the big play!", "Here's the tastiest bite!", "Did you catch this one?"];
 const ROLL = ["Let's watch it for real!", "Roll the real highlights!", "Everybody look at the big screen!", "Here's how it really happened!"];
