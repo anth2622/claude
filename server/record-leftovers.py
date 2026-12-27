@@ -6,8 +6,8 @@ from pathlib import Path
 from kokoro_onnx import Kokoro
 
 APP = Path(__file__).resolve().parent.parent / 'app/leftovers'
-# voice, speaking speed, pitch: Skip is quick and bright, Mort is slow and deep
-CAST = {'skip': ('am_puck', 1.0, 1.13), 'mort': ('am_onyx', 1.02, 0.88)}
+# voice, speaking speed, pitch: the lead is quick and bright, the pal is slow and deep
+CAST = {'lead': ('am_puck', 1.0, 1.13), 'pal': ('am_onyx', 1.02, 0.88)}
 kokoro = Kokoro(sys.argv[1], sys.argv[2])
 out = APP / 'audio'
 out.mkdir(exist_ok=True)

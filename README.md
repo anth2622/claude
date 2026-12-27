@@ -292,17 +292,18 @@ Tests: `node --test tests/movie-night.test.mjs`
 
 # Last Night's Leftovers: cartoon sports show (`app/leftovers/`)
 
-A morning highlights show for last night's games, hosted by two original cartoon anchors: Skip Crumbly, an excitable toaster, and Mort Antlerson, a moose who is mostly awake.
+A morning show for last night's basketball and football, hosted by cartoon versions of the family's two cocker spaniels.
+Their names are in `HOSTS` at the top of `script.js`.
 
 - **Press Start the show.** They introduce each game, the official highlight clip plays in ESPN's embedded player, then they give the score and explain terms like overtime. Made for kids.
-- **Order:** New York teams first (change them under Your show), then overtime, close games and comebacks. The rest are read in Rapid reheat.
+- **Order:** New York teams first (change them under Your show), then overtime, close games and comebacks. The rest are read in Score zoomies.
 - **Voices** are recorded each morning with [Kokoro](https://github.com/thewh1teagle/kokoro-onnx), a free voice model. Older nights have no recording and play with captions.
 
 Scores and clips come from ESPN's public feed: no key, but it is unofficial and could change.
 Pages: `https://<your-username>.github.io/claude/leftovers/`.
 
 - `plays.js` picks each game's big play from ESPN's play-by-play during the morning build.
-- `feed.js` loads scores and works out the facts, `script.js` writes the lines (add jokes to `MORT`), `studio.js` is the artwork.
+- `feed.js` loads scores and works out the facts, `script.js` writes the lines (add jokes to `JOKES`), `studio.js` is the artwork.
 - `.github/workflows/pages.yml` records the show at about 5am New York time, once it's on `main`. To do it by hand:
   `TZ=America/New_York node server/build-leftovers.mjs`, then `python server/record-leftovers.py kokoro-v1.0.onnx voices-v1.0.bin`.
 

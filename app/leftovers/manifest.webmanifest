@@ -1,7 +1,7 @@
 {
   "name": "Last Night's Leftovers",
   "short_name": "Leftovers",
-  "description": "Last night's games, reheated by a toaster and a moose.",
+  "description": "Last night's basketball and football highlights, hosted by two dogs.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

@@ -1,11 +1,12 @@
 import { LEAGUES, loadDay, rank, dayKey, dayLabel, facts, NEW_YORK } from './feed.js';
-import { writeEdition, arrange, clipId } from './script.js';
+import { writeEdition, arrange, clipId, HOSTS } from './script.js';
 import { studio, monitor, esc, ink } from './studio.js';
 
 const $ = id => document.getElementById(id);
 const KEY = 'leftovers-settings-2';
 const settings = { leagues: LEAGUES.map(l => l.id), favorites: Object.keys(NEW_YORK), names: { ...NEW_YORK }, lead: 5, voice: true, device: false };
 try { Object.assign(settings, JSON.parse(localStorage.getItem(KEY)) || {}); } catch { /* first visit */ }
+settings.favorites = settings.favorites.filter(id => LEAGUES.some(l => id.startsWith(`${l.id}:`)));
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(settings)); } catch { /* private mode */ } };
 
 // A saved edition of one night, used where the page can't reach the scoreboard.
@@ -16,6 +17,7 @@ let playing = false, turn = 0, timer = 0, loadId = 0, teams = new Map();
 let edition = null, clips = new Set(), packed = null; // packed: a saved edition's recordings, in one file
 const synth = window.speechSynthesis;
 $('set-box').innerHTML = studio;
+$('desk').textContent = `Back to ${HOSTS.lead} and ${HOSTS.pal}`; $('who').textContent = HOSTS.lead;
 const tape = $('tape'), clip = new Audio();
 
 /* ---------- sound ---------- */
@@ -39,7 +41,7 @@ function ding(notes = [1318, 1760]) {
 const english = () => (synth?.getVoices() || []).filter(v => /^en/i.test(v.lang));
 function voiceFor(who) {
   const all = english(), us = all.filter(v => /US/i.test(v.lang)), pool = us.length > 1 ? us : all;
-  return who === 'skip' ? pool[0] : pool.find(v => v !== pool[0]) || pool[0];
+  return who === 'lead' ? pool[0] : pool.find(v => v !== pool[0]) || pool[0];
 }
 
 /* ---------- playback ---------- */
@@ -49,7 +51,7 @@ function draw() {
   const s = show[seg], b = current();
   $('monitor').innerHTML = monitor(b, s);
   if (!b || b.tape) return;
-  $('who').textContent = b.who === 'skip' ? 'Skip Crumbly' : 'Mort Antlerson';
+  $('who').textContent = HOSTS[b.who];
   $('caption').dataset.who = b.who;
   $('line').textContent = b.text;
   const all = show.reduce((n, x) => n + x.beats.length, 0), done = show.slice(0, seg).reduce((n, x) => n + x.beats.length, 0) + beat;
@@ -61,7 +63,7 @@ function draw() {
 
 function hush() {
   turn++; clearTimeout(timer); synth?.cancel(); clip.pause(); closeTape();
-  for (const id of ['skip', 'mort']) $(id).classList.remove('talk', 'pop');
+  for (const id of ['lead', 'pal']) $(id).classList.remove('talk', 'pop');
 }
 
 function closeTape() { if (!tape.hidden) { tape.hidden = true; $('player').replaceChildren(); $('set-box').hidden = false; } }
@@ -97,7 +99,7 @@ function perform() {
   if (b.tape) { rollTape(b.game); return; }
   const mine = turn, el = $(b.who);
   el.classList.add('talk');
-  if (b.pop) { $('skip').classList.add('pop'); ding(); }
+  if (b.pop) { $('lead').classList.add('pop'); ding(); }
   const next = () => {
     if (mine !== turn) return;
     clearTimeout(timer); el.classList.remove('talk');
@@ -115,7 +117,7 @@ function perform() {
   if (!settings.voice || !settings.device || !synth || !english().length) { timer = setTimeout(next, reading); return; }
   const u = new SpeechSynthesisUtterance(b.text);
   u.voice = voiceFor(b.who); u.lang = u.voice.lang;
-  u.pitch = b.who === 'skip' ? 1.55 : 0.45; u.rate = b.who === 'skip' ? 1.12 : 0.9;
+  u.pitch = b.who === 'lead' ? 1.55 : 0.45; u.rate = b.who === 'lead' ? 1.12 : 0.9;
   u.onend = next;
   u.onerror = () => { if (mine === turn) timer = setTimeout(next, reading); };
   // Some browsers never report the end of a line, so the show can't be left hanging.
@@ -159,7 +161,7 @@ function build() {
     return `<li data-id="${esc(g.id)}"><button data-go="${esc(g.id)}" aria-label="Play ${esc(g.away.short)} at ${esc(g.home.short)}">${side(g.away, !f.tie && f.win === g.away)}${side(g.home, !f.tie && f.win === g.home)}<small>${esc(g.leagueName)}, ${esc(g.detail)}</small></button>
       ${link ? `<a href="${esc(link)}" target="_blank" rel="noopener">${g.video ? 'Watch on ESPN' : 'Box score'}</a>` : ''}</li>`;
   };
-  $('rundown').innerHTML = on.length ? `<h2>Top stories</h2><ol>${on.slice(0, settings.lead).map(row).join('')}</ol>${on.length > settings.lead ? `<h2>Rapid reheat</h2><ol>${on.slice(settings.lead).map(row).join('')}</ol>` : ''}` : '';
+  $('rundown').innerHTML = on.length ? `<h2>Top stories</h2><ol>${on.slice(0, settings.lead).map(row).join('')}</ol>${on.length > settings.lead ? `<h2>Score zoomies</h2><ol>${on.slice(settings.lead).map(row).join('')}</ol>` : ''}` : '';
 }
 
 $('rundown').onclick = e => {
@@ -171,8 +173,8 @@ $('rundown').onclick = e => {
   }
 };
 
-function message(text, who = 'skip') {
-  $('caption').dataset.who = who; $('who').textContent = who === 'skip' ? 'Skip Crumbly' : 'Mort Antlerson'; $('line').textContent = text;
+function message(text, who = 'lead') {
+  $('caption').dataset.who = who; $('who').textContent = HOSTS[who]; $('line').textContent = text;
 }
 
 async function recorded(key) {
@@ -188,7 +190,7 @@ async function load() {
   hush(); games = []; show = []; edition = null; build();
   $('day').textContent = dayLabel(day); $('later').disabled = back <= 0;
   $('note').textContent = '';
-  message("Hang on, I'm preheating. Getting the scores...");
+  message("Hang on, I'm fetching the scores...");
   const made = snapshot ? { failed: [], pending: 0, ...snapshot } : await recorded(day);
   if (snapshot && !packed) {
     packed = await fetch('audio.json').then(x => (x.ok ? x.json() : null)).catch(() => null);
@@ -207,7 +209,7 @@ async function load() {
   if (r.failed.length) notes.push(`Couldn't load ${r.failed.join(', ')}. Check your connection and tap Reload.`);
   if (r.pending) notes.push(`${r.pending} ${r.pending === 1 ? 'game is' : 'games are'} still being played, so not in the show yet.`);
   $('note').textContent = notes.join(' ');
-  if (!show.length) message(r.failed.length ? "My cord's loose! I couldn't reach the scoreboard." : 'No finished games in your leagues that day. Try another day, or turn on more leagues below.', r.failed.length ? 'skip' : 'mort');
+  if (!show.length) message(r.failed.length ? "I dropped the ball! I couldn't reach the scoreboard." : 'No finished games in your leagues that day. Try another day, or turn on more leagues below.', r.failed.length ? 'lead' : 'pal');
 }
 const go = d => { back = d; day = dayKey(back); load(); };
 $('earlier').onclick = () => go(back + 1);

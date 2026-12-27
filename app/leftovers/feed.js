@@ -1,11 +1,10 @@
 // Turns ESPN's public scoreboard into the small game objects the show uses. No key needed.
 const BASE = 'https://site.api.espn.com/apis/site/v2/sports/';
 
+// Basketball and football. The hockey and baseball rules below still work if a league is added back.
 export const LEAGUES = [
   { id: 'nfl', name: 'NFL', path: 'football/nfl', sport: 'football', weight: 30 },
   { id: 'nba', name: 'NBA', path: 'basketball/nba', sport: 'basketball', weight: 20 },
-  { id: 'mlb', name: 'MLB', path: 'baseball/mlb', sport: 'baseball', weight: 20 },
-  { id: 'nhl', name: 'NHL', path: 'hockey/nhl', sport: 'hockey', weight: 16 },
   { id: 'ncaaf', name: 'College football', path: 'football/college-football', sport: 'football', weight: 18 },
   { id: 'ncaam', name: 'College hoops', path: 'basketball/mens-college-basketball', sport: 'basketball', weight: 10 },
   { id: 'wnba', name: 'WNBA', path: 'basketball/wnba', sport: 'basketball', weight: 16 },
@@ -14,7 +13,6 @@ export const LEAGUES = [
 // New York teams open the show unless the viewer changes it. Ids are ESPN's.
 export const NEW_YORK = {
   'nba:18': 'New York Knicks', 'nba:17': 'Brooklyn Nets', 'nfl:19': 'New York Giants', 'nfl:20': 'New York Jets', 'nfl:2': 'Buffalo Bills',
-  'mlb:10': 'New York Yankees', 'mlb:21': 'New York Mets', 'nhl:13': 'New York Rangers', 'nhl:12': 'New York Islanders', 'nhl:2': 'Buffalo Sabres',
   'wnba:9': 'New York Liberty',
 };
 
