@@ -307,3 +307,19 @@ Pages: `https://<your-username>.github.io/claude/leftovers/`.
   `TZ=America/New_York node server/build-leftovers.mjs`, then `python server/record-leftovers.py kokoro-v1.0.onnx voices-v1.0.bin`.
 
 Tests: `node --test tests/leftovers.test.mjs`
+
+# Chef Shelf: recipes from many chefs (`app/chef-shelf/`)
+
+64 recipes from 16 chefs, from Julia Child and Marcella Hazan to Maangchi and Nobu Matsuhisa, that you can search, filter and sort.
+
+- **Filter** by chef, course, time, diet, main ingredient, cuisine and difficulty. **Sort** by name, time, prep, difficulty, number of ingredients, chef, cuisine, your rating or how little you need to buy.
+- **What's in your kitchen?** Type what you have, and each recipe shows what's missing. Salt, black pepper and water are assumed.
+- **Cooking:** change the servings, tick off ingredients and steps, and tap a time in a step to start a timer. Rate recipes and keep notes.
+- **Shopping list:** skips what you have. **Compare prices in Cart Compare** hands the list to the grocery app above.
+- **Add a recipe** with any chef. Yours, and everything else you save, stay in that browser only.
+
+The recipes are home versions written for this app of dishes each chef is known for. They aren't the chefs' published recipes, and they haven't been test-cooked. Diet labels are worked out from ingredient names, so they are not allergy advice.
+
+- `recipes.js` is the library, in a plain text format explained at the top. `kitchen.js` has the filtering, diets and scaling, and `art.js` draws the plates.
+
+Tests: `node --test tests/chef-shelf.test.mjs`. Pages: `https://<your-username>.github.io/claude/chef-shelf/`.
