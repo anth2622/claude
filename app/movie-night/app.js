@@ -184,7 +184,7 @@ function show(r, unknown = []) {
     el('ul', {}, ...others.map(o => el('li', {}, el('button', { type: 'button', onclick: () => show(o, unknown) },
       el('strong', { textContent: o.film.title }), el('span', { textContent: [o.film.year, time(o.film.minutes), o.hits.join(', ')].filter(Boolean).join(' · ') })))))) : '');
   reveal();
-  if (!tmdb) { watch.append(button('Show where it is streaming', openSettings)); return; }
+  if (!tmdb) { watch.append(button('Show where it is streaming', openServices)); return; }
   watch.textContent = 'Checking where it is streaming';
   tmdb.details(f).then(d => {
     if (mine !== turn) return;
@@ -241,32 +241,36 @@ function drawList() {
 
 // ---- Streaming services and settings
 
+let services = tmdb ? read('service-list', []) : []; // remembered so the buttons show at once
 function drawChosen() {
-  $('open-services').textContent = !chosen.length ? 'Streaming: any' : chosen.length < 3 ? `Streaming: ${names(chosen)}` : `Streaming: ${chosen.length} services`;
   write('services', chosen);
+  $('streaming-now').textContent = chosen.length ? `(only ${chosen.length < 4 ? names(chosen) : `${chosen.length} services`})` : '(any)';
+  const on = new Set(chosen.map(s => s.id)), top = services.slice(0, 8);
+  const quick = [...top, ...chosen.filter(c => !top.some(t => t.id === c.id))];
+  $('quick').replaceChildren(...quick.map(s => toggle(s.name, on.has(s.id), () => choose(s, !on.has(s.id)))),
+    button(services.length ? `All ${services.length} services` : 'Choose services', openServices, { id: 'open-services' }));
 }
-let services = [];
+function choose(s, on) { chosen = on ? [...chosen, s] : chosen.filter(x => x.id !== s.id); drawChosen(); }
+async function loadServices() { services = await tmdb.services(); write('service-list', services); drawChosen(); }
 function drawServices() {
   const q = $('service-find').value.trim().toLowerCase(), on = new Set(chosen.map(s => s.id));
   $('service-list').replaceChildren(...services.filter(s => s.name.toLowerCase().includes(q)).sort((a, b) => on.has(b.id) - on.has(a.id)).map(s => el('label', { className: 'check' },
-    el('input', { type: 'checkbox', id: `service-${s.id}`, checked: on.has(s.id), onchange: e => { chosen = e.target.checked ? [...chosen, s] : chosen.filter(x => x.id !== s.id); drawChosen(); } }), s.name)));
+    el('input', { type: 'checkbox', id: `service-${s.id}`, checked: on.has(s.id), onchange: e => choose(s, e.target.checked) }), s.name)));
 }
 async function openServices() {
-  $('services').showModal();
-  $('services-body').hidden = true;
+  if (!$('services').open) $('services').showModal();
   const noteEl = $('services-note');
-  if (!tmdb) {
-    noteEl.replaceChildren('Choosing services needs a free TMDB key. ', button('Add the key', () => { $('services').close(); openSettings(); }));
-    return;
-  }
+  $('services-body').hidden = true; $('setup-form').hidden = !!tmdb; noteEl.textContent = '';
+  if (!tmdb) return;
   noteEl.textContent = 'Loading every service in your country';
   try {
-    services = await tmdb.services();
+    await loadServices();
     noteEl.textContent = `${services.length} services. Picks will come only from the ones you tick; tick none for any.`;
     $('services-body').hidden = false; drawServices();
   } catch (e) { noteEl.textContent = e.status ? e.message : 'The list needs a connection. Try again when you are online.'; }
 }
-$('open-services').addEventListener('click', openServices);
+$('app-url').textContent = location.origin + location.pathname;
+$('setup-form').addEventListener('submit', async e => { e.preventDefault(); if ($('setup-key').value.trim() && await saveKey($('setup-key').value, region, $('setup-note'))) openServices(); });
 $('close-services').addEventListener('click', () => $('services').close());
 $('service-find').addEventListener('input', drawServices);
 $('services-clear').addEventListener('click', () => { chosen = []; drawChosen(); drawServices(); });
@@ -279,20 +283,19 @@ $('region').append(...COUNTRIES.map(c => el('option', { value: c, textContent: c
 function openSettings() { $('tmdb-key').value = tmdbKey; $('region').value = region; $('settings-note').textContent = ''; $('settings').showModal(); }
 $('open-settings').addEventListener('click', openSettings);
 $('close-settings').addEventListener('click', () => $('settings').close());
-$('settings-form').addEventListener('submit', async e => {
-  e.preventDefault();
-  const key = $('tmdb-key').value.trim(), where = $('region').value, noteEl = $('settings-note');
-  const next = key ? makeTmdb({ key, region: where }) : null;
+async function saveKey(text, where, noteEl) {
+  const key = text.trim(), next = key ? makeTmdb({ key, region: where }) : null;
   noteEl.textContent = 'Checking';
   try {
-    const n = next ? (await next.services()).length : 0;
-    // Service lists differ by country.
-    if (where !== region || !key) { chosen = []; drawChosen(); }
-    tmdb = next; tmdbKey = key; region = where;
-    write('tmdb', key); write('region', region);
-    noteEl.textContent = key ? `Works. ${n} services available.` : 'Saved without a key.';
-  } catch (err) { noteEl.textContent = err.status ? err.message : 'TMDB could not be reached. Nothing was changed.'; }
-});
+    const list = next ? await next.services() : [];
+    if (where !== region || !key) chosen = []; // service lists differ by country
+    tmdb = next; tmdbKey = key; region = where; services = list;
+    write('tmdb', key); write('region', region); write('service-list', services); drawChosen();
+    noteEl.textContent = key ? `Works. ${list.length} services available.` : 'Saved without a key.';
+    return true;
+  } catch (err) { noteEl.textContent = err.status ? err.message : 'TMDB could not be reached. Nothing was changed.'; return false; }
+}
+$('settings-form').addEventListener('submit', e => { e.preventDefault(); saveKey($('tmdb-key').value, $('region').value, $('settings-note')); });
 
 // ---- Page
 
@@ -302,6 +305,7 @@ $('clear').addEventListener('click', () => { slots.forEach(s => { s.value = ''; 
 $('open-list').addEventListener('click', () => $('list').showModal());
 $('close-list').addEventListener('click', () => $('list').close());
 drawPeople(); openTab('all'); drawChosen(); drawList();
+if (tmdb) loadServices().catch(() => {}); // keeps the remembered list when offline
 
 const count = n => n.toLocaleString('en-US');
 const note = t => { $('library').textContent = t; };

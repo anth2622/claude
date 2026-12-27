@@ -1,6 +1,6 @@
 // Change the number in CACHE with every release: that is how installed apps notice an update.
 // Caches the app and its library so it opens and works offline.
-const CACHE = 'movie-night-v3';
+const CACHE = 'movie-night-v4';
 const SHELL = ['./', 'index.html', 'styles.css', 'app.js', 'engine.js', 'starter.js', 'streaming.js',
   'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/apple-touch-icon.png'];
 
