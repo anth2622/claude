@@ -112,6 +112,11 @@ test('ages set a hard limit, and kids get films made for them', () => {
   for (const t of ['a movie for an 8 and 10 year old', 'for my 8 year old and 10 year old', 'ages 8-10', 'my 8yo', 'eight and ten year olds', 'for the kids', 'family movie', 'kids', 'kid friendly'])
     assert.deepEqual(age(t), ['PG', true], t);
   assert.deepEqual(age('something for a 5 and 12 year old'), ['G', true]);
+  for (const t of ['for my 10 year old', 'a movie for a 10 and 13 year old', 'ages 10-12']) assert.deepEqual(age(t), ['PG-13', true], t);
+  const ten = recommend(lib, [understand(lib, ['a movie for my 10 year old'])], {}, 300).results.map(r => r.film);
+  assert.ok(ten.some(f => f.rating === 'PG-13') && ten.every(f => /^(G|PG|PG-13)$/.test(f.rating)));
+  for (const t of ['A Quiet Place', 'Jojo Rabbit', 'Jaws']) assert.ok(!ten.some(f => f.title === t), t);
+  assert.notEqual(ten[0].title, 'The Dark Knight');
   assert.deepEqual(age('for my 14 year old'), ['PG-13', false]);
   for (const t of ['scary, the kids are asleep', 'a movie without the kids', 'a thriller after the kids go to bed', 'a 20 year old mystery', 'a family secret'])
     assert.deepEqual(age(t), ['', false], t);

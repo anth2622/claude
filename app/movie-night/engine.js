@@ -167,6 +167,8 @@ export function buildIndex(films) {
     (f.people || []).forEach(p => { put(p, 1); put(p.split(' ').at(-1), .9); });
     // "Family" as a kind of film, not as a topic: plenty of horror is about families.
     if (madeForKids(f)) put('for kids', 1);
+    if (madeForKids(f)) put('for ages 10 and up', .9);
+    else if (/^PG(-13)?$/.test(f.rating) && ![...f.genres, ...f.tags].some(g => /^(crime|dark|bleak|intense|gritty|drama)$/.test(g)) && [...f.genres, ...f.tags].some(g => /adventure|fantasy|superhero|sci-fi/.test(g))) put('for ages 10 and up', 1);
     // A title word is a weak hint: Office Space is not about space.
     f.title.split(/[\s:,-]+/).forEach(w => w.length > 2 && put(w, .35));
     if (f.year) put(`${String(Math.floor(f.year / 10) * 10).slice(f.year < 2000 ? 2 : 0)}s`, .8);
@@ -220,8 +222,8 @@ const youngest = text => Math.min(...text.match(new RegExp(AGE, 'g')).map(a => A
 export function understand(lib, lines) {
   const q = { words: [], avoid: [], like: [], maxMinutes: 0, maxRating: '', kids: false, unknown: [] };
   const young = age => {
-    q.maxRating = strictest([q.maxRating, age <= 6 ? 'G' : age <= 12 ? 'PG' : age <= 16 ? 'PG-13' : '']);
-    if (age <= 12) q.kids = true;
+    q.maxRating = strictest([q.maxRating, age <= 6 ? 'G' : age <= 9 ? 'PG' : age <= 16 ? 'PG-13' : '']);
+    if (age <= 12) q.kids = true; // PG-13 from 10 on, still without horror and the like
     return ' , ';
   };
   const put = (list, w) => { const k = key(w); if (!list.some(x => key(x) === k)) list.push(w); };
@@ -235,11 +237,11 @@ export function understand(lib, lines) {
       // "8 and 10 year old", "ages 8-10", "my 8yo": the youngest decides.
       .replace(new RegExp(`\\b(?:ages?|aged)\\s+(${AGE}(?:${JOIN}${AGE})*)\\b(?!\\s*(?:hours?|hrs?|min))`, 'g'), (_, a) => young(youngest(a)))
       .replace(new RegExp(`\\b(?:(?:my|our|an?|the)\\s+)?(${AGE}(?:${JOIN}${AGE})*)[\\s-]*(?:(?:years?|yrs?)[\\s-]*olds?|yos?)\\b`, 'g'), (_, a) => young(youngest(a)))
-      .replace(/\b(?:kids?|childrens?|family)[\s-]*(?:friendly|movies?|films?|night|appropriate)\b|\b(?:toddlers?|preschoolers?|little ones?|little kids?)\b/g, m => young(/toddler|preschool|little/.test(m) ? 5 : 10))
-      .replace(/^\s*(?:the\s+)?(?:kids?|children|family)\s*$/, () => young(10))
+      .replace(/\b(?:kids?|childrens?|family)[\s-]*(?:friendly|movies?|films?|night|appropriate)\b|\b(?:toddlers?|preschoolers?|little ones?|little kids?)\b/g, m => young(/toddler|preschool|little/.test(m) ? 5 : 8))
+      .replace(/^\s*(?:the\s+)?(?:kids?|children|family)\s*$/, () => young(8))
       .replace(/\bfor (?:teens?|teenagers?)\b|\b(?:my|our) teens?(?:agers?)?\b/g, () => young(14))
       // Company is not a wish: "with my wife" is not about marriage. Kids are.
-      .replace(/\b(?:with|for)\s+(?:my|the|our)\s+(?:whole\s+)?((?:wife|husband|kids?|children|family|son|daughter|friends?|girlfriend|boyfriend|parents|mom|dad)(?:\s*(?:,|and|&)\s*(?:my\s+|the\s+|our\s+)?(?:wife|husband|kids?|children|family|son|daughter|friends?|parents|mom|dad))*)\b/g, (_, who) => /kid|child|family/.test(who) ? young(10) : ' , ')
+      .replace(/\b(?:with|for)\s+(?:my|the|our)\s+(?:whole\s+)?((?:wife|husband|kids?|children|family|son|daughter|friends?|girlfriend|boyfriend|parents|mom|dad)(?:\s*(?:,|and|&)\s*(?:my\s+|the\s+|our\s+)?(?:wife|husband|kids?|children|family|son|daughter|friends?|parents|mom|dad))*)\b/g, (_, who) => /kid|child|family/.test(who) ? young(8) : ' , ')
       .replace(/\b(?:19|20)(\d0)s\b/g, (m, d) => m.startsWith('19') ? d + 's' : m)
       .replace(/\bnot (?:only|just)\b|\bdont mind\b/g, ' ');
     const tokens = text.match(/[\p{L}\p{N}&-]+|[,.;:!?]/gu) || [], sentence = tokens.length > 2;
@@ -271,7 +273,7 @@ export function understand(lib, lines) {
       else if (!sentence) q.unknown.push(w);
     }
   }
-  if (q.kids && !q.words.includes('for kids')) q.words.push('for kids');
+  if (q.kids) q.words.push(q.maxRating === 'PG-13' ? 'for ages 10 and up' : 'for kids');
   q.avoid = q.avoid.filter(a => !q.words.some(w => key(w) === key(a)));
   return q;
 }
@@ -289,11 +291,11 @@ export function parseCatalog(text) {
 // Highest rating allowed. A film with no known rating never passes a limit.
 const LEVEL = { G: 1, PG: 2, 'PG-13': 3, R: 4, 'NC-17': 5 };
 // Older PG films can be rough (Jaws, Poltergeist), so with kids these stay out whatever the rating says.
-const NOT_FOR_KIDS = /\b(horror|slasher|thriller|erotic|gory|violent|killer|holocaust|disturbing|serial killer|gangster|war film|sex|sexuality|rape|suicide)\b/;
+const NOT_FOR_KIDS = /\b(horror|raunchy|slasher|thriller|erotic|gory|violent|killer|holocaust|disturbing|serial killer|gangster|war film|sex|sexuality|rape|suicide)\b/;
 export function allowed(f, o = {}) {
   if (f.minutes ? f.minutes < 45 : f.genres.includes('short')) return false; // not enough for a movie night
   if (o.maxRating && !(LEVEL[f.rating] <= LEVEL[o.maxRating])) return false;
-  if (o.kids && [...f.genres, ...f.tags].some(g => NOT_FOR_KIDS.test(g))) return false;
+  if (o.kids && (f.genres.some(g => g === 'war') || [...f.genres, ...f.tags].some(g => NOT_FOR_KIDS.test(g)))) return false;
   if (o.maxMinutes && !(f.minutes && f.minutes <= o.maxMinutes)) return false;
   if (o.from && !(f.year >= o.from)) return false;
   if (o.to && !(f.year <= o.to)) return false;
