@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Movie Night</title>
+  <meta name="description" content="Type five words and get a movie to watch tonight.">
+  <meta name="theme-color" content="#c8202f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Movie Night">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Figtree:wght@400;600;700&display=swap">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <h1>Movie Night</h1>
+    <button id="open-list" type="button">My list <span id="list-count">0</span></button>
+  </header>
+
+  <main>
+    <form id="form" autocomplete="off">
+      <div class="marquee">
+        <p class="prompt">Tonight feels like</p>
+        <div id="slots"></div>
+      </div>
+      <div class="under">
+        <div class="filters">
+          <label><input type="checkbox" id="family"> Kids are watching (G or PG)</label>
+          <label>Length <select id="length"><option value="">Any</option><option value="100">Under 1h 40m</option><option value="120">Under 2 hours</option><option value="150">Under 2h 30m</option></select></label>
+          <label>From <select id="era"><option value="">Any year</option><option value="2010-">2010 to now</option><option value="1990-2009">1990 to 2009</option><option value="1970-1989">1970 to 1989</option><option value="-1969">Before 1970</option></select></label>
+        </div>
+        <div class="go">
+          <button class="primary" type="submit">Pick a movie</button>
+          <button type="button" id="surprise">Surprise me</button>
+          <button type="button" id="clear">Clear</button>
+        </div>
+      </div>
+    </form>
+    <section id="result" aria-live="polite"></section>
+  </main>
+
+  <footer><p id="library">Loading the library</p></footer>
+
+  <dialog id="list" aria-labelledby="list-title">
+    <div class="dialog-head"><h2 id="list-title">My list</h2><button type="button" id="close-list">Close</button></div>
+    <div id="list-body"></div>
+  </dialog>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
