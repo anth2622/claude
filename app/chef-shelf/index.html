@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Chef Shelf</title>
-  <meta name="claude:search" content="A recipe box and cookbook app. Browse dishes well-known chefs are loved for, filter by chef, course, cuisine, diet, time and difficulty, sort them, or enter what is in the kitchen to see what needs the least shopping. Each recipe has scalable servings, step timers, notes, ratings and a shopping list, and people can add their own. Illustrated enamel plates on bright gingham cloths. Recipe finder, meal planner, cooking app.">
+  <meta name="claude:search" content="A recipe box and cookbook app. Browse hundreds of dishes from many countries, filter by cuisine, chef, course, diet, time and difficulty, sort them, or type in the ingredients on hand to have a recipe invented and see what needs the least shopping. Each recipe has scalable servings, step timers, notes, ratings and a shopping list, and people can add their own. Illustrated enamel plates on bright gingham cloths. Recipe finder, meal planner, cooking app.">
   <meta name="description" content="Recipes from many chefs that you can filter, sort, scale and cook from.">
   <meta name="theme-color" content="#ffd23f" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#1c2c78" media="(prefers-color-scheme: dark)">
@@ -21,7 +21,7 @@
   <header class="band">
     <div class="top">
       <a class="brand" href="#recipes">Chef Shelf</a>
-      <nav aria-label="Main"><a href="#recipes">Recipes</a><a href="#shopping">Shopping <b id="shop-count"></b></a><a href="#add">Add a recipe</a></nav>
+      <nav aria-label="Main"><a href="#recipes">Recipes</a><a href="#make">Use what I have</a><a href="#shopping">Shopping <b id="shop-count"></b></a><a href="#add">Add</a></nav>
     </div>
     <div id="finder">
       <h1>What are we cooking?</h1>
@@ -35,9 +35,10 @@
         <form id="pantry-form">
           <label for="pantry-in">What’s in your kitchen?</label>
           <div class="row"><input id="pantry-in" placeholder="eggs, butter, onions" autocomplete="off"><button>Add</button></div>
+          <a href="#make">Come up with a recipe from these</a>
         </form>
         <div id="pantry" class="chips"></div>
-        <button id="open-filters" aria-expanded="false" aria-controls="filters">Filters</button>
+        <button id="open-filters" aria-expanded="false" aria-controls="filters">Cuisines and filters</button>
         <div id="filters"></div>
       </aside>
       <section aria-label="Recipes">
@@ -53,7 +54,7 @@
     <div id="page" tabindex="-1"></div>
   </main>
   <footer class="band">
-    <p>These are home versions written for this app of dishes each chef is known for. They aren’t the chefs’ own published recipes, and no chef here has endorsed them.</p>
+    <p>These are home versions written for this app of dishes each chef is known for. They aren’t the chefs’ own published recipes, and no chef here has endorsed them. Recipes marked Traditional aren’t tied to one chef.</p>
     <p>Diet labels are worked out from ingredient names, so check packages if you have an allergy. Hard cheeses such as Parmesan are often made with animal rennet.</p>
   </footer>
   <div id="timers" aria-label="Timers"></div>

@@ -1,22 +1,18 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { CHEFS, RECIPES } from '../app/chef-shelf/recipes.js';
-import { drawDish } from '../app/chef-shelf/art.js';
+import { CHEFS, RECIPES } from '../app/chef-shelf/library.js';
+import { REGIONS } from '../app/chef-shelf/cuisines.js';
+import { problems } from '../server/check-recipes.mjs';
 import { countFor, dietsOf, filterRecipes, findTimers, has, missing, prepare, readIngredient, showAmount, showLine, showTime, sortRecipes, total } from '../app/chef-shelf/kitchen.js';
 
 const all = RECIPES.map(prepare), get = id => all.find(r => r.id === id);
 const diets = (...lines) => dietsOf(lines.map(readIngredient));
 
 test('library is well formed', () => {
-  assert.equal(new Set(all.map(r => r.id)).size, all.length);
-  for (const r of all) {
-    assert.ok(CHEFS[r.chef] && r.about && r.cuisine && r.main, r.id);
-    assert.ok(['Breakfast', 'Starter', 'Soup', 'Main', 'Side', 'Dessert'].includes(r.course), r.id);
-    for (const k of ['prep', 'cook', 'wait', 'level', 'serves']) assert.ok(Number.isFinite(r[k]), `${r.id} ${k}`);
-    assert.ok(r.items.length >= 3 && r.steps.length >= 4 && r.level >= 1 && r.level <= 3, r.id);
-    assert.doesNotMatch(drawDish(r.id, r.art), /NaN|undefined/, r.id);
-  }
-  for (const c of Object.keys(CHEFS)) assert.ok(all.filter(r => r.chef === c).length >= 3, c);
+  assert.equal(all.length, 500);
+  assert.deepEqual(problems(RECIPES, CHEFS), []);
+  for (const c of Object.values(REGIONS).flat()) assert.ok(all.some(r => r.cuisine === c), c);
+  for (const c of Object.keys(CHEFS)) assert.ok(all.some(r => r.chef === c), c);
 });
 test('reads and scales amounts', () => {
   assert.equal(showLine(readIngredient('1 1/2 cups flour; sifted')), '1½ cups flour, sifted');
@@ -31,6 +27,13 @@ test('diets', () => {
   assert.deepEqual(diets('1 cup almond milk'), ['Vegetarian', 'Vegan', 'Gluten-free', 'Dairy-free']);
   assert.deepEqual(diets('2 cups chicken stock', '1 tbsp soy sauce'), ['Dairy-free', 'No nuts']);
   assert.ok(!get('bolognese').diets.includes('Vegetarian') && !get('pan-pizza').diets.includes('Vegan') && !get('kung-pao-chicken').diets.includes('No nuts'));
+});
+test('diet labels catch the less obvious foods', () => {
+  for (const x of ['green curry paste', 'catfish fillets', 'goat meat', 'nuoc cham dipping sauce', 'andouille sausage']) assert.ok(!diets('1 cup ' + x).includes('Vegetarian'), x);
+  for (const x of ['paneer cheese', 'labneh', 'brioche bread', 'Mexican crema']) assert.ok(!diets('1 cup ' + x).includes('Dairy-free'), x);
+  for (const x of ['freekeh', 'lavash', 'frozen udon noodles', 'gingersnap cookies', 'soft dinner rolls']) assert.ok(!diets('1 cup ' + x).includes('Gluten-free'), x);
+  for (const x of ['rice paper wrappers', 'dried rice noodles', 'corn tortillas']) assert.ok(diets('1 cup ' + x).includes('Gluten-free'), x);
+  assert.ok(diets('4 oz fresh goat cheese').includes('Vegetarian') && diets('1 cup rice flour').includes('Vegan'));
 });
 test('pantry knows chicken is not chicken stock', () => {
   assert.ok(has(['chicken'], readIngredient('8 bone-in chicken thighs')));

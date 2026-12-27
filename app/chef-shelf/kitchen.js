@@ -10,7 +10,8 @@ const GLYPH = { '½': 1 / 2, '¼': 1 / 4, '¾': 3 / 4, '⅓': 1 / 3, '⅔': 2 / 
 const FIXED = new Set(['oz', 'lb', 'tbsp', 'tsp', 'g', 'kg', 'ml', 'l']);
 const UNITS = { cup: 'cup', oz: 'oz', ounce: 'oz', lb: 'lb', pound: 'lb', tbsp: 'tbsp', tablespoon: 'tbsp', tsp: 'tsp', teaspoon: 'tsp',
   g: 'g', gram: 'g', kg: 'kg', ml: 'ml', l: 'l', liter: 'l', clove: 'clove', sprig: 'sprig', bunch: 'bunch', pinch: 'pinch', slice: 'slice',
-  strip: 'strip', head: 'head', inch: 'inch', quart: 'quart', stalk: 'stalk', piece: 'piece', can: 'can' };
+  strip: 'strip', head: 'head', inch: 'inch', quart: 'quart', stalk: 'stalk', piece: 'piece', can: 'can',
+  pint: 'pint', sheet: 'sheet', package: 'package', link: 'link', jar: 'jar', stick: 'stick' };
 const unitOf = w => UNITS[w.toLowerCase()] || UNITS[w.toLowerCase().replace(/(ch)es$/, '$1').replace(/s$/, '')];
 
 export function readNumber(text) {
@@ -48,18 +49,18 @@ export const showLine = (i, scale = 1) => [showAmount(i, scale), i.name].filter(
 // ---------- diets ----------
 
 const any = s => new RegExp(`\\b(${s})\\b`);
-const MEAT = any('beef|pork|lamb|veal|chicken|turkey|duck|goose|rabbit|venison|bacon|ham|sausages?|chorizo|prosciutto|pancetta|salami|pepperoni|steaks?|sirloin|brisket|ribs|lard|gelatin|meat|meatballs?|bone broth|oxtail|liver');
-const FISH = any('fish|cod|salmon|tuna|yellowtail|trout|halibut|tilapia|snapper|sardines?|mackerel|anchov(?:y|ies)|dashi|worcestershire|bonito|shrimps?|prawns?|crabs?|lobsters?|scallops?|clams?|mussels?|oysters?|squid|octopus|calamari|kimchi|caviar');
-const DAIRY = any('butter|milk|buttermilk|cream|creme|cheese|yogurt|yoghurt|ghee|parmesan|pecorino|gruyere|mozzarella|cheddar|ricotta|feta|mascarpone|halloumi|brie|chocolate|custard|whey|kefir|puff pastry');
-const EGG = any('eggs?|yolks?|mayonnaise|mayo|meringue|tagliatelle|egg noodles');
-const GLUTEN = any('flour|bread|breadcrumbs|baguette|buns?|spaghetti|linguine|tagliatelle|macaroni|pasta|penne|rigatoni|fettuccine|lasagna|noodles|couscous|bulgur|barley|farro|semolina|rye|pastry|crackers?|panko|injera|soy sauce|miso|gochujang|beer|malt|seitan|bean paste|black beans, fermented|fermented black beans|ya cai|worcestershire|hoisin|oyster sauce|sausages?|pizza dough|wheat|oats|tortillas, flour|pita|naan|sake');
+const MEAT = any('beef|pork|lamb|veal|chicken|turkey|duck|goose|rabbit|venison|bacon|ham|sausages?|chorizo|prosciutto|pancetta|salami|pepperoni|steaks?|sirloin|brisket|ribs|lard|gelatin|meat|meatballs?|bone broth|oxtail|liver|oxtails?|mutton|frankfurters?|andouille|kielbasa|mortadella|guanciale|speck|jamon|hot dogs?|marrow|suet');
+const FISH = any('fish|cod|salmon|tuna|yellowtail|trout|halibut|tilapia|snapper|sardines?|mackerel|anchov(?:y|ies)|dashi|worcestershire|bonito|shrimps?|prawns?|crabs?|lobsters?|scallops?|clams?|mussels?|oysters?|squid|octopus|calamari|kimchi|caviar|catfish|haddock|crawfish|crayfish|bass|crabmeat|surimi|belacan|(?:red|green|yellow|panang|massaman) curry paste|nuoc cham|thai chile jam');
+const DAIRY = any('butter|milk|buttermilk|cream|creme|cheese|yogurt|yoghurt|ghee|parmesan|pecorino|gruyere|mozzarella|cheddar|ricotta|feta|mascarpone|halloumi|brie|chocolate|custard|whey|kefir|puff pastry|labneh|paneer|queso|cotija|quark|emmental|manchego|provolone|fontina|stilton|taleggio|gorgonzola|dulce de leche|caramel|khoa|crema|half-and-half|comte|roquefort|curds?|brioche|naan|cookies?|biscuits?|muffins?|croissants?');
+const EGG = any('eggs?|yolks?|mayonnaise|mayo|meringue|tagliatelle|egg noodles|brioche|ladyfingers|cookies?|pappardelle|ice cream');
+const GLUTEN = any('flour|bread|breadcrumbs|baguette|buns?|spaghetti|linguine|tagliatelle|macaroni|pasta|penne|rigatoni|fettuccine|lasagna|noodles|couscous|bulgur|barley|farro|semolina|rye|pastry|crackers?|panko|injera|soy sauce|miso|gochujang|beer|malt|seitan|bean paste|black beans, fermented|fermented black beans|ya cai|worcestershire|hoisin|oyster sauce|sausages?|pizza dough|wheat|oats|tortillas, flour|pita|naan|sake|freekeh|lavash|phyllo|filo|flatbreads?|taboon|matzo|matzah|kataifi|udon|ramen|soba|orzo|gnocchi|vermicelli|tagliolini|pappardelle|orecchiette|ladyfingers|biscuits?|cookies?|graham|ale|stout|dumpling wrappers|wonton wrappers|egg roll wrappers|teriyaki sauce|roti|paratha|chapati|brioche|rolls?|tempura|wrappers|crumbs|muffins?|ciabatta|sourdough|digestives?|sponge|cake');
 const NUTS = any('almonds?|walnuts?|pecans?|peanuts?|cashews?|pistachios?|hazelnuts?|macadamias?|pine nuts?|nuts?|praline|marzipan|chocolate');
 // Phrases that contain one of the words above but don't count.
 const HARMLESS = [
   [/\b(coconut|almond|oat|soy) (milk|cream|yogurt)\b/g, m => (m.startsWith('almond') ? 'almond' : m.startsWith('oat') ? 'oat' : '')],
   [/\b(rice|corn|chickpea|almond|coconut|potato|tapioca) flour\b/g, m => (m.startsWith('almond') ? 'almond' : '')],
-  [/\b(sweet potato starch|rice|glass) noodles\b/g, ''], [/\b(peanut|almond|cashew) butter\b/g, m => m.split(' ')[0]],
-  [/\b(cocoa butter|cream of tartar|butter beans?|butter lettuce|butternut|nutmeg|oyster mushrooms?|eggplants?)\b/g, ''],
+  [/\b(sweet potato starch|rice|glass|cellophane|mung bean) (noodles|vermicelli|paper wrappers|wrappers|flakes)\b/g, ''], [/\b(peanut|almond|cashew) butter\b/g, m => m.split(' ')[0]],
+  [/\b(bean curd|cocoa butter|rice paper|rice cakes?|rice crackers?|peppermint|cream of tartar|butter beans?|butter lettuce|butternut|nutmeg|oyster mushrooms?|eggplants?)\b/g, ''],
 ];
 
 export const DIETS = ['Vegetarian', 'Vegan', 'Gluten-free', 'Dairy-free', 'No nuts'];

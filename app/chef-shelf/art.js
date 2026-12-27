@@ -52,6 +52,8 @@ export function drawDish(id, art) {
     + circle(X, Y, 60, deep ? '#d9dfec' : '#f3f5fa') + `<g clip-path="url(#${clip})">${out.join('')}</g></svg>`;
 }
 
+export const KINDS = ['stew', 'soup', 'noodles', 'grains', 'pieces', 'rounds', 'meatballs', 'slab', 'round', 'cake', 'pie', 'eggs', 'burger', 'pizza', 'shrimp', 'tacos', 'petals', 'bibimbap', 'wellington'];
+
 export const ART_FOR = {
   Beef: 'stew #6a2c1e #8f4a2c #5b8f3c', Pork: 'pieces #c98a4e #a85f2f #5b8f3c', Lamb: 'stew #a5301c #7c3a22 #5b8f3c', Chicken: 'pieces #d8964a #b9702c #5b8f3c',
   Seafood: 'shrimp #f6e7b8 #ee7f52 #4d8a3a', Vegetables: 'stew #8fb04a #e0812f #3f7f33', 'Eggs and cheese': 'eggs #f0c14b #ffffff #4d8a3a', 'Beans and lentils': 'stew #b5662a #e3b765 #4c8f3c',

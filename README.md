@@ -310,9 +310,10 @@ Tests: `node --test tests/leftovers.test.mjs`
 
 # Chef Shelf: recipes from many chefs (`app/chef-shelf/`)
 
-64 recipes from 16 chefs, from Julia Child and Marcella Hazan to Maangchi and Nobu Matsuhisa, that you can search, filter and sort.
+500 recipes from 37 cuisines that you can search, filter and sort. Some are dishes well-known chefs are loved for, from Julia Child to Maangchi; the rest are marked Traditional.
 
-- **Filter** by chef, course, time, diet, main ingredient, cuisine and difficulty. **Sort** by name, time, prep, difficulty, number of ingredients, chef, cuisine, your rating or how little you need to buy.
+- **Filter** by cuisine (or a whole region), chef, course, time, diet, main ingredient and difficulty. **Sort** by name, time, prep, difficulty, number of ingredients, chef, cuisine, your rating or how little you need to buy.
+- **Use what I have:** type your ingredients and it comes up with a recipe, in a style you choose, with more ideas a tap away. It works offline from rules in `improvise.js`. Opened as a Claude artifact, it can also ask Claude.
 - **What's in your kitchen?** Type what you have, and each recipe shows what's missing. Salt, black pepper and water are assumed.
 - **Cooking:** change the servings, tick off ingredients and steps, and tap a time in a step to start a timer. Rate recipes and keep notes.
 - **Shopping list:** skips what you have. **Compare prices in Cart Compare** hands the list to the grocery app above.
@@ -320,6 +321,6 @@ Tests: `node --test tests/leftovers.test.mjs`
 
 The recipes are home versions written for this app of dishes each chef is known for. They aren't the chefs' published recipes, and they haven't been test-cooked. Diet labels are worked out from ingredient names, so they are not allergy advice.
 
-- `recipes.js` is the library, in a plain text format explained at the top. `kitchen.js` has the filtering, diets and scaling, and `art.js` draws the plates.
+- `recipes.js` explains the plain text recipe format. The rest of the library is in `library/`, put together by `library.js`. Check new recipes with `node server/check-recipes.mjs`. `kitchen.js` has the filtering, diets and scaling, and `art.js` draws the plates.
 
-Tests: `node --test tests/chef-shelf.test.mjs`. Pages: `https://<your-username>.github.io/claude/chef-shelf/`.
+Tests: `node --test tests/chef-shelf.test.mjs tests/improvise.test.mjs`. Pages: `https://<your-username>.github.io/claude/chef-shelf/`.

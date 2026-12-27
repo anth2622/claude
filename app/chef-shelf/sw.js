@@ -1,6 +1,7 @@
 // Caches the whole cookbook so it opens offline in the kitchen.
-const CACHE = 'chef-shelf-v1';
-const SHELL = ['./', 'index.html', 'styles.css', 'app.js', 'kitchen.js', 'recipes.js', 'art.js',
+const CACHE = 'chef-shelf-v2';
+const SHELL = ['./', 'index.html', 'styles.css', 'app.js', 'kitchen.js', 'recipes.js', 'art.js', 'library.js', 'improvise.js', 'cuisines.js',
+  ...['west-europe', 'north-europe', 'east-asia', 'south-asia', 'americas', 'middle-east-africa'].map(f => `library/${f}.js`),
   'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
