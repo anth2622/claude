@@ -259,11 +259,11 @@ game, not individual listings. So there are two ways in:
 "Gone" means sold or taken down: StubHub doesn't say which. Pasted listings have no ID, so they're matched by section, row,
 quantity and price.
 
-# Movie Night: a few words in, one movie out (`app/movie-night/`)
+# Movie Night: describe your mood, get one movie (`app/movie-night/`)
 
-Type one to twelve words for how tonight feels ("cozy funny murder mansion twisty") and get one movie, why it matched, and a few that came close.
+Describe how tonight feels, with a word or a whole sentence on each line ("a funny heist in Paris, nothing violent"), and get one movie, why it matched, and a few that came close.
 
-- **Who's watching:** add each person once, with a rating limit for kids. Tap who is on the couch. With two or more, each person can add their own words, and the pick has to suit everyone. The strictest limit applies.
+- **Who's watching:** add each person once, with a rating limit for kids. Tap who is on the couch. With two or more, each person can add their own lines, and the pick has to suit everyone. The strictest limit applies.
 - **Taste:** mark a movie seen and each person can say "Liked it" or "Not for me". That shifts their future picks.
 - **Streaming:** shows where a movie streams, and can limit picks to the services you turn on, under the sign. The list is every service TMDB knows in your country.
 - **Limits:** rating, length and years. Movies with no known US rating are left out whenever there is a rating limit.
