@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Movie Night</title>
+  <meta name="description" content="Type five words and get a movie to watch tonight.">
+  <meta name="theme-color" content="#c8202f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Movie Night">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Figtree:wght@400;600;700&display=swap">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <h1>Movie Night</h1>
+    <div class="top">
+      <button id="open-list" type="button">My list <span id="list-count">0</span></button>
+      <button id="open-settings" type="button">Settings</button>
+    </div>
+  </header>
+
+  <main>
+    <form id="form" autocomplete="off">
+      <fieldset class="who"><legend>Who's watching</legend><div id="people"></div></fieldset>
+      <div id="tabs" role="group" aria-label="Whose words"></div>
+      <div class="marquee">
+        <p class="prompt" id="prompt">Tonight feels like</p>
+        <div id="slots"></div>
+      </div>
+      <div class="under">
+        <div class="filters">
+          <button type="button" id="open-services">Streaming: any</button>
+          <label>Up to <select id="rating"><option value="">Any rating</option><option>PG-13</option><option>PG</option><option>G</option></select></label>
+          <label>Length <select id="length"><option value="">Any</option><option value="100">Under 1h 40m</option><option value="120">Under 2 hours</option><option value="150">Under 2h 30m</option></select></label>
+          <label>From <select id="era"><option value="">Any year</option><option value="2010-">2010 to now</option><option value="1990-2009">1990 to 2009</option><option value="1970-1989">1970 to 1989</option><option value="-1969">Before 1970</option></select></label>
+          <label><input type="checkbox" id="deep"> Dig deeper (rare films, bigger download)</label>
+        </div>
+        <div class="go">
+          <button class="primary" type="submit">Pick a movie</button>
+          <button type="button" id="surprise">Surprise me</button>
+          <button type="button" id="clear">Clear</button>
+        </div>
+      </div>
+    </form>
+    <section id="result" aria-live="polite"></section>
+  </main>
+
+  <footer><p id="library">Loading the library</p></footer>
+
+  <dialog id="list" aria-labelledby="list-title">
+    <div class="dialog-head"><h2 id="list-title">My list</h2><button type="button" id="close-list">Close</button></div>
+    <div id="list-body"></div>
+  </dialog>
+  <dialog id="person" aria-labelledby="person-title">
+    <form id="person-form" class="plain">
+      <h2 id="person-title">Add a person</h2>
+      <label>Name <input id="person-name" maxlength="24" required autocomplete="off"></label>
+      <label>Movies up to <select id="person-limit"><option value="">Any rating</option><option value="PG-13">PG-13</option><option value="PG">PG</option><option value="G">G</option></select></label>
+      <p>Movies with no known US rating are left out when someone has a limit.</p>
+      <div class="row"><button class="primary">Save</button><button type="button" id="person-cancel">Cancel</button><button type="button" id="person-remove">Remove</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="services" aria-labelledby="services-title">
+    <div class="dialog-head"><h2 id="services-title">Streaming services</h2><button type="button" id="close-services">Done</button></div>
+    <p id="services-note"></p>
+    <div id="services-body">
+      <label class="find">Find a service <input id="service-find" type="search" autocomplete="off"></label>
+      <label class="check"><input type="checkbox" id="rentals"> Also count rent or buy</label>
+      <button type="button" id="services-clear">Clear choices</button>
+      <div id="service-list"></div>
+    </div>
+  </dialog>
+
+  <dialog id="settings" aria-labelledby="settings-title">
+    <form id="settings-form" class="plain">
+      <div class="dialog-head"><h2 id="settings-title">Settings</h2><button type="button" id="close-settings">Close</button></div>
+      <p>Streaming options and posters come from TMDB and need a free key. Create an account at <a href="https://www.themoviedb.org/settings/api" target="_blank" rel="noopener">themoviedb.org</a>, open Settings, then API, and paste the key here. It stays on this device.</p>
+      <label>TMDB key <input id="tmdb-key" type="password" autocomplete="off" spellcheck="false"></label>
+      <label>Country <select id="region"></select></label>
+      <div class="row"><button class="primary">Save</button><span id="settings-note" role="status"></span></div>
+      <p class="credit">This product uses the TMDB API but is not endorsed or certified by TMDB. Streaming data by JustWatch.</p>
+    </form>
+  </dialog>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

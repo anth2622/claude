@@ -258,3 +258,32 @@ game, not individual listings. So there are two ways in:
 
 "Gone" means sold or taken down: StubHub doesn't say which. Pasted listings have no ID, so they're matched by section, row,
 quantity and price.
+
+# Movie Night: five words in, one movie out (`app/movie-night/`)
+
+Type five words for how tonight feels ("cozy funny murder mansion twisty") and get one movie, why it matched, and a few that came close.
+
+- **Who's watching:** add each person once, with a rating limit for kids. Tap who is on the couch. With two or more, each person can add their own five words, and the pick has to suit everyone. The strictest limit applies.
+- **Taste:** mark a movie seen and each person can say "Liked it" or "Not for me". That shifts their future picks.
+- **Streaming:** shows where a movie streams, and can limit picks to the services you tick. The list is every service TMDB knows in your country.
+- **Limits:** rating, length and years. Movies with no known US rating are left out whenever there is a rating limit.
+- **Dig deeper:** adds the rare films. It is a bigger download, so it is off until you ask.
+
+People, lists, thumbs and the key are saved on that phone only.
+
+## Streaming key
+
+Streaming needs a free TMDB key: create an account at <https://www.themoviedb.org/settings/api>, then paste the key into the app under **Settings**. If the form asks for an application URL, use this app's GitHub Pages address. Enter the key on each phone. Never commit it to this repo.
+
+## The library
+
+- `starter.js`: movies tagged by hand with moods and themes. This is what makes words like "cozy" work.
+- `data/films.tsv` and `data/films-more.tsv`: the catalog from [Wikidata](https://www.wikidata.org) (public domain), split into well-known and rare films. Many rare films have only a title and a year, so few words can find them.
+
+No catalog has truly every movie ever made. Adult films, and films with no English or shared title in Wikidata, are left out. To refresh the catalog (about 20 minutes):
+
+```bash
+node server/build-movie-library.mjs
+```
+
+Tests: `node --test tests/movie-night.test.mjs`
