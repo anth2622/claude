@@ -1,7 +1,7 @@
 {
   "name": "Movie Night",
   "short_name": "Movie Night",
-  "description": "Type five words and get a movie to watch tonight.",
+  "description": "Type a few words and get a movie to watch tonight.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

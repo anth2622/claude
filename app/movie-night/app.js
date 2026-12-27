@@ -17,7 +17,7 @@ let people = read('people', [{ id: 'me', name: 'Me', limit: '' }]);
 let watching = read('watching', ['me']);
 let saved = read('saved', []); // [{ id, title, year, features }]
 let seen = read('seen', []); // the same, plus thumbs: { person id: 1 | -1 | 0 }
-let wordsBy = read('words', {}); // 'all' or a person id -> five words
+let wordsBy = read('words', {}); // 'all' or a person id -> words
 let tmdbKey = read('tmdb', ''), region = read('region', 'US'), chosen = read('services', []); // [{ id, name }]
 $('rentals').checked = read('rentals', false);
 
@@ -25,34 +25,43 @@ let tmdb = tmdbKey ? makeTmdb({ key: tmdbKey, region }) : null;
 let tab = 'all', lists = [], shown = [], passed = new Set(), turn = 0;
 const audience = () => people.filter(p => watching.includes(p.id));
 
-// ---- The five words
+// ---- The words: any number, up to MAX. There is always an empty line after the last word.
 
-const EXAMPLE = ['cozy', 'funny', 'murder', 'mansion', 'twisty'];
-const keep = () => { wordsBy[tab] = slots.map(s => s.value); write('words', wordsBy); };
-const slots = EXAMPLE.map((w, i) => {
-  const input = el('input', { id: `word-${i + 1}`, className: 'slot', placeholder: w, maxLength: 60, enterKeyHint: i < 4 ? 'next' : 'go', autocapitalize: 'none', spellcheck: false });
-  input.setAttribute('aria-label', `Word ${i + 1} of 5`);
-  $('slots').append(input);
-  return input;
-});
-slots.forEach((input, i) => {
+const EXAMPLE = ['cozy', 'funny', 'murder'], MAX = 12;
+const slots = [];
+const keep = () => { wordsBy[tab] = slots.map(s => s.value).filter(Boolean); write('words', wordsBy); };
+function rows(n) {
+  while (slots.length > n) slots.pop().remove();
+  while (slots.length < n) addRow(slots.length);
+}
+const grow = () => rows(Math.max(slots.length, Math.min(MAX, slots.findLastIndex(s => s.value) + 2)));
+function addRow(i) {
+  const input = el('input', { id: `word-${i + 1}`, className: 'slot', placeholder: EXAMPLE[i] || '+', maxLength: 200, enterKeyHint: 'go', autocapitalize: 'none', spellcheck: false });
+  input.setAttribute('aria-label', `Word ${i + 1}${i ? ', optional' : ''}`);
   input.addEventListener('input', () => {
-    if (!/[\s,]/.test(input.value)) return keep();
-    // A space (or a pasted sentence) moves on to the next line.
-    const parts = input.value.split(/[\s,]+/).filter(Boolean), more = /[\s,]$/.test(input.value);
-    input.value = parts[0] || '';
-    parts.slice(1).forEach((p, j) => { if (slots[i + 1 + j]) slots[i + 1 + j].value = p; });
-    if (parts.length) slots[Math.min(4, i + parts.length - (more ? 0 : 1))].focus();
-    keep();
+    if (/[\s,]/.test(input.value)) {
+      // A space (or a pasted sentence) moves on to the next line.
+      const parts = input.value.split(/[\s,]+/).filter(Boolean).slice(0, MAX - i), more = /[\s,]$/.test(input.value);
+      input.value = parts[0] || '';
+      if (parts.length) {
+        rows(Math.max(slots.length, Math.min(MAX, i + parts.length + 1)));
+        parts.slice(1).forEach((p, j) => { slots[i + 1 + j].value = p; });
+        slots[Math.min(MAX - 1, i + parts.length - (more ? 0 : 1))].focus();
+      }
+    }
+    grow(); keep();
   });
   input.addEventListener('keydown', e => {
-    if (e.key === 'Enter' && i < 4 && input.value && !slots[i + 1].value) { e.preventDefault(); slots[i + 1].focus(); }
     if (e.key === 'Backspace' && !input.value && i) { e.preventDefault(); slots[i - 1].focus(); }
   });
-});
+  slots.push(input);
+  $('slots').append(input);
+}
 function openTab(id) {
   tab = id;
-  slots.forEach((s, i) => { s.value = wordsBy[id]?.[i] || ''; });
+  const words = (wordsBy[id] || []).filter(Boolean).slice(0, MAX);
+  rows(Math.max(EXAMPLE.length, Math.min(MAX, words.length + 1)));
+  slots.forEach((s, i) => { s.value = words[i] || ''; });
   $('prompt').textContent = id === 'all' ? 'Tonight feels like' : (n => n === 'Me' ? 'I feel like' : `${n} feels like`)(people.find(p => p.id === id).name);
   drawTabs();
 }
@@ -114,8 +123,8 @@ const names = list => list.map(p => p.name).join(', ');
 
 function search() {
   const ids = audience().length > 1 ? ['all', ...audience().map(p => p.id)] : ['all'];
-  lists = ids.map(id => joinPairs(library, parseWords((wordsBy[id] || []).join(' ')))).filter(w => w.length);
-  if (!lists.length) { say('Type at least one word', 'A mood, a place, an animal, a decade, an actor. Five words give the best match.'); slots[0].focus(); return; }
+  lists = ids.map(id => joinPairs(library, parseWords((wordsBy[id] || []).join(' '), MAX))).filter(w => w.length);
+  if (!lists.length) { say('Type at least one word', 'A mood, a place, an animal, a decade, an actor. More words give a closer match.'); slots[0].focus(); return; }
   const { results, unknown } = recommend(library, lists, options(), chosen.length ? 150 : 6);
   if (results.length) return present(results, unknown);
   say('Nothing fits', unknown.length === new Set(lists.flat()).size ? `The library has no match for ${unknown.join(', ')}. Try simpler words.` : 'Loosen the length, year or rating limit, or change a word.');
@@ -289,7 +298,7 @@ $('settings-form').addEventListener('submit', async e => {
 
 $('form').addEventListener('submit', e => { e.preventDefault(); passed = new Set(); document.activeElement?.blur(); search(); });
 $('surprise').addEventListener('click', surprise);
-$('clear').addEventListener('click', () => { slots.forEach(s => { s.value = ''; }); keep(); passed = new Set(); turn++; $('result').replaceChildren(); slots[0].focus(); });
+$('clear').addEventListener('click', () => { slots.forEach(s => { s.value = ''; }); rows(EXAMPLE.length); keep(); passed = new Set(); turn++; $('result').replaceChildren(); slots[0].focus(); });
 $('open-list').addEventListener('click', () => $('list').showModal());
 $('close-list').addEventListener('click', () => $('list').close());
 drawPeople(); openTab('all'); drawChosen(); drawList();

@@ -1,4 +1,4 @@
-// Matching: turns up to five words into a ranked list of films. No network, no page code.
+// Matching: turns a few words into a ranked list of films. No network, no page code.
 
 // Words in one group mean roughly the same thing. The first is what the library uses.
 const GROUPS = `
@@ -135,7 +135,7 @@ for (const g of GROUPS) {
 }
 
 // "new york, twisty; heist" -> ['new york', 'twisty', 'heist']. Commas keep phrases together.
-export function parseWords(text, max = 5) {
+export function parseWords(text, max = 12) {
   const parts = /[,;\n]/.test(text) ? text.split(/[,;\n]+/) : text.split(/\s+/);
   const seen = new Set(), out = [];
   for (const p of parts) {
