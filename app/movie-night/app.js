@@ -115,15 +115,25 @@ $('close-list').addEventListener('click', () => $('list').close());
 drawList();
 
 const count = n => n.toLocaleString('en-US');
+const note = t => { $('library').textContent = t; };
+const parts = {}; // file name -> films, or a promise for them
+const getPart = name => parts[name] ??= fetch(`data/${name}.tsv`).then(async r => {
+  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  return parseCatalog(await r.text());
+}).catch(e => { delete parts[name]; throw e; });
+
 async function loadCatalog() {
-  $('library').textContent = `${count(starter.length)} hand-tagged movies ready.`;
+  const deep = $('deep').checked;
+  note(deep ? 'Loading the rare films too. You can pick a movie already.' : 'Loading the catalog. You can pick a movie already.');
   try {
-    const res = await fetch('data/films.tsv');
-    if (!res.ok) return;
-    $('library').textContent = 'Loading the full catalog. You can pick a movie already.';
-    library = buildIndex(mergeLibraries(starter, parseCatalog(await res.text())));
-    $('library').textContent = `${count(library.films.length)} movies in the library, ${count(starter.length)} of them hand-tagged for mood. Catalog data from Wikidata.`;
-  } catch { /* offline before the catalog was saved: the starter library still works */ }
+    const main = await getPart('films'), more = deep ? await getPart('films-more') : [];
+    if (deep !== $('deep').checked) return; // switched while loading
+    library = buildIndex(mergeLibraries(starter, more.length ? main.concat(more) : main));
+    note(`${count(library.films.length)} movies in the library, ${count(starter.length)} of them hand-tagged for mood.${deep ? '' : ' Turn on Dig deeper for the rare ones.'} Catalog data from Wikidata.`);
+  } catch {
+    note(`The ${deep ? 'rare films' : 'catalog'} did not load. ${count(library.films.length)} movies are ready; reload when you are online for the rest.`);
+  }
 }
+$('deep').addEventListener('change', loadCatalog);
 loadCatalog();
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});

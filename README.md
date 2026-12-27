@@ -258,3 +258,25 @@ game, not individual listings. So there are two ways in:
 
 "Gone" means sold or taken down: StubHub doesn't say which. Pasted listings have no ID, so they're matched by section, row,
 quantity and price.
+
+# Movie Night: five words in, one movie out (`app/movie-night/`)
+
+Type five words for how tonight feels ("cozy funny murder mansion twisty") and get one movie, why it matched, and a few that came close.
+
+- **Your list:** add a movie to watch later, or mark it seen so it is never suggested again. Saved on your phone only.
+- **Limits:** kids watching (G or PG only), length, and years. Movies with no known US rating are left out when kids are watching.
+- **Dig deeper:** adds the rare films. It is a bigger download, so it is off until you ask.
+- **Where to watch / Trailer:** open a JustWatch or YouTube search.
+
+## The library
+
+- `starter.js`: movies tagged by hand with moods and themes. This is what makes words like "cozy" work.
+- `data/films.tsv` and `data/films-more.tsv`: the catalog from [Wikidata](https://www.wikidata.org) (public domain), split into well-known and rare films. Many rare films have only a title and a year, so few words can find them.
+
+No catalog has truly every movie ever made. Adult films, and films with no English or shared title in Wikidata, are left out. To refresh the catalog (about 20 minutes):
+
+```bash
+node server/build-movie-library.mjs
+```
+
+Tests: `node --test tests/movie-night.test.mjs`
