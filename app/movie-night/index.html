@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Figtree:wght@400;600;700&display=swap">
-  <link rel="stylesheet" href="styles.css?v=3">
+  <link rel="stylesheet" href="styles.css?v=4">
 </head>
 <body>
   <header>
@@ -35,8 +35,8 @@
         <p class="hint">Use one word or as many as you like, up to 12.</p>
       </div>
       <div class="under">
+        <fieldset class="who streaming"><legend>Streaming services <span id="streaming-now"></span></legend><div id="quick"></div></fieldset>
         <div class="filters">
-          <button type="button" id="open-services">Streaming: any</button>
           <label>Up to <select id="rating"><option value="">Any rating</option><option>PG-13</option><option>PG</option><option>G</option></select></label>
           <label>Length <select id="length"><option value="">Any</option><option value="100">Under 1h 40m</option><option value="120">Under 2 hours</option><option value="150">Under 2h 30m</option></select></label>
           <label>From <select id="era"><option value="">Any year</option><option value="2010-">2010 to now</option><option value="1990-2009">1990 to 2009</option><option value="1970-1989">1970 to 1989</option><option value="-1969">Before 1970</option></select></label>
@@ -70,7 +70,17 @@
 
   <dialog id="services" aria-labelledby="services-title">
     <div class="dialog-head"><h2 id="services-title">Streaming services</h2><button type="button" id="close-services">Done</button></div>
-    <p id="services-note"></p>
+    <p id="services-note" role="status"></p>
+    <form id="setup-form" class="plain">
+      <p>Knowing what is on Netflix, Disney+ and the rest takes a free key from TMDB. You do this once.</p>
+      <ol>
+        <li>Create an account at <a href="https://www.themoviedb.org/signup" target="_blank" rel="noopener">themoviedb.org</a>.</li>
+        <li>Open its <a href="https://www.themoviedb.org/settings/api" target="_blank" rel="noopener">API page</a> and ask for a personal key. For the application URL, use this app's address: <code id="app-url"></code></li>
+        <li>Copy the key and paste it here.</li>
+      </ol>
+      <label>TMDB key <input id="setup-key" type="password" autocomplete="off" spellcheck="false"></label>
+      <div class="row"><button class="primary">Save key</button><span id="setup-note" role="status"></span></div>
+    </form>
     <div id="services-body">
       <label class="find">Find a service <input id="service-find" type="search" autocomplete="off"></label>
       <label class="check"><input type="checkbox" id="rentals"> Also count rent or buy</label>
@@ -89,6 +99,6 @@
       <p class="credit">This product uses the TMDB API but is not endorsed or certified by TMDB. Streaming data by JustWatch.</p>
     </form>
   </dialog>
-  <script type="module" src="app.js?v=3"></script>
+  <script type="module" src="app.js?v=4"></script>
 </body>
 </html>

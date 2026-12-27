@@ -66,11 +66,11 @@ dialog::backdrop { background: rgb(0 0 0 / .6); }
 .top { display: flex; gap: 8px; }
 .who { border: 0; margin: 0 0 12px; padding: 0; }
 .who legend { padding: 0; font-weight: 600; margin-bottom: 6px; }
-#people, #tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+#people, #tabs, #quick { display: flex; flex-wrap: wrap; gap: 8px; }
 #people > span { display: inline-flex; }
 #people button[aria-pressed] { border-radius: 8px 0 0 8px; }
 #people .edit { border-left: 0; border-radius: 0 8px 8px 0; padding-inline: 12px; font-weight: 400; }
-#people button[aria-pressed=true], #tabs button[aria-pressed=true] { background: var(--box); color: var(--box-ink); border-color: var(--box); }
+#people button[aria-pressed=true], #quick button[aria-pressed=true], #tabs button[aria-pressed=true] { background: var(--box); color: var(--box-ink); border-color: var(--box); }
 #tabs:not(:empty) { margin-bottom: 10px; }
 #tabs button { border-color: transparent; }
 #tabs button[aria-pressed=false] { text-decoration: underline; text-underline-offset: 4px; }
@@ -93,3 +93,7 @@ dialog .primary { background: var(--pop); border-color: var(--pop); color: var(-
 #list li { flex-wrap: wrap; }
 [hidden] { display: none !important; }
 .hint { margin: 12px 0 0; text-align: center; font-size: 14px; color: #5f5647; }
+.streaming { margin: 0; }
+#streaming-now { font-weight: 400; }
+.plain ol { margin: 0; padding-left: 1.3em; display: grid; gap: 8px; }
+.plain code { overflow-wrap: anywhere; }
