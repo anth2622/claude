@@ -241,3 +241,20 @@ export const ALSO = {
   'theempirestrikesback-1980': 'starwarsepisodevtheempirestrikesback-1980', '300-2006': '300-2007', 'killbillvol1-2003': 'killbillvolume1-2003',
   'harrypotterandthesorcerersstone-2001': 'harrypotterandthephilosophersstone-2001', 'anchorman-2004': 'anchormanthelegendofronburgundy-2004',
 };
+
+// Animal films the catalog does not label as such. animal: title|year, ...
+export const ANIMALS = `
+dog: One Hundred and One Dalmatians|1961, 101 Dalmatians|1996, Lady and the Tramp|1955, Lady and the Tramp|2019, Beethoven|1992, Beethoven's 2nd|1993, Homeward Bound: The Incredible Journey|1993, Balto|1995, All Dogs Go to Heaven|1989, Air Bud|1997, Lassie Come Home|1943, Lassie|2005, Old Yeller|1957, Marley & Me|2008, Hachi: A Dog's Tale|2009, Bolt|2008, Togo|2019, Eight Below|2006, Snow Dogs|2002, Turner & Hooch|1989, Benji|1974, Beverly Hills Chihuahua|2008, My Dog Skip|2000, Because of Winn-Dixie|2005, Underdog|2007, The Call of the Wild|2020, Frankenweenie|2012, White Fang|1991, Iron Will|1994, The Adventures of Milo and Otis|1986, The Fox and the Hound|1981, Oliver & Company|1988, Red Dog|2011, Max|2015, The Art of Racing in the Rain|2019, Marmaduke|2010, Scooby-Doo|2002, Mr. Peabody & Sherman|2014, Dog|2022
+cat: The Aristocats|1970, Puss in Boots|2011, Puss in Boots: The Last Wish|2022, Garfield: The Movie|2004, The Garfield Movie|2024, The Cat Returns|2002, A Street Cat Named Bob|2016, Kedi|2016, That Darn Cat|1997, Flow|2024, A Whisker Away|2020
+horse: Black Beauty|1994, The Black Stallion|1979, National Velvet|1944, War Horse|2011, Seabiscuit|2003, Secretariat|2010, Spirit: Stallion of the Cimarron|2002, Racing Stripes|2005, Hidalgo|2004, Flicka|2006, The Horse Whisperer|1998, Dreamer|2005
+bear: The Jungle Book|1967, The Jungle Book|2016, Brother Bear|2003, Paddington|2014, Paddington in Peru|2024, The Bear|1988, Open Season|2006, Yogi Bear|2010, Winnie the Pooh|2011, The Many Adventures of Winnie the Pooh|1977, Christopher Robin|2018, We Bought a Zoo|2011
+lion: The Lion King|1994, The Lion King|2019, Mufasa: The Lion King|2024, Born Free|1966, The Wild|2006, The Lion King II: Simba's Pride|1998
+fish: Finding Nemo|2003, Finding Dory|2016, Shark Tale|2004, Free Willy|1993, Dolphin Tale|2011, Dolphin Tale 2|2014, Flipper|1996, Luca|2021, Big Miracle|2012
+penguin: Happy Feet|2006, Happy Feet Two|2011, Surf's Up|2007, Penguins of Madagascar|2014, Mr. Popper's Penguins|2011
+bird: Rio|2011, Rio 2|2014, Fly Away Home|1996, Legend of the Guardians: The Owls of Ga'Hoole|2010, Storks|2016, The Wild Robot|2024, Winged Migration|2001, Migration|2023, Chicken Little|2005, Chicken Run: Dawn of the Nugget|2023
+mouse: Ratatouille|2007, Stuart Little|1999, Stuart Little 2|2002, An American Tail|1986, The Rescuers|1977, The Rescuers Down Under|1990, The Great Mouse Detective|1986, Flushed Away|2006, The Tale of Despereaux|2008, Cinderella|1950, Dumbo|1941, Dumbo|2019
+pig: Babe: Pig in the City|1998, Charlotte's Web|1973, Charlotte's Web|2006, Okja|2017
+rabbit: Peter Rabbit|2018, Peter Rabbit 2: The Runaway|2021, Hop|2011, Zootopia|2016, Bambi|1942, Bambi II|2005, Wallace & Gromit: The Curse of the Were-Rabbit|2005, Watership Down|1978
+monkey: The Jungle Book|1967, Mighty Joe Young|1998, Tarzan|1999, Dunston Checks In|1996, The One and Only Ivan|2020, Curious George|2006, Chimpanzee|2012
+wildlife: Dr. Dolittle|1998, Dr. Dolittle 2|2001, Doctor Dolittle|1967, Dolittle|2020, Zookeeper|2011, Ice Age|2002, Ice Age: The Meltdown|2006, Ice Age: Dawn of the Dinosaurs|2009, Kung Fu Panda|2008, Kung Fu Panda 2|2011, Kung Fu Panda 3|2016, Madagascar: Escape 2 Africa|2008, Madagascar 3: Europe's Most Wanted|2012, Over the Hedge|2006, Barnyard|2006, Sing|2016, Sing 2|2021, The Bad Guys|2022, The Secret Life of Pets 2|2019, Robin Hood|1973, Horton Hears a Who!|2008, Alvin and the Chipmunks|2007, G-Force|2009, Rango|2011, The Good Dinosaur|2015, A Bug's Life|1998, Antz|1997, Home on the Range|2004, Ferdinand|2017, Earth|2007, African Cats|2011
+`;
