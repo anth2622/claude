@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { STARTER } from '../app/movie-night/starter.js';
 import { bestOffers, makeTmdb } from '../app/movie-night/streaming.js';
-import { allowed, buildIndex, features, filmId, mergeLibraries, parseStarter, parseWords, recommend, strictest, tasteOf, understand } from '../app/movie-night/engine.js';
+import { allowed, buildIndex, complaint, features, filmId, mergeLibraries, parseStarter, parseWords, recommend, strictest, tasteOf, understand } from '../app/movie-night/engine.js';
 
 const films = parseStarter(STARTER), lib = buildIndex(films);
 const top = (text, o, n = 5) => recommend(lib, parseWords(text), o, n).results.map(r => r.film.title);
@@ -31,7 +31,7 @@ test('filters hold', () => {
   const r = recommend(lib, ['funny', 'adventure'], o, 50).results;
   assert.ok(r.length && r.every(x => /^P?G$/.test(x.film.rating) && x.film.minutes <= 100 && x.film.year >= 1990 && x.film.year <= 1999));
   assert.ok(!top('scary space monster isolated crew', { skip: new Set(['alien-1979']) }).includes('Alien'));
-  assert.equal(allowed({ title: 'x', year: 2000 }, { maxRating: 'PG' }), false);
+  assert.equal(allowed({ title: 'x', year: 2000, genres: [], tags: [] }, { maxRating: 'PG' }), false);
 });
 test('says which words it did not know', () => assert.deepEqual(recommend(lib, ['heist', 'zxqv']).unknown, ['zxqv']));
 test('merging keeps mood words and adds new films', () => {
@@ -105,4 +105,28 @@ test('reads movies you liked, length and company', () => {
   assert.deepEqual(hears('a western to watch with my wife')[0], ['western']);
   const r = recommend(lib, [understand(lib, ['like Knives Out'])], {}, 3).results.map(x => x.film.title);
   assert.ok(!r.includes('Knives Out') && r.includes('Glass Onion'), r.join());
+});
+
+test('ages set a hard limit, and kids get films made for them', () => {
+  const age = t => { const q = understand(lib, [t]); return [q.maxRating, q.kids]; };
+  for (const t of ['a movie for an 8 and 10 year old', 'for my 8 year old and 10 year old', 'ages 8-10', 'my 8yo', 'eight and ten year olds', 'for the kids', 'family movie', 'kids', 'kid friendly'])
+    assert.deepEqual(age(t), ['PG', true], t);
+  assert.deepEqual(age('something for a 5 and 12 year old'), ['G', true]);
+  assert.deepEqual(age('for my 14 year old'), ['PG-13', false]);
+  for (const t of ['scary, the kids are asleep', 'a movie without the kids', 'a thriller after the kids go to bed', 'a 20 year old mystery', 'a family secret'])
+    assert.deepEqual(age(t), ['', false], t);
+  const got = recommend(lib, [understand(lib, ['a movie for an 8 and 10 year old'])], {}, 300).results.map(r => r.film);
+  assert.ok(got.length > 20 && got.every(f => /^P?G$/.test(f.rating)));
+  for (const t of ['A Quiet Place', 'Jojo Rabbit', 'Jaws', 'Poltergeist', 'Hereditary']) assert.ok(!got.some(f => f.title === t), t);
+});
+test('short films are not a movie night', () => {
+  assert.equal(allowed({ title: 'x', year: 2000, minutes: 26, genres: [], tags: [] }), false);
+  assert.equal(allowed({ title: 'x', year: 2000, minutes: 0, genres: ['short'], tags: [] }), false);
+  assert.equal(allowed({ title: 'x', year: 2000, minutes: 80, genres: ['short'], tags: [] }), true);
+});
+test('saying why a pick was bad steers later ones', () => {
+  const words = ['funny', 'friends'], at = t => recommend(lib, words, { tastes: t }, 300).results.findIndex(r => r.film.title === 'Shaun of the Dead');
+  const taste = tasteOf([{ thumb: -1, features: complaint(films.find(f => f.title === 'Beetlejuice'), 'Too scary') }]);
+  assert.ok(taste.get('horror') <= -.5 && !(taste.get('comedy') < 0));
+  assert.ok(at([taste]) > at([]));
 });
