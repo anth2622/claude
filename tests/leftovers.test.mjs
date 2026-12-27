@@ -82,3 +82,12 @@ test('the highlight clip rolls before the score is given away', () => {
   assert.ok(beats.findIndex(b => b.tape) < beats.findIndex(b => /100 to 97/.test(b.text)));
   assert.ok(!writeShow([nba])[1].beats.some(b => b.tape));
 });
+
+test('commentary over the clip is recorded, true, and does not give away the final', () => {
+  const e = writeEdition([{ ...nba, videoId: '5' }], '2026-12-26'), over = e.full.get(nba.id).beats.find(b => b.tape).over;
+  const have = new Set(allLines(e).map(b => clipId(b.who, b.text))), t = over.map(b => b.text).join('\n');
+  assert.ok(over.every(b => have.has(clipId(b.who, b.text))));
+  assert.match(t, /At halftime, it was the Foxes 55, the Owls 40!/);
+  assert.match(t, /Bo Bee of the Foxes, and Ann Ace of the Owls/);
+  assert.doesNotMatch(t, /100|97/);
+});

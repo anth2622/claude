@@ -4,7 +4,7 @@ import { studio, monitor, esc, ink } from './studio.js';
 
 const $ = id => document.getElementById(id);
 const KEY = 'leftovers-settings-2';
-const settings = { leagues: LEAGUES.map(l => l.id), favorites: Object.keys(NEW_YORK), names: { ...NEW_YORK }, lead: 5, voice: true, device: false };
+const settings = { leagues: LEAGUES.map(l => l.id), favorites: Object.keys(NEW_YORK), names: { ...NEW_YORK }, lead: 5, voice: true, device: false, over: true };
 try { Object.assign(settings, JSON.parse(localStorage.getItem(KEY)) || {}); } catch { /* first visit */ }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(settings)); } catch { /* private mode */ } };
 
@@ -60,9 +60,45 @@ function draw() {
 }
 
 function hush() {
-  turn++; clearTimeout(timer); synth?.cancel(); clip.pause(); closeTape();
+  turn++; clearTimeout(timer); synth?.cancel(); clip.pause(); quiet(); closeTape();
   for (const id of ['skip', 'mort']) $(id).classList.remove('talk', 'pop');
 }
+
+/* Commentary over the clip. Web Audio, because phones may pause the video when a second player starts. */
+let overTurn = 0, overTimer = 0, overSound = null, overBeat = null;
+function quiet() { overTurn++; clearTimeout(overTimer); try { overSound?.stop(); } catch { /* already over */ } overSound = null; overBeat = null; }
+async function speakOver(line) {
+  const id = clipId(line.who, line.text);
+  if (!clips.has(id) || !audio) return null;
+  const res = await fetch(`audio/${id}.mp3`);
+  return audio.decodeAudioData(await res.arrayBuffer());
+}
+function commentate(b) {
+  if (!settings.over || !settings.voice || overBeat === b) return;
+  quiet(); overBeat = b;
+  const mine = overTurn, talk = b.over.reduce((n, l) => n + 0.8 + l.text.length * 0.06, 0);
+  const gap = Math.max(1.5, Math.min(8, ((b.game.videoSeconds || 60) - 4 - talk) / b.over.length)) * 1000;
+  const play = async i => {
+    if (mine !== overTurn || i >= b.over.length) return;
+    const line = b.over[i], sound = await speakOver(line).catch(() => null);
+    if (mine !== overTurn) return;
+    message(line.text, line.who);
+    let ms = 900 + line.text.length * 62;
+    if (sound) {
+      overSound = audio.createBufferSource(); overSound.buffer = sound;
+      overSound.connect(audio.destination); audio.resume(); overSound.start(); ms = sound.duration * 1000;
+    }
+    overTimer = setTimeout(() => play(i + 1), ms + gap);
+  };
+  overTimer = setTimeout(() => play(0), 2500);
+}
+// The page can't see inside ESPN's player, but it can tell when someone taps it.
+addEventListener('blur', () => setTimeout(() => { if (current()?.tape && playing && document.activeElement?.closest?.('#player')) commentate(current()); }));
+const overLabel = () => { $('over').textContent = settings.over ? 'Commentary on' : 'Commentary off'; $('over').setAttribute('aria-pressed', settings.over); };
+$('over').onclick = () => {
+  settings.over = !settings.over; save(); overLabel();
+  if (settings.over && current()?.tape) { ding([]); commentate(current()); } else quiet();
+};
 
 function closeTape() { if (!tape.hidden) { tape.hidden = true; $('player').replaceChildren(); $('set-box').hidden = false; } }
 
@@ -81,7 +117,7 @@ function rollTape(g) {
   f.allow = 'autoplay; fullscreen; encrypted-media; picture-in-picture'; f.allowFullscreen = true;
   $('player').replaceChildren(f);
   $('set-box').hidden = true; tape.hidden = false;
-  message("Press play on the video. When it's over, tap the yellow button and we'll be right here!");
+  message("Press play on the video and we'll watch it with you! Too loud? Mute the video to hear just us.");
 }
 $('desk').onclick = () => { setPlaying(true); advance(); };
 
@@ -240,6 +276,6 @@ $('favs').onclick = e => {
 
 $('device').checked = settings.device;
 $('device').onchange = e => { settings.device = e.target.checked; save(); };
-voiceLabel(); load();
+voiceLabel(); overLabel(); $('over').hidden = !!snapshot; load();
 
 if (!snapshot && 'serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
