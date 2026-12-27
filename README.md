@@ -269,7 +269,7 @@ Describe how tonight feels, with a word or a whole sentence on each line ("a fun
 - **Kids:** give their ages in a line ("for an 8 and 10 year old") or set a limit under Who's watching. The youngest decides: up to 6 is G, 7 to 9 is PG, 10 to 16 is PG-13. Up to 12, horror, thrillers and war films stay out whatever their rating.
 - **Streaming:** shows where a movie streams, and can limit picks to the services you turn on, under the sign. The list is every service TMDB knows in your country.
 - **Limits:** rating, length and years. Movies with no known US rating are left out whenever there is a rating limit.
-- **Dig deeper:** adds the rare films. It is a bigger download, so it is off until you ask.
+- **Deep cuts only:** leaves out the roughly 5,600 best-known movies and everything hand-tagged, and adds the rarest films. It is a bigger download, so it is off until you ask.
 
 People, lists, thumbs and the key are saved on that phone only.
 
