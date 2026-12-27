@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Last Night's Leftovers</title>
+  <meta name="claude:search" content="A cartoon morning sports show. Skip, an excitable teal toaster, and Mort, a sleepy moose, read last night's final scores aloud from a diner news desk while a studio screen plays cartoon reenactments. Press play to watch, tap a game to jump to it, pick leagues and favorite teams. Sports highlights recap, scoreboard, animated newscast.">
+  <meta name="description" content="Last night's games, reheated by a toaster and a moose.">
+  <meta name="theme-color" content="#1d1433">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Leftovers">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <h1>Last Night's Leftovers</h1>
+    <nav aria-label="Show date"><button id="earlier" aria-label="Day before">&lsaquo;</button><span id="day"></span><button id="later" aria-label="Day after">&rsaquo;</button></nav>
+  </header>
+  <main>
+    <div id="stage"></div>
+    <section id="caption" data-who="skip"><strong id="who">Skip Crumbly</strong><p id="line"></p></section>
+    <div id="track"><div id="bar"></div></div>
+    <div id="controls">
+      <button id="prev">Back</button><button id="play" class="main" disabled>Start the show</button><button id="next">Next game</button><button id="voice">Voices on</button>
+    </div>
+    <p id="note" role="status"></p>
+    <section id="rundown" aria-label="Games in this show"></section>
+    <section id="settings">
+      <h2>Your show</h2>
+      <fieldset><legend>Leagues</legend><div id="leagues"></div></fieldset>
+      <div class="field"><label for="team">Favorite teams go first</label><select id="team"></select><div id="favs"></div></div>
+      <div class="field"><label for="lead">Full stories before the quick scores</label><select id="lead"><option value="3">3 games</option><option value="5">5 games</option><option value="8">8 games</option><option value="100">Every game</option></select></div>
+      <div id="voices" hidden><div class="field"><label for="v-skip">Skip's voice</label><select id="v-skip"></select></div><div class="field"><label for="v-mort">Mort's voice</label><select id="v-mort"></select></div></div>
+      <button id="reload">Reload scores</button>
+    </section>
+  </main>
+  <footer>Scores from ESPN's public scoreboard. The show and its anchors are original cartoons, not affiliated with ESPN, any league or any team.</footer>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

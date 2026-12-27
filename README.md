@@ -289,3 +289,19 @@ node server/build-movie-library.mjs
 ```
 
 Tests: `node --test tests/movie-night.test.mjs`
+
+# Last Night's Leftovers: cartoon sports show (`app/leftovers/`)
+
+A morning highlights show for last night's games, hosted by two original cartoon anchors: Skip Crumbly, an excitable toaster, and Mort Antlerson, a moose who is mostly awake.
+
+- **Press Start the show.** They read the scores aloud with captions while the studio screen plays a cartoon reenactment. The reenactments are generic, not the real plays. **Real highlights** opens the ESPN clip.
+- **Order:** favorite teams first, then overtime, close games and comebacks. The rest are read in Rapid reheat.
+- **Your show:** pick leagues (NFL, NBA, MLB, NHL, WNBA, college football, college hoops), favorites, how many full stories, and each anchor's voice. Saved on that phone only.
+- **Voices** come from the phone or browser, so they differ by device. With none, it plays with captions only.
+
+Scores come from ESPN's public scoreboard: no key, but it is unofficial and could change.
+Pages: `https://<your-username>.github.io/claude/leftovers/`.
+
+- `feed.js` loads scores and works out the facts, `script.js` writes the lines (add jokes to `MORT`), `studio.js` is the artwork.
+
+Tests: `node --test tests/leftovers.test.mjs`
