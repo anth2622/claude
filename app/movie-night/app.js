@@ -1,5 +1,5 @@
 import { ALSO, STARTER } from './starter.js';
-import { allowed, buildIndex, complaint, features, filmId, likes, mergeLibraries, parseCatalog, parseStarter, REASONS, recommend, strictest, tasteOf, understand } from './engine.js';
+import { allowed, buildIndex, complaint, detail, features, filmId, likes, mergeLibraries, parseCatalog, parseStarter, REASONS, recommend, strictest, tasteOf, understand } from './engine.js';
 import { bestOffers, makeTmdb } from './streaming.js';
 
 const $ = id => document.getElementById(id);
@@ -121,6 +121,7 @@ function options() {
   return {
     maxRating: strictest([$('rating').value, ...a.map(p => p.limit)]), maxMinutes: +$('length').value || 0, from: from || 0, to: to || 0,
     // Seen by anyone on the couch counts as seen.
+    deep: $('deep').checked, day: new Date().toDateString(),
     kids: a.some(p => p.limit === 'G' || p.limit === 'PG'),
     skip: new Set([...misses.filter(m => !a.length || a.some(p => m.who.includes(p.id))).map(m => m.id), ...seen.filter(s => !a.length || a.some(p => p.id in s.thumbs)).map(s => s.id), ...passed]),
     tastes: a.map(p => tasteOf([...seen.filter(s => s.thumbs[p.id]).map(s => ({ thumb: s.thumbs[p.id], features: s.features })),
@@ -148,7 +149,7 @@ function search() {
 }
 function surprise() {
   lists = [];
-  const o = options(), pool = library.films.filter(f => f.picked && allowed(f, o)).map(film => ({ film, hits: [], at: Math.random() + o.tastes.reduce((n, t) => n + likes(t, film), 0) / (o.tastes.length || 1) })).sort((a, b) => b.at - a.at);
+  const o = options(), pool = library.films.filter(f => (o.deep ? detail(f) > .6 : f.picked) && allowed(f, o)).map(film => ({ film, hits: [], at: Math.random() + o.tastes.reduce((n, t) => n + likes(t, film), 0) / (o.tastes.length || 1) })).sort((a, b) => b.at - a.at);
   if (!pool.length) return say('Nothing fits', 'Loosen the length, year or rating limit.');
   present(chosen.length ? pool : pool.slice(0, 1), []);
 }
@@ -187,6 +188,7 @@ function show(r, unknown = []) {
   const avoided = [...new Set(lists.flatMap(q => q.avoid))], most = Math.min(...lists.map(q => q.maxMinutes || Infinity));
   if (r.hits.length && avoided.length) why.append(` Avoiding ${avoided.join(', ')}.`);
   const o = options(), cap = strictest([o.maxRating, ...lists.map(q => q.maxRating)]);
+  if (o.deep) why.append(' Well-known movies left out.');
   if (cap) why.append(` Rated ${cap}${cap === 'G' ? '' : ' or milder'}.`);
   if (r.hits.length && most < Infinity) why.append(` Under ${time(most)}.`);
   const isSaved = saved.some(s => s.id === id), others = shown.filter(x => x !== r);
@@ -360,12 +362,12 @@ const getPart = name => parts[name] ??= fetch(`data/${name}.tsv`).then(async r =
 
 async function loadCatalog() {
   const deep = $('deep').checked;
-  note(deep ? 'Loading the rare films too. You can pick a movie already.' : 'Loading the catalog. You can pick a movie already.');
+  note(deep ? 'Loading the rarest films. Deep cuts work already.' : 'Loading the catalog. You can pick a movie already.');
   try {
     const main = await getPart('films'), more = deep ? await getPart('films-more') : [];
     if (deep !== $('deep').checked) return; // switched while loading
     library = buildIndex(mergeLibraries(starter, more.length ? main.concat(more) : main, ALSO));
-    note(`${count(library.films.length)} movies in the library, ${count(starter.length)} of them hand-tagged for mood.${deep ? '' : ' Turn on Dig deeper for the rare ones.'} Catalog data from Wikidata.`);
+    note(`${count(library.films.length)} movies in the library, ${count(starter.length)} of them hand-tagged for mood.${deep ? '' : ' Turn on Deep cuts for lesser-known ones.'} Catalog data from Wikidata.`);
   } catch {
     note(`The ${deep ? 'rare films' : 'catalog'} did not load. ${count(library.films.length)} movies are ready; reload when you are online for the rest.`);
   }

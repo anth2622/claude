@@ -156,6 +156,16 @@ export function parseStarter(text) {
 
 export const filmId = f => `${norm(f.title)}-${f.year}`;
 
+// Moods the catalog never states but its genres and themes suggest. Weaker than a hand tag.
+const MOODS = [
+  ['cozy', /romantic comedy|family|children|christmas|cozy|baking|village life/], ['silly', /slapstick|parody|spoof|farce|sex comedy|screwball/],
+  ['twisty', /psychological thriller|mystery|whodunit|plot twist|conspiracy|giallo|amnesia/], ['sad', /melodrama|tragedy|grief|terminal|death of|loss/],
+  ['slow', /arthouse|art film|poetic|minimalis|slow cinema/], ['dark', /noir|crime|serial kill|dystopia|revenge|dark comedy|black comedy/],
+  ['weird', /surreal|absurd|experimental|cult|body horror|avant/], ['heartwarming', /family|coming-of-age|friendship|feel-good|children/],
+  ['tense', /thriller|survival|hostage|disaster|kidnapping/], ['mindbending', /time travel|time loop|parallel universe|dream|simulat|psychological|surreal/],
+  ['epic', /epic|sword-and-sandal|peplum/], ['funny', /comedy|parody|comic/], ['scary', /horror|slasher|supernatural|haunted/],
+];
+
 const madeForKids = f => f.genres.some(g => /^(family|children|children's|kids)$/.test(g)) || f.genres.some(g => /animat/.test(g)) && /^P?G$/.test(f.rating);
 
 export function buildIndex(films) {
@@ -165,6 +175,7 @@ export function buildIndex(films) {
     const put = (w, weight) => { const k = key(w); if (k && !STOP.has(k) && weight > (mine.get(k) || 0)) mine.set(k, weight); };
     for (const t of [...f.genres, ...f.tags]) { put(t, 1); if (/\s/.test(t)) t.split(/\s+/).forEach(w => w.length > 2 && put(w, .8)); }
     (f.people || []).forEach(p => { put(p, 1); put(p.split(' ').at(-1), .9); });
+    if (!f.picked) { const about = [...f.genres, ...f.tags].join('|'); const grim = /horror|slasher|serial kill|thriller/.test(about); for (const [m, re] of MOODS) if (re.test(about) && !(grim && /cozy|heartwarming/.test(m))) put(m, .6); }
     // "Family" as a kind of film, not as a topic: plenty of horror is about families.
     if (madeForKids(f)) put('for kids', 1);
     if (madeForKids(f)) put('for ages 10 and up', .9);
@@ -262,7 +273,8 @@ export function understand(lib, lines) {
       for (const size of [3, 2]) {
         const run = tokens.slice(i, i + size), k = key(run.join(''));
         if (run.length < size || run.some(t => !norm(t)) || !near.has(k) && FILLER.has(norm(run[0])) && FILLER.has(norm(run.at(-1)))) continue;
-        if (near.has(k) || strong(lib.index, k)) { put(no ? q.avoid : q.words, run.join(' ')); took = size; break; }
+        // "a sad" is not the name Asad.
+        if (near.has(k) || !STOP.has(norm(run[0])) && !STOP.has(norm(run.at(-1))) && strong(lib.index, k)) { put(no ? q.avoid : q.words, run.join(' ')); took = size; break; }
       }
       if (took) { i += took - 1; if (no) no--; continue; }
       const k = key(w), known = near.has(k) || (sentence ? strong(lib.index, k) : lib.index.has(k));
@@ -292,7 +304,13 @@ export function parseCatalog(text) {
 const LEVEL = { G: 1, PG: 2, 'PG-13': 3, R: 4, 'NC-17': 5 };
 // Older PG films can be rough (Jaws, Poltergeist), so with kids these stay out whatever the rating says.
 const NOT_FOR_KIDS = /\b(horror|raunchy|slasher|thriller|erotic|gory|violent|killer|holocaust|disturbing|serial killer|gangster|war film|sex|sexuality|rape|suicide)\b/;
+// Deep cuts: nothing hand-picked and nothing widely known (about the top 5,600 films).
+export const isDeepCut = f => !f.picked && (f.fame || 0) < .65;
+const chance = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); h ^= h >>> 15; h = Math.imul(h, 2246822507); return ((h ^ h >>> 13) >>> 0) / 2 ** 32; };
+// How much the catalog says about a film, 0 to 1. A match on a bare title and one genre is a guess.
+export const detail = f => Math.min(1, (f.genres.length + f.tags.length + (f.people?.length ? 2 : 0)) / 9);
 export function allowed(f, o = {}) {
+  if (o.deep && !(isDeepCut(f) && f.year)) return false;
   if (f.minutes ? f.minutes < 45 : f.genres.includes('short')) return false; // not enough for a movie night
   if (o.maxRating && !(LEVEL[f.rating] <= LEVEL[o.maxRating])) return false;
   if (o.kids && (f.genres.some(g => g === 'war') || [...f.genres, ...f.tags].some(g => NOT_FOR_KIDS.test(g)))) return false;
@@ -398,7 +416,9 @@ export function recommend(lib, lists, options = {}, limit = 12) {
     if (out.has(i) || liked.has(film) || !allowed(film, options)) continue;
     const parts = scored.map(s => s.score.get(i)), each = parts.map(p => p?.score || 0);
     // Average, plus a share for whoever is served worst, so nobody's words are ignored.
-    let score = each.reduce((a, b) => a + b, 0) / each.length + .5 * Math.min(...each) + .2 * (film.fame || 0);
+    let score = each.reduce((a, b) => a + b, 0) / each.length + .5 * Math.min(...each) + .2 * (options.deep ? detail(film) : film.fame || 0);
+    // Many deep cuts tie; a different few come first each day.
+    if (options.deep && options.day) score += .06 * chance(film.title + options.day);
     if (tastes.length) {
       const t = tastes.map(x => likes(x, film));
       score += .3 * t.reduce((a, b) => a + b, 0) / t.length + .2 * Math.min(0, ...t);

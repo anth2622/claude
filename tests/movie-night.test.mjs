@@ -135,3 +135,21 @@ test('saying why a pick was bad steers later ones', () => {
   assert.ok(taste.get('horror') <= -.5 && !(taste.get('comedy') < 0));
   assert.ok(at([taste]) > at([]));
 });
+
+test('deep cuts leave out the well-known films', () => {
+  const f = (title, fame, tags, extra) => ({ title, year: 2000, minutes: 90, genres: ['heist'], tags, people: [], fame, ...extra });
+  const l = buildIndex([f('Famous', .9, ['paris']), f('Picked', .3, ['paris'], { picked: true }), f('Bare', .5, []), f('Cult', .4, ['paris', 'rain', 'jewel', 'betrayal', 'night'])]);
+  const names = deep => recommend(l, ['heist'], { deep }).results.map(r => r.film.title);
+  assert.deepEqual(names(true), ['Cult', 'Bare']);
+  assert.equal(names(false)[0], 'Famous');
+});
+test('deep cuts vary by day but not within one', () => {
+  const l = buildIndex(Array.from({ length: 30 }, (_, i) => ({ title: `Film ${i}`, year: 2000, minutes: 90, genres: ['heist'], tags: [], people: [], fame: .3 })));
+  const first = day => recommend(l, ['heist'], { deep: true, day }).results.map(r => r.film.title).join();
+  assert.equal(first('Mon'), first('Mon'));
+  assert.notEqual(first('Mon'), first('Tue'));
+});
+test('a leading "a" does not make a name', () => {
+  const l = buildIndex([...films, { title: 'x', year: 2000, genres: [], tags: [], people: ['Asad Khan', 'Asad'] }]);
+  assert.deepEqual(understand(l, ['a sad story about sports']).words, ['sad', 'sports']);
+});
