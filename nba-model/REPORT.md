@@ -13,6 +13,7 @@ CLV = points of closing-line value (positive means we beat the close). It is the
 
 | Date | Game | Pick | Odds | Prob | Result | Units | Close | CLV |
 |---|---|---|---|---|---|---|---|---|
+| 2026-12-27 | CHA @ MIA | CHA +9.5 | -110 | 52.5% | pending |  |  |  |
 | 2026-12-21 | PHI @ CHA | CHA +2.5 | -111 | 53.6% | W | 0.901 | 1.5 | 1.0 |
 | 2026-12-21 | NY @ CLE | NY +1.5 | -106 | 54.1% | L | -1.0 | 2.5 | -1.0 |
 | 2026-12-19 | LAL @ DEN | LAL +5.5 | -112 | 53.0% | W | 0.893 | 6.5 | -1.0 |
