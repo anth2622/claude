@@ -1,6 +1,6 @@
 // Writes the show. The lead host carries the facts; the pal carries the confusion. Both are dogs.
 // Change the names here: the recordings, captions and buttons all follow.
-export const HOSTS = { lead: 'Biscuit', pal: 'Pepper' };
+export const HOSTS = { lead: 'Bluey', pal: 'Darla' };
 
 // Every number spoken comes from facts(), so jokes can change freely without changing the news.
 import { facts, periodName } from './feed.js';
