@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { STARTER } from '../app/movie-night/starter.js';
+import { ANIMALS, STARTER } from '../app/movie-night/starter.js';
 import { bestOffers, makeTmdb } from '../app/movie-night/streaming.js';
-import { allowed, buildIndex, complaint, features, filmId, mergeLibraries, parseStarter, parseWords, recommend, strictest, tasteOf, understand } from '../app/movie-night/engine.js';
+import { allowed, buildIndex, complaint, features, filmId, mergeLibraries, parseStarter, parseWords, recommend, strictest, tagAnimals, tasteOf, understand } from '../app/movie-night/engine.js';
 
 const films = parseStarter(STARTER), lib = buildIndex(films);
 const top = (text, o, n = 5) => recommend(lib, parseWords(text), o, n).results.map(r => r.film.title);
@@ -152,4 +152,17 @@ test('deep cuts vary by day but not within one', () => {
 test('a leading "a" does not make a name', () => {
   const l = buildIndex([...films, { title: 'x', year: 2000, genres: [], tags: [], people: ['Asad Khan', 'Asad'] }]);
   assert.deepEqual(understand(l, ['a sad story about sports']).words, ['sad', 'sports']);
+});
+test('a film never qualifies on age alone when a subject was named', () => {
+  for (const t of ['animal movie for my 10 year old', 'animal movie for my 8 year old']) {
+    const r = recommend(lib, [understand(lib, [t])], {}, 300).results;
+    assert.ok(r.length && r.every(x => x.hits.includes('animal')), t);
+  }
+  const split = recommend(lib, [understand(lib, ['animal movie']), understand(lib, ['for a 10 year old'])], {}, 300).results;
+  assert.ok(split.length && split.every(x => x.hits.includes('animal')));
+  assert.ok(recommend(lib, [understand(lib, ['for my 10 year old'])], {}, 5).results.length);
+});
+test('animal films are tagged with their animal', () => {
+  const [f] = tagAnimals([{ title: 'Finding Nemo', year: 2003, tags: [] }], ANIMALS);
+  assert.deepEqual(f.tags, ['fish', 'animal']);
 });

@@ -1,5 +1,5 @@
-import { ALSO, STARTER } from './starter.js';
-import { allowed, buildIndex, complaint, detail, features, filmId, likes, mergeLibraries, parseCatalog, parseStarter, REASONS, recommend, strictest, tasteOf, understand } from './engine.js';
+import { ALSO, ANIMALS, STARTER } from './starter.js';
+import { allowed, buildIndex, complaint, detail, features, filmId, likes, mergeLibraries, parseCatalog, parseStarter, REASONS, recommend, strictest, tagAnimals, tasteOf, understand } from './engine.js';
 import { bestOffers, makeTmdb } from './streaming.js';
 
 const $ = id => document.getElementById(id);
@@ -148,7 +148,7 @@ function search() {
     return;
   }
   lists = lists.filter(q => q.words.length || q.like.length || q.avoid.length || q.maxMinutes || q.maxRating);
-  const { results, unknown } = recommend(library, lists, options(), chosen.length ? 150 : 6);
+  const { results, unknown } = recommend(library, lists, options(), chosen.length ? 300 : 6);
   if (results.length) return present(results, unknown);
   say('Nothing fits', 'Loosen the length, year or rating limit, or change a line.');
 }
@@ -190,6 +190,8 @@ function show(r, unknown = []) {
   const mine = ++turn, f = r.film, id = filmId(f);
   const why = el('p', { className: 'why' });
   if (r.hits.length) why.append('Matches ', el('b', { textContent: r.hits.join(', ') }), unknown.length ? `. No film in the library matches ${unknown.join(', ')}.` : '.');
+  const wished = [...new Set(lists.flatMap(q => [...q.words, ...q.like.map(l => `like ${l.title}`)]))].filter(w => !r.hits.includes(w));
+  if (r.hits.length && wished.length) why.append(` Missed: ${wished.join(', ')}.`);
   const avoided = [...new Set(lists.flatMap(q => q.avoid))], most = Math.min(...lists.map(q => q.maxMinutes || Infinity));
   if (r.hits.length && avoided.length) why.append(` Avoiding ${avoided.join(', ')}.`);
   const o = options(), cap = strictest([o.maxRating, ...lists.map(q => q.maxRating)]);
@@ -371,7 +373,7 @@ async function loadCatalog() {
   try {
     const main = await getPart('films'), more = deep ? await getPart('films-more') : [];
     if (deep !== $('deep').checked) return; // switched while loading
-    library = buildIndex(mergeLibraries(starter, more.length ? main.concat(more) : main, ALSO));
+    library = buildIndex(tagAnimals(mergeLibraries(starter, more.length ? main.concat(more) : main, ALSO), ANIMALS));
     note(`${count(library.films.length)} movies in the library, ${count(starter.length)} of them hand-tagged for mood.${deep ? '' : ' Turn on Deep cuts for lesser-known ones.'} Catalog data from Wikidata.`);
   } catch {
     note(`The ${deep ? 'rare films' : 'catalog'} did not load. ${count(library.films.length)} movies are ready; reload when you are online for the rest.`);

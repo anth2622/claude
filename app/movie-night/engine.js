@@ -154,6 +154,16 @@ export function parseStarter(text) {
   });
 }
 
+// Adds animal tags to the films ANIMALS lists.
+export function tagAnimals(films, text) {
+  const tags = new Map();
+  for (const line of text.trim().split('\n')) {
+    const [animal, list] = line.split(/: (.*)/s);
+    for (const f of list.split(', ')) { const [t, y] = f.split('|'), id = filmId({ title: t, year: y }); tags.set(id, [...(tags.get(id) || []), animal]); }
+  }
+  return films.map(f => { const t = tags.get(filmId(f)); return t ? { ...f, tags: [...new Set([...f.tags, ...t, 'animal'])] } : f; });
+}
+
 export const filmId = f => `${norm(f.title)}-${f.year}`;
 
 // Moods the catalog never states but its genres and themes suggest. Weaker than a hand tag.
@@ -174,11 +184,11 @@ export function buildIndex(films) {
     const mine = new Map();
     const put = (w, weight) => { const k = key(w); if (k && !STOP.has(k) && weight > (mine.get(k) || 0)) mine.set(k, weight); };
     for (const t of [...f.genres, ...f.tags]) { put(t, 1); if (/\s/.test(t)) t.split(/\s+/).forEach(w => w.length > 2 && put(w, .8)); }
-    (f.people || []).forEach(p => { put(p, 1); put(p.split(' ').at(-1), .9); });
+    (f.people || []).forEach(p => { put(p, 1); put(p.split(' ').at(-1), /\b(the|and)\b/i.test(p) ? .3 : .9); }); // not Eric Burdon and the Animals
     if (!f.picked) { const about = [...f.genres, ...f.tags].join('|'); const grim = /horror|slasher|serial kill|thriller/.test(about); for (const [m, re] of MOODS) if (re.test(about) && !(grim && /cozy|heartwarming/.test(m))) put(m, .6); }
     // "Family" as a kind of film, not as a topic: plenty of horror is about families.
     if (madeForKids(f)) put('for kids', 1);
-    if (madeForKids(f)) put('for ages 10 and up', .9);
+    if (madeForKids(f)) put('for ages 10 and up', 1);
     else if (/^PG(-13)?$/.test(f.rating) && ![...f.genres, ...f.tags].some(g => /^(crime|dark|bleak|intense|gritty|drama)$/.test(g)) && [...f.genres, ...f.tags].some(g => /adventure|fantasy|superhero|sci-fi/.test(g))) put('for ages 10 and up', 1);
     // A title word is a weak hint: Office Space is not about space.
     f.title.split(/[\s:,-]+/).forEach(w => w.length > 2 && put(w, .35));
@@ -388,6 +398,8 @@ function scoreWords({ films, index }, query) {
   return { score, unknown };
 }
 
+const AUDIENCE = new Set(['for kids', 'for ages 10 and up']);
+
 // Films that match something the person asked to avoid.
 function unwanted({ films, index }, avoid) {
   const out = new Set();
@@ -407,6 +419,8 @@ function unwanted({ films, index }, avoid) {
 export function recommend(lib, lists, options = {}, limit = 12) {
   if (!Array.isArray(lists) || typeof lists[0] === 'string') lists = [lists];
   const out = unwanted(lib, lists.flatMap(l => l.avoid || [])), liked = new Set(lists.flatMap(l => l.like || []));
+  // "For a 10 year old" says who is watching, not what the film is about. If anyone said more, a film has to match some of it.
+  const subject = lists.some(l => (l.words || l).some(w => !AUDIENCE.has(w)) || l.like?.length);
   const limits = [options.maxMinutes, ...lists.map(l => l.maxMinutes)].filter(Boolean);
   options = { ...options, maxRating: strictest([options.maxRating, ...lists.map(l => l.maxRating)]), kids: options.kids || lists.some(l => l.kids), maxMinutes: limits.length ? Math.min(...limits) : 0 };
   const scored = lists.map(words => scoreWords(lib, words)), tastes = options.tastes || [];
@@ -415,6 +429,8 @@ export function recommend(lib, lists, options = {}, limit = 12) {
     const film = lib.films[i];
     if (out.has(i) || liked.has(film) || !allowed(film, options)) continue;
     const parts = scored.map(s => s.score.get(i)), each = parts.map(p => p?.score || 0);
+    const hits = [...new Set(parts.flatMap(p => p?.hits || []))];
+    if (subject && hits.every(h => AUDIENCE.has(h))) continue;
     // Average, plus a share for whoever is served worst, so nobody's words are ignored.
     let score = each.reduce((a, b) => a + b, 0) / each.length + .5 * Math.min(...each) + .2 * (options.deep ? detail(film) : film.fame || 0);
     // Many deep cuts tie; a different few come first each day.
@@ -423,7 +439,7 @@ export function recommend(lib, lists, options = {}, limit = 12) {
       const t = tastes.map(x => likes(x, film));
       score += .3 * t.reduce((a, b) => a + b, 0) / t.length + .2 * Math.min(0, ...t);
     }
-    results.push({ film, score, hits: [...new Set(parts.flatMap(p => p?.hits || []))] });
+    results.push({ film, score, hits });
   }
   results.sort((a, b) => b.score - a.score || a.film.title.localeCompare(b.film.title));
   return { results: results.slice(0, limit), unknown: [...new Set(scored.flatMap(s => s.unknown))] };
