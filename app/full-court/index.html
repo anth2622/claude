@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Full Court</title>
+  <meta name="claude:search" content="A gamified fitness and basketball challenge app. Do a short daily workout with a required basketball drill, watch animated demos and how-to videos, keep a streak, earn points and pass six milestone challenges on a painted blue court map. An optional camera coach counts reps and gives form tips. Also: workout tracker, habit streak game, 30-day challenge.">
+  <meta name="description" content="A 30-workout basketball fitness challenge with streaks, milestones and a camera coach.">
+  <meta name="theme-color" content="#1d3fb8">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Full Court">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700&family=Saira+Condensed:wght@700;800&display=swap">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header><h1>Full Court</h1><button id="open-settings" type="button">Settings</button></header>
+  <nav aria-label="Sections"><a href="#today">Today</a><a href="#season">Season</a><a href="#learn">Learn</a><a href="#rewards">Rewards</a></nav>
+  <main id="main" tabindex="-1"></main>
+  <dialog id="player" aria-labelledby="player-title"></dialog>
+  <dialog id="party" aria-labelledby="party-title"></dialog>
+  <dialog id="settings" aria-labelledby="settings-title">
+    <form method="dialog">
+      <div class="top"><h2 id="settings-title">Settings</h2><button class="plain" value="close">Close</button></div>
+      <fieldset id="set-level"><legend>Your level</legend></fieldset>
+      <fieldset><legend>Where you play</legend>
+        <label class="pick"><input type="radio" name="hoop" value="1" id="hoop-yes"><span><b>I have a hoop</b>Shooting drills and shooting challenges</span></label>
+        <label class="pick"><input type="radio" name="hoop" value="" id="hoop-no"><span><b>Just a ball</b>Dribbling, passing and defense instead</span></label>
+      </fieldset>
+      <p class="small">Changes start with your next workout if you've already begun today's.</p>
+      <label class="check"><input type="checkbox" id="voice"> Say counts and tips out loud</label>
+      <details><summary>Move your progress to another phone</summary>
+        <p class="small">Progress is kept only on this device. Copy the backup, then paste it into the app on the other phone.</p>
+        <button type="button" id="copy">Copy backup</button>
+        <label for="backup">Paste a backup here</label><textarea id="backup" rows="3" spellcheck="false"></textarea>
+        <button type="button" id="restore">Replace my progress with this backup</button>
+        <p id="backup-note" role="status"></p>
+      </details>
+      <p class="small">Stop if something hurts, and drink water. If you have an injury or a health condition, check with a doctor before you start. Kids should train with an adult nearby.</p>
+    </form>
+  </dialog>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
