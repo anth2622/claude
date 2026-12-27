@@ -99,3 +99,7 @@ dialog .primary { background: var(--pop); border-color: var(--pop); color: var(-
 #streaming-now { font-weight: 400; }
 .plain ol { margin: 0; padding-left: 1.3em; display: grid; gap: 8px; }
 .plain code { overflow-wrap: anywhere; }
+.line { position: relative; }
+.line .slot { padding-inline: 44px; }
+.erase { position: absolute; right: 0; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; padding: 0; border: 0; color: #5f5647; font-size: 30px; line-height: 1; font-weight: 400; }
+#form .erase:focus-visible { outline-color: #c8202f; }

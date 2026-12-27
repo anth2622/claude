@@ -32,11 +32,13 @@ const EXAMPLE = ['Something funny', 'with a dog in it', 'not too sad'], MAX = 12
 const slots = [];
 const keep = () => { wordsBy[tab] = slots.map(s => s.value.trim()).filter(Boolean); write('words', wordsBy); };
 function rows(n) {
-  while (slots.length > n) slots.pop().remove();
+  while (slots.length > n) slots.pop().parentElement.remove();
   while (slots.length < n) addRow(slots.length);
 }
 const grow = () => rows(Math.max(slots.length, Math.min(MAX, slots.findLastIndex(s => s.value.trim()) + 2)));
-function fit(line) { // short words big, sentences smaller and as tall as they need
+function fit(line) {
+  line.nextElementSibling.hidden = !line.value;
+  // short words big, sentences smaller and as tall as they need
   const n = (line.value || line.placeholder).length;
   line.classList.toggle('mid', n > 10 && n <= 24);
   line.classList.toggle('long', n > 24);
@@ -60,7 +62,10 @@ function addRow(i) {
     if (e.key === 'Backspace' && !line.value && i) { e.preventDefault(); slots[i - 1].focus(); }
   });
   slots.push(line);
-  $('slots').append(line);
+  const x = button('\u00d7', () => { line.value = ''; fit(line); keep(); line.focus(); }, { className: 'erase', hidden: true });
+  x.setAttribute('aria-label', `Erase line ${i + 1}`);
+  x.addEventListener('pointerdown', e => e.preventDefault()); // keeps the phone keyboard open
+  $('slots').append(el('div', { className: 'line' }, line, x));
   fit(line);
 }
 addEventListener('resize', () => slots.forEach(fit));
