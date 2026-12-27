@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { LEAGUES, parseEvent, facts, rank, dayKey, loadDay } from '../app/leftovers/feed.js';
-import { writeShow } from '../app/leftovers/script.js';
+import { writeEdition, arrange, allLines, clipId } from '../app/leftovers/script.js';
 
 const L = id => LEAGUES.find(l => l.id === id);
 const team = (homeAway, id, name, score, lines, extra = {}) => ({
@@ -14,6 +14,7 @@ const event = (id, home, away, type = {}, comp = {}) => ({
   competitions: [{ competitors: [home, away], ...comp }],
 });
 const nba = parseEvent(event('1', team('home', '1', 'Owls', 100, [20, 20, 30, 30], pts('Ann Ace', 31)), team('away', '2', 'Foxes', 97, [30, 25, 22, 20], pts('Bo Bee', 1))), L('nba'));
+const writeShow = (games, { lead = 5 } = {}) => arrange(writeEdition(games, '2026-12-26'), games, lead);
 const text = show => show.flatMap(s => s.beats).map(b => b.text).join('\n');
 
 test('works out the comeback and best period from the line score', () => {
@@ -27,8 +28,8 @@ test('works out the comeback and best period from the line score', () => {
 test('spoken facts match the game', () => {
   const t = text(writeShow([nba]));
   assert.match(t, /edge the Foxes, 100 to 97/);
-  assert.match(t, /Down 15 after the second quarter/);
-  assert.match(t, /Ann Ace led the way with 31 points\. Bo Bee had 1 point for the Foxes/);
+  assert.match(t, /losing by 15 after the second quarter/);
+  assert.match(t, /Ann Ace led the way with 31 points! Bo Bee had 1 point for the Foxes/);
 });
 
 test('a line score that does not add up is not used', () => {
@@ -56,7 +57,7 @@ test('favorites lead, and every game is covered once', () => {
   assert.equal(rank([nba, dull])[0], nba);
   assert.equal(rank([nba, dull], ['ncaam:8'])[0], dull);
   const t = text(writeShow([nba, dull], { lead: 1 }));
-  assert.match(t, /Rapid reheat! 1 more final,/);
+  assert.match(t, /rapid reheat![\s\S]*City 90, City 80\./);
 });
 
 test('one failing league does not lose the others', async () => {
@@ -69,3 +70,15 @@ test('one failing league does not lose the others', async () => {
 });
 
 test('last night crosses month and year ends', () => assert.equal(dayKey(1, new Date(2027, 0, 1, 7)), '2026-12-31'));
+
+test('any viewer order only uses lines that were recorded', () => {
+  const games = [1, 2, 3, 4, 5, 6, 7].map(i => ({ ...nba, id: `nba:${i}` }));
+  const e = writeEdition(games, '2026-12-26'), have = new Set(allLines(e).map(b => clipId(b.who, b.text)));
+  for (const lead of [3, 5, 12]) for (const b of arrange(e, [...games].reverse(), lead).flatMap(s => s.beats)) assert.ok(b.tape || have.has(clipId(b.who, b.text)));
+});
+
+test('the highlight clip rolls before the score is given away', () => {
+  const beats = writeShow([{ ...nba, videoId: '5' }])[1].beats;
+  assert.ok(beats.findIndex(b => b.tape) < beats.findIndex(b => /100 to 97/.test(b.text)));
+  assert.ok(!writeShow([nba])[1].beats.some(b => b.tape));
+});

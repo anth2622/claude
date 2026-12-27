@@ -1,10 +1,10 @@
-import { LEAGUES, loadDay, rank, dayKey, dayLabel, facts } from './feed.js';
-import { writeShow } from './script.js';
+import { LEAGUES, loadDay, rank, dayKey, dayLabel, facts, NEW_YORK } from './feed.js';
+import { writeEdition, arrange, clipId } from './script.js';
 import { studio, monitor, esc, ink } from './studio.js';
 
 const $ = id => document.getElementById(id);
-const KEY = 'leftovers-settings';
-const settings = { leagues: LEAGUES.map(l => l.id), favorites: [], lead: 5, voice: true, skip: '', mort: '' };
+const KEY = 'leftovers-settings-2';
+const settings = { leagues: LEAGUES.map(l => l.id), favorites: Object.keys(NEW_YORK), names: { ...NEW_YORK }, lead: 5, voice: true, device: false };
 try { Object.assign(settings, JSON.parse(localStorage.getItem(KEY)) || {}); } catch { /* first visit */ }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(settings)); } catch { /* private mode */ } };
 
@@ -13,8 +13,10 @@ const snapshot = $('snapshot') ? JSON.parse($('snapshot').textContent) : null;
 
 let back = 1, day = snapshot?.day || dayKey(1), games = [], show = [], seg = 0, beat = 0;
 let playing = false, turn = 0, timer = 0, loadId = 0, teams = new Map();
+let edition = null, clips = new Set(), packed = null; // packed: a saved edition's recordings, in one file
 const synth = window.speechSynthesis;
-$('stage').innerHTML = studio;
+$('set-box').innerHTML = studio;
+const tape = $('tape'), clip = new Audio();
 
 /* ---------- sound ---------- */
 let audio;
@@ -32,11 +34,11 @@ function ding(notes = [1318, 1760]) {
   } catch { /* no audio here */ }
 }
 
+// Lines are recorded once a day. Older nights have no recordings, so they play with captions,
+// or with the device's own voice if the viewer asks for that.
 const english = () => (synth?.getVoices() || []).filter(v => /^en/i.test(v.lang));
 function voiceFor(who) {
-  const all = english(), chosen = all.find(v => v.voiceURI === settings[who]);
-  if (chosen) return chosen;
-  const us = all.filter(v => /US/i.test(v.lang)), pool = us.length > 1 ? us : all;
+  const all = english(), us = all.filter(v => /US/i.test(v.lang)), pool = us.length > 1 ? us : all;
   return who === 'skip' ? pool[0] : pool.find(v => v !== pool[0]) || pool[0];
 }
 
@@ -46,7 +48,7 @@ const current = () => show[seg]?.beats[beat];
 function draw() {
   const s = show[seg], b = current();
   $('monitor').innerHTML = monitor(b, s);
-  if (!b) return;
+  if (!b || b.tape) return;
   $('who').textContent = b.who === 'skip' ? 'Skip Crumbly' : 'Mort Antlerson';
   $('caption').dataset.who = b.who;
   $('line').textContent = b.text;
@@ -58,9 +60,30 @@ function draw() {
 }
 
 function hush() {
-  turn++; clearTimeout(timer); synth?.cancel();
+  turn++; clearTimeout(timer); synth?.cancel(); clip.pause(); closeTape();
   for (const id of ['skip', 'mort']) $(id).classList.remove('talk', 'pop');
 }
+
+function closeTape() { if (!tape.hidden) { tape.hidden = true; $('player').replaceChildren(); $('set-box').hidden = false; } }
+
+// The clip plays in ESPN's own embedded player, so the footage stays with its owners.
+function rollTape(g) {
+  if (snapshot) { // the saved edition's page can't hold other sites' players
+    const a = document.createElement('a');
+    a.href = g.video; a.target = '_blank'; a.rel = 'noopener'; a.textContent = `Watch ${g.away.short} at ${g.home.short} on ESPN`;
+    $('player').replaceChildren(a); $('set-box').hidden = true; tape.hidden = false;
+    message("Tap the link to watch the real clip, then come back and tap the yellow button!");
+    return;
+  }
+  const f = document.createElement('iframe');
+  f.src = `https://www.espn.com/core/video/iframe?id=${encodeURIComponent(g.videoId)}&endcard=false`;
+  f.title = `Highlights: ${g.away.short} at ${g.home.short}`;
+  f.allow = 'autoplay; fullscreen; encrypted-media; picture-in-picture'; f.allowFullscreen = true;
+  $('player').replaceChildren(f);
+  $('set-box').hidden = true; tape.hidden = false;
+  message("Press play on the video. When it's over, tap the yellow button and we'll be right here!");
+}
+$('desk').onclick = () => { setPlaying(true); advance(); };
 
 function setPlaying(on) {
   playing = on;
@@ -71,6 +94,7 @@ function perform() {
   hush(); draw();
   const b = current();
   if (!b || !playing) return;
+  if (b.tape) { rollTape(b.game); return; }
   const mine = turn, el = $(b.who);
   el.classList.add('talk');
   if (b.pop) { $('skip').classList.add('pop'); ding(); }
@@ -80,7 +104,15 @@ function perform() {
     timer = setTimeout(() => mine === turn && advance(), 260);
   };
   const reading = 900 + b.text.length * 62;
-  if (!settings.voice || !synth || !english().length) { timer = setTimeout(next, reading); return; }
+  const id = clipId(b.who, b.text);
+  if (settings.voice && clips.has(id)) {
+    clip.src = packed ? `data:audio/mpeg;base64,${packed[id]}` : `audio/${id}.mp3`; clip.onended = next;
+    const fail = () => { if (mine === turn) { clearTimeout(timer); timer = setTimeout(next, reading); } };
+    clip.onerror = fail; timer = setTimeout(next, reading * 2 + 8000);
+    clip.play().catch(e => { if (e.name !== 'AbortError') fail(); });
+    return;
+  }
+  if (!settings.voice || !settings.device || !synth || !english().length) { timer = setTimeout(next, reading); return; }
   const u = new SpeechSynthesisUtterance(b.text);
   u.voice = voiceFor(b.who); u.lang = u.voice.lang;
   u.pitch = b.who === 'skip' ? 1.55 : 0.45; u.rate = b.who === 'skip' ? 1.12 : 0.9;
@@ -112,20 +144,20 @@ $('next').onclick = () => show.length && jump(seg + 1);
 $('prev').onclick = () => show.length && jump(beat > 0 ? seg : seg - 1);
 $('voice').onclick = () => { settings.voice = !settings.voice; save(); voiceLabel(); if (playing) perform(); };
 const voiceLabel = () => { $('voice').textContent = settings.voice ? 'Voices on' : 'Voices off'; $('voice').setAttribute('aria-pressed', settings.voice); };
-document.addEventListener('visibilitychange', () => { if (document.hidden && playing) { setPlaying(false); hush(); } });
+document.addEventListener('visibilitychange', () => { if (document.hidden && playing && tape.hidden) { setPlaying(false); hush(); } });
 
 /* ---------- rundown ---------- */
 function build() {
   hush(); setPlaying(false); seg = beat = 0;
   const on = rank(games.filter(g => settings.leagues.includes(g.league)), settings.favorites);
-  show = writeShow(on, { lead: settings.lead, seed: day, day: !snapshot && back === 1 ? 'last night' : dayLabel(day) });
+  show = edition ? arrange(edition, on, settings.lead) : [];
   setPlaying(false); draw();
   $('play').disabled = $('next').disabled = $('prev').disabled = !show.length;
   const side = (t, won) => `<span class="team${won ? ' won' : ''}"><i style="background:${t.color};color:${ink(t.color)}">${esc(t.abbr)}</i><span>${t.rank ? `${t.rank} ` : ''}${esc(t.short)}</span><b>${t.score}</b></span>`;
   const row = g => {
     const f = facts(g), link = g.video || g.box;
     return `<li data-id="${esc(g.id)}"><button data-go="${esc(g.id)}" aria-label="Play ${esc(g.away.short)} at ${esc(g.home.short)}">${side(g.away, !f.tie && f.win === g.away)}${side(g.home, !f.tie && f.win === g.home)}<small>${esc(g.leagueName)}, ${esc(g.detail)}</small></button>
-      ${link ? `<a href="${esc(link)}" target="_blank" rel="noopener">${g.video ? 'Real highlights' : 'Box score'}</a>` : ''}</li>`;
+      ${link ? `<a href="${esc(link)}" target="_blank" rel="noopener">${g.video ? 'Watch on ESPN' : 'Box score'}</a>` : ''}</li>`;
   };
   $('rundown').innerHTML = on.length ? `<h2>Top stories</h2><ol>${on.slice(0, settings.lead).map(row).join('')}</ol>${on.length > settings.lead ? `<h2>Rapid reheat</h2><ol>${on.slice(settings.lead).map(row).join('')}</ol>` : ''}` : '';
 }
@@ -143,19 +175,35 @@ function message(text, who = 'skip') {
   $('caption').dataset.who = who; $('who').textContent = who === 'skip' ? 'Skip Crumbly' : 'Mort Antlerson'; $('line').textContent = text;
 }
 
+async function recorded(key) {
+  try {
+    const res = await fetch('edition.json', { cache: 'no-cache' });
+    const e = res.ok ? await res.json() : null;
+    return e?.day === key ? { failed: [], pending: 0, ...e } : null;
+  } catch { return null; }
+}
+
 async function load() {
   const mine = ++loadId;
-  hush(); games = []; show = []; build();
+  hush(); games = []; show = []; edition = null; build();
   $('day').textContent = dayLabel(day); $('later').disabled = back <= 0;
   $('note').textContent = '';
   message("Hang on, I'm preheating. Getting the scores...");
-  const r = snapshot || await loadDay(day, settings.leagues);
+  const made = snapshot ? { failed: [], pending: 0, ...snapshot } : await recorded(day);
+  if (snapshot && !packed) {
+    packed = await fetch('audio.json').then(x => (x.ok ? x.json() : null)).catch(() => null);
+    if (!packed) made.clips = [];
+  }
+  const r = made || await loadDay(day, LEAGUES.map(l => l.id));
   if (mine !== loadId) return;
-  games = r.games;
+  games = r.games; clips = new Set(made?.clips || []);
+  // Always written in the same order as the recordings, whatever this viewer's settings are.
+  edition = writeEdition(rank(games, Object.keys(NEW_YORK)), day);
   for (const g of games) for (const t of [g.home, g.away]) teams.set(t.id, `${t.name} (${g.leagueName})`);
   build(); favorites();
   const notes = [];
   if (snapshot) notes.push('This is a saved edition. The installed app loads a new show every morning.');
+  if (games.length && !clips.size) notes.push('No recorded voices for this night, so it plays with captions.');
   if (r.failed.length) notes.push(`Couldn't load ${r.failed.join(', ')}. Check your connection and tap Reload.`);
   if (r.pending) notes.push(`${r.pending} ${r.pending === 1 ? 'game is' : 'games are'} still being played, so not in the show yet.`);
   $('note').textContent = notes.join(' ');
@@ -170,14 +218,13 @@ if (snapshot) for (const id of ['earlier', 'later', 'reload']) $(id).hidden = tr
 /* ---------- settings ---------- */
 $('leagues').innerHTML = LEAGUES.map(l => `<label><input type="checkbox" id="lg-${l.id}" value="${l.id}" ${settings.leagues.includes(l.id) ? 'checked' : ''}>${l.name}</label>`).join('');
 $('leagues').onchange = () => {
-  settings.leagues = [...$('leagues').querySelectorAll(':checked')].map(x => x.value); save();
-  if (snapshot) build(); else load();
+  settings.leagues = [...$('leagues').querySelectorAll(':checked')].map(x => x.value); save(); build();
 };
 $('lead').value = String(settings.lead);
 $('lead').onchange = e => { settings.lead = Number(e.target.value); save(); build(); };
 
 function favorites() {
-  const names = settings.favorites.map(f => (typeof f === 'string' ? f : f.id));
+  const names = settings.favorites;
   const saved = settings.names || {};
   $('team').innerHTML = `<option value="">Add a team from this show</option>${[...teams].filter(([id]) => !names.includes(id)).sort((a, b) => a[1].localeCompare(b[1])).map(([id, n]) => `<option value="${esc(id)}">${esc(n)}</option>`).join('')}`;
   $('favs').innerHTML = names.map(id => `<button data-off="${esc(id)}">${esc(saved[id] || teams.get(id) || id)} <span aria-hidden="true">×</span><span class="sr">remove</span></button>`).join('');
@@ -191,17 +238,8 @@ $('favs').onclick = e => {
   settings.favorites = settings.favorites.filter(x => x !== id); save(); build(); favorites();
 };
 
-function voices() {
-  const all = english();
-  $('voices').hidden = !all.length;
-  for (const who of ['skip', 'mort']) {
-    const el = $(`v-${who}`);
-    el.innerHTML = `<option value="">Automatic</option>${all.map(v => `<option value="${esc(v.voiceURI)}">${esc(v.name)}</option>`).join('')}`;
-    el.value = all.some(v => v.voiceURI === settings[who]) ? settings[who] : '';
-    el.onchange = () => { settings[who] = el.value; save(); if (playing) perform(); };
-  }
-}
-voices(); synth?.addEventListener?.('voiceschanged', voices);
+$('device').checked = settings.device;
+$('device').onchange = e => { settings.device = e.target.checked; save(); };
 voiceLabel(); load();
 
 if (!snapshot && 'serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});

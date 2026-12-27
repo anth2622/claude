@@ -294,14 +294,15 @@ Tests: `node --test tests/movie-night.test.mjs`
 
 A morning highlights show for last night's games, hosted by two original cartoon anchors: Skip Crumbly, an excitable toaster, and Mort Antlerson, a moose who is mostly awake.
 
-- **Press Start the show.** They read the scores aloud with captions while the studio screen plays a cartoon reenactment. The reenactments are generic, not the real plays. **Real highlights** opens the ESPN clip.
-- **Order:** favorite teams first, then overtime, close games and comebacks. The rest are read in Rapid reheat.
-- **Your show:** pick leagues (NFL, NBA, MLB, NHL, WNBA, college football, college hoops), favorites, how many full stories, and each anchor's voice. Saved on that phone only.
-- **Voices** come from the phone or browser, so they differ by device. With none, it plays with captions only.
+- **Press Start the show.** They introduce each game, the official highlight clip plays in ESPN's embedded player, then they give the score and explain terms like overtime. Made for kids.
+- **Order:** New York teams first (change them under Your show), then overtime, close games and comebacks. The rest are read in Rapid reheat.
+- **Voices** are recorded each morning with [Kokoro](https://github.com/thewh1teagle/kokoro-onnx), a free voice model. Older nights have no recording and play with captions.
 
-Scores come from ESPN's public scoreboard: no key, but it is unofficial and could change.
+Scores and clips come from ESPN's public feed: no key, but it is unofficial and could change.
 Pages: `https://<your-username>.github.io/claude/leftovers/`.
 
 - `feed.js` loads scores and works out the facts, `script.js` writes the lines (add jokes to `MORT`), `studio.js` is the artwork.
+- `.github/workflows/pages.yml` records the show at about 5am New York time, once it's on `main`. To do it by hand:
+  `TZ=America/New_York node server/build-leftovers.mjs`, then `python server/record-leftovers.py kokoro-v1.0.onnx voices-v1.0.bin`.
 
 Tests: `node --test tests/leftovers.test.mjs`

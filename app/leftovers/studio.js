@@ -1,4 +1,4 @@
-// Original artwork: the breakfast-diner studio, Skip the toaster, Mort the moose, and the reenactments.
+// Original artwork: the breakfast-diner studio, Skip the toaster, Mort the moose, and the scoreboard.
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 export { esc };
 
@@ -66,24 +66,6 @@ export const studio = `
   <g><path d="M364 552v-24q0-7 7-7h42q7 0 7 7v24z" fill="#fff"/><path d="M420 530q16 0 14 10t-14 8" fill="none" stroke="#fff" stroke-width="6"/><path class="steam" d="M382 510q-8-10 0-20t0-20M402 510q-8-10 0-20t0-20" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".8"/></g>
 </svg>`;
 
-// Generic cartoon players in team colors. These act out the sport, not any real play.
-const guy = (x, y, c, a, cls = '', s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><g class="${cls}"><path d="M-9 26l-7 28M9 26l8 28" stroke="#1d1433" stroke-width="9" stroke-linecap="round"/>
-<path d="M-14-6L-30 12M14-6L30-22" stroke="#e7a977" stroke-width="8" stroke-linecap="round"/><rect x="-17" y="-14" width="34" height="42" rx="10" fill="${c}"/><rect x="-17" y="4" width="34" height="7" fill="${a}"/><circle cy="-28" r="14" fill="#e7a977"/><path d="M-14-30a14 14 0 0 1 28 0z" fill="${c}"/></g></g>`;
-
-const SCENES = {
-  basketball: (w, l) => `<rect x="164" y="34" width="472" height="250" fill="#5a3a8a"/><rect x="164" y="190" width="472" height="100" fill="#e09a50"/><path d="M430 190q-80 40-40 100" fill="none" stroke="#fff" stroke-width="4"/>
-    <rect x="596" y="70" width="8" height="140" fill="#1d1433"/><rect x="578" y="62" width="10" height="66" rx="3" fill="#fff"/><path d="M536 112h42" stroke="#ff5a4e" stroke-width="6"/><path d="M540 114l8 34h20l8-34M552 114l4 34M564 114l-4 34" fill="none" stroke="#fff" stroke-width="2.5"/>
-    ${guy(420, 172, l.color, l.alt, 'hop late')}${guy(300, 172, w.color, w.alt, 'hop')}<circle class="ball hoop" r="13" fill="#ff8a2b" stroke="#1d1433" stroke-width="3"/>`,
-  football: (w, l) => `<rect x="164" y="34" width="472" height="250" fill="#59a7d8"/><rect x="164" y="150" width="472" height="140" fill="#3f9a4c"/><path d="M230 150l-30 140M310 150l-14 140M390 150v140" stroke="#fff" stroke-width="4" opacity=".7"/><path d="M480 150h160v140H510z" fill="${w.color}"/>
-    <path d="M590 150V104M566 104h48M566 104V56M614 104V56" stroke="#ffd94a" stroke-width="7" stroke-linecap="round"/>${guy(260, 186, w.color, w.alt)}${guy(420, 190, l.color, l.alt, 'hop late')}${guy(540, 190, w.color, w.alt, 'hop')}
-    <g class="ball pass"><ellipse rx="17" ry="10" fill="#8a4b22"/><path d="M-7 0H7" stroke="#fff" stroke-width="3"/></g>`,
-  hockey: (w, l) => `<rect x="164" y="34" width="472" height="250" fill="#274a86"/><rect x="164" y="150" width="472" height="22" fill="#fff"/><rect x="164" y="166" width="472" height="124" fill="#dff2fb"/><path d="M350 172l-20 118" stroke="#e8413c" stroke-width="7"/>
-    <path d="M556 244v-76q34-14 60 0v76" fill="#fff" fill-opacity=".5" stroke="#e8413c" stroke-width="7"/><path d="M560 190h54M560 212h54M576 168v76M596 168v76" stroke="#8fa9bd" stroke-width="2"/>${guy(520, 190, l.color, l.alt, 'hop late')}${guy(280, 190, w.color, w.alt, 'lean')}
-    <path d="M308 180l28 62h24" fill="none" stroke="#8a4b22" stroke-width="7" stroke-linecap="round"/><ellipse class="ball puck" rx="13" ry="6" fill="#1d1433"/>`,
-  baseball: (w, l) => `<rect x="164" y="34" width="472" height="250" fill="#6db9e4"/><rect x="164" y="122" width="472" height="46" fill="#1e6b46"/><rect x="164" y="166" width="472" height="124" fill="#4fae57"/><path d="M164 290q60-70 190 0z" fill="#d79a5e"/>
-    ${guy(500, 180, l.color, l.alt, 'hop late', .8)}${guy(250, 196, w.color, w.alt, 'lean')}<path d="M280 172l34-46" stroke="#c58a4a" stroke-width="11" stroke-linecap="round"/><circle class="ball homer" r="9" fill="#fff" stroke="#e8413c" stroke-width="2.5"/>`,
-};
-
 const label = (x, y, size, text, fill = '#fff', extra = '') => `<text x="${x}" y="${y}" font-size="${size}" fill="${fill}" text-anchor="middle" ${extra}>${esc(text)}</text>`;
 
 export function monitor(beat, seg) {
@@ -91,13 +73,17 @@ export function monitor(beat, seg) {
     return `<rect x="164" y="34" width="472" height="250" fill="#5142ab"/><circle cx="400" cy="300" r="170" fill="#6d5bd0"/><circle cx="400" cy="310" r="110" fill="#ffc93c"/>
       ${label(400, 118, 38, seg?.id === 'rapid' ? 'Rapid reheat' : seg?.id === 'close' ? 'See you tomorrow' : "Last Night's")}${seg?.id === 'open' || !seg ? label(400, 182, 58, 'Leftovers', '#ffc93c', 'stroke="#1d1433" stroke-width="10" paint-order="stroke"') : ''}`;
   }
-  const g = beat.game, w = g.home.score >= g.away.score ? g.home : g.away, l = w === g.home ? g.away : g.home;
-  const n = w.lines.length, thru = beat.thru ?? n, final = thru >= n;
+  const g = beat.game;
+  const n = g.home.lines.length, thru = beat.thru ?? n, final = thru >= n;
   const total = t => (final ? t.score : t.lines.slice(0, thru).reduce((a, b) => a + b, 0));
-  const status = final ? g.detail : thru === 0 ? 'Start' : `After ${thru > g.reg ? 'OT' : { football: 'Q', basketball: g.league === 'ncaam' ? 'H' : 'Q', hockey: 'P', baseball: 'inning ' }[g.sport] + thru}`;
-  const row = (t, x) => `<rect x="${x}" y="236" width="180" height="48" fill="${t.color}"/>${label(x + 48, 269, 24, t.abbr, ink(t.color))}${label(x + 140, 271, 32, total(t), ink(t.color))}`;
-  const card = beat.star && `<rect x="164" y="34" width="472" height="250" fill="${beat.star.color}"/><circle cx="540" cy="150" r="104" fill="${beat.star.alt}" opacity=".9"/>${guy(540, 146, beat.star.color, beat.star.alt, 'hop', 1.7)}
-    <text x="186" y="112" font-size="${Math.min(30, 480 / beat.star.star.name.length)}" fill="${ink(beat.star.color)}">${esc(beat.star.star.name)}</text><text x="186" y="154" font-size="24" fill="${ink(beat.star.color)}">${esc(beat.star.star.text)}</text>`;
-  return `${card || SCENES[g.sport](w, l)}${row(g.away, 164)}<rect x="344" y="236" width="112" height="48" fill="#1d1433"/>${label(400, 266, 17, status)}${row(g.home, 456)}
-    ${card ? '' : `<rect x="172" y="42" width="172" height="25" rx="12.5" fill="#1d1433" opacity=".8"/>${label(258, 60, 15, 'Cartoon reenactment')}`}`;
+  const status = final ? g.detail : thru === 0 ? 'Last night' : `After ${thru > g.reg ? 'OT' : { football: 'Q', basketball: g.league === 'ncaam' ? 'H' : 'Q', hockey: 'P', baseball: 'inning ' }[g.sport] + thru}`;
+  const lead = total(g.home) === total(g.away) ? null : total(g.home) > total(g.away) ? g.home : g.away;
+  if (beat.star) {
+    const t = beat.star, c = ink(t.color);
+    return `<rect x="164" y="34" width="472" height="250" fill="${t.color}"/><rect x="164" y="34" width="472" height="58" fill="#1d1433"/>${label(400, 73, 26, 'Star of the game')}
+      ${label(400, 168, Math.min(46, 760 / t.star.name.length), t.star.name, c)}${label(400, 224, 32, t.star.text, c)}`;
+  }
+  const half = (t, x) => `<rect x="${x}" y="34" width="236" height="190" fill="${t.color}"/>${label(x + 118, 74, Math.min(28, 360 / t.short.length), t.short, ink(t.color))}
+    ${label(x + 118, 178, 92, total(t), ink(t.color))}${lead === t ? `<path d="M${x + 98} 200h40l-20 16z" fill="${ink(t.color)}"/>` : ''}`;
+  return `${half(g.away, 164)}${half(g.home, 400)}<rect x="164" y="224" width="472" height="60" fill="#1d1433"/>${label(400, 263, 26, status, '#ffc93c')}`;
 }

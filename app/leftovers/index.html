@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Last Night's Leftovers</title>
-  <meta name="claude:search" content="A cartoon morning sports show. Skip, an excitable teal toaster, and Mort, a sleepy moose, read last night's final scores aloud from a diner news desk while a studio screen plays cartoon reenactments. Press play to watch, tap a game to jump to it, pick leagues and favorite teams. Sports highlights recap, scoreboard, animated newscast.">
-  <meta name="description" content="Last night's games, reheated by a toaster and a moose.">
+  <meta name="claude:search" content="A cartoon morning sports show. Skip, an excitable teal toaster, and Mort, a sleepy moose, read last night's final scores aloud from a diner news desk and roll the official game highlights in between, made for kids. Press play to watch, tap a game to jump to it, pick leagues and favorite teams. Sports highlights recap, scoreboard, animated newscast.">
+  <meta name="description" content="Last night's real highlights for kids, hosted by a toaster and a moose.">
   <meta name="theme-color" content="#1d1433">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
@@ -22,7 +22,7 @@
     <nav aria-label="Show date"><button id="earlier" aria-label="Day before">&lsaquo;</button><span id="day"></span><button id="later" aria-label="Day after">&rsaquo;</button></nav>
   </header>
   <main>
-    <div id="stage"></div>
+    <div id="stage"><div id="set-box"></div><div id="tape" hidden><div id="player"></div><button id="desk" class="main">Back to Skip and Mort</button></div></div>
     <section id="caption" data-who="skip"><strong id="who">Skip Crumbly</strong><p id="line"></p></section>
     <div id="track"><div id="bar"></div></div>
     <div id="controls">
@@ -34,12 +34,12 @@
       <h2>Your show</h2>
       <fieldset><legend>Leagues</legend><div id="leagues"></div></fieldset>
       <div class="field"><label for="team">Favorite teams go first</label><select id="team"></select><div id="favs"></div></div>
-      <div class="field"><label for="lead">Full stories before the quick scores</label><select id="lead"><option value="3">3 games</option><option value="5">5 games</option><option value="8">8 games</option><option value="100">Every game</option></select></div>
-      <div id="voices" hidden><div class="field"><label for="v-skip">Skip's voice</label><select id="v-skip"></select></div><div class="field"><label for="v-mort">Mort's voice</label><select id="v-mort"></select></div></div>
+      <div class="field"><label for="lead">Full stories before the quick scores</label><select id="lead"><option value="3">3 games</option><option value="5">5 games</option><option value="8">8 games</option><option value="12">12 games</option></select></div>
+      <label class="check"><input type="checkbox" id="device">Use this device's own voice when there is no recording</label>
       <button id="reload">Reload scores</button>
     </section>
   </main>
-  <footer>Scores from ESPN's public scoreboard. The show and its anchors are original cartoons, not affiliated with ESPN, any league or any team.</footer>
+  <footer>Scores and highlight videos come from ESPN. The show and its anchors are original cartoons, not affiliated with ESPN, any league or any team.</footer>
   <script type="module" src="app.js"></script>
 </body>
 </html>

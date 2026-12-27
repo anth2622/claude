@@ -10,169 +10,184 @@ function rng(seed) {
 
 const MORT = {
   basketball: [
-    "They keep fixing the basket so the ball falls out the bottom. Nobody has noticed but me.",
-    "Everyone was dribbling. At my table I get a napkin for that.",
-    "I yelled 'nice shot' at my television. Then the nurse gave me a sticker. Different day, maybe.",
-    "Ten people, one ball. Somebody should buy them a second ball, Skip.",
-    "He took three steps and they blew a whistle. I took three steps today and nobody even clapped.",
-    "I would be great at basketball. Things land on my head constantly.",
+    "The ball keeps falling out the bottom of the basket. Somebody should sew that up.",
+    "Everyone was dribbling. When I dribble, I get a napkin.",
+    "Ten players and only one ball? Get them each a ball! Problem solved!",
+    "I'd be great at basketball. Things land on my antlers all the time.",
+    "He dunked it! I dunk too. Cookies, mostly.",
+    "They were all in the paint, Skip! Did it wash off?",
   ],
   football: [
-    "They had a huddle and nobody invited me. It looked warm in there.",
-    "He spiked the ball! What did the ball do, Skip? What did it do?",
-    "They call it a pocket, but I looked, and there is no gum in it.",
-    "All that running for a rectangle at the end. My kitchen is a rectangle. I go there for free.",
-    "The man in stripes threw his handkerchief and everyone got upset. Just hand it back to him.",
-    "Fourth down? I've been down since about two in the afternoon.",
+    "They had a huddle and nobody invited me. It looked so cozy in there.",
+    "He spiked the ball! What did the ball ever do to him?",
+    "A quarterback? I want my quarter back too!",
+    "They ran all that way to get to a rectangle. My bed is a rectangle. I go there every night.",
+    "They threw a yellow hanky and everybody stopped. Did somebody sneeze?",
+    "It's called a football, but they keep using their hands. I have so many questions.",
   ],
   hockey: [
-    "That's not a sport, Skip, that's my driveway in January.",
-    "They put a man in a tiny glass room to think about what he did. I have a room like that. It's the shower.",
-    "I tried ice skating. The pond and I have agreed not to discuss it.",
-    "I never saw the puck. I have never seen the puck. I just clap when you clap.",
-    "Goalies wear mattresses, and yet they never lie down. What a waste.",
-    "Somebody left the floor out overnight and it froze solid. They played anyway! Heroes.",
+    "That's not a sport, Skip. That's my driveway in January.",
+    "He got sent to the penalty box! Does it have snacks? I'd go for snacks.",
+    "I tried ice skating once. I was mostly ice sitting.",
+    "I never see the puck. I just clap when you clap.",
+    "The goalie wears big pillows on his legs and never takes a nap. What a waste.",
+    "They forgot to turn the heat on, and the floor froze! They played anyway!",
   ],
   baseball: [
-    "He ran in a big square and ended up at home. That's just my morning walk.",
-    "He stole second base. In front of everyone! And they let him keep it!",
-    "They stretch in the seventh inning. I pulled something in the second.",
-    "The pitcher stood on a little hill. King of it, I assume.",
-    "A fly ball? In this weather?",
-    "He hit it over the fence and nobody made him go knock on the neighbor's door.",
-  ],
-  any: [
-    "I had a feeling this would happen. Then I found out it was gas.",
-    "I wrote down a prediction for this one, but I ate the paper.",
-    "Big if true. Also big if false. It's a big game, Skip.",
-    "I watched the whole thing with the TV off. Very suspenseful.",
+    "He ran in a big square and ended up at home. That's just a walk!",
+    "He stole second base in front of everyone! And they let him keep it!",
+    "They have a plate, but there's no food on it. I checked.",
+    "There was a bat in the game, Skip. Did it fly?",
+    "The pitcher didn't pour anything. Not even lemonade!",
+    "They stretch in the seventh inning. I got tired just watching.",
   ],
   close: [
-    "My heart can't take games like that. My heart can barely take stairs.",
     "I was on the edge of my seat, and then I was on the floor.",
-    "So close! Like my left hoof and my right hoof.",
+    "So close! Like my left hoof and my right hoof!",
+    "I had my hooves over my eyes the whole time. Who won?",
   ],
   rout: [
-    "Did anybody ask them to stop? Sometimes you just have to ask.",
-    "I once lost to a revolving door, and it was closer than that.",
-    "I'd have switched jerseys at halftime. Quietly. With a hat on.",
+    "That's a lot more than the other number! I counted!",
+    "It's okay, other team. Everybody has a wobbly day. Mine was Tuesday.",
+    "I'd still give everyone a juice box.",
   ],
   extra: [
-    "Free extra sports! And they just give it to you!",
-    "They did such a good job, they had to stay late. That's why I never do a good job.",
-    "More game? I'd already put my pajamas on. Before the first half.",
+    "Free extra game? That's like finding a fry at the bottom of the bag!",
+    "They get to stay up past bedtime! No fair!",
+    "Nobody told me there was more! I already put my pajamas on!",
   ],
   shutout: [
-    "Zero! That's my favorite number. It has a snack hole in the middle.",
-    "They got nothing? I'd have brought them something.",
+    "Zero! My favorite number. It's shaped like a donut.",
+    "A big round zero. You could roll that down a hill!",
   ],
   comeback: [
     "I make comebacks too. Usually because I forgot my mug.",
-    "See, that's why I never leave early. Also, I can't find the door.",
+    "See? Never give up! Unless it's broccoli. No, wait. Not even then.",
+    "They were behind, and then they were ahead! I get dizzy just saying it.",
   ],
   star: [
-    n => `${n}! I shook that hand once. Or it was a glove on a fence.`,
-    n => `I voted for ${n}. I don't know what for. There was a box, and I had a pencil.`,
-    n => `If I played like ${n}, I'd need to lie down until spring.`,
-    n => `I asked ${n} for an autograph. Turns out I was talking to a coat rack.`,
-    n => `Somebody get ${n} a pancake. The big kind.`,
-    n => `I'm naming my next houseplant ${n}.`,
+    n => `Somebody get ${n} a pancake. The big kind!`,
+    n => `I'm naming my goldfish ${n}.`,
+    n => `I asked ${n} for an autograph. Then I noticed it was a coat rack.`,
+    n => `High five, ${n}! Careful of the antlers!`,
+    n => `When I grow up, I want to be ${n}. I'm forty-one.`,
+    n => `${n} gets my gold star sticker. It's stuck to my hoof, though.`,
   ],
   sign: [
-    "And that one goes in the fridge.",
-    "Put a lid on it, Skip. No, really, it'll dry out.",
-    "Is it lunch?",
-    "Good hustle by the lights in the building. Stayed on all night.",
-    "I'd give it four pinecones out of a possible bucket.",
-    "Wrap it in foil!",
+    "And that one goes in the fridge!", "Is it lunch yet?",
+    "I give it four pinecones out of five!", "Wrap it in foil! That's a keeper!",
   ],
+};
+// Quick, true explanations for new fans.
+const LEARN = {
+  ot: "Overtime means it was tied, so they kept playing to find a winner.",
+  extras: "Extra innings means it was tied after nine, so they kept on playing.",
+  shootout: "In a shootout, players take turns going one on one with the goalie.",
+  shutout: "A shutout means the other team didn't score at all.",
 };
 
 const the = t => (t.plural ? `the ${t.short}` : t.short);
 const cap = s => s[0].toUpperCase() + s.slice(1);
 const verb = (t, many, one) => (t.plural ? many : one);
-const units = { football: 'point', basketball: 'point', hockey: 'goal', baseball: 'run' };
 const count = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 
-export function writeShow(games, { lead = 5, seed = 'show', day = 'last night' } = {}) {
-  const rand = rng(seed);
-  const left = new Map();
+/** An id for one recorded line, so the app can find its audio file. */
+export function clipId(who, text) {
+  let a = 2166136261, b = 5381;
+  for (const c of `${who}|${text}`) { a = Math.imul(a ^ c.charCodeAt(0), 16777619); b = Math.imul(b, 33) ^ c.charCodeAt(0); }
+  return (a >>> 0).toString(16).padStart(8, '0') + (b >>> 0).toString(16).padStart(8, '0');
+}
+
+const say = (who, text, extra = {}) => ({ who, text, ...extra });
+const how = (g, f) => (f.shootout ? ' in a shootout' : f.ot ? (g.sport === 'baseball' ? ' in extra innings' : ' in overtime') : '');
+
+/**
+ * Writes every game both ways, as a full story and as a quick score. Lines depend only on the night,
+ * never on a viewer's settings, so all of them can be recorded ahead of time.
+ */
+export function writeEdition(games, day) {
+  const rand = rng(day), left = new Map();
   const pick = arr => { // no repeats until a list runs out
     if (!left.get(arr)?.length) left.set(arr, [...arr]);
     const pool = left.get(arr);
     return pool.splice(Math.floor(rand() * pool.length), 1)[0];
   };
-  const tops = games.slice(0, lead), rest = games.slice(lead);
-  const segments = [];
-  const say = (who, text, extra = {}) => ({ who, text, ...extra });
-
-  if (!games.length) return [];
-  segments.push({ id: 'open', title: 'Good morning', beats: [
-    say('skip', `Goooood morning! This is Last Night's Leftovers! I'm Skip Crumbly, I'm plugged in, and we have ${count(games.length, 'final')} from ${day}!`, { pop: true }),
-    say('mort', "And I'm Mort Antlerson. I found this tie in the parking lot."),
-    say('skip', `${cap(the(tops[0].away))} and ${the(tops[0].home)} lead the menu. Let's heat it up!`, { pop: true }),
-  ] });
-
-  for (const g of tops) segments.push(writeGame(g, pick, rand, say));
-
-  if (rest.length) {
-    const beats = [say('skip', `Rapid reheat! ${count(rest.length, 'more final')}, no chewing!`, { pop: true })];
-    const quips = ["Slow down, I'm still on the first one.", "I'm writing these on a waffle.", "Which one was the puck again?", "Mm-hm. Mm-hm. No idea."];
-    rest.forEach((g, i) => {
+  return {
+    open: { id: 'open', title: 'Good morning', beats: [
+      say('skip', "Goooood morning! This is Last Night's Leftovers! I'm Skip Crumbly, and I am all plugged in!", { pop: true }),
+      say('mort', "And I'm Mort Antlerson. I found this tie in the parking lot."),
+      say('skip', "We've got real highlights, hot and fresh! Let's heat 'em up!", { pop: true }),
+    ] },
+    full: new Map(games.map(g => [g.id, writeGame(g, pick)])),
+    rapidOpen: say('skip', "Time for the rapid reheat! All the other scores, super fast!", { pop: true }),
+    rapid: new Map(games.map(g => {
       const f = facts(g);
-      const extra = f.shootout ? ' in a shootout' : f.ot ? (g.sport === 'baseball' ? ' in extra innings' : ' in overtime') : '';
-      beats.push(say('skip', f.tie ? `${cap(the(g.away))} and ${the(g.home)} tie at ${f.win.score}.`
-        : `${cap(the(f.win))} ${f.win.score}, ${the(f.lose)} ${f.lose.score}${extra}.`, { game: g, thru: g.home.lines.length }));
-      if (i % 4 === 2) beats.push(say('mort', pick(quips), { game: g, thru: g.home.lines.length }));
-    });
-    segments.push({ id: 'rapid', title: 'Rapid reheat', beats });
-  }
-
-  segments.push({ id: 'close', title: 'Sign-off', beats: [
-    say('skip', "That's the whole fridge! I'm Skip Crumbly. Stay warm, and stay plugged in!", { pop: true }),
-    say('mort', "I'm Mort. If anyone is missing a tie, no you're not."),
-  ] });
-  return segments;
+      return [g.id, say('skip', f.tie ? `${cap(the(g.away))} and ${the(g.home)} tie at ${f.win.score}.`
+        : `${cap(the(f.win))} ${f.win.score}, ${the(f.lose)} ${f.lose.score}${how(g, f)}.`, { game: g })];
+    })),
+    quips: ["Slow down, I'm still on the first one!", "I'm writing these on a waffle.", "Which one was the puck again?", "I ran out of hooves to count on!"].map(t => say('mort', t)),
+    close: { id: 'close', title: 'Sign-off', beats: [
+      say('skip', "That's the whole fridge! I'm Skip Crumbly. Go play outside, and stay toasty!", { pop: true }),
+      say('mort', "I'm Mort. If anyone lost a tie, no you didn't."),
+    ] },
+  };
 }
 
-function writeGame(g, pick, rand, say) {
-  const f = facts(g), { win, lose } = f, all = win.lines.length, unit = units[g.sport];
+/** Every line that needs a recording. */
+export const allLines = e => [...e.open.beats, ...[...e.full.values()].flatMap(s => s.beats), e.rapidOpen, ...e.rapid.values(), ...e.quips, ...e.close.beats].filter(b => b.text);
+
+/** Puts together one viewer's show from the edition, in the order given. */
+export function arrange(edition, games, lead = 5) {
+  if (!games.length) return [];
+  const rest = games.slice(lead), show = [edition.open, ...games.slice(0, lead).map(g => edition.full.get(g.id))];
+  if (rest.length) {
+    const beats = [edition.rapidOpen];
+    rest.forEach((g, i) => {
+      beats.push(edition.rapid.get(g.id));
+      if (i % 5 === 3) beats.push({ ...edition.quips[Math.floor(i / 5) % edition.quips.length], game: g });
+    });
+    show.push({ id: 'rapid', title: 'Rapid reheat', beats });
+  }
+  return [...show, edition.close];
+}
+
+function writeGame(g, pick) {
+  const f = facts(g), { win, lose } = f, all = win.lines.length;
   const at = (who, text, extra) => say(who, text, { game: g, thru: all, ...extra });
   const beats = [];
-  const seed = t => (t.rank ? `number ${t.rank} ` : '');
-  const matchup = `${cap(seed(g.away) + (g.away.rank ? g.away.short : the(g.away)))} ${/bowl|championship|classic|neutral/i.test(g.event || '') ? 'against' : 'visiting'} ${seed(g.home)}${g.home.rank ? g.home.short : the(g.home)}`;
-  const event = g.event && g.event.length < 60 ? ` ${g.event}!` : '';
-  beats.push(at('skip', `${pick(OPENERS)}${event} ${matchup}!`, { thru: 0 }));
+  const name = t => (t.rank ? `number ${t.rank} ${t.short}` : the(t));
+  const event = g.event && g.event.length < 60 ? ` It's the ${g.event.replace(/^the /i, '')}!` : '';
+  beats.push(at('skip', `${pick(OPENERS)}${event} ${cap(name(g.away))} ${event ? 'against' : 'visiting'} ${name(g.home)}!`, { thru: 0 }));
+  if (g.videoId) beats.push(at('skip', pick(ROLL), { thru: 0 }), { tape: true, who: 'skip', text: '', game: g, thru: 0 });
+  beats.push(at('mort', pick(MORT[g.sport]), { thru: 0 }));
 
-  const mood = f.shootout || f.ot ? 'extra' : f.shutout ? 'shutout' : f.close ? 'close' : f.rout ? 'rout' : f.comeback ? 'comeback' : null;
-  beats.push(at('mort', pick(rand() < 0.15 ? MORT.any : MORT[g.sport]), { thru: 0 }));
-
-  if (f.tie) {
-    beats.push(at('skip', `Nobody blinked! It ends in a tie, ${win.score} to ${lose.score}!`, { pop: true }));
-  } else {
+  const mood = f.tie ? null : f.shootout || f.ot ? 'extra' : f.shutout ? 'shutout' : f.close ? 'close' : f.rout ? 'rout' : f.comeback ? 'comeback' : null;
+  if (f.tie) beats.push(at('skip', `Nobody blinked! It ends in a tie, ${win.score} to ${lose.score}!`, { pop: true }));
+  else {
     const when = k => (g.sport === 'baseball' ? `through ${count(k, 'inning')}` : `after ${periodName(g, k)}`);
     const swing = { football: 7, basketball: 8, hockey: 1, baseball: 2 }[g.sport];
     if (f.comeback && f.comeback.down >= swing) {
-      beats.push(at('skip', `${cap(the(win))} ${verb(win, 'were', 'was')} in trouble! Down ${f.comeback.down} ${when(f.comeback.after)}. And then? The comeback!`, { thru: f.comeback.after }));
+      beats.push(at('skip', `${cap(the(win))} ${verb(win, 'were', 'was')} losing by ${f.comeback.down} ${when(f.comeback.after)}. But they came all the way back!`, { thru: f.comeback.after }));
     } else if (f.big && f.big.w > 0) {
       const p = g.sport === 'baseball' ? `the ${['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth'][f.big.period - 1] || 'extra'} inning` : periodName(g, f.big.period);
       beats.push(at('skip', `${cap(the(win))} did their best cooking in ${p}, winning it ${f.big.w} to ${f.big.l}!`, { thru: f.big.period }));
     }
-    const how = f.shootout ? ' in a shootout' : f.ot ? (g.sport === 'baseball' ? ' in extra innings' : ' in overtime') : '';
     const flavor = f.shutout ? `A shutout! ${cap(the(win))} ${verb(win, 'blank', 'blanks')}` : f.rout ? `It got toasty! ${cap(the(win))} ${verb(win, 'roll', 'rolls')} past`
       : f.close ? `Down to the crumbs! ${cap(the(win))} ${verb(win, 'edge', 'edges')}` : `${cap(the(win))} ${verb(win, 'beat', 'beats')}`;
-    beats.push(at('skip', `${flavor} ${the(lose)}${how}, ${win.score} to ${lose.score}!`, { pop: true, play: win }));
+    beats.push(at('skip', `${flavor} ${the(lose)}${how(g, f)}, ${win.score} to ${lose.score}!`, { pop: true }));
+    const learn = f.shootout ? 'shootout' : f.ot ? (g.sport === 'baseball' ? 'extras' : 'ot') : f.shutout ? 'shutout' : null;
+    if (learn) beats.push(at('skip', LEARN[learn]));
     if (mood) beats.push(at('mort', pick(MORT[mood])));
   }
-
   if (win.star && !f.tie) {
-    beats.push(at('skip', `${win.star.name} led the way with ${win.star.text}.${lose.star ? ` ${lose.star.name} had ${lose.star.text} for ${the(lose)}.` : ''}`, { star: win }));
+    beats.push(at('skip', `${win.star.name} led the way with ${win.star.text}!${lose.star ? ` ${lose.star.name} had ${lose.star.text} for ${the(lose)}.` : ''}`, { star: win }));
     beats.push(at('mort', pick(MORT.star)(win.star.name)));
   } else if (!f.tie && !mood) beats.push(at('mort', pick(MORT.sign)));
   return { id: g.id, title: `${g.away.short} at ${g.home.short}`, game: g, beats };
 }
 
 const OPENERS = [
-  "Fresh out of the microwave!", "Next plate!", "Oh, this one is still steaming!", "Lift the lid on this one!",
+  "Fresh out of the microwave!", "Next plate!", "Ooh, this one is still steaming!", "Lift the lid on this one!",
   "Ding! Order up!", "Straight from the back of the fridge!", "Grab a fork!", "This one's extra crispy!",
 ];
+const ROLL = ["Let's watch it for real!", "Roll the real highlights!", "Everybody look at the big screen!", "Here's how it really happened!"];

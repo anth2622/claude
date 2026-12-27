@@ -11,6 +11,13 @@ export const LEAGUES = [
   { id: 'wnba', name: 'WNBA', path: 'basketball/wnba', sport: 'basketball', weight: 16 },
 ];
 
+// New York teams open the show unless the viewer changes it. Ids are ESPN's.
+export const NEW_YORK = {
+  'nba:18': 'New York Knicks', 'nba:17': 'Brooklyn Nets', 'nfl:19': 'New York Giants', 'nfl:20': 'New York Jets', 'nfl:2': 'Buffalo Bills',
+  'mlb:10': 'New York Yankees', 'mlb:21': 'New York Mets', 'nhl:13': 'New York Rangers', 'nhl:12': 'New York Islanders', 'nhl:2': 'Buffalo Sabres',
+  'wnba:9': 'New York Liberty',
+};
+
 const REGULATION = { football: 4, basketball: 4, hockey: 3, baseball: 9 };
 const pad = n => String(n).padStart(2, '0');
 
@@ -81,7 +88,7 @@ export function parseEvent(ev, league) {
   if (!home || !away) return null;
   const n = Math.max(home.lines.length, away.lines.length);
   for (const t of [home, away]) while (t.lines.length < n) t.lines.push(0);
-  const recap = comp.headlines?.[0]?.video?.[0]?.links?.web?.href;
+  const clip = comp.headlines?.[0]?.video?.[0], recap = clip?.links?.web?.href;
   const link = text => ev.links?.find(l => l.text === text)?.href;
   return {
     id: `${league.id}:${ev.id}`, league: league.id, leagueName: league.name, sport: league.sport,
@@ -89,6 +96,7 @@ export function parseEvent(ev, league) {
     reg: league.id === 'ncaam' ? 2 : REGULATION[league.sport],
     detail: type.shortDetail || type.detail || 'Final',
     event: comp.notes?.[0]?.headline || null,
+    videoId: /^\d+$/.test(clip?.id ?? '') ? String(clip.id) : null, videoSeconds: Number(clip?.duration) || null,
     video: web(recap) || web(link('Highlights')),
     box: web(link('Box Score')) || web(link('Gamecast')),
   };
