@@ -78,6 +78,17 @@ const MORT = {
     "I give it four pinecones out of five!", "Wrap it in foil! That's a keeper!",
   ],
 };
+// Said over the real clip. Nobody at the desk can see which play is on, so these never claim to call one.
+const OVER = {
+  start: ["Here we go! Eyes on the big screen!", "Ooh, it's starting! Shh, shh, shh!", "Lights down, toast up! Here come the highlights!"],
+  mort: [
+    "Is that one winning? What about that one?", "I'm cheering for everybody. It's easier.", "Ooh! Do that again! They should do that again!",
+    "Which one is the moose team? There's always hope.", "Look at them go! I got tired walking to this chair.", "I spy with my little eye... sports!",
+    "Pass the popcorn. No, really. It's on your side.", "I could do that. Not today. But I could.", "Go, go, go! Wait, which way are they going?",
+    "Everybody is so fast. Has anyone tried it slow?",
+  ],
+  end: ["Oh, that was fun! Hit the yellow button when it's done!", "What a night! Tap the yellow button and come on back!", "Meet us back at the desk! Just tap the yellow button!"],
+};
 // Quick, true explanations for new fans.
 const LEARN = {
   ot: "Overtime means it was tied, so they kept playing to find a winner.",
@@ -134,7 +145,7 @@ export function writeEdition(games, day) {
 }
 
 /** Every line that needs a recording. */
-export const allLines = e => [...e.open.beats, ...[...e.full.values()].flatMap(s => s.beats), e.rapidOpen, ...e.rapid.values(), ...e.quips, ...e.close.beats].filter(b => b.text);
+export const allLines = e => [...e.open.beats, ...[...e.full.values()].flatMap(s => s.beats.flatMap(b => b.over || [b])), e.rapidOpen, ...e.rapid.values(), ...e.quips, ...e.close.beats].filter(b => b.text);
 
 /** Puts together one viewer's show from the edition, in the order given. */
 export function arrange(edition, games, lead = 5) {
@@ -158,7 +169,7 @@ function writeGame(g, pick) {
   const name = t => (t.rank ? `number ${t.rank} ${t.short}` : the(t));
   const event = g.event && g.event.length < 60 ? ` It's the ${g.event.replace(/^the /i, '')}!` : '';
   beats.push(at('skip', `${pick(OPENERS)}${event} ${cap(name(g.away))} ${event ? 'against' : 'visiting'} ${name(g.home)}!`, { thru: 0 }));
-  if (g.videoId) beats.push(at('skip', pick(ROLL), { thru: 0 }), { tape: true, who: 'skip', text: '', game: g, thru: 0 });
+  if (g.videoId) beats.push(at('skip', pick(ROLL), { thru: 0 }), { tape: true, who: 'skip', text: '', game: g, thru: 0, over: commentary(g, f, pick) });
   beats.push(at('mort', pick(MORT[g.sport]), { thru: 0 }));
 
   const mood = f.tie ? null : f.shootout || f.ot ? 'extra' : f.shutout ? 'shutout' : f.close ? 'close' : f.rout ? 'rout' : f.comeback ? 'comeback' : null;
@@ -184,6 +195,19 @@ function writeGame(g, pick) {
     beats.push(at('mort', pick(MORT.star)(win.star.name)));
   } else if (!f.tie && !mood) beats.push(at('mort', pick(MORT.sign)));
   return { id: g.id, title: `${g.away.short} at ${g.home.short}`, game: g, beats };
+}
+
+function commentary(g, f, pick) {
+  const { home, away } = g, all = home.lines.length, lines = [say('skip', pick(OVER.start)), say('mort', pick(OVER.mort))];
+  const stars = [away, home].filter(t => t.star).map(t => `${t.star.name} of ${the(t)}`);
+  if (stars.length) lines.push(say('skip', `Keep an eye out for ${stars.join(', and ')}!`), say('mort', pick(OVER.mort)));
+  const mid = g.sport === 'baseball' ? 5 : g.sport === 'hockey' || g.league === 'ncaam' ? 1 : 2;
+  if (f.solid && all > mid) {
+    const a = f.upTo(away, mid), h = f.upTo(home, mid);
+    const when = g.sport === 'baseball' ? 'After five innings' : g.sport === 'hockey' ? 'After one period' : 'At halftime';
+    lines.push(say('skip', a === h ? `${when}, it was all tied up at ${a}!` : `${when}, it was ${a > h ? `${the(away)} ${a}, ${the(home)} ${h}` : `${the(home)} ${h}, ${the(away)} ${a}`}!`), say('mort', pick(OVER.mort)));
+  }
+  return [...lines, say('skip', pick(OVER.end))];
 }
 
 const OPENERS = [

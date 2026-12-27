@@ -295,6 +295,7 @@ Tests: `node --test tests/movie-night.test.mjs`
 A morning highlights show for last night's games, hosted by two original cartoon anchors: Skip Crumbly, an excitable toaster, and Mort Antlerson, a moose who is mostly awake.
 
 - **Press Start the show.** They introduce each game, the official highlight clip plays in ESPN's embedded player, then they give the score and explain terms like overtime. Made for kids.
+- **Commentary** starts when the clip is tapped. It uses game facts and jokes, not play-by-play: the page can't see inside ESPN's player. Mute the video to hear only the anchors.
 - **Order:** New York teams first (change them under Your show), then overtime, close games and comebacks. The rest are read in Rapid reheat.
 - **Voices** are recorded each morning with [Kokoro](https://github.com/thewh1teagle/kokoro-onnx), a free voice model. Older nights have no recording and play with captions.
 
