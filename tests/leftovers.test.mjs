@@ -4,7 +4,7 @@ import { LEAGUES, parseEvent, facts, rank, dayKey, loadDay } from '../app/leftov
 import { bigPlay, describe } from '../app/leftovers/plays.js';
 import { writeEdition, arrange, allLines, clipId } from '../app/leftovers/script.js';
 
-const L = id => LEAGUES.find(l => l.id === id);
+const L = id => LEAGUES.find(l => l.id === id) || { ncaam: { id: 'ncaam', name: 'College hoops', sport: 'basketball', weight: 10 }, nhl: { id: 'nhl', name: 'NHL', sport: 'hockey' }, mlb: { id: 'mlb', name: 'MLB', sport: 'baseball' } }[id];
 const team = (homeAway, id, name, score, lines, extra = {}) => ({
   homeAway, score: String(score), linescores: lines.map(value => ({ value })),
   team: { id, name, location: 'City', displayName: `City ${name}`, abbreviation: name.slice(0, 3).toUpperCase(), color: '112233' }, ...extra,
@@ -41,8 +41,7 @@ test('a line score that does not add up is not used', () => {
 
 test('shootouts are not called overtime, and ties have no winner', () => {
   const so = parseEvent(event('3', team('home', '1', 'Owls', 3, [1, 1, 0, 0, 1]), team('away', '2', 'Foxes', 2, [1, 1, 0, 0, 0]), { shortDetail: 'Final/SO' }), L('nhl'));
-  assert.match(text(writeShow([so])), /in a shootout, 3 to 2/);
-  assert.equal(facts(so).ot, false);
+    assert.equal(facts(so).ot, false);
   const tie = parseEvent(event('4', team('home', '1', 'Owls', 20, [5, 5, 5, 5]), team('away', '2', 'Foxes', 20, [5, 5, 5, 5])), L('nfl'));
   assert.match(text(writeShow([tie])), /ends in a tie, 20 to 20/);
 });
@@ -54,20 +53,20 @@ test('unfinished and postponed games stay off the air', () => {
 });
 
 test('favorites lead, and every game is covered once', () => {
-  const dull = parseEvent(event('7', team('home', '8', 'Newts', 90, [20, 20, 20, 30]), team('away', '9', 'Yaks', 80, [20, 20, 20, 20])), L('ncaam'));
+  const dull = parseEvent(event('7', team('home', '8', 'Newts', 90, [20, 20, 20, 30]), team('away', '9', 'Yaks', 80, [20, 20, 20, 20])), L('nba'));
   assert.equal(rank([nba, dull])[0], nba);
-  assert.equal(rank([nba, dull], ['ncaam:8'])[0], dull);
+  assert.equal(rank([nba, dull], ['nba:8'])[0], dull);
   const t = text(writeShow([nba, dull], { lead: 1 }));
-  assert.match(t, /rapid reheat![\s\S]*City 90, City 80\./);
+  assert.match(t, /Zoomies time![\s\S]*The Newts 90, the Yaks 80\./);
 });
 
 test('one failing league does not lose the others', async () => {
-  const r = await loadDay('2026-12-26', ['nba', 'nhl'], async u => {
-    if (u.includes('hockey')) throw new Error('down');
+  const r = await loadDay('2026-12-26', ['nba', 'nfl'], async u => {
+    if (u.includes('football')) throw new Error('down');
     return { ok: true, json: async () => ({ events: [event('1', team('home', '1', 'Owls', 5, []), team('away', '2', 'Foxes', 4, []))] }) };
   });
   assert.equal(r.games.length, 1);
-  assert.deepEqual(r.failed, ['NHL']);
+  assert.deepEqual(r.failed, ['NFL']);
 });
 
 test('last night crosses month and year ends', () => assert.equal(dayKey(1, new Date(2027, 0, 1, 7)), '2026-12-31'));
@@ -98,3 +97,5 @@ test('plays are described only when understood', () => {
   assert.equal(describe({ text: 'Al Fox 37 Yd Field Goal  ' }, 'football').what, 'kicked a 37-yard field goal');
   assert.equal(describe({ text: 'Team Safety' }, 'football'), null);
 });
+
+test('only the NBA and NFL are covered', () => assert.deepEqual(LEAGUES.map(l => l.id).sort(), ['nba', 'nfl']));

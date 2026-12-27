@@ -18,8 +18,8 @@ button:disabled{opacity:.4;cursor:default}
 iframe{border:0;width:100%;height:100%;display:block}
 .main{background:var(--sun)!important;color:var(--ink)!important}
 #caption{background:var(--cream);color:var(--ink);padding:14px max(16px,calc(50vw - 400px)) 16px;min-height:128px}
-#who{display:inline-block;padding:2px 12px;border-radius:8px;background:#0d7470;color:#fff;font-size:17px}
-[data-who=mort] #who{background:#5142ab}
+#who{display:inline-block;padding:2px 12px;border-radius:8px;background:#ffd21f;color:var(--ink);font-size:17px}
+[data-who=pal] #who{background:#b5372f;color:#fff}
 #line{margin:6px 0 0;font-size:clamp(18px,2.6vw,24px);line-height:1.35;font-weight:800;text-wrap:pretty}
 #track{height:8px;background:var(--plum)}#bar{height:100%;width:0;background:var(--sun)}
 #controls{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;padding-block:16px 8px}
@@ -49,21 +49,19 @@ footer{font-size:14px;color:#d9cdf2;padding-block:16px calc(24px + env(safe-area
 /* puppets */
 .mouth{display:none;transform-box:fill-box;transform-origin:50% 0}
 .talk .mouth{display:block}.talk .shut{display:none}
-.toast{transform:translateY(62px)}
 @media(prefers-reduced-motion:no-preference){
   .talk .mouth{animation:chat .26s infinite alternate ease-in-out}
   .slow .mouth{animation-duration:.42s}
   .talk .bob{animation:bob .5s infinite alternate ease-in-out}.talk .bob.slow{animation-duration:1.1s}
-  .pop .toast{animation:pop 1.1s cubic-bezier(.2,.9,.3,1)}.pop .lever{animation:lever 1.1s}
-  .eyes{transform-box:fill-box;transform-origin:center;animation:blink 4.6s infinite}#mort .eyes{animation-duration:6.3s}
-  .mug{transform-origin:688px 330px;animation:sway 3s infinite alternate ease-in-out}
+  .ear{transform-box:fill-box}.ear.l{transform-origin:85% 8%}.ear.r{transform-origin:15% 8%}
+  .pop .ear.l{animation:flapl .28s 4 alternate ease-in-out}.pop .ear.r{animation:flapr .28s 4 alternate ease-in-out}
+  .eyes{transform-box:fill-box;transform-origin:center;animation:blink 4.6s infinite}#pal .eyes{animation-duration:6.3s}
   .steam{animation:steam 2.4s infinite linear}
 }
 @keyframes chat{from{transform:scaleY(.25)}to{transform:scaleY(1)}}
 @keyframes bob{from{transform:none}to{transform:translateY(-7px)}}
-@keyframes pop{0%{transform:translateY(62px)}30%,60%{transform:translateY(-34px)}100%{transform:translateY(62px)}}
-@keyframes lever{0%,100%{transform:none}30%,60%{transform:translateY(-26px)}}
 @keyframes blink{0%,95%,100%{transform:none}97.5%{transform:scaleY(.08)}}
-@keyframes sway{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}
 @keyframes steam{0%{transform:translateY(8px);opacity:0}50%{opacity:.8}100%{transform:translateY(-10px);opacity:0}}
 #player a{display:grid;place-items:center;height:100%;padding:24px;color:var(--sun);font-size:24px;font-weight:800}
+@keyframes flapl{to{transform:rotate(48deg)}}
+@keyframes flapr{to{transform:rotate(-48deg)}}
