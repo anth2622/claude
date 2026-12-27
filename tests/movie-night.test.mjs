@@ -14,8 +14,8 @@ test('starter library is well formed', () => {
     assert.match(f.rating, /^(G|PG|PG-13|R|NR)$/, f.title);
   }
 });
-test('reads five words, phrases by comma, no repeats', () => {
-  assert.deepEqual(parseWords('a funny Funny heist in vegas with friends tonight please'), ['funny', 'heist', 'vegas', 'friends', 'tonight']);
+test('reads words, phrases by comma, no repeats', () => {
+  assert.deepEqual(parseWords('a funny Funny heist in vegas with friends tonight please', 5), ['funny', 'heist', 'vegas', 'friends', 'tonight']);
   assert.deepEqual(parseWords('new york, heist'), ['new york', 'heist']);
 });
 test('five words find the film a person would expect', () => {

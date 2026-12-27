@@ -92,3 +92,4 @@ dialog .primary { background: var(--pop); border-color: var(--pop); color: var(-
 .credit { color: var(--soft); font-size: 14px; }
 #list li { flex-wrap: wrap; }
 [hidden] { display: none !important; }
+.hint { margin: 12px 0 0; text-align: center; font-size: 14px; color: #5f5647; }
