@@ -1,7 +1,7 @@
 {
   "name": "Last Night's Leftovers",
   "short_name": "Leftovers",
-  "description": "Last night's basketball and football highlights, hosted by two dogs.",
+  "description": "Last night's NBA and NFL highlights, hosted by two dogs.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

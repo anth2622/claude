@@ -292,7 +292,7 @@ Tests: `node --test tests/movie-night.test.mjs`
 
 # Last Night's Leftovers: cartoon sports show (`app/leftovers/`)
 
-A morning show for last night's basketball and football, hosted by cartoon versions of the family's two cocker spaniels.
+A morning show for last night's NBA and NFL games, hosted by cartoon versions of the family's two cocker spaniels.
 Their names are in `HOSTS` at the top of `script.js`.
 
 - **Press Start the show.** They introduce each game, the official highlight clip plays in ESPN's embedded player, then they give the score and explain terms like overtime. Made for kids.

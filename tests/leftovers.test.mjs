@@ -4,7 +4,7 @@ import { LEAGUES, parseEvent, facts, rank, dayKey, loadDay } from '../app/leftov
 import { bigPlay, describe } from '../app/leftovers/plays.js';
 import { writeEdition, arrange, allLines, clipId } from '../app/leftovers/script.js';
 
-const L = id => LEAGUES.find(l => l.id === id) || { nhl: { id: 'nhl', name: 'NHL', sport: 'hockey' }, mlb: { id: 'mlb', name: 'MLB', sport: 'baseball' } }[id];
+const L = id => LEAGUES.find(l => l.id === id) || { ncaam: { id: 'ncaam', name: 'College hoops', sport: 'basketball', weight: 10 }, nhl: { id: 'nhl', name: 'NHL', sport: 'hockey' }, mlb: { id: 'mlb', name: 'MLB', sport: 'baseball' } }[id];
 const team = (homeAway, id, name, score, lines, extra = {}) => ({
   homeAway, score: String(score), linescores: lines.map(value => ({ value })),
   team: { id, name, location: 'City', displayName: `City ${name}`, abbreviation: name.slice(0, 3).toUpperCase(), color: '112233' }, ...extra,
@@ -53,11 +53,11 @@ test('unfinished and postponed games stay off the air', () => {
 });
 
 test('favorites lead, and every game is covered once', () => {
-  const dull = parseEvent(event('7', team('home', '8', 'Newts', 90, [20, 20, 20, 30]), team('away', '9', 'Yaks', 80, [20, 20, 20, 20])), L('ncaam'));
+  const dull = parseEvent(event('7', team('home', '8', 'Newts', 90, [20, 20, 20, 30]), team('away', '9', 'Yaks', 80, [20, 20, 20, 20])), L('nba'));
   assert.equal(rank([nba, dull])[0], nba);
-  assert.equal(rank([nba, dull], ['ncaam:8'])[0], dull);
+  assert.equal(rank([nba, dull], ['nba:8'])[0], dull);
   const t = text(writeShow([nba, dull], { lead: 1 }));
-  assert.match(t, /Zoomies time![\s\S]*City 90, City 80\./);
+  assert.match(t, /Zoomies time![\s\S]*The Newts 90, the Yaks 80\./);
 });
 
 test('one failing league does not lose the others', async () => {
@@ -98,4 +98,4 @@ test('plays are described only when understood', () => {
   assert.equal(describe({ text: 'Team Safety' }, 'football'), null);
 });
 
-test('only basketball and football are covered', () => assert.deepEqual([...new Set(LEAGUES.map(l => l.sport))].sort(), ['basketball', 'football']));
+test('only the NBA and NFL are covered', () => assert.deepEqual(LEAGUES.map(l => l.id).sort(), ['nba', 'nfl']));
