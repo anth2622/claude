@@ -1,14 +1,15 @@
 // Best guess at how many opponents will pick each player in a big tournament.
 //
 // Simulates a crowd: random legal lineups, where better-projected ones come up more often, then counts how often
-// each player appears. How sharp the crowd is (HEAT) is a judgment call, not fitted: there are no real ownership
-// numbers here to check against yet.
+// each player appears. Tuned on seven real contests (4 NBA, 2 NFL, 1 college football; December 2026). Leaving out each
+// contest in turn, the tuned settings were closer than the old guesses every time. The other sports' HEAT is still a guess.
 
 // Points of difference that make a lineup about 2.7 times as popular. Lower means everyone picks the same players.
-const HEAT = { NBA: 2.2, CBB: 2.5, NFL: 2.3, CFB: 3.5, NHL: 1.5, MLB: 2, SOC: 2 };
+const HEAT = { NBA: 1.5, CBB: 2.5, NFL: 1.6, CFB: 2.5, NHL: 1.5, MLB: 2, SOC: 2 };
 const ONE_GAME = 2; // fewer choices, so small differences matter less
-// Most entries use projections much like ours. The rest lean on season averages and are less picky.
-const CROWDS = [{ share: 0.65, average: 0.15, heat: 1 }, { share: 0.35, average: 0.6, heat: 1.7 }];
+// Real entries chase players projected above their season average (a bigger role, teammates out), some more than others.
+// chase: how much of that jump is counted a second time.
+const CROWDS = [{ share: 0.65, chase: 0.08, heat: 1 }, { share: 0.35, chase: 0.3, heat: 1.7 }];
 const STEPS = 400000;
 
 /** What the estimate needs from a slate, small enough to hand to a worker. Uses the app's projections, not the user's edits. */
@@ -23,7 +24,7 @@ export function estimateOwnership(slate, steps = STEPS, heat = (HEAT[slate.sport
   for (const p of players) p.own = null;
   const total = new Float64Array(players.length);
   for (const crowd of CROWDS) {
-    const points = p => (p.proj > 0 ? (1 - crowd.average) * p.proj + crowd.average * (p.fppg || p.proj) : 0);
+    const points = p => (p.proj > 0 ? Math.max(0.1 * p.proj, p.proj + crowd.chase * (p.proj - (p.fppg || p.proj))) : 0);
     const bySlot = slots.map((s, slot) => players.flatMap((p, i) => {
       const o = p.disabled || !(points(p) > 0) ? null : p.options.find(x => x.slot === slot);
       return o ? [{ i, salary: o.salary, points: points(p) * s.mult, game: p.game, team: p.team }] : [];
@@ -92,7 +93,7 @@ function seeded(n) {
   };
 }
 
-// In a tournament a player everyone has is worth less: 15% off at 50% owned. On five live slates this gave up at most 2%
-// of projected points; stronger settings gave up much more.
-const FADE = 0.3;
+// In a tournament a player everyone has is worth less: 7.5% off at 50% owned. On seven real slates this gave up 1% of
+// projected points on average and 2% at most; 0.3 gave up as much as 6%.
+const FADE = 0.15;
 export const tournamentPoints = (points, own) => points * (1 - FADE * (own || 0));

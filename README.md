@@ -192,8 +192,9 @@ Pick a DraftKings slate and it builds the highest-projected legal lineup, with i
   compare with real ownership; each is matched to its slate by players and scored points.
 - **NFL stacks:** the best lineup that has at least the chosen players from the quarterback's team, with or without a receiver
   from the other side. Tight ends count as receivers.
-- **Ownership** is a guess: the app simulates a crowd of entrants and counts how often each player is picked. How sharp that
-  crowd is hasn't been checked against real contests. The tournament setting gives up a little projection (at most 2% on five test slates) for less popular players.
+- **Ownership** is an estimate: the app simulates a crowd of entrants and counts how often each player is picked. It's
+  tuned on seven real contests (NBA, NFL and college football); other sports are still a guess. The tournament setting gives up
+  a little projection (at most 2% on those slates) for less popular players.
 - **NBA starters and minutes:** confirmed starting fives (ESPN) and your own late news (out, playing, starting, bench, minutes)
   change the projections, teammates included. Save the lineup you entered and later runs only swap players whose games
   haven't started.
