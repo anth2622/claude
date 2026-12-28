@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { GAME_SORTS, addSnapshot, bridgeOf, byLevel, dayOf, diff, gameView, isBarStool, latestPair, levelOf, parsePasted, stats } from '../app/knicks-tickets/core.js';
+import { GAME_SORTS, addSnapshot, bridgeOf, byLevel, dayOf, diff, gameView, isBarStool, latestPair, levelOf, parsePasted, shorten, stats } from '../app/knicks-tickets/core.js';
 import { homeGames } from '../app/knicks-tickets/schedule.js';
 import { matchLows, mergeLows } from '../app/knicks-tickets/lows.js';
 
@@ -135,4 +135,19 @@ test('checks that cover some levels', () => {
   assert.deepEqual(byLevel(a, b).map(x => [x.level, x.low, x.move]), [['100', 520, 20], ['200', 350, null], ['bridge', 390, -10], ['400', 280, -20]]);
   const bridge = addSnapshot([a], snap(22, [L('311', '1', 2, 410)], { complete: 'bridge', at: a.at + 1 }))[0];
   assert.deepEqual([bridge.complete, bridge.listings.map(l => l.section)], [levels, ['101', '410', '311']]);
+});
+
+test('older checks are shortened to their numbers, and the app shows the same thing', () => {
+  const levels = ['100', 'bridge', '400'], at = n => snap(n, [L('101', '1', 2, 500 + n), L('310', '1', 2, 400 + n), L('410', '1', 2, 300 + n)], { complete: levels });
+  const full = [20, 21, 22, 23, 24].map(at), short = shorten(full);
+  assert.deepEqual(short.map(s => s.listings.length), [0, 0, 3, 3, 3]);
+  assert.deepEqual(shorten(short), short);
+  assert.deepEqual(gameView({ id: '1' }, short), gameView({ id: '1' }, full));
+  // Nothing to compare with, so it can't claim every seat is new.
+  assert.equal(gameView({ id: '1' }, shorten(full, 1)).fresh, null);
+  // Loading the published file never replaces a full copy on the device, but a new check replaces a shortened one.
+  assert.equal(addSnapshot(full, short[0])[0].listings.length, 3);
+  assert.equal(addSnapshot(short, full[0])[0].listings.length, 3);
+  const fixed = addSnapshot(short, snap(20, [L('311', '1', 2, 99)], { complete: 'bridge', at: day(20) + 1 }))[0];
+  assert.deepEqual([fixed.summary.all.low, fixed.summary.bridge.low], [320, 99]);
 });
