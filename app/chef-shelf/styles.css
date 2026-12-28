@@ -113,3 +113,6 @@ dialog{width:min(520px,calc(100vw - 24px));max-height:min(720px,88dvh);border:0;
 #pick-list{display:flex;flex-direction:column;gap:4px;overflow-y:auto;max-height:52dvh;align-content:start}#pick-list button{flex:none;display:flex;align-items:center;gap:12px;text-align:left;background:none;padding:6px;line-height:1.25}#pick-list button:hover{background:var(--fill)}
 .photo{display:grid;gap:8px}.photo img{width:240px;border-radius:12px}.photo label{font-weight:600}
 @media(max-width:420px){nav{font-size:14px;gap:4px}}
+.deleted{list-style:none;margin:0;padding:0;display:grid;gap:12px;max-width:620px}.deleted li{display:flex;align-items:center;gap:12px}.deleted a{flex:1;display:flex;align-items:center;gap:12px;color:inherit;text-decoration:none;font-weight:600;line-height:1.25}.deleted small{display:block;font-weight:400}.deleted li button{flex:none}
+.deleted img,.deleted svg{flex:none;width:76px;height:54px;object-fit:cover;border-radius:8px}
+#deleted-link a{color:inherit;display:inline-flex;align-items:center;min-height:44px;font-weight:600}

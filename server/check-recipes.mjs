@@ -14,7 +14,7 @@ export function problems(list, chefs) {
   const out = [], ids = new Set(), titles = new Set();
   for (const r of list) {
     const bad = m => out.push(`${r.id}: ${m}`);
-    if (!/^[a-z0-9-]+$/.test(r.id) || ['recipes', 'shopping', 'add', 'make', 'plan'].includes(r.id)) bad('bad id');
+    if (!/^[a-z0-9-]+$/.test(r.id) || ['recipes', 'shopping', 'add', 'make', 'plan', 'deleted'].includes(r.id)) bad('bad id');
     if (ids.has(r.id)) bad('id already used'); ids.add(r.id);
     if (titles.has(fold(r.title))) bad('title already used'); titles.add(fold(r.title));
     if (r.chef !== 'Traditional' && !chefs[r.chef]) bad(`unknown chef ${r.chef}`);
