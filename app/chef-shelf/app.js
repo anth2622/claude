@@ -47,6 +47,7 @@ function draw(el, html) {
 
 const NAMES = { food: 'Ingredients', time: 'Time', diet: 'Diet', course: 'Course', main: 'Mostly', level: 'Difficulty' };
 const FOODS = ['chicken', 'beef', 'pork', 'lamb', 'shrimp', 'salmon', 'eggs', 'tofu', 'cheese', 'chickpeas', 'lentils', 'potatoes', 'tomatoes', 'mushrooms', 'spinach', 'eggplant', 'rice', 'pasta', 'noodles', 'coconut milk', 'chocolate', 'lemon'];
+$('#foods').innerHTML = [...new Set([...FOODS, 'avocado', 'bacon', 'basil', 'bell pepper', 'black beans', 'broccoli', 'cabbage', 'carrots', 'cauliflower', 'cilantro', 'corn', 'cream', 'feta', 'garlic', 'ginger', 'ham', 'honey', 'kale', 'lentils', 'lime', 'peanuts', 'sausage', 'tuna', 'yogurt'])].map(f => `<option value="${esc(f)}">`).join('');
 const choices = g => g === 'food' ? [...new Set([...FOODS, ...(S.picks.food || [])])] : g === 'diet' ? DIETS : g === 'level' ? LEVELS : g === 'time' ? Object.keys(TIMES)
   : g === 'course' ? ['Breakfast', 'Starter', 'Soup', 'Main', 'Side', 'Dessert'] : uniq(g);
 const view = () => ({ q: S.q, picks: S.picks, saved: S.onlySaved ? S.saved : null });

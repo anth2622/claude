@@ -1,1 +1,25 @@
-export const PHOTOS = {};
+// Food photos from Wikimedia Commons: file name, author, licence, licence link. Pictures are in photos/<recipe id>.webp.
+export const PHOTOS = {
+  "aglio-e-olio": ["Aglio e olio.jpg", "Spaghetti_aglio_olio_e_peperoncino_by_matsuyuki_retouched.jpg derivati", "CC BY-SA 2.0", "https://creativecommons.org/licenses/by-sa/2.0"],
+  "aloo-gobi": ["Aloo Ghobi.jpg", "Sapanabehl", "CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0"],
+  "boeuf-bourguignon": ["Beef bourguignon NYT.jpg", "Slayschips", "CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0"],
+  "bolognese": ["Tagliatelle al ragù (image modified).jpg", "Ivan Vighetto", "CC BY-SA 3.0", "http://creativecommons.org/licenses/by-sa/3.0/"],
+  "bucatini-amatriciana": ["Bucatini allamatriciana.jpg", "Popo le Chien", "CC0", "http://creativecommons.org/publicdomain/zero/1.0/deed.en"],
+  "cacio-e-pepe": ["Cacio e pepe.jpg", "Popo le Chien", "CC BY-SA 3.0", "https://creativecommons.org/licenses/by-sa/3.0"],
+  "chana-masala": ["Chana masala.jpg", "Simon Law (sfllaw) from Montréal, QC, Canada", "CC BY-SA 2.0", "https://creativecommons.org/licenses/by-sa/2.0"],
+  "cheese-souffle": ["Bacon and Cheddar Cheese Soufflé.jpg", "Mark Miller", "CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0"],
+  "coq-au-vin": ["Gourmet coq au vin.jpg", "Beck from East Midlands, United Kingdon", "CC BY 2.0", "https://creativecommons.org/licenses/by/2.0"],
+  "creole-gumbo": ["Gumbo.JPG", "Amadscientist", "CC BY-SA 3.0", "https://creativecommons.org/licenses/by-sa/3.0"],
+  "french-omelette": ["FoodOmelete.jpg", "Renee Comet (photographer)", "Public domain", ""],
+  "french-onion-soup": ["Soupe à l'oignon.jpg", "Ludovic Péron", "CC BY-SA 3.0", "https://creativecommons.org/licenses/by-sa/3.0"],
+  "frico-with-potatoes": ["Fricotenero.jpg", "Io", "CC BY-SA 3.0", "https://creativecommons.org/licenses/by-sa/3.0"],
+  "jota": ["Jota 02.JPG", "Petar43", "CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0"],
+  "lemon-roast-chicken": ["Max's Roasted Chicken - Evan Swigart.jpg", "Evan Swigart from Chicago, USA", "CC BY 2.0", "https://creativecommons.org/licenses/by/2.0"],
+  "ligurian-focaccia": ["Focaccia with Crumb.jpg", "Fred Benenson", "CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0"],
+  "minestrone": ["Minestrone soup (5).jpg", "Daniel Ziegener", "CC BY-SA 2.0", "https://creativecommons.org/licenses/by-sa/2.0"],
+  "pan-fried-chicken": ["Fried-Chicken-Set.jpg", "Evan-Amos", "CC0", "http://creativecommons.org/publicdomain/zero/1.0/deed.en"],
+  "persian-rice": ["Persianmom's mother's (persiangrandma) perfect tahdig rice.png", "AninnymouseEditor", "CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0"],
+  "rogan-josh": ["Rogan Josh Kashmiri.jpg", "Spice Eats", "CC BY 3.0", "https://creativecommons.org/licenses/by/3.0"],
+  "shakshuka": ["Shakshuka by Calliopejen1.jpg", "Calliopejen1", "CC BY-SA 3.0", "https://creativecommons.org/licenses/by-sa/3.0"],
+  "spaghetti-carbonara": ["Espaguetis carbonara.jpg", "Javier Somoza", "CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0"],
+};

@@ -1,3 +1,5 @@
+import { existsSync, readdirSync } from 'node:fs';
+import { PHOTOS } from '../app/chef-shelf/photos.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CHEFS, RECIPES } from '../app/chef-shelf/library.js';
@@ -71,4 +73,13 @@ test('meals and ingredients', () => {
   const both = filterRecipes(all, { picks: { food: ['chicken', 'coconut milk'], cuisine: ['Thai', 'Indian'] } });
   assert.ok(both.length && both.every(r => contains(r, 'chicken') && contains(r, 'coconut milk')));
   assert.ok(contains(get('bibimbap'), 'eggs') && contains(get('bibimbap'), 'spinach') && !contains(get('french-onion-soup'), 'beef'));
+});
+test('every photo belongs to a recipe, exists and is credited', () => {
+  const dir = new URL('../app/chef-shelf/photos/', import.meta.url);
+  for (const [id, [file, author, licence, link]] of Object.entries(PHOTOS)) {
+    assert.ok(get(id) && existsSync(new URL(id + '.webp', dir)) && file && author, id);
+    assert.match(licence, /^(CC0|CC BY(-SA)? \d|Public domain|PD)/i, id);
+    assert.ok(link || !/^CC BY/.test(licence), id);
+  }
+  assert.equal(readdirSync(dir).length, Object.keys(PHOTOS).length);
 });
