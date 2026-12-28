@@ -218,19 +218,40 @@ function openPlayer(id, ctx) {
 const clock = s => s >= 60 ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : String(s);
 
 function show(what) {
-  stopCam();
+  stopCam(); offVideo();
   const stage = $('stage'), m = run.m;
   $('tabs').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.show === what));
   stage.className = 'stage'; stage.innerHTML = '';
   if (what === 'demo') return animate(stage, m.id, m.name, ball());
   if (what === 'cam') return camIntro();
-  const id = m.videos[+what], url = `https://www.youtube.com/watch?v=${id}`;
-  const away = text => { stage.innerHTML = `<div class="away"><p>${text}</p><a class="btn" href="${url}" target="_blank" rel="noopener">Watch on YouTube</a></div>`; };
-  if (!navigator.onLine) return away('Videos need an internet connection. The demo works offline.');
-  // Some places this app can be shown in don't allow YouTube inside the page. Then offer the link instead.
-  const blocked = e => { if (/youtube/.test(e.blockedURI) && stage.isConnected) away('This video opens on YouTube.'); };
-  document.addEventListener('securitypolicyviolation', blocked, { once: true });
-  stage.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${id}?playsinline=1&rel=0" title="${esc(m.name)} how-to video" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+  playVideo(stage, m, what);
+}
+
+/**
+ * A how-to video, made for kids to use without ending up on YouTube. The sandbox has no allow-popups or allow-top-navigation,
+ * so links inside the player can't open YouTube. When the video ends the player is taken away, before it can suggest others.
+ */
+const TUBE = 'https://www.youtube-nocookie.com';
+let offVideo = () => {};
+function playVideo(stage, m, what) {
+  offVideo();
+  const say = (text, again) => { offVideo(); if (stage.isConnected) stage.innerHTML = `<div class="away"><p role="status">${text}</p><div class="seg">${again ? `<button type="button" class="go" data-show="${what}">${again}</button>` : ''}<button type="button" data-show="demo">See the demo</button></div></div>`; };
+  if (!navigator.onLine) return say('Videos need an internet connection. The demo works offline.', 'Try again');
+  stage.innerHTML = `<iframe src="${TUBE}/embed/${m.videos[+what]}?playsinline=1&rel=0&iv_load_policy=3&enablejsapi=1&origin=${encodeURIComponent(location.origin)}" title="${esc(m.name)} how-to video" sandbox="allow-scripts allow-same-origin" allow="autoplay; encrypted-media; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+  const frame = stage.firstChild, send = o => frame.contentWindow?.postMessage(JSON.stringify({ id: 1, channel: 'widget', ...o }), TUBE);
+  let hello = 0;
+  const heard = e => {
+    if (e.origin !== TUBE || e.source !== frame.contentWindow) return;
+    let d; try { d = JSON.parse(e.data); } catch { return; }
+    if (hello) { clearInterval(hello); hello = 0; for (const x of ['onStateChange', 'onError']) send({ event: 'command', func: 'addEventListener', args: [x] }); }
+    if ((d.event === 'onStateChange' ? d.info : d.info?.playerState) === 0) say('That’s the end of the video. Your turn.', 'Watch again');
+    else if (d.event === 'onError') say('This video won’t play right now. Try the other one, or use the demo.');
+  };
+  // Some places this app can be shown in don't allow YouTube inside the page.
+  const blocked = e => { if (/youtube/.test(e.blockedURI)) say('Videos can’t play in this copy of the app. Use the demo and the steps below.'); };
+  offVideo = () => { clearInterval(hello); removeEventListener('message', heard); document.removeEventListener('securitypolicyviolation', blocked); offVideo = () => {}; };
+  addEventListener('message', heard); document.addEventListener('securitypolicyviolation', blocked);
+  frame.onload = () => { clearInterval(hello); hello = setInterval(() => send({ event: 'listening' }), 250); };
 }
 
 // ---- camera coach ----
@@ -372,7 +393,7 @@ player.addEventListener('click', e => {
   else if (d.act === 'slow') { const v = pic('video'), slow = b.getAttribute('aria-pressed') !== 'true'; v.playbackRate = slow ? 0.35 : 1; b.setAttribute('aria-pressed', slow); }
   else if (d.act === 'undo') { state = undo(state, run.m.id, run.day); save(); player.close(); render(); }
 });
-player.addEventListener('close', () => { stopTimer(); stopCam(); run = null; player.innerHTML = ''; lock?.release(); if ('speechSynthesis' in window) speechSynthesis.cancel(); newDay(); });
+player.addEventListener('close', () => { stopTimer(); stopCam(); offVideo(); run = null; player.innerHTML = ''; lock?.release(); if ('speechSynthesis' in window) speechSynthesis.cancel(); newDay(); });
 
 // ---- settings ----
 $('open-settings').onclick = () => {

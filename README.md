@@ -355,7 +355,7 @@ A 30-workout season you play like a game. Each day has three exercises and one b
 - **Streaks and bonuses:** each day in a row adds 5% to your workout points, up to 50%, with bonuses at 3, 7, 14, 21, 30, 60 and 100 days. Working out 3, 5 or 7 days in a week pays a bonus too, even if they aren't in a row. A timeout covers a missed day.
 - **Rewards:** ball designs, badges, levels, and your own real prizes next to the streak goals.
 - **Drill library:** 64 drills in **Learn**: 28 basketball, 20 football (American) and 16 fitness. Filter by sport, then by skill, such as shooting, passing or dribbling. Library drills earn extra points but never change the daily workout.
-- **How-to:** every drill has an animated demo that works offline, written steps, common mistakes and two YouTube videos.
+- **How-to:** every drill has an animated demo that works offline, written steps, common mistakes and two YouTube videos. The videos play inside the app: links out to YouTube are blocked, and the player closes when the video ends so it can't suggest others.
 - **Camera coach (optional):** works on 47 drills. It counts reps for 30, runs the clock only in good form for 6, and gives form tips without counting for 11 running and footwork drills. It gives tips such as "Go a little lower" or "Hold your follow-through". You can record a clip and watch it in slow motion. The picture never leaves the phone and clips aren't saved.
 - **Settings:** three levels, and dribbling, passing and defense challenges instead of shooting if there's no hoop.
 
