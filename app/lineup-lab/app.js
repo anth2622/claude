@@ -6,11 +6,11 @@ import { mergeInjuries, project } from './project.js';
 import { checkKey, hasProps, loadProps } from './props.js';
 import { hasCeiling, lineupCeiling, playerCeiling } from './ceiling.js';
 import { compare, snapshot } from './changes.js';
-import { addStandings, makePast, matchContest, ownershipMiss, readContest, realFor, recoverPast, standingsText, trimPast } from './past.js';
+import { addStandings, makePast, matchContest, ownershipMiss, ownershipReport, readContest, realFor, recoverPast, standingsText, trimPast } from './past.js';
 import { crowdView } from './ownership.js';
 import { loadTonight, loadUsualStarters } from './starters.js';
 
-const VERSION = 18; // keep in step with the cache name in sw.js
+const VERSION = 19; // keep in step with the cache name in sw.js
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -433,10 +433,26 @@ function contestFiles() {
   return `<h2>Real ownership</h2><p class="small muted">On DraftKings, open a finished contest's standings and export them. Then add the zips here, as many as you like. Each one is matched to its slate. No export link? Ask your browser for the desktop site: in Safari, the button beside the address; in Chrome, the ⋮ or … menu.</p>
     <div class="row"><label class="btn primary file">Add contest files<input id="contests" type="file" multiple accept=".csv,.zip,text/csv,application/zip"></label>
       <a class="btn" href="https://www.draftkings.com/account/sitelogin/True?returnurl=%2Fmycontests" target="_blank" rel="noopener noreferrer">My contests on the website</a></div>
+    ${Object.values(load('ll.past', {})).some(x => x.real) ? `<p class="small muted">Share what you've loaded: players, estimates and real ownership. Entrants' names and your lineups aren't included.</p>
+      <div class="row"><button class="btn" data-act="report-copy">Copy ownership summary</button><button class="btn" data-act="report-share">Send as file</button></div>` : ''}
     ${state.contestNotes.map(n => `<p class="note bad">${esc(n)}</p>`).join('')}
     ${state.unsorted.map((u, i) => `<div class="note"><b>Which slate is this from?</b><p>${esc(u.name)}: ${u.contest.entries.toLocaleString('en-US')} entries. Most picked: ${esc(topNames(u).join(', '))}.</p>
       <div class="row"><label class="field">Slate<select id="sort${i}">${u.options.map(id => `<option value="${esc(id)}">${esc(slateName(id))}</option>`).join('')}</select></label></div>
       <div class="row" style="margin-top:10px"><button class="btn primary" data-sortadd="${i}">Add</button><button class="btn" data-sortskip="${i}">Skip</button></div></div>`).join('')}`;
+}
+
+const report = () => ownershipReport(Object.values(load('ll.past', {})), VERSION);
+
+async function copyReport() {
+  try { await navigator.clipboard.writeText(report()); toast('Summary copied. Paste it wherever you like.'); } catch { toast('Your browser blocked copying. Use Send as file.'); }
+}
+
+async function shareReport() {
+  const name = 'lineup-lab-ownership.txt', file = new File([report()], name, { type: 'text/plain' });
+  if (navigator.canShare?.({ files: [file] })) {
+    try { await navigator.share({ files: [file] }); return; } catch (e) { if (e.name === 'AbortError') return; }
+  }
+  saveFile(file, name);
 }
 
 /** The file's three most picked players, spelled as the slate spells them. */
@@ -741,9 +757,11 @@ function downloadRecord() {
   saveCsv(rows, 'lineup-lab-track-record.csv');
 }
 
-function saveCsv(rows, name) {
+const saveCsv = (rows, name) => saveFile(new Blob([rows.map(r => r.join(',')).join('\r\n')], { type: 'text/csv' }), name);
+
+function saveFile(blob, name) {
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([rows.map(r => r.join(',')).join('\r\n')], { type: 'text/csv' }));
+  a.href = URL.createObjectURL(blob);
   a.download = name;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 10000);
@@ -797,6 +815,8 @@ document.addEventListener('click', e => {
   else if (d.act === 'back' || d.act === 'reload') openList();
   else if (d.act === 'record' || d.act === 'slates') { state.view = d.act; scrollTo(0, 0); render(); if (d.act === 'record') gradeDue(); }
   else if (d.act === 'record-csv') downloadRecord();
+  else if (d.act === 'report-copy') copyReport();
+  else if (d.act === 'report-share') shareReport();
   else if (d.act === 'refresh') refresh({ byHand: true });
   else if (d.act === 'key-save') saveKey();
   else if (d.act === 'key-remove') { localStorage.removeItem('ll.oddsKey'); state.credits = null; render(); }
