@@ -313,21 +313,22 @@ Tests: `node --test tests/leftovers.test.mjs`
 
 # Chef Shelf: recipes from many chefs (`app/chef-shelf/`)
 
-500 recipes from 37 cuisines that you can search, filter and sort. Some are dishes well-known chefs are loved for, from Julia Child to Maangchi; the rest are marked Traditional.
+1,100 recipes from 72 cuisines that you can search, filter and sort. Some are dishes well-known chefs are loved for, from Julia Child to Maangchi; most are traditional dishes, from chicken parmesan to khachapuri.
 
 - **Filter** by breakfast, lunch, dinner or dessert, by cuisine (or a whole region), by any ingredient you type, and by chef, course, time, diet, main ingredient and difficulty. **Sort** by name, time, prep, difficulty, number of ingredients, chef, cuisine, your rating or how little you need to buy.
 - **Use what I have:** type your ingredients and it comes up with a recipe, in a style you choose, with more ideas a tap away. It works offline from rules in `improvise.js`. Opened as a Claude artifact, it can also ask Claude.
 - **What's in your kitchen?** Type what you have on that page, and each recipe shows what's missing. Salt, black pepper and water are assumed.
 - **Cooking:** change the servings, tick off ingredients and steps, and tap a time in a step to start a timer. Rate recipes and keep notes.
+- **Meal plan:** put any dish, or something you type such as leftovers, on any day. It can pick dinners for the empty days, and it turns the week into one shopping list for the number of people you're cooking for.
 - **Shopping list:** skips what you have. **Compare prices in Cart Compare** hands the list to the grocery app above.
-- **Add a recipe** with any chef. Yours, and everything else you save, stay in that browser only.
+- **Add your own dishes.** Only a name is needed; ingredients, steps and a photo are optional. They can go in the meal plan too. Yours, and everything else you save, stay in that browser only.
 
 The recipes are home versions written for this app of dishes each chef is known for. They aren't the chefs' published recipes, and they haven't been test-cooked. Diet labels are worked out from ingredient names, so they are not allergy advice.
 
-- `recipes.js` explains the plain text recipe format. The rest of the library is in `library/`, put together by `library.js`. Check new recipes with `node server/check-recipes.mjs`. `kitchen.js` has the filtering, diets and scaling, and `art.js` draws a plate for any recipe without a photo.
+- `recipes.js` explains the plain text recipe format. The rest of the library is in `library/`, put together by `library.js`. Check new recipes with `node server/check-recipes.mjs`. `kitchen.js` has the filtering, diets and scaling, `plan.js` the meal plan, and `art.js` draws a plate for any recipe without a photo.
 - Photos are in `photos/`, from Wikimedia Commons under free licences. `photos.js` holds the credits, shown under each photo. They show the dish, not the exact recipe.
 
-Tests: `node --test tests/chef-shelf.test.mjs tests/improvise.test.mjs`. Pages: `https://<your-username>.github.io/claude/chef-shelf/`.
+Tests: `node --test tests/chef-shelf.test.mjs tests/chef-plan.test.mjs tests/improvise.test.mjs`. Pages: `https://<your-username>.github.io/claude/chef-shelf/`.
 
 # Draw Along: how-to-draw videos (`app/how-to-draw/`)
 

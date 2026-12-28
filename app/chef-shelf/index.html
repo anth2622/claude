@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Chef Shelf</title>
-  <meta name="claude:search" content="A recipe box and cookbook app. Browse hundreds of dishes from many countries, filter by breakfast, lunch or dinner, cuisine, ingredient, chef, diet, time and difficulty, sort them, or type in the ingredients on hand to have a recipe invented and see what needs the least shopping. Each recipe has scalable servings, step timers, notes, ratings and a shopping list, and people can add their own. Food photos on a bright yellow and white page. Recipe finder, meal planner, cooking app.">
+  <meta name="claude:search" content="A recipe box and cookbook app. Browse over a thousand dishes from many countries, filter by breakfast, lunch or dinner, cuisine, ingredient, chef, diet, time and difficulty, sort them, or type in the ingredients on hand to have a recipe invented and see what needs the least shopping. Each recipe has scalable servings, step timers, notes, ratings and a shopping list. A weekly meal plan turns into one combined shopping list, and people can add their own dishes with a photo. Food photos on a bright yellow and white page. Recipe finder, meal planner, cooking app.">
   <meta name="description" content="Recipes from many chefs that you can filter, sort, scale and cook from.">
   <meta name="theme-color" content="#ffd23f" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#1c2c78" media="(prefers-color-scheme: dark)">
@@ -21,7 +21,7 @@
   <header class="band">
     <div class="top">
       <a class="brand" href="#recipes">Chef Shelf</a>
-      <nav aria-label="Main"><a href="#recipes">Recipes</a><a href="#make">Use what I have</a><a href="#shopping">Shopping <b id="shop-count"></b></a><a href="#add">Add</a></nav>
+      <nav aria-label="Main"><a href="#recipes">Recipes</a><a href="#plan">Meal plan</a><a href="#make">What I have</a><a href="#shopping">Shopping <b id="shop-count"></b></a><a href="#add">Add</a></nav>
     </div>
     <div id="finder">
       <h1>What are we cooking?</h1>
@@ -59,6 +59,7 @@
     <p>Diet labels are worked out from ingredient names, so check packages if you have an allergy. Hard cheeses such as Parmesan are often made with animal rennet.</p>
   </footer>
   <div id="timers" aria-label="Timers"></div>
+  <dialog id="sheet"></dialog>
   <div id="toast" role="status"></div>
   <script type="module" src="app.js"></script>
 </body>

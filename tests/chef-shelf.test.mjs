@@ -11,7 +11,7 @@ const all = RECIPES.map(prepare), get = id => all.find(r => r.id === id);
 const diets = (...lines) => dietsOf(lines.map(readIngredient));
 
 test('library is well formed', () => {
-  assert.equal(all.length, 500);
+  assert.equal(all.length, 1100);
   assert.deepEqual(problems(RECIPES, CHEFS), []);
   for (const c of Object.values(REGIONS).flat()) assert.ok(all.some(r => r.cuisine === c), c);
   for (const c of Object.keys(CHEFS)) assert.ok(all.some(r => r.chef === c), c);
@@ -32,6 +32,9 @@ test('diets', () => {
 });
 test('diet labels catch the less obvious foods', () => {
   for (const x of ['green curry paste', 'catfish fillets', 'goat meat', 'nuoc cham dipping sauce', 'andouille sausage']) assert.ok(!diets('1 cup ' + x).includes('Vegetarian'), x);
+  for (const x of ['quail', 'goat', 'skate wing fillets', 'flounder', 'bison sirloin', 'seafood stock']) assert.ok(!diets('1 cup ' + x).includes('Vegetarian'), x);
+  for (const x of ['bucatini', 'cornflakes', 'crispy fried onions', 'ziti']) assert.ok(!diets('1 cup ' + x).includes('Gluten-free'), x);
+  assert.ok(diets('4 oz goat cheese', '1 cup seafood seasoning').includes('Vegetarian'));
   for (const x of ['paneer cheese', 'labneh', 'brioche bread', 'Mexican crema']) assert.ok(!diets('1 cup ' + x).includes('Dairy-free'), x);
   for (const x of ['freekeh', 'lavash', 'frozen udon noodles', 'gingersnap cookies', 'soft dinner rolls']) assert.ok(!diets('1 cup ' + x).includes('Gluten-free'), x);
   for (const x of ['rice paper wrappers', 'dried rice noodles', 'corn tortillas']) assert.ok(diets('1 cup ' + x).includes('Gluten-free'), x);
