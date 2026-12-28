@@ -3,3 +3,4 @@ server/knicks-lows.json*
 app/leftovers/audio/
 app/leftovers/edition.json
 app/leftovers/lines.json
+__pycache__/
