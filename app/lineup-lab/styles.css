@@ -97,3 +97,5 @@ li.tap { cursor: default; }
 .own td { padding: 8px 6px; }
 .own th:first-child, .own td:first-child { text-align: left; padding-left: 12px; }
 .own th:last-child, .own td:last-child { padding-right: 12px; }
+
+a.btn { display: inline-flex; align-items: center; color: inherit; text-decoration: none; }

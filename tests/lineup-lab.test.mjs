@@ -457,11 +457,11 @@ test('past slates: kept through lock, recovered from older data, compared with r
   const csv = '\uFEFFRank,EntryId,EntryName,TimeRemaining,Points,Lineup,,Player,Roster Position,%Drafted,FPTS\r\n1,9,"some, user (1/3)",0,99,WR Al One Jr. WR Bo Two,,Al One Jr.,CPT,10.5%,30\r\n2,8,other,0,98,WR Bo Two,,Al One Jr.,FLEX,25.00%,20\r\n3,7,third,0,9,x\r\n';
   const real = P.parseStandings(csv);
   assert.deepEqual(real, { 'al one': { own: 35.5, pts: 20 } });
-  const done = P.addStandings(past, real);
+  const done = P.addStandings(past, { id: 'a', entries: 3, real });
   assert.equal(P.realFor(done, past.players[1]).own, 0);
   assert.deepEqual([P.ownershipMiss(done).n, Math.round(P.ownershipMiss(done).miss * 100)], [2, 730]);
   assert.equal(P.ownershipMiss(past), null);
-  assert.throws(() => P.addStandings(past, { 'zed nobody': { own: 50, pts: 1 } }), /match this slate/);
+  assert.throws(() => P.addStandings(past, { id: 'b', entries: 1, real: { 'zed nobody': { own: 50, pts: 1 } } }), /match this slate/);
   assert.throws(() => P.parseStandings('a,b\n1,2'), /standings file/);
   const record = { id: 7, sport: 'CFB', label: 'Main', type: 'Classic', start: slate.start, savedAt: 5, players: [{ id: 1, name: 'Al One Jr.', pos: 'WR', proj: 10, own: 40 }] };
   const seen = { at: 4, lineup: [{ id: 1, slot: 0 }, { id: 2, slot: 0 }], players: { 1: { name: 'Al One Jr.', proj: 10 }, 2: { name: 'Bo Two', proj: 9 } } };
@@ -518,4 +518,29 @@ test('contest standings open zipped or not', async () => {
   }
   assert.equal(await standingsText(buffer(Buffer.from('plain,csv\n1,2,3,4,5,6,7,8,9'))), 'plain,csv\n1,2,3,4,5,6,7,8,9');
   await assert.rejects(standingsText(buffer(Buffer.concat([Buffer.from([0x50, 0x4b, 3, 4]), Buffer.alloc(40)]))), /Unzip it/);
+});
+
+test('contest files find their own slate, and only when the points prove it', async () => {
+  const P = await import('../app/lineup-lab/past.js');
+  const slate = (id, type, teams) => ({ id, type, players: teams.flatMap(t => [0, 1, 2].map(i => ({ id: `${t}${i}`, name: `${t} man${'abc'[i]}`, team: t, own: 10 }))) });
+  const graded = (id, shift) => ({ id, graded: true, players: ['a', 'b', 'c', 'd'].flatMap(t => [0, 1].map(i => ({ name: `${t} man${'abc'[i]}`, actual: 20 + i + shift }))) });
+  const file = (teams, slot = 'UTIL') => `Rank,EntryId,EntryName,TimeRemaining,Points,Lineup,,Player,Roster Position,%Drafted,FPTS\n${teams.flatMap(t => [0, 1, 2].map(i => `1,99,x,0,1,l,,${t} man${'abc'[i]},${slot},20%,${20 + i}`)).join('\n')}`;
+  const all = ['a', 'b', 'c', 'd'], main = P.readContest('contest-standings-198964095.zip', file(all));
+  assert.deepEqual([main.id, main.entries, main.showdown], ['198964095', 12, false]);
+  const tonight = slate(1, 'Classic', all), lastWeek = slate(2, 'Classic', all), early = slate(3, 'Classic', ['a', 'b']), one = slate(4, 'Showdown', ['a', 'b']);
+  const pasts = [lastWeek, early, one, tonight], records = [graded(1, 0), graded(2, 9)];
+  assert.deepEqual(P.matchContest(main, pasts, records), { id: 1, sure: true, options: [1] });
+  // Not scored yet: offer both nights, decide nothing.
+  const unsure = P.matchContest(main, pasts, []);
+  assert.deepEqual([unsure.sure, unsure.options.sort()], [false, [1, 2]]);
+  const small = P.readContest('x.csv', file(['a', 'b']));
+  assert.deepEqual([P.matchContest(small, pasts, [graded(1, 0), graded(2, 9), graded(3, 0)]).id, P.matchContest(small, pasts, [graded(1, 0), graded(2, 9), graded(3, 0)]).sure], [3, true]);
+  assert.equal(P.matchContest(small, [tonight], [graded(1, 0)]).sure, false); // the early slate itself wasn't saved
+  assert.deepEqual(P.matchContest(P.readContest('x.csv', file(['a', 'b'], 'CPT')), pasts, []).options, [4]);
+  assert.equal(P.matchContest(P.readContest('x.csv', file(['y', 'z'])), pasts, records).id, null);
+  // Two contests on one slate are weighted by entries; the same file twice changes nothing.
+  const mk = (id, entries, own) => ({ id, entries, real: Object.fromEntries(tonight.players.map(p => [p.name, { own, pts: 5 }])) });
+  let past = P.addStandings(tonight, mk('1', 100, 10));
+  past = P.addStandings(P.addStandings(past, mk('2', 300, 30)), mk('2', 300, 30));
+  assert.deepEqual([past.contests.length, P.realFor(past, tonight.players[0])], [2, { own: 25, pts: 5 }]);
 });
