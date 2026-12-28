@@ -320,6 +320,7 @@ Tests: `node --test tests/leftovers.test.mjs`
 - **Use what I have:** type your ingredients and it comes up with a recipe, in a style you choose, with more ideas a tap away. It works offline from rules in `improvise.js`. Opened as a Claude artifact, it can also ask Claude.
 - **What's in your kitchen?** Type what you have on that page, and each recipe shows what's missing. Salt, black pepper and water are assumed.
 - **Cooking:** change the servings, tick off ingredients and steps, and tap a time in a step to start a timer. Rate recipes and keep notes.
+- **Delete** any recipe you don't want. Built-in ones can be brought back from **Deleted recipes** at the bottom of the page.
 - **Meal plan:** put any dish, or something you type such as leftovers, on any day. It can pick dinners for the empty days, and it turns the week into one shopping list for the number of people you're cooking for.
 - **Shopping list:** skips what you have. **Compare prices in Cart Compare** hands the list to the grocery app above.
 - **Add your own dishes.** Only a name is needed; ingredients, steps and a photo are optional. They can go in the meal plan too. Yours, and everything else you save, stay in that browser only.

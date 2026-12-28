@@ -16,13 +16,15 @@ const S = {
   pantry: load('pantry', []), saved: load('saved', []), stars: load('stars', {}), notes: load('notes', {}),
   mine: load('mine', []), shop: load('shop', []), draft: load('draft', {}),
   plan: load('plan', {}), people: load('people', 4),
+  hidden: load('hidden', []), // built-in recipes you deleted
   made: load('made', null), style: load('style', ''),
 };
 const embedded = window.self !== window.top;
 const cook = { id: '', serves: 0, done: new Set() }; // the recipe that's open
-let all = [], shown = 0; // shown: how many cards are drawn, since 500 pictures at once is slow on a phone
+let every = [], all = [], shown = 0; // shown: how many cards are drawn, since 500 pictures at once is slow on a phone
 const PAGE = 48;
-const rebuild = () => { all = [...S.mine, ...RECIPES].map(prepare); };
+const sift = () => { all = every.filter(r => !S.hidden.includes(r.id)); };
+const rebuild = () => { every = [...S.mine, ...RECIPES].map(prepare); sift(); };
 const uniq = key => [...new Set(all.map(r => r[key]))].sort((a, b) => a.localeCompare(b));
 // A photo where there is a good free one, otherwise a drawing.
 const drawing = r => drawDish(r.id, r.art || ART_FOR[r.main] || ART_FOR.Vegetables);
@@ -77,7 +79,7 @@ function drawBrowse() {
 
   draw($('#meals'), MEALS.map(v => choice('meal', v, f)).join(''));
   draw($('#pick-cuisine'), `<option value="">${picked('cuisine').length ? 'Add another' : 'Any cuisine'}</option>` + [...Object.entries(REGIONS).map(([n, l]) => [n, l.filter(c => uniq('cuisine').includes(c)).sort((a, b) => a.localeCompare(b))])].map(([n, l]) => `<optgroup label="${esc(n)}">${l.filter(c => !picked('cuisine').includes(c)).map(c => `<option value="${esc(c)}">${esc(c)} (${countFor(all, f, 'cuisine', c)})</option>`).join('')}</optgroup>`).join(''));
-  draw($('#filters'), `<fieldset><legend>Saved</legend><button data-do="onlysaved" data-key="onlysaved" aria-pressed="${S.onlySaved}">My saved recipes <small>${S.saved.length}</small></button></fieldset>` + cuisineFilter(f)
+  draw($('#filters'), `<fieldset><legend>Saved</legend><button data-do="onlysaved" data-key="onlysaved" aria-pressed="${S.onlySaved}">My saved recipes <small>${all.filter(r => S.saved.includes(r.id)).length}</small></button>${S.hidden.length ? `<a class="back" href="#deleted">Deleted recipes (${S.hidden.length})</a>` : ''}</fieldset>` + cuisineFilter(f)
     + Object.keys(NAMES).map(g => `<fieldset><legend>${NAMES[g]}</legend>${choices(g).filter(v => g !== 'course' || !['Breakfast', 'Dessert'].includes(v)).map(v => choice(g, v, f)).join('')}</fieldset>`).join(''));
 
   const on = GROUPS.flatMap(g => picked(g).map(v => [g, v]));
@@ -111,7 +113,7 @@ function card(r) {
 const drawRecipe = r => draw($('#page'), recipeHTML(r));
 function recipeHTML(r) {
   if (cook.id !== r.id) Object.assign(cook, { id: r.id, serves: r.serves, done: new Set() });
-  const made = r.id === 'invented', scale = cook.serves / r.serves, own = S.mine.some(m => m.id === r.id);
+  const made = r.id === 'invented', scale = cook.serves / r.serves, own = S.mine.some(m => m.id === r.id), gone = S.hidden.includes(r.id);
   const times = [['Prep', r.prep], ['Cook', r.cook], ['Wait', r.wait]].filter(t => t[1]);
   const tick = (key, html) => `<li class="${cook.done.has(key) ? 'done' : ''}"><button data-do="tick" data-value="${key}" data-key="${key}" aria-pressed="${cook.done.has(key)}" aria-label="Mark done"></button><div>${html}</div></li>`;
   return `${made ? '' : '<p><a class="back" href="#recipes">All recipes</a></p>'}
@@ -123,7 +125,8 @@ function recipeHTML(r) {
     <p class="tags">${[r.cuisine, r.course, ...r.diets].map(esc).join(', ')}</p>
     ${made ? '' : `<div class="stars" role="group" aria-label="Your rating">${[1, 2, 3, 4, 5].map(n => `<button data-do="star" data-value="${n}" data-key="star${n}" aria-pressed="${n <= (S.stars[r.id] || 0)}" aria-label="${plural(n, 'star')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5-5.9-3.2-5.9 3.2 1.2-6.5L2.500 9.500l6.600-.9z"/></svg></button>`).join('')}</div>`}
     <div class="row wrap">${made ? '<button class="go" data-do="keep">Keep this recipe</button>' : ''}<button class="${made ? '' : 'go'}" data-do="shop" ${r.items.length ? '' : 'hidden'}>Add to shopping list</button>${made ? '' : '<button data-do="planthis">Add to meal plan</button>'}<button data-do="copy">Copy recipe</button>${!embedded && 'wakeLock' in navigator ? `<button data-do="awake" aria-pressed="${!!lock}">Keep screen on</button>` : ''}
-    ${own ? '<button data-do="edit">Edit</button><button data-do="remove">Delete</button>' : ''}</div>
+    ${own ? '<button data-do="edit">Edit</button><button data-do="remove">Delete</button>' : made ? '' : gone ? `<button data-do="restore" data-id="${esc(r.id)}">Bring back</button>` : '<button data-do="hide">Delete</button>'}</div>
+    ${gone ? '<p class="hint">You deleted this recipe, so it doesn’t show in lists or searches.</p>' : ''}
   </div></div>
   ${own && !r.items.length && !r.steps.length ? '<p class="hint">No ingredients or steps yet. Choose Edit to add them.</p>' : ''}
   <div class="cook"><section ${r.items.length ? '' : 'hidden'}><h2>Ingredients</h2>
@@ -201,7 +204,7 @@ const dayName = (key, o = { weekday: 'long', month: 'short', day: 'numeric' }) =
 const short = key => dateOf(key).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 const weekTitle = days => days.includes(today()) ? 'This week' : days.includes(addDays(today(), 7)) ? 'Next week' : `Week of ${short(days[0])}`;
 const capital = s => s.charAt(0).toUpperCase() + s.slice(1);
-const recipeOf = x => x.id && all.find(r => r.id === x.id);
+const recipeOf = x => x.id && every.find(r => r.id === x.id);
 function setPlan(next, msg) {
   const before = S.plan; S.plan = next;
   if (!save('plan', next)) toast('This browser isn’t saving, so the plan will be lost when you leave');
@@ -252,7 +255,7 @@ function drawShopping() {
     : '<div class="empty"><h2>Nothing to buy yet</h2><p>Open a recipe and choose “Add to shopping list”, or plan your week and get one list for all of it. Anything in your kitchen is skipped.</p><a class="go" href="#recipes">Find a recipe</a></div>'}`);
 }
 function setShop(next) { S.shop = next; if (!save('shop', next)) toast('This browser isn’t saving, so the list will be lost when you leave'); badge(); }
-const badge = () => { $('#shop-count').textContent = S.shop.filter(x => !x.got).length || ''; };
+const badge = () => { $('#deleted-link').hidden = !S.hidden.length; $('#deleted-link a').textContent = `Deleted recipes (${S.hidden.length})`; $('#shop-count').textContent = S.shop.filter(x => !x.got).length || ''; };
 
 // ---------- add your own ----------
 
@@ -302,6 +305,18 @@ async function takePhoto(file) {
   } catch { toast('That picture didn’t open. Try a JPEG or a screenshot of it'); }
 }
 
+// ---------- deleted recipes ----------
+
+function setHidden(ids) { S.hidden = ids; if (!save('hidden', ids)) toast('This browser isn’t saving, so this will be undone when you leave'); sift(); badge(); }
+function drawDeleted() {
+  const list = every.filter(r => S.hidden.includes(r.id)).sort((a, b) => a.title.localeCompare(b.title));
+  draw($('#page'), `<p><a class="back" href="#recipes">All recipes</a></p><h1>Deleted recipes</h1>
+  ${list.length ? `<p class="hint">These don’t show in lists, searches or dinner picks. You can bring any of them back.</p>
+  ${list.length > 1 ? '<div class="row"><button data-do="restoreall">Bring all of them back</button></div>' : ''}
+  <ul class="deleted">${list.map(r => `<li><a href="#${esc(r.id)}">${picture(r)}<span>${esc(r.title)}<small>${esc(r.cuisine)}</small></span></a><button data-do="restore" data-id="${esc(r.id)}" aria-label="Bring back ${esc(r.title)}">Bring back</button></li>`).join('')}</ul>`
+    : '<div class="empty"><h2>Nothing deleted</h2><p>Open a recipe you don’t want and choose Delete.</p></div>'}`);
+}
+
 // ---------- timers and screen ----------
 
 let timers = [], ticking = 0, sound = null, lock = null;
@@ -321,7 +336,7 @@ function beep() {
 // ---------- events ----------
 
 const toggle = (list, v) => list.includes(v) ? list.filter(x => x !== v) : [...list, v];
-const open = () => location.hash === '#make' ? S.made && prepare(S.made.recipe) : all.find(r => r.id === location.hash.slice(1));
+const open = () => location.hash === '#make' ? S.made && prepare(S.made.recipe) : every.find(r => r.id === location.hash.slice(1));
 const redraw = () => route(false);
 const DO = {
   region({ value }) { const list = value.split('|'), on = S.picks.cuisine || [], rest = on.filter(c => !list.includes(c)); S.picks = { ...S.picks, cuisine: list.every(c => on.includes(c)) ? rest : [...rest, ...list] }; refresh(); },
@@ -376,6 +391,9 @@ const DO = {
   },
   edit() { const m = S.mine.find(x => x.id === cook.id); S.draft = { ...m, ingredients: m.ingredients.join('\n'), steps: m.steps.join('\n') }; save('draft', S.draft); location.hash = 'add'; },
   remove() { const before = S.mine, back = cook.id; S.mine = before.filter(m => m.id !== back); save('mine', S.mine); rebuild(); location.hash = 'recipes'; toast('Recipe deleted', () => { S.mine = before; save('mine', before); rebuild(); location.hash = back; }); },
+  hide() { const r = open(), before = S.hidden; setHidden([...before, r.id]); location.hash = 'recipes'; toast(`${r.title} deleted`, () => { setHidden(before); location.hash = r.id; }); },
+  restore({ id }) { setHidden(S.hidden.filter(x => x !== id)); route(false); toast(`${every.find(r => r.id === id).title} is back`); },
+  restoreall() { const before = S.hidden; setHidden([]); route(false); toast('All recipes are back', () => { setHidden(before); route(false); }); },
   dropdraft() { const id = S.draft.id; S.draft = {}; save('draft', {}); if (id) location.hash = id; else drawAdd(); },
   got({ value }) { setShop(S.shop.map((x, i) => i === +value ? { ...x, got: !x.got } : x)); drawShopping(); },
   cleargot() { const b = S.shop; setShop(b.filter(x => !x.got)); drawShopping(); toast('Ticked items removed', () => { setShop(b); route(false); }); },
@@ -397,7 +415,7 @@ const DO = {
 function refresh() { shown = PAGE; keepView(); drawBrowse(); }
 
 // If a photo won't load, such as offline before it was ever seen, show the drawing.
-document.addEventListener('error', e => { const id = e.target.dataset?.photo, r = id && all.find(x => x.id === id); if (r) e.target.outerHTML = drawing(r); }, true);
+document.addEventListener('error', e => { const id = e.target.dataset?.photo, r = id && every.find(x => x.id === id); if (r) e.target.outerHTML = drawing(r); }, true);
 document.addEventListener('click', e => { const b = e.target.closest('[data-do]'); if (b && !b.disabled) DO[b.dataset.do](b.dataset); });
 $('#q').addEventListener('input', e => { S.q = e.target.value; if (!$('#browse').hidden) refresh(); });
 $('#sort').addEventListener('change', e => { S.sort = e.target.value; S.reverse = false; refresh(); });
@@ -428,12 +446,12 @@ document.addEventListener('submit', e => {
 let browseY = 0, was = '';
 function route(moved = true) {
   const at = location.hash.slice(1) || 'recipes', r = at === 'make' ? null : open();
-  const page = r ? 'recipe' : ['shopping', 'add', 'make', 'plan'].includes(at) ? at : 'recipes';
+  const page = r ? 'recipe' : ['shopping', 'add', 'make', 'plan', 'deleted'].includes(at) ? at : 'recipes';
   if (moved && $('#sheet').open) $('#sheet').close();
   if (moved && was === 'recipes' && page !== 'recipes') browseY = drawnY;
   $('#browse').hidden = $('#finder').hidden = page !== 'recipes'; $('#page').hidden = page === 'recipes';
   document.querySelectorAll('nav a').forEach(a => a.toggleAttribute('aria-current', a.hash === '#' + page));
-  ({ recipe: () => drawRecipe(r), shopping: drawShopping, add: drawAdd, make: drawMake, plan: drawPlan, recipes: drawBrowse })[page]();
+  ({ recipe: () => drawRecipe(r), shopping: drawShopping, add: drawAdd, make: drawMake, plan: drawPlan, deleted: drawDeleted, recipes: drawBrowse })[page]();
   if (moved) { scrollTo(0, page === 'recipes' ? browseY : 0); if (was && page !== 'recipes') $('#page').focus({ preventScroll: true }); }
   was = page;
 }
