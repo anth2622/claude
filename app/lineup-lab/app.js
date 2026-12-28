@@ -6,11 +6,11 @@ import { mergeInjuries, project } from './project.js';
 import { checkKey, hasProps, loadProps } from './props.js';
 import { hasCeiling, lineupCeiling, playerCeiling } from './ceiling.js';
 import { compare, snapshot } from './changes.js';
-import { addStandings, makePast, ownershipMiss, parseStandings, realFor, recoverPast, standingsText, trimPast } from './past.js';
+import { addStandings, makePast, matchContest, ownershipMiss, readContest, realFor, recoverPast, standingsText, trimPast } from './past.js';
 import { crowdView } from './ownership.js';
 import { loadTonight, loadUsualStarters } from './starters.js';
 
-const VERSION = 16; // keep in step with the cache name in sw.js
+const VERSION = 17; // keep in step with the cache name in sw.js
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -26,6 +26,7 @@ const state = {
   slates: null, error: '', slate: null, tab: 'lineup', open: null, search: '', pos: '', sort: 'proj',
   lineups: [], index: 0, solving: false, solveError: '', progress: null, loadedAt: 0, problems: [], injuriesFailed: '',
   view: 'slates', grading: false, pastId: null, pastIndex: 0,
+  unsorted: [], contestNotes: [], // contest files waiting for the user to pick a slate, and ones that failed
   picks: {}, // playerId -> { mode: 'lock' | 'out', proj, sits: 'out' | 'in', role: 'start' | 'bench', min }
   entered: null, // { lineup, seen } the user entered
   seen: null, base: null, baseKind: 'check', // snapshots: the latest build, and the one to compare it with
@@ -344,6 +345,7 @@ function recordView() {
     return open ? `<li><button class="tap" data-past="${r.id}">${body}</button></li>` : `<li class="tap">${body}</li>`;
   };
   return `${intro}${state.grading ? '<p class="muted">Checking results…</p>' : state.gradeError ? '<p class="note bad">ESPN\'s results didn\'t load. Open this page again to retry.</p>' : ''}${cards}
+    ${started.length ? contestFiles() : ''}
     <h2>Slates</h2><p class="small muted">Tap a slate that has started to see its lineups and ownership. Scores are the app's lineup vs the DK average lineup.</p>
     <ul class="list">${list.map(row).join('')}</ul>
     ${waiting.length < all.length ? '<p><button class="btn" data-act="record-csv">Download results</button></p>' : ''}
@@ -392,19 +394,54 @@ function pastView() {
     ${shown ? `<div class="pager">${lineups.length > 1 ? `<button class="btn icon" data-pstep="-1" aria-label="Previous lineup" ${at ? '' : 'disabled'}>‹</button>` : ''}<span><b>${shown[0]}</b></span>${lineups.length > 1 ? `<button class="btn icon" data-pstep="1" aria-label="Next lineup" ${at < lineups.length - 1 ? '' : 'disabled'}>›</button>` : ''}</div>
       <div class="list"><table class="cmp own">${head}${shown[1].map(([id, slot]) => (players.has(String(id)) ? line(players.get(String(id)), past.slots?.[slot]?.[0]) : '')).join('')}</table></div>` : '<p class="muted">No lineup was saved for this slate.</p>'}
     <h2>Real ownership</h2><p class="small muted">DraftKings only shares this with people in the contest. After lock, open your contest's standings on the DraftKings website, export them to CSV, then open that file here (zipped is fine). Only player ownership and points are kept, on this device.</p>
-    <label class="btn file">${past.real ? 'Replace contest file' : 'Open contest file'}<input id="standings" type="file" accept=".csv,.zip,text/csv,application/zip"></label>
+    ${past.contests?.length ? `<p class="small muted">Loaded: ${past.contests.length} contest${past.contests.length > 1 ? 's, combined,' : ''} with ${past.contests.reduce((n, c) => n + c.entries, 0).toLocaleString('en-US')} entries.</p>` : ''}
+    <label class="btn file">${past.real ? 'Add another contest file' : 'Open contest file'}<input id="standings" type="file" multiple accept=".csv,.zip,text/csv,application/zip"></label>
     <h2>Most owned</h2>${popular.length ? `<div class="list"><table class="cmp own">${head}${popular.map(p => line(p)).join('')}</table></div>` : '<p class="muted">No ownership estimates were saved for this slate.</p>'}`;
 }
 
-async function openStandings(file) {
-  const id = state.pastId;
-  try {
-    const real = parseStandings(await standingsText(await file.arrayBuffer())), all = load('ll.past', {});
-    all[id] = addStandings(all[id], real);
-    save('ll.past', all);
-    render();
-    toast('Real ownership added');
-  } catch (e) { toast(e.message); render(); }
+/** Adds contest files. slateId: the slate they belong to, or null to work it out from the files. */
+async function openContests(files, slateId = null) {
+  if (slateId === null) await gradeDue(); // fresh results help tell nights apart
+  const added = [], notes = [];
+  for (const file of files) {
+    try {
+      const contest = readContest(file.name, await standingsText(await file.arrayBuffer()));
+      const all = load('ll.past', {}), started = Object.values(all).filter(x => Date.parse(x.start) <= Date.now());
+      const found = slateId !== null ? { id: slateId, sure: true } : matchContest(contest, started, load('ll.record', []));
+      if (found.sure) { putContest(found.id, contest); added.push(found.id); }
+      else if (found.id !== null) state.unsorted = [...state.unsorted.filter(u => u.contest.id !== contest.id), { contest, name: file.name, options: found.options }];
+      else notes.push(`${file.name}: no saved slate matches. The slate has to be opened here before it locks.`);
+    } catch (e) { notes.push(`${file.name}: ${e.message}.`); }
+  }
+  state.contestNotes = notes;
+  render();
+  if (added.length) toast(files.length === 1 ? `Real ownership added${slateId === null ? ` to ${slateName(added[0])}` : ''}` : `Added ${added.length} of ${files.length} files`);
+  else if (slateId !== null) toast(notes[0] || '');
+}
+
+function putContest(id, contest) {
+  const all = load('ll.past', {});
+  all[id] = addStandings(all[id], contest);
+  save('ll.past', all);
+  if (!load('ll.past', {})[id]?.contests?.some(c => c.id === contest.id)) throw new Error('This device is out of storage for the app');
+}
+
+const slateName = id => { const p = load('ll.past', {})[id]; return p ? `${p.sport} ${p.label}, ${new Date(p.start).toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' })}` : 'Past slate'; };
+
+function contestFiles() {
+  return `<h2>Real ownership</h2><p class="small muted">On DraftKings, open a finished contest's standings and export them. Then add the zips here, as many as you like. Each one is matched to its slate.</p>
+    <div class="row"><label class="btn primary file">Add contest files<input id="contests" type="file" multiple accept=".csv,.zip,text/csv,application/zip"></label>
+      <a class="btn" href="https://www.draftkings.com/mycontests" target="_blank" rel="noopener noreferrer">My DraftKings contests</a></div>
+    ${state.contestNotes.map(n => `<p class="note bad">${esc(n)}</p>`).join('')}
+    ${state.unsorted.map((u, i) => `<div class="note"><b>Which slate is this from?</b><p>${esc(u.name)}: ${u.contest.entries.toLocaleString('en-US')} entries. Most picked: ${esc(topNames(u).join(', '))}.</p>
+      <div class="row"><label class="field">Slate<select id="sort${i}">${u.options.map(id => `<option value="${esc(id)}">${esc(slateName(id))}</option>`).join('')}</select></label></div>
+      <div class="row" style="margin-top:10px"><button class="btn primary" data-sortadd="${i}">Add</button><button class="btn" data-sortskip="${i}">Skip</button></div></div>`).join('')}`;
+}
+
+/** The file's three most picked players, spelled as the slate spells them. */
+function topNames({ contest, options }) {
+  const names = new Map((load('ll.past', {})[options[0]]?.players || []).map(p => [normName(p.name), p.name]));
+  return Object.entries(contest.real).sort((a, b) => b[1].own - a[1].own).slice(0, 3).map(([n]) => names.get(n) || n);
 }
 
 const compareEdit = () => { if (state.seen) Object.assign(state, { base: state.seen, baseKind: 'edit' }); };
@@ -738,6 +775,12 @@ document.addEventListener('click', e => {
   if (d.sport) { prefs.sport = d.sport; save('ll.prefs', prefs); render(); }
   else if (d.slate) openSlate(state.slates.find(s => s.id === +d.slate));
   else if (d.past) { Object.assign(state, { view: 'past', pastId: d.past, pastIndex: 0 }); scrollTo(0, 0); render(); }
+  else if (d.sortadd || d.sortskip) {
+    const i = +(d.sortadd || d.sortskip), id = d.sortadd && $(`sort${i}`).value, { contest } = state.unsorted[i];
+    state.unsorted = state.unsorted.filter((_, k) => k !== i);
+    if (id) try { putContest(id, contest); toast(`Real ownership added to ${slateName(id)}`); } catch (e2) { toast(e2.message); }
+    render();
+  }
   else if (d.pstep) { state.pastIndex += +d.pstep; render(); }
   else if (d.entered) openSlate(load('ll.entered', {})[d.entered].info);
   else if (d.mark) {
@@ -769,7 +812,7 @@ document.addEventListener('change', e => {
   const t = e.target;
   if (t.id === 'ceil') { prefs.ceiling = t.checked; save('ll.prefs', prefs); compareEdit(); rebuild(); }
   else if (t.id === 'file') { if (t.files[0]) openFile(t.files[0]); }
-  else if (t.id === 'standings') { if (t.files[0]) openStandings(t.files[0]); }
+  else if (t.id === 'standings' || t.id === 'contests') { const files = [...t.files]; t.value = ''; if (files.length) openContests(files, t.id === 'standings' ? state.pastId : null); }
   else if (t.id === 'pos') { state.pos = t.value; render(); }
   else if (t.id === 'sort') { state.sort = t.value; render(); }
   else if (t.dataset.pref) { prefs[t.dataset.pref] = t.dataset.pref === 'count' ? +t.value : t.value; save('ll.prefs', prefs); compareEdit(); rebuild(); }

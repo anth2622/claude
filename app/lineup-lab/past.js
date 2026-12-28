@@ -16,7 +16,7 @@ export function makePast(slate, lineups, old, now = Date.now()) {
     slots: slate.slots.map(s => [s.name, s.mult]),
     players: slate.players.filter(p => p.proj > 0 || used.has(String(p.id))).map(p => ({ id: p.id, name: p.name, pos: p.pos, team: p.team, proj: tenth(p.proj), own: pct(p.own) })),
     lineups: lineups.map(l => l.map(x => [x.id, x.slot])),
-    entered: old?.entered || null, real: old?.real || null,
+    entered: old?.entered || null, real: old?.real || null, contests: old?.contests || [],
   };
 }
 
@@ -90,13 +90,61 @@ export function parseStandings(text) {
   return real;
 }
 
-/** The saved slate with real ownership added. Throws if the file is clearly from another slate. */
-export function addStandings(past, real) {
+/** One contest file: { id, entries, showdown, real }. id: the contest number in DraftKings' file name, so reloading a file replaces it. */
+export function readContest(fileName, text) {
+  const real = parseStandings(text), lines = text.split(/\r?\n/);
+  const entries = lines.slice(1).filter(l => /^"?\d+"?,"?\d+/.test(l)).length;
+  return { id: fileName.match(/\d{6,}/)?.[0] || `${entries}-${Object.keys(real).length}-${lines[1]?.split(',')[1]}`, entries, showdown: /,CPT,/.test(text), real };
+}
+
+const mostPicked = real => {
+  const popular = Object.keys(real).filter(n => real[n].own >= 5);
+  return popular.length ? popular : Object.keys(real);
+};
+/** Share of the file's popular players who are on this slate. */
+function coverage(past, real) {
+  const names = new Set(past.players.map(p => normName(p.name))), top = mostPicked(real);
+  return top.filter(n => names.has(n)).length / top.length;
+}
+
+/** The saved slate with a contest file added. Several contests on one slate are combined, bigger ones counting more. */
+export function addStandings(past, contest) {
+  if (coverage(past, contest.real) < 0.6) throw new Error("That file's players don't match this slate");
   const names = new Set(past.players.map(p => normName(p.name)));
-  const popular = Object.entries(real).filter(([, r]) => r.own >= 5).map(([n]) => n);
-  const top = popular.length ? popular : Object.keys(real);
-  if (top.filter(n => names.has(n)).length < top.length * 0.6) throw new Error("That file's players don't match this slate");
-  return { ...past, real: Object.fromEntries(Object.entries(real).filter(([n]) => names.has(n))) };
+  const kept = { ...contest, real: Object.fromEntries(Object.entries(contest.real).filter(([n]) => names.has(n))) };
+  const contests = [...(past.contests || []).filter(c => c.id !== kept.id), kept];
+  const total = contests.reduce((n, c) => n + (c.entries || 1), 0), real = {};
+  for (const c of contests) for (const [n, r] of Object.entries(c.real)) {
+    const hit = real[n] ??= { own: 0, pts: null };
+    hit.own += r.own * (c.entries || 1) / total;
+    hit.pts ??= r.pts;
+  }
+  for (const r of Object.values(real)) r.own = tenth(r.own);
+  return { ...past, contests, real };
+}
+
+/**
+ * Which saved slate a contest file is from: { id, sure, options }, options best first. Player names alone can't tell two
+ * nights apart, so it's only sure when the points in the file match results already scored for that slate.
+ */
+export function matchContest(contest, pasts, records) {
+  const names = Object.keys(contest.real), options = [];
+  for (const past of pasts) {
+    const covered = coverage(past, contest.real);
+    if (covered < 0.6 || contest.showdown !== (past.type === 'Showdown')) continue;
+    const scored = (records.find(r => r.id === past.id && r.graded)?.players || []).filter(p => contest.real[normName(p.name)]?.pts != null);
+    const same = scored.filter(p => Math.abs(p.actual - contest.real[normName(p.name)].pts) < 1).length / (scored.length || 1);
+    const checked = scored.length >= 4;
+    if (checked && same < 0.5) continue; // another night
+    // A smaller slate's file also fits a bigger slate, but leaves teams nobody picked.
+    const teams = new Map();
+    for (const p of past.players) if (p.team) teams.set(p.team, teams.get(p.team) || names.includes(normName(p.name)));
+    const used = teams.size ? [...teams.values()].filter(Boolean).length / teams.size : 1;
+    options.push({ id: past.id, fit: covered * used, confirmed: checked && same >= 0.7 });
+  }
+  options.sort((a, b) => b.confirmed - a.confirmed || b.fit - a.fit);
+  const [top, next] = options;
+  return { id: top?.id ?? null, sure: !!top?.confirmed && top.fit >= 0.6 && !(next?.confirmed && next.fit > top.fit - 0.15), options: options.map(o => o.id) };
 }
 
 /** Real numbers for one player, or null when no file is loaded. Anyone missing from the file was on no rosters. */
