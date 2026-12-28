@@ -1,4 +1,4 @@
-// Asks YouTube's oEmbed service about every how-to video in app/full-court/moves.js, and lists any that were removed or can't be embedded.
+// Asks YouTube's oEmbed service about every how-to video in app/full-court/moves.js and drills.js, and lists any that were removed or can't be embedded.
 import { MOVES } from '../app/full-court/moves.js';
 let bad = 0;
 for (const m of MOVES) for (const id of m.videos) {

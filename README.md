@@ -349,13 +349,14 @@ A 30-workout season you play like a game. Each day has three exercises and one b
 - **Milestones:** six stops on a court map, from Driveway to Finals. Workouts move your ball up the court, but each stop has a basketball challenge you must pass to go on, such as 5 of 10 free throws.
 - **Streaks and bonuses:** each day in a row adds 5% to your workout points, up to 50%, with bonuses at 3, 7, 14, 21, 30, 60 and 100 days. Working out 3, 5 or 7 days in a week pays a bonus too, even if they aren't in a row. A timeout covers a missed day.
 - **Rewards:** ball designs, badges, levels, and your own real prizes next to the streak goals.
-- **How-to:** all 28 moves have an animated demo that works offline, written steps, common mistakes and two YouTube videos.
+- **Drill library:** 64 drills in **Learn**: 28 basketball, 20 football (American) and 16 fitness. Filter by sport, then by skill, such as shooting, passing or dribbling. Library drills earn extra points but never change the daily workout.
+- **How-to:** every drill has an animated demo that works offline, written steps, common mistakes and two YouTube videos.
 - **Camera coach (optional):** counts reps or holds for 11 moves, free throws and form shooting included, and gives tips such as "Go a little lower" or "Hold your follow-through". You can record a clip and watch it in slow motion. The picture never leaves the phone and clips aren't saved.
 - **Settings:** three levels, and dribbling, passing and defense challenges instead of shooting if there's no hoop.
 
 Results are on the honor system: the camera counts body movement, not whether the ball went in. Progress stays on that device; **Settings** has a backup to move it.
 
-**Change it:** moves and videos are in `moves.js`; points, bonuses, milestones and plans are at the top of `game.js`. Run `node server/check-full-court-videos.mjs` to find videos that were taken down.
+**Change it:** workout moves and videos are in `moves.js`, and library-only drills in `drills.js` (each needs a `sport`, a `skill` and poses in `figure.js`); points, bonuses, milestones and plans are at the top of `game.js`. Run `node server/check-full-court-videos.mjs` to find videos that were taken down.
 **Releases:** raise the number in `CACHE` in `sw.js`.
 
 Tests: `node --test tests/full-court.test.mjs`

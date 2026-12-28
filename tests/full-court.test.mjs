@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { MOVES, byId } from '../app/full-court/moves.js';
+import { createHash } from 'node:crypto';
+import { DRILL_LIBRARY } from '../app/full-court/drills.js';
+import { MOVES, byId, SPORTS, skillsFor } from '../app/full-court/moves.js';
 import * as G from '../app/full-court/game.js';
 import { createCoach, RULES } from '../app/full-court/coach.js';
 import { POSES, poseAt, solve } from '../app/full-court/figure.js';
@@ -28,6 +30,23 @@ test('every plan ends with one basketball drill, and needs no hoop when there is
     if (!hoop) assert.ok(!byId[items.at(-1).id].hoop);
   }
   for (const s of G.STAGES) { assert.ok(!byId[s.solo.move].hoop); for (const g of [s.hoop, s.solo]) if (g.of) assert.ok(g.need[2] <= g.of); }
+});
+test('the drill library leaves the workouts and milestones alone', () => {
+  const plans = []; for (const hoop of [true, false]) for (const level of [0, 1, 2]) for (let n = 0; n < 60; n++) plans.push(G.planFor(n, { hoop, level, stage: n % 7 }));
+  assert.equal(createHash('sha256').update(JSON.stringify([plans, G.STAGES])).digest('hex'), '8a51793432f7af299abda9dc1d6d4ac43bd5fbd20b01e0539a5b2051401867a8'); // taken from the release before the library
+  const extra = new Set(DRILL_LIBRARY.map(d => d.id));
+  assert.ok(plans.every(p => p.items.every(i => !extra.has(i.id))));
+});
+test('every sport and skill filter finds drills', () => {
+  assert.ok(MOVES.every(m => SPORTS.includes(m.sport) && m.skill));
+  assert.equal(new Set(MOVES.flatMap(m => m.videos)).size, MOVES.length * 2);
+  for (const s of SPORTS) for (const k of skillsFor(s)) assert.ok(MOVES.some(m => m.sport === s && m.skill === k), s + k);
+  for (const k of ['Shooting', 'Passing', 'Dribbling']) assert.ok(MOVES.filter(m => m.sport === 'Basketball' && m.skill === k).length >= 3, k);
+  assert.ok(MOVES.some(m => m.sport === 'Football' && m.skill === 'Passing')); assert.ok(!skillsFor('Football').includes('Dribbling'));
+});
+test('a football drill earns extra points and leaves the streak alone', () => {
+  const r = G.replay(G.finish(G.fresh(), 'throw', {}, D0), D0);
+  assert.equal(r.points, 10); assert.equal(r.streak, 0); assert.equal(r.drills, 0);
 });
 test('a day only counts when the basketball drill is done too', () => {
   let s = G.fresh(); const items = G.planFor(0, s).items;
