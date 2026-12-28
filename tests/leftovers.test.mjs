@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { LEAGUES, parseEvent, facts, rank, dayKey, loadDay } from '../app/leftovers/feed.js';
 import { bigPlay, describe } from '../app/leftovers/plays.js';
+import { needed } from '../server/check-leftovers.mjs';
 import { CLASSICS, classicSegment, classicLines } from '../app/leftovers/classics.js';
 import { writeEdition, arrange, allLines, clipId } from '../app/leftovers/script.js';
 
@@ -108,4 +109,14 @@ test('every classic has a story, a clip and a recorded joke', () => {
     const beats = classicSegment(team, c).beats;
     assert.ok(beats[1].tape); for (const b of [beats[0], beats[2]]) assert.ok(have.has(clipId(b.who, b.text)));
   }
+});
+
+test('the morning job records a new night once, and again only when more clips arrive', () => {
+  const day = '2026-12-27', a = { ...nba, videoId: '1' }, b = { ...nba, id: 'nba:2', videoId: null };
+  const now = games => ({ games, failed: [], pending: 0 }), live = games => ({ day, games, clips: ['x'] });
+  assert.equal(needed(null, day, now([a])), true);
+  assert.equal(needed({ ...live([a]), day: '2026-12-26' }, day, now([a])), true);
+  assert.equal(needed(live([a, b]), day, now([a, b])), false);
+  assert.equal(needed(live([a, b]), day, now([a, { ...b, videoId: '2' }])), true);
+  assert.equal(needed(null, day, { ...now([a]), pending: 1 }), false);
 });

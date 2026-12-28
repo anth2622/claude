@@ -5,7 +5,9 @@ on:
     branches: [main, claude/phone-app-0pwn1q, claude/peaceful-gates-gp7swq, claude/brave-mendel-ymwn9q]
     paths: ['app/**', 'server/*leftovers*', '.github/workflows/pages.yml']
   schedule:
-    - cron: '43 9 * * *' # before breakfast in New York: records last night's show for app/leftovers
+    # Every half hour on New York mornings: GitHub can delay or drop scheduled runs, and clips can arrive late.
+    # Runs stop early once last night's Leftovers show is recorded.
+    - cron: '13,43 9-15 * * *'
   workflow_dispatch:
 
 permissions:
@@ -15,7 +17,7 @@ permissions:
 
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name != 'schedule' }} # a morning check waits its turn
 
 jobs:
   deploy:
@@ -25,7 +27,14 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - name: Anything new to record?
+        id: check
+        if: github.event_name == 'schedule'
+        env:
+          TZ: America/New_York
+        run: node server/check-leftovers.mjs https://anth2622.github.io/claude/leftovers/edition.json >> "$GITHUB_OUTPUT"
       - name: Record last night's show
+        if: steps.check.outputs.record != 'false'
         continue-on-error: true # the other apps still deploy if this fails
         timeout-minutes: 25
         env:
@@ -41,13 +50,17 @@ jobs:
           bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d  /tmp/voices.bin" | sha256sum -c
           python server/record-leftovers.py /tmp/kokoro.onnx /tmp/voices.bin
       - name: Drop an unfinished recording
+        if: steps.check.outputs.record != 'false'
         run: |
           test -f app/leftovers/edition.json || exit 0
           node -e "const fs=require('fs'),d='app/leftovers/',e=JSON.parse(fs.readFileSync(d+'edition.json'));e.clips=e.clips.filter(c=>fs.existsSync(d+'audio/'+c+'.mp3'));fs.writeFileSync(d+'edition.json',JSON.stringify(e))"
           rm -f app/leftovers/lines.json
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - if: steps.check.outputs.record != 'false'
+        uses: actions/configure-pages@v5
+      - if: steps.check.outputs.record != 'false'
+        uses: actions/upload-pages-artifact@v3
         with:
           path: app
-      - id: deployment
+      - if: steps.check.outputs.record != 'false'
+        id: deployment
         uses: actions/deploy-pages@v4
