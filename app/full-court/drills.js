@@ -2,7 +2,7 @@
 // Same fields as moves.js, plus sport and skill, which feed the filters.
 const B = (skill, d) => ({ kind: 'Basketball', sport: 'Basketball', skill, sets: 2, ...d });
 const F = (skill, d) => ({ kind: 'Football', sport: 'Football', skill, sets: 2, ...d });
-export const DRILL_LIBRARY = [
+const LIST = [
   B('Dribbling', { id: 'spider', name: 'Spider dribble', unit: 'secs', base: 30, why: 'Fast hands and a soft touch.',
     steps: ['Stand wide and low with the ball between your feet.', 'Tap it once with each hand in front of you.', 'Reach behind your legs and tap it once with each hand there.', 'Keep going: front, front, back, back.'],
     fixes: ['Ball drifting away: use small, quick taps.', 'Rounding your back: sit lower and keep your chest up.'], videos: ['mM0NOq9BAz8', 'xkn42DHqQyY'] }),
@@ -113,3 +113,19 @@ export const DRILL_LIBRARY = [
     steps: ['Hold the ball out in front, over your kicking leg.', 'Take one step with your other foot.', 'Drop the ball flat. Don’t toss it.', 'Swing through and hit it with the top of your foot, toes pointed.'],
     fixes: ['Ball spinning end over end: practise just the drop.', 'Kicking too high up: meet it around knee height.'], videos: ['8He7ivhDJn4', 'vuVkrSC69V0'] }),
 ];
+
+// Where to put the phone for the camera coach. What it does with each drill is in coach-drills.js.
+const SIDE = 'Put the phone side-on, about 2.5 metres (8 feet) away, with your whole body in view.';
+const SHOT = 'Put the phone side-on, on your shooting side, far enough back to see you from feet to fingertips.';
+const HOOP = 'Put the phone to the side of the hoop, far enough back to see you from your first step to your finish.';
+const THROW = 'Put the phone side-on, on your throwing side, about 3 metres (10 feet) away.';
+const PATH = 'Prop the phone up beside your path, far enough back to see the whole run. A friend filming works even better.';
+const KICK = 'Put the phone side-on, about 4 metres (13 feet) away and well clear of the ball.';
+const PHONE = {
+  spider: SIDE, behind: SIDE, inout: SIDE, twoball: SIDE, pullup: SHOT, catchshoot: SHOT, threes: SHOT, reverse: HOOP, floater: HOOP, eurostep: HOOP, dropstep: HOOP,
+  bouncepass: SIDE, overhead: SIDE, closeout: PATH, rebound: 'Put the phone side-on, with room above your head for your hands.', pivot: SIDE,
+  throw: THROW, kneelthrow: THROW, dropback: THROW, runthrow: PATH, hands: SIDE, wallball: SIDE, overshoulder: PATH, slant: PATH, curl: PATH,
+  ladder: 'Put the phone beside the ladder, low down, about 3 metres (10 feet) away.', proagility: PATH, threecone: PATH, carry: SIDE, jumpcut: PATH, backpedal: PATH, wdrill: PATH,
+  kickslide: SIDE, stance: SIDE, fieldgoal: KICK, punt: KICK,
+};
+export const DRILL_LIBRARY = LIST.map(d => ({ ...d, coach: true, side: PHONE[d.id] }));
