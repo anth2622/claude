@@ -10,7 +10,7 @@ import { addStandings, makePast, matchContest, ownershipMiss, ownershipReport, r
 import { crowdView } from './ownership.js';
 import { loadTonight, loadUsualStarters } from './starters.js';
 
-const VERSION = 19; // keep in step with the cache name in sw.js
+const VERSION = 20; // keep in step with the cache name in sw.js
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -701,7 +701,7 @@ function lineupTab(s) {
       <li class="totals"><span><b class="num">${total.toFixed(1)}</b> projected</span><span class="num">${money(s.cap - spent)} left of ${money(s.cap)}</span></li></ul>
     ${hasCeiling(s.sport) ? `<p class="small muted">Ceiling about ${lineupCeiling(s.sport, rows.map(r => ({ p: r.p, mult: r.slot.mult }))).toFixed(0)}: this lineup should beat that about 1 time in 100.</p>` : ''}
     ${stackNote(s, rows.map(r => r.p))}
-    ${crowd !== null ? `<p class="small muted">Total ownership about ${Math.round(crowd * 100)}% (${Math.round(crowd * 100 / rows.length)}% per player). Ownership is a rough guess, not real contest data.</p>` : ''}
+    ${crowd !== null ? `<p class="small muted">Total ownership about ${Math.round(crowd * 100)}% (${Math.round(crowd * 100 / rows.length)}% per player). Ownership is an estimate, and can be 10 points or more off for popular players.</p>` : ''}
     ${risky.length ? `<p class="note">Questionable: ${esc(risky.join(', '))}. Refresh before lock to check.</p>` : ''}
     <div class="row" style="margin-top:12px"><button class="btn primary" data-act="copy">Copy lineup</button>
       ${s.file || same ? '' : `<button class="btn" data-act="entered" ${state.solving ? 'disabled' : ''}>I entered this</button>`}${state.entered ? '<button class="btn" data-act="unenter">Forget entered lineup</button>' : ''}
