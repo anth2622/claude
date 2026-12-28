@@ -1,9 +1,11 @@
+import { existsSync, readdirSync } from 'node:fs';
+import { PHOTOS } from '../app/chef-shelf/photos.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CHEFS, RECIPES } from '../app/chef-shelf/library.js';
 import { REGIONS } from '../app/chef-shelf/cuisines.js';
 import { problems } from '../server/check-recipes.mjs';
-import { countFor, dietsOf, filterRecipes, findTimers, has, missing, prepare, readIngredient, showAmount, showLine, showTime, sortRecipes, total } from '../app/chef-shelf/kitchen.js';
+import { contains, countFor, dietsOf, filterRecipes, findTimers, has, missing, prepare, readIngredient, showAmount, showLine, showTime, sortRecipes, total } from '../app/chef-shelf/kitchen.js';
 
 const all = RECIPES.map(prepare), get = id => all.find(r => r.id === id);
 const diets = (...lines) => dietsOf(lines.map(readIngredient));
@@ -62,4 +64,22 @@ test('finds timers in steps', () => {
   const secs = s => findTimers(s).filter(t => t.secs).map(t => t.secs);
   assert.deepEqual(secs('Simmer for 8 to 10 minutes, then rest for 1¼ hours.'), [480, 4500]);
   assert.equal(findTimers('Cook 5 minutes more.').map(t => t.text).join(''), 'Cook 5 minutes more.');
+});
+test('meals and ingredients', () => {
+  const meal = (...m) => filterRecipes(all, { picks: { meal: m } });
+  for (const m of ['Breakfast', 'Lunch', 'Dinner', 'Dessert']) assert.ok(meal(m).length > 30, m);
+  assert.ok(meal('Breakfast').every(r => r.course === 'Breakfast') && meal('Dinner').every(r => !['Breakfast', 'Dessert'].includes(r.course)));
+  assert.ok(all.every(r => r.meals.length));
+  const both = filterRecipes(all, { picks: { food: ['chicken', 'coconut milk'], cuisine: ['Thai', 'Indian'] } });
+  assert.ok(both.length && both.every(r => contains(r, 'chicken') && contains(r, 'coconut milk')));
+  assert.ok(contains(get('bibimbap'), 'eggs') && contains(get('bibimbap'), 'spinach') && !contains(get('french-onion-soup'), 'beef'));
+});
+test('every photo belongs to a recipe, exists and is credited', () => {
+  const dir = new URL('../app/chef-shelf/photos/', import.meta.url);
+  for (const [id, [file, author, licence, link]] of Object.entries(PHOTOS)) {
+    assert.ok(get(id) && existsSync(new URL(id + '.webp', dir)) && file && author, id);
+    assert.match(licence, /^(CC0|CC BY(-SA)? \d|Public domain|PD)/i, id);
+    assert.ok(link || !/^CC BY/.test(licence), id);
+  }
+  assert.equal(readdirSync(dir).length, Object.keys(PHOTOS).length);
 });

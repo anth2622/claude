@@ -1,8 +1,9 @@
 import { CHEFS, RECIPES } from './library.js';
 import { REGIONS } from './cuisines.js';
+import { PHOTOS } from './photos.js';
 import { STYLES, ideas } from './improvise.js';
 import { ART_FOR, drawDish } from './art.js';
-import { DIETS, GROUPS, LEVELS, SORTS, TIMES, countFor, filterRecipes, findTimers, has, missing, prepare, showLine, showAmount, showTime, sortRecipes, total } from './kitchen.js';
+import { DIETS, GROUPS, LEVELS, MEALS, SORTS, TIMES, countFor, filterRecipes, findTimers, has, missing, prepare, showLine, showAmount, showTime, sortRecipes, total } from './kitchen.js';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -21,7 +22,10 @@ let all = [], shown = 0; // shown: how many cards are drawn, since 500 pictures 
 const PAGE = 48;
 const rebuild = () => { all = [...S.mine, ...RECIPES].map(prepare); };
 const uniq = key => [...new Set(all.map(r => r[key]))].sort((a, b) => a.localeCompare(b));
-const picture = r => drawDish(r.id, r.art || ART_FOR[r.main] || ART_FOR.Vegetables);
+// A photo where there is a good free one, otherwise a drawing.
+const drawing = r => drawDish(r.id, r.art || ART_FOR[r.main] || ART_FOR.Vegetables);
+const picture = (r, big) => PHOTOS[r.id] ? `<img src="photos/${r.id}.webp" width="640" height="453" alt="" ${big ? '' : 'loading="lazy"'} decoding="async" data-photo="${r.id}">` : drawing(r);
+const credit = r => { const p = PHOTOS[r.id]; return p ? `<p class="credit">Photo: <a href="https://commons.wikimedia.org/wiki/File:${esc(encodeURIComponent(p[0].replace(/ /g, '_')))}" target="_blank" rel="noopener">${esc(p[1])}</a>, ${p[3] ? `<a href="${esc(p[3])}" target="_blank" rel="noopener">${esc(p[2])}</a>` : esc(p[2])}, cropped. It shows the dish, not this exact recipe.</p>` : ''; };
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 const keepView = () => save('view', { q: S.q, picks: S.picks, onlySaved: S.onlySaved, sort: S.sort, reverse: S.reverse });
 
@@ -41,8 +45,10 @@ function draw(el, html) {
 
 // ---------- browsing ----------
 
-const NAMES = { course: 'Course', time: 'Time', diet: 'Diet', main: 'Main ingredient', level: 'Difficulty' };
-const choices = g => g === 'diet' ? DIETS : g === 'level' ? LEVELS : g === 'time' ? Object.keys(TIMES)
+const NAMES = { food: 'Ingredients', time: 'Time', diet: 'Diet', course: 'Course', main: 'Mostly', level: 'Difficulty' };
+const FOODS = ['chicken', 'beef', 'pork', 'lamb', 'shrimp', 'salmon', 'eggs', 'tofu', 'cheese', 'chickpeas', 'lentils', 'potatoes', 'tomatoes', 'mushrooms', 'spinach', 'eggplant', 'rice', 'pasta', 'noodles', 'coconut milk', 'chocolate', 'lemon'];
+$('#foods').innerHTML = [...new Set([...FOODS, 'avocado', 'bacon', 'basil', 'bell pepper', 'black beans', 'broccoli', 'cabbage', 'carrots', 'cauliflower', 'cilantro', 'corn', 'cream', 'feta', 'garlic', 'ginger', 'ham', 'honey', 'kale', 'lentils', 'lime', 'peanuts', 'sausage', 'tuna', 'yogurt'])].map(f => `<option value="${esc(f)}">`).join('');
+const choices = g => g === 'food' ? [...new Set([...FOODS, ...(S.picks.food || [])])] : g === 'diet' ? DIETS : g === 'level' ? LEVELS : g === 'time' ? Object.keys(TIMES)
   : g === 'course' ? ['Breakfast', 'Starter', 'Soup', 'Main', 'Side', 'Dessert'] : uniq(g);
 const view = () => ({ q: S.q, picks: S.picks, saved: S.onlySaved ? S.saved : null });
 const initials = n => n.replace(/^J\. /, '').split(' ').map(w => w[0]).filter((_, i, a) => i === 0 || i === a.length - 1).join('');
@@ -67,13 +73,14 @@ function drawBrowse() {
   draw(box, chefs.map(c => `<button data-do="pick" data-group="chef" data-value="${esc(c)}" data-key="chef-${esc(c)}" aria-pressed="${picked('chef').includes(c)}"><i aria-hidden="true">${esc(initials(c))}</i><span>${esc(c)}</span></button>`).join(''));
   box.scrollLeft = x;
 
-  draw($('#pantry'), S.pantry.map(p => `<button data-do="unpantry" data-value="${esc(p)}" aria-label="Remove ${esc(p)}">${esc(p)} <span aria-hidden="true">×</span></button>`).join(''));
+  draw($('#meals'), MEALS.map(v => choice('meal', v, f)).join(''));
+  draw($('#pick-cuisine'), `<option value="">${picked('cuisine').length ? 'Add another' : 'Any cuisine'}</option>` + [...Object.entries(REGIONS).map(([n, l]) => [n, l.filter(c => uniq('cuisine').includes(c)).sort((a, b) => a.localeCompare(b))])].map(([n, l]) => `<optgroup label="${esc(n)}">${l.filter(c => !picked('cuisine').includes(c)).map(c => `<option value="${esc(c)}">${esc(c)} (${countFor(all, f, 'cuisine', c)})</option>`).join('')}</optgroup>`).join(''));
   draw($('#filters'), `<fieldset><legend>Saved</legend><button data-do="onlysaved" data-key="onlysaved" aria-pressed="${S.onlySaved}">My saved recipes <small>${S.saved.length}</small></button></fieldset>` + cuisineFilter(f)
-    + Object.keys(NAMES).map(g => `<fieldset><legend>${NAMES[g]}</legend>${choices(g).map(v => choice(g, v, f)).join('')}</fieldset>`).join(''));
+    + Object.keys(NAMES).map(g => `<fieldset><legend>${NAMES[g]}</legend>${choices(g).filter(v => g !== 'course' || !['Breakfast', 'Dessert'].includes(v)).map(v => choice(g, v, f)).join('')}</fieldset>`).join(''));
 
   const on = GROUPS.flatMap(g => picked(g).map(v => [g, v]));
   const n = on.length + S.onlySaved;
-  $('#open-filters').textContent = n ? `Cuisines and filters (${n} on)` : 'Cuisines and filters';
+  $('#open-filters').textContent = n ? `More filters (${n} on)` : 'More filters';
   draw($('#active'), n || S.q ? on.map(([g, v]) => `<button data-do="pick" data-group="${g}" data-value="${esc(v)}" aria-label="Remove filter ${esc(v)}">${esc(v)} <span aria-hidden="true">×</span></button>`).join('')
     + (S.onlySaved ? '<button data-do="onlysaved" aria-label="Remove filter saved">Saved <span aria-hidden="true">×</span></button>' : '') + '<button class="plain" data-do="clear">Clear all</button>' : '');
 
@@ -81,6 +88,10 @@ function drawBrowse() {
   $('#reverse').setAttribute('aria-pressed', S.reverse);
 
   const list = sortRecipes(filterRecipes(all, f), S.sort, S, S.reverse), one = picked('chef').length === 1 && CHEFS[picked('chef')[0]];
+  // One dish from the current results, the same one all day.
+  const shots = list.filter(r => PHOTOS[r.id]), day = new Date(), star = shots[(day.getDate() * 37 + day.getMonth() * 11) % (shots.length || 1)], hero = $('#hero');
+  hero.hidden = !star;
+  if (star && hero.hash !== '#' + star.id) { hero.href = '#' + star.id; hero.innerHTML = `${picture(star, true)}<span>${esc(star.title)}<small>${esc(star.cuisine)}, ${showTime(total(star))}</small></span>`; }
   $('#count').innerHTML = `<strong>${plural(list.length, 'recipe')}</strong>${one ? ` <span>${esc(picked('chef')[0])}: ${esc(one)}</span>` : ''}`;
   draw($('#grid'), list.slice(0, shown).map(card).join('') + (list.length > shown ? `<button class="more" data-do="morecards">Show ${Math.min(PAGE, list.length - shown)} more of ${list.length - shown}</button>` : '') || `<div class="empty"><h2>Nothing matches all of that</h2><p>Remove a filter, or clear them and start again.</p><button class="go" data-do="clear">Clear all</button></div>`);
 }
@@ -102,7 +113,7 @@ function recipeHTML(r) {
   const times = [['Prep', r.prep], ['Cook', r.cook], ['Wait', r.wait]].filter(t => t[1]);
   const tick = (key, html) => `<li class="${cook.done.has(key) ? 'done' : ''}"><button data-do="tick" data-value="${key}" data-key="${key}" aria-pressed="${cook.done.has(key)}" aria-label="Mark done"></button><div>${html}</div></li>`;
   return `${made ? '' : '<p><a class="back" href="#recipes">All recipes</a></p>'}
-  <div class="lead"><div class="pic">${picture(r)}${made ? '' : heart(r)}</div><div>
+  <div class="lead"><div><div class="pic">${picture(r, true)}${made ? '' : heart(r)}</div>${credit(r)}</div><div>
     <${made ? 'h2 class="big"' : 'h1'}>${esc(r.title)}</${made ? 'h2' : 'h1'}>
     <p class="by">${made ? esc(r.chef === 'Claude' ? 'Written by Claude' : 'Made up for you') : `<button class="link" data-do="chef" data-value="${esc(r.chef)}">${esc(r.chef)}</button>`}${CHEFS[r.chef] ? ', ' + esc(CHEFS[r.chef]) : ''}</p>
     ${r.about ? `<p class="about">${esc(r.about)}</p>` : ''}
@@ -300,12 +311,15 @@ const DO = {
 };
 function refresh() { shown = PAGE; keepView(); drawBrowse(); }
 
+// If a photo won't load, such as offline before it was ever seen, show the drawing.
+document.addEventListener('error', e => { const id = e.target.dataset?.photo, r = id && all.find(x => x.id === id); if (r) e.target.outerHTML = drawing(r); }, true);
 document.addEventListener('click', e => { const b = e.target.closest('[data-do]'); if (b && !b.disabled) DO[b.dataset.do](b.dataset); });
 $('#q').addEventListener('input', e => { S.q = e.target.value; if (!$('#browse').hidden) refresh(); });
 $('#sort').addEventListener('change', e => { S.sort = e.target.value; S.reverse = false; refresh(); });
 document.addEventListener('change', e => { if (e.target.id === 'style') { S.style = e.target.value; save('style', S.style); } });
 // Enter makes the recipe; Shift+Enter starts a new line.
 document.addEventListener('keydown', e => { if (e.target.id === 'make-in' && e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); e.target.form.requestSubmit(); } });
+$('#pick-cuisine').addEventListener('change', e => { if (e.target.value) DO.pick({ group: 'cuisine', value: e.target.value }); });
 $('#reverse').addEventListener('click', () => { S.reverse = !S.reverse; refresh(); });
 $('#open-filters').addEventListener('click', e => { const on = $('#side').classList.toggle('open'); e.target.setAttribute('aria-expanded', on); });
 document.addEventListener('input', e => {
@@ -314,8 +328,9 @@ document.addEventListener('input', e => {
 });
 document.addEventListener('submit', e => {
   e.preventDefault();
-  if (e.target.id === 'pantry-form') {
-    if (addPantry($('#pantry-in').value)) { $('#pantry-in').value = ''; refresh(); }
+  if (e.target.id === 'food-form') {
+    const add = $('#food-in').value.split(',').map(x => x.trim().toLowerCase().slice(0, 40)).filter(x => /[a-z]/i.test(x)); if (!add.length) return;
+    S.picks = { ...S.picks, food: [...new Set([...(S.picks.food || []), ...add])] }; $('#food-in').value = ''; refresh();
   } else if (e.target.id === 'make-form') { takeTyped(); invent();
   } else if (e.target.id === 'shop-form') {
     const text = $('#shop-in').value.trim(); if (!text) return;

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Chef Shelf</title>
-  <meta name="claude:search" content="A recipe box and cookbook app. Browse hundreds of dishes from many countries, filter by cuisine, chef, course, diet, time and difficulty, sort them, or type in the ingredients on hand to have a recipe invented and see what needs the least shopping. Each recipe has scalable servings, step timers, notes, ratings and a shopping list, and people can add their own. Illustrated enamel plates on bright gingham cloths. Recipe finder, meal planner, cooking app.">
+  <meta name="claude:search" content="A recipe box and cookbook app. Browse hundreds of dishes from many countries, filter by breakfast, lunch or dinner, cuisine, ingredient, chef, diet, time and difficulty, sort them, or type in the ingredients on hand to have a recipe invented and see what needs the least shopping. Each recipe has scalable servings, step timers, notes, ratings and a shopping list, and people can add their own. Food photos on a bright yellow and white page. Recipe finder, meal planner, cooking app.">
   <meta name="description" content="Recipes from many chefs that you can filter, sort, scale and cook from.">
   <meta name="theme-color" content="#ffd23f" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#1c2c78" media="(prefers-color-scheme: dark)">
@@ -26,19 +26,20 @@
     <div id="finder">
       <h1>What are we cooking?</h1>
       <input id="q" type="search" placeholder="Try chicken, noodles or Julia" aria-label="Search recipes, chefs and ingredients" autocomplete="off">
+      <div id="meals" role="group" aria-label="Meal"></div>
+      <div class="quick">
+        <label>Cuisine <select id="pick-cuisine"></select></label>
+        <form id="food-form"><label for="food-in">Ingredient</label><div class="row"><input id="food-in" list="foods" placeholder="chicken" autocomplete="off"><button>Add</button></div><datalist id="foods"></datalist></form>
+      </div>
+      <a id="hero" hidden></a>
+      <h2>Chefs</h2>
       <div id="chefs" class="scroll" role="group" aria-label="Chefs"></div>
     </div>
   </header>
   <main class="band">
     <div id="browse">
       <aside id="side">
-        <form id="pantry-form">
-          <label for="pantry-in">What’s in your kitchen?</label>
-          <div class="row"><input id="pantry-in" placeholder="eggs, butter, onions" autocomplete="off"><button>Add</button></div>
-          <a href="#make">Come up with a recipe from these</a>
-        </form>
-        <div id="pantry" class="chips"></div>
-        <button id="open-filters" aria-expanded="false" aria-controls="filters">Cuisines and filters</button>
+        <button id="open-filters" aria-expanded="false" aria-controls="filters">More filters</button>
         <div id="filters"></div>
       </aside>
       <section aria-label="Recipes">
