@@ -91,13 +91,36 @@ export const total = r => r.prep + r.cook + r.wait;
 export const LEVELS = ['Easy', 'Medium', 'Project'];
 export const TIMES = { '30 min or less': 30, '1 hour or less': 60, '2 hours or less': 120, 'Under 30 min hands-on': 'prep' };
 
-export function prepare(r) {
-  const items = r.ingredients.map(readIngredient);
-  return { ...r, items, diets: dietsOf(items), search: ' ' + fold([r.title, r.chef, r.cuisine, r.course, r.main, r.about, ...r.ingredients].join(' ')).replace(/[^a-z0-9]+/g, ' ') };
+// Which meals a recipe suits. Quick mains and eggs do for lunch too; sides go with dinner.
+export const MEALS = ['Breakfast', 'Lunch', 'Dinner', 'Dessert'];
+export function mealsOf(r) {
+  const quick = r.prep + r.cook <= 45 && r.wait <= 60 && r.level < 3;
+  return { Breakfast: r.main === 'Eggs and cheese' ? ['Breakfast', 'Lunch'] : ['Breakfast'], Dessert: ['Dessert'], Soup: ['Lunch', 'Dinner'], Starter: ['Lunch'],
+    Side: ['Dinner'], Main: quick || /salad|sandwich|taco|burger|toast|wrap|bowl/i.test(r.title) ? ['Lunch', 'Dinner'] : ['Dinner'] }[r.course] || ['Dinner'];
 }
 
-// Choices in one group widen the results; diets narrow them, since you need every one you tick.
+export function prepare(r) {
+  const items = r.ingredients.map(readIngredient);
+  return { ...r, items, meals: mealsOf(r), diets: dietsOf(items), found: {}, search: ' ' + fold([r.title, r.chef, r.cuisine, r.course, r.main, r.about, ...r.ingredients].join(' ')).replace(/[^a-z0-9]+/g, ' ') };
+}
+
+// Does it contain this food? Remembered per recipe, because the counts ask again and again.
+const FAMILY = {
+  pasta: 'spaghetti|linguine|penne|rigatoni|macaroni|tagliatelle|fettuccine|bucatini|orzo|ditalini|lasagna|orecchiette|trenette|pappardelle|gnocchi|vermicelli', noodle: 'udon|ramen|soba|vermicelli',
+  cheese: 'parmesan|pecorino|mozzarella|cheddar|gruyere|feta|ricotta|mascarpone|paneer|manchego', beef: 'steak|steaks|sirloin|brisket|oxtail|oxtails', pork: 'bacon|ham|prosciutto|pancetta|guanciale|chorizo',
+  fish: 'salmon|cod|tuna|halibut|haddock|trout|yellowtail|snapper|bass|catfish|anchovy|sardine|mackerel', bean: 'chickpea|chickpeas', onion: 'shallot|shallots',
+};
+const PRODUCT = new Set([...CHANGES].filter(w => !['canned', 'dried', 'juice', 'zest', 'crab', 'sausage'].includes(w)));
+export const contains = (r, food) => r.found[food] ??= (q => q.length > 0 && r.items.some(i => fold(i.name).split(/ or /).some(o => {
+  const w = words(o);
+  if (q.length === 1 && FAMILY[q[0]] && new RegExp(`\\b(${FAMILY[q[0]]})\\b`).test(o)) return true;
+  return q.every(x => w.includes(x)) && !w.some(x => PRODUCT.has(x) && !q.includes(x));
+})))(words(food));
+
+// Choices in one group widen the results; diets and ingredients narrow them, since you want every one you pick.
+const NARROW = ['diet', 'food'];
 const TESTS = {
+  meal: (r, v) => v.some(m => r.meals.includes(m)), food: (r, v) => v.every(f => contains(r, f)),
   chef: (r, v) => v.includes(r.chef), course: (r, v) => v.includes(r.course), cuisine: (r, v) => v.includes(r.cuisine), main: (r, v) => v.includes(r.main),
   diet: (r, v) => v.every(d => r.diets.includes(d)), level: (r, v) => v.includes(LEVELS[r.level - 1]),
   time: (r, v) => v.some(t => TIMES[t] === 'prep' ? r.prep < 30 : total(r) <= TIMES[t]),
@@ -111,7 +134,7 @@ export function filterRecipes(all, { q = '', picks = {}, saved = null } = {}, sk
 }
 // How many recipes each choice would show, given everything picked in the other groups.
 export function countFor(all, f, group, value) {
-  const v = group === 'diet' ? [...new Set([...(f.picks.diet || []), value])] : [value];
+  const v = NARROW.includes(group) ? [...new Set([...(f.picks[group] || []), value])] : [value];
   return filterRecipes(all, f, group).filter(r => TESTS[group](r, v)).length;
 }
 
