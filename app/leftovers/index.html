@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Last Night's Leftovers</title>
-  <meta name="claude:search" content="A cartoon morning sports show. Two cartoon cocker spaniels read last night's NBA and NFL scores aloud from a diner news desk and roll the official game highlights in between, made for kids. Press play to watch, tap a game to jump to it, pick leagues and favorite teams. Sports highlights recap, scoreboard, animated newscast.">
+  <meta name="claude:search" content="A cartoon morning sports show. Two cartoon cocker spaniels read last night's NBA and NFL scores aloud from a diner news desk and roll the official game highlights in between, made for kids. A second section has classic Knicks and Giants moments. Press play to watch, tap a game to jump to it, pick leagues and favorite teams. Sports highlights recap, scoreboard, animated newscast.">
   <meta name="description" content="Last night's real NBA and NFL highlights for kids, hosted by two dogs.">
   <meta name="theme-color" content="#1d1433">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -26,10 +26,11 @@
     <section id="caption" data-who="lead"><strong id="who"></strong><p id="line"></p></section>
     <div id="track"><div id="bar"></div></div>
     <div id="controls">
-      <button id="prev">Back</button><button id="play" class="main" disabled>Start the show</button><button id="next">Next game</button><button id="voice">Voices on</button>
+      <button id="prev">Back</button><button id="play" class="main" disabled>Start the show</button><button id="next">Next game</button><button id="voice">Voices on</button><button id="tonight" hidden>Back to last night's show</button>
     </div>
     <p id="note" role="status"></p>
     <section id="rundown" aria-label="Games in this show"></section>
+    <section id="classics" aria-label="Classic highlights"></section>
     <section id="settings">
       <h2>Your show</h2>
       <fieldset><legend>Leagues</legend><div id="leagues"></div></fieldset>
@@ -39,7 +40,7 @@
       <button id="reload">Reload scores</button>
     </section>
   </main>
-  <footer>Scores and highlight videos come from ESPN. The show and its anchors are original cartoons, not affiliated with ESPN, any league or any team.</footer>
+  <footer>Scores and highlight videos come from ESPN. Classic clips play from the NBA's and Giants' YouTube channels. The show and its anchors are original cartoons, not affiliated with ESPN, any league or any team.</footer>
   <script type="module" src="app.js"></script>
 </body>
 </html>

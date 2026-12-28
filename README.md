@@ -302,9 +302,11 @@ Their names are in `HOSTS` at the top of `script.js`.
 Scores and clips come from ESPN's public feed: no key, but it is unofficial and could change.
 Pages: `https://<your-username>.github.io/claude/leftovers/`.
 
+- **Classics:** great Knicks and Giants moments, played from official YouTube channels. Add more in `classics.js`.
+- **Names said wrong?** Fix them in `server/leftovers-names.txt`.
 - `plays.js` picks each game's big play from ESPN's play-by-play during the morning build.
 - `feed.js` loads scores and works out the facts, `script.js` writes the lines (add jokes to `JOKES`), `studio.js` is the artwork.
-- `.github/workflows/pages.yml` records the show at about 5am New York time, once it's on `main`. To do it by hand:
+- `.github/workflows/pages.yml` tries every half hour from about 4am to 11am New York time and records the show once last night's games are final, then again if clips arrive late. To do it by hand:
   `TZ=America/New_York node server/build-leftovers.mjs`, then `python server/record-leftovers.py kokoro-v1.0.onnx voices-v1.0.bin`.
 
 Tests: `node --test tests/leftovers.test.mjs`

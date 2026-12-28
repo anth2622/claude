@@ -77,6 +77,11 @@ export const studio = `
 const label = (x, y, size, text, fill = '#fff', extra = '') => `<text x="${x}" y="${y}" font-size="${size}" fill="${fill}" text-anchor="middle" ${extra}>${esc(text)}</text>`;
 
 export function monitor(beat, seg) {
+  if (beat?.classic) {
+    const c = beat.classic;
+    return `<rect x="164" y="34" width="472" height="250" fill="${c.color}"/><rect x="164" y="214" width="472" height="70" fill="${c.alt}"/>${label(400, 84, 28, `${c.team} classics`)}
+      ${label(400, 168, 76, c.year)}${label(400, 259, Math.min(32, 760 / c.title.length), c.title, ink(c.alt))}`;
+  }
   if (!beat?.game) {
     return `<rect x="164" y="34" width="472" height="250" fill="#5142ab"/><circle cx="400" cy="300" r="170" fill="#6d5bd0"/><circle cx="400" cy="310" r="110" fill="#ffc93c"/>
       ${label(400, 118, 38, seg?.id === 'rapid' ? 'Rapid reheat' : seg?.id === 'close' ? 'See you tomorrow' : "Last Night's")}${seg?.id === 'open' || !seg ? label(400, 182, 58, 'Leftovers', '#ffc93c', 'stroke="#1d1433" stroke-width="10" paint-order="stroke"') : ''}`;
