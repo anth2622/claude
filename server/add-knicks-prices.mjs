@@ -4,7 +4,7 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { text } from 'node:stream/consumers';
 import { fileURLToPath } from 'node:url';
-import { addSnapshot, LEVELS, levelOf, parsePasted } from '../app/knicks-tickets/core.js';
+import { addSnapshot, LEVELS, levelOf, parsePasted, shorten } from '../app/knicks-tickets/core.js';
 
 const FILE = fileURLToPath(new URL('../app/knicks-tickets/data/prices.json', import.meta.url));
 const [gameId, when, levelList = 'bridge'] = process.argv.slice(2), at = when ? Date.parse(when) : Date.now();
@@ -16,5 +16,8 @@ const missing = levels.filter(k => !kept.some(l => levelOf(l) === k));
 if (missing.length) throw new Error(`No listings found for: ${missing.join(', ')}.`);
 const all = JSON.parse(await readFile(FILE, 'utf8'));
 all[gameId] = addSnapshot(all[gameId] || [], { gameId, at, source: 'pasted', complete: levelList === 'bridge' ? 'bridge' : levels, listings: kept });
-await writeFile(FILE, `${JSON.stringify(all, null, 1)}\n`);
+for (const id in all) all[id] = shorten(all[id]);
+// One check per line: small, and each day's change is easy to see in git.
+const games = Object.entries(all).map(([id, h]) => `${JSON.stringify(id)}: [\n${h.map(s => JSON.stringify(s)).join(',\n')}\n]`);
+await writeFile(FILE, `{\n${games.join(',\n')}\n}\n`);
 console.log(`Saved ${kept.length}: ${levels.map(k => `${LEVELS[k]} ${kept.filter(l => levelOf(l) === k).length}`).join(', ')}. Skipped ${skipped} without a price and ${listings.length - kept.length} on other levels.`);

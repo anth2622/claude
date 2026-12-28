@@ -3,6 +3,7 @@
 // A check ("snapshot") is { gameId, at, source, complete, listings: [{ id?, section, row, qty, price }] }.
 // `complete` says what the check covers in full: true for the whole arena, 'bridge' for the bridge alone, or a list of
 // levels such as ['100', 'bridge', '400']. It holds nothing outside those. When false, a missing listing proves nothing.
+// An older check may be shortened (see `shorten`): its listings are gone and `summary` holds their numbers.
 
 const NY = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' });
 export const dayOf = t => NY.format(new Date(t)); // 2026-12-23, New York time
@@ -95,17 +96,23 @@ export function stats(listings) {
   return { low: p[0], median: p.length % 2 ? p[m] : (p[m - 1] + p[m]) / 2, count: p.length };
 }
 
-export const summarize = snap => ({
-  at: snap.at, day: dayOf(snap.at), all: snap.complete === 'bridge' ? stats([]) : stats(snap.listings), bridge: stats(snap.listings.filter(bridgeOf)),
-});
+const numbers = snap => snap.summary
+  || { all: snap.complete === 'bridge' ? stats([]) : stats(snap.listings), bridge: stats(snap.listings.filter(bridgeOf)) };
+export const summarize = snap => ({ at: snap.at, day: dayOf(snap.at), ...numbers(snap) });
+
+// Keeps the last few checks in full and only the numbers of earlier ones, so the published file stays small.
+export const FULL_DAYS = 3;
+export const shorten = (history, keep = FULL_DAYS) => history.map((s, i) =>
+  i >= history.length - keep || s.summary ? s : { ...s, listings: [], summary: numbers(s) });
 
 // One check per day per source is kept: the latest. A bridge-only check updates just the bridge seats of a fuller one.
 export function addSnapshot(history, snap) {
   const same = s => s.source === snap.source && dayOf(s.at) === dayOf(snap.at);
   const old = history.find(same);
-  if (old && old.at > snap.at) return history;
+  if (old && (old.at > snap.at || (old.at === snap.at && snap.summary && !old.summary))) return history;
   if (snap.complete === 'bridge' && old && old.complete !== 'bridge') {
-    snap = { ...snap, complete: old.complete, listings: [...old.listings.filter(l => !bridgeOf(l)), ...snap.listings] };
+    snap = old.summary ? { ...old, at: snap.at, summary: { ...old.summary, bridge: numbers(snap).bridge } }
+      : { ...snap, complete: old.complete, listings: [...old.listings.filter(l => !bridgeOf(l)), ...snap.listings] };
   }
   return [...history.filter(s => !same(s)), snap].sort((a, b) => a.at - b.at);
 }
@@ -113,8 +120,8 @@ export function addSnapshot(history, snap) {
 // The latest check and the one to compare it with: the last from an earlier day, same source.
 export function latestPair(history) {
   const next = history.at(-1) || null;
-  const prev = next && history.findLast(s => s.source === next.source && dayOf(s.at) < dayOf(next.at)) || null;
-  return { prev, next };
+  const prev = next && history.findLast(s => s.source === next.source && dayOf(s.at) < dayOf(next.at));
+  return { prev: prev && !prev.summary ? prev : null, next }; // a shortened check has no listings to compare
 }
 
 const seatKey = l => `${String(l.section).toLowerCase()}|${String(l.row).toLowerCase()}`;
