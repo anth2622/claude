@@ -2,10 +2,10 @@
 
 | Split | W-L-P | Hit % | Units | ROI | CLV |
 |---|---|---|---|---|---|
-| all | 5-7-0 | 41.7% | -2.46u | -20.5% | +0.83 pts (50% beat close) |
-| spread | 3-3-0 | 50.0% | -0.30u | -4.9% | -0.17 pts (17% beat close) |
+| all | 6-7-0 | 46.2% | -1.55u | -11.9% | +0.69 pts (46% beat close) |
+| spread | 4-3-0 | 57.1% | +0.61u | +8.7% | -0.29 pts (14% beat close) |
 | total | 2-4-0 | 33.3% | -2.17u | -36.1% | +1.83 pts (83% beat close) |
-| last30 | 5-7-0 | 41.7% | -2.46u | -20.5% | +0.83 pts (50% beat close) |
+| last30 | 6-7-0 | 46.2% | -1.55u | -11.9% | +0.69 pts (46% beat close) |
 
 CLV = points of closing-line value (positive means we beat the close). It is the fastest honest signal of skill: a 55% hit rate takes hundreds of bets to confirm, CLV shows up in dozens.
 
@@ -13,7 +13,7 @@ CLV = points of closing-line value (positive means we beat the close). It is the
 
 | Date | Game | Pick | Odds | Prob | Result | Units | Close | CLV |
 |---|---|---|---|---|---|---|---|---|
-| 2026-12-27 | CHA @ MIA | CHA +9.5 | -110 | 52.5% | pending |  |  |  |
+| 2026-12-27 | CHA @ MIA | CHA +9.5 | -110 | 52.5% | W | 0.909 | 10.5 | -1.0 |
 | 2026-12-21 | PHI @ CHA | CHA +2.5 | -111 | 53.6% | W | 0.901 | 1.5 | 1.0 |
 | 2026-12-21 | NY @ CLE | NY +1.5 | -106 | 54.1% | L | -1.0 | 2.5 | -1.0 |
 | 2026-12-19 | LAL @ DEN | LAL +5.5 | -112 | 53.0% | W | 0.893 | 6.5 | -1.0 |
