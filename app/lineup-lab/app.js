@@ -10,7 +10,7 @@ import { addStandings, makePast, matchContest, ownershipMiss, readContest, realF
 import { crowdView } from './ownership.js';
 import { loadTonight, loadUsualStarters } from './starters.js';
 
-const VERSION = 17; // keep in step with the cache name in sw.js
+const VERSION = 18; // keep in step with the cache name in sw.js
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -428,10 +428,11 @@ function putContest(id, contest) {
 
 const slateName = id => { const p = load('ll.past', {})[id]; return p ? `${p.sport} ${p.label}, ${new Date(p.start).toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' })}` : 'Past slate'; };
 
+// DraftKings opens most of its links in its own app, which can't export standings. Its sign-in page stays in the browser.
 function contestFiles() {
-  return `<h2>Real ownership</h2><p class="small muted">On DraftKings, open a finished contest's standings and export them. Then add the zips here, as many as you like. Each one is matched to its slate.</p>
+  return `<h2>Real ownership</h2><p class="small muted">On DraftKings, open a finished contest's standings and export them. Then add the zips here, as many as you like. Each one is matched to its slate. No export link? Ask your browser for the desktop site: in Safari, the button beside the address; in Chrome, the ⋮ or … menu.</p>
     <div class="row"><label class="btn primary file">Add contest files<input id="contests" type="file" multiple accept=".csv,.zip,text/csv,application/zip"></label>
-      <a class="btn" href="https://www.draftkings.com/mycontests" target="_blank" rel="noopener noreferrer">My DraftKings contests</a></div>
+      <a class="btn" href="https://www.draftkings.com/account/sitelogin/True?returnurl=%2Fmycontests" target="_blank" rel="noopener noreferrer">My contests on the website</a></div>
     ${state.contestNotes.map(n => `<p class="note bad">${esc(n)}</p>`).join('')}
     ${state.unsorted.map((u, i) => `<div class="note"><b>Which slate is this from?</b><p>${esc(u.name)}: ${u.contest.entries.toLocaleString('en-US')} entries. Most picked: ${esc(topNames(u).join(', '))}.</p>
       <div class="row"><label class="field">Slate<select id="sort${i}">${u.options.map(id => `<option value="${esc(id)}">${esc(slateName(id))}</option>`).join('')}</select></label></div>
