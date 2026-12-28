@@ -1,7 +1,7 @@
 // Change the number in CACHE with every release: that is how installed apps notice an update.
 // Caches the app so it opens offline. Videos need a connection. The camera coach (vendor/) is big, so it's kept after its first use.
-const CACHE = 'full-court-v1';
-const SHELL = ['./', 'index.html', 'styles.css', 'app.js', 'game.js', 'moves.js', 'figure.js', 'coach.js', 'camera.js',
+const CACHE = 'full-court-v3';
+const SHELL = ['./', 'index.html', 'styles.css', 'app.js', 'game.js', 'moves.js', 'drills.js', 'figure.js', 'coach.js', 'coach-drills.js', 'camera.js',
   'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {

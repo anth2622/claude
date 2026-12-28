@@ -1,15 +1,16 @@
-import { MOVES, byId } from './moves.js';
+import { MOVES, byId, SPORTS, skillsFor } from './moves.js';
 import { LEVELS, STAGES, POINTS, STREAK_BONUS, WEEK_BONUS, MAX_TIMEOUTS, BALLS, BADGES, dayKey, addDays, weekStart,
   planFor, target, gateFor, fresh, isDone, replay, finish, undo, tryGate, restore } from './game.js';
 import { animate, still, ballSvg } from './figure.js';
 import { openCamera } from './camera.js';
+import { RULES } from './coach.js';
 
 const $ = id => document.getElementById(id), main = $('main'), KEY = 'full-court';
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const nf = n => n.toLocaleString();
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 
-let state = fresh(), voice = true, find = '', kind = 'All';
+let state = fresh(), voice = true, find = '', sport = 'All', skill = 'All';
 try { state = restore(localStorage.getItem(KEY)) || state; voice = localStorage.getItem(KEY + '-voice') !== 'off'; } catch { /* private mode: play without saving */ }
 if (!Object.keys(state.days).length) { try { state.setup = localStorage.getItem(KEY + '-setup') === 'done'; } catch { /* as above */ } }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); if (state.setup) localStorage.setItem(KEY + '-setup', 'done'); } catch { /* as above */ } }
@@ -84,16 +85,25 @@ function season() {
     ${r.stage === 6 ? '<p><b>You won the season.</b> Workouts keep coming, and your streak keeps counting.</p>' : ''}</section></div>`;
 }
 
-const KINDS = ['All', 'Basketball', 'Strength', 'Core', 'Cardio', 'Mobility'];
+const chips = (name, list, now) => list.map(k => `<button type="button" data-${name}="${k}" aria-pressed="${k === now}">${k}</button>`).join('');
 function library() {
-  const q = find.trim().toLowerCase();
-  const list = MOVES.filter(m => (kind === 'All' || m.kind === kind) && (!q || `${m.name} ${m.why} ${m.kind}`.toLowerCase().includes(q)));
-  $('lib').innerHTML = list.map(m => `<button type="button" data-move="${m.id}" data-ctx="extra">${still(m.id, '', ball())}<b>${m.name}</b><span>${m.kind}${m.coach ? ', camera coach' : ''}</span></button>`).join('') || '<p>No moves match that. Try a shorter word.</p>';
+  const skills = ['All', ...skillsFor(sport)];
+  if (!skills.includes(skill)) skill = 'All';
+  $('sports').innerHTML = chips('sport', ['All', ...SPORTS], sport); $('skills').innerHTML = chips('skill', skills, skill);
+  const words = find.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const list = MOVES.filter(m => (sport === 'All' || m.sport === sport) && (skill === 'All' || m.skill === skill))
+    .filter(m => { const text = `${m.name} ${m.why} ${m.sport} ${m.skill}`.toLowerCase(); return words.every(w => text.includes(w)); });
+  $('found').textContent = list.length === 1 ? '1 drill' : `${list.length} drills`;
+  $('lib').innerHTML = list.map(m => `<button type="button" data-move="${m.id}" data-ctx="extra">${still(m.id, '', ball())}<b>${m.name}</b><span>${m.sport}, ${m.skill.toLowerCase()}</span>${m.coach ? `<span>${RULES[m.id].kind === 'tips' ? 'Camera tips' : 'Camera coach'}</span>` : ''}</button>`).join('')
+    || '<p>No drills match that. Try another skill, or clear the search.</p>';
 }
 function learn() {
-  main.innerHTML = `<div class="wrap"><section><div class="head"><h2>How to do every move</h2><span>${MOVES.length} moves, ${MOVES.length * 2} videos</span></div>
-    <p style="margin-bottom:14px">Practise any of these for ${POINTS.extra} extra points each, up to 3 a day.</p>
-    <div class="find"><input id="find" type="search" placeholder="Search moves" aria-label="Search moves" value="${esc(find)}"><div class="seg">${KINDS.map(k => `<button type="button" data-kind="${k}" aria-pressed="${k === kind}">${k}</button>`).join('')}</div></div><div class="lib" id="lib"></div></section></div>`;
+  main.innerHTML = `<div class="wrap"><section><div class="head"><h2>Drill library</h2><span>${MOVES.length} drills, ${MOVES.length * 2} videos</span></div>
+    <p style="margin-bottom:14px">Practise any of these for ${POINTS.extra} extra points each, up to 3 a day. Your daily workout stays the same.</p>
+    <div class="find"><input id="find" type="search" placeholder="Search drills" aria-label="Search drills" value="${esc(find)}">
+      <div><b id="sport-label">Sport</b><div class="chips" id="sports" role="group" aria-labelledby="sport-label"></div></div>
+      <div><b id="skill-label">Skill</b><div class="chips" id="skills" role="group" aria-labelledby="skill-label"></div></div></div>
+    <p id="found" role="status" style="margin-bottom:10px;font-weight:700"></p><div class="lib" id="lib"></div></section></div>`;
   $('find').oninput = e => { find = e.target.value; library(); };
   library();
 }
@@ -128,7 +138,13 @@ main.addEventListener('click', e => {
   else if (d.level) { state.level = +d.level; again(`[data-level="${d.level}"]`); }
   else if ('hoop' in d) { state.hoop = !!d.hoop; again(`[data-hoop="${d.hoop}"]`); }
   else if ('ready' in d) { state.setup = true; save(); render(); }
-  else if (d.kind) { kind = d.kind; main.querySelectorAll('[data-kind]').forEach(x => x.setAttribute('aria-pressed', x === b)); library(); }
+  else if (d.sport || d.skill) {
+    const row = d.sport ? 'sport' : 'skill', x = $('skills').scrollLeft;
+    if (d.sport) sport = d.sport; else skill = d.skill;
+    library();
+    if (d.skill) $('skills').scrollLeft = x; // keep the row where it was
+    main.querySelector(`[data-${row}="${d[row]}"]`).focus({ preventScroll: true });
+  }
   else if (d.ball) { state.ball = d.ball; again(`[data-ball="${d.ball}"]`); }
 });
 
@@ -141,14 +157,14 @@ function openPlayer(id, ctx) {
   const m = byId[id], r = replay(state), day = state.days[dayKey()];
   const plan = day?.plan || planFor(r.workouts, { ...state, stage: r.stage });
   const gate = ctx === 'gate' ? gateFor(r.stage, state) : null;
-  const it = ctx === 'plan' ? plan.items.find(x => x.id === id) : { id, sets: 1, target: target(id, state.level, r.stage) };
+  const it = ctx === 'plan' ? plan.items.find(x => x.id === id) : { id, sets: m.note?.startsWith('one set each') ? 2 : 1, target: target(id, state.level, r.stage) };
   const already = ctx === 'gate' ? null : day?.done[id] || day?.extra?.[id];
   run = { m, ctx, it, gate, sets: 0, cam: null, usedCam: false, timer: 0, best: 0 };
   const shots = gate ? gate.of || gate.need * 2 : it.sets * it.target;
   const asks = !!gate || m.score;
   player.innerHTML = `<div class="top"><h2 id="player-title">${gate ? `${STAGES[r.stage].name} challenge` : m.name}</h2><button type="button" class="plain" data-act="close">Close</button></div>
     <div class="stage" id="stage"></div>
-    <div class="in"><div class="seg" id="tabs"><button type="button" data-show="demo" aria-pressed="true">Demo</button><button type="button" data-show="0" aria-pressed="false">Video 1</button><button type="button" data-show="1" aria-pressed="false">Video 2</button>${m.coach ? '<button type="button" data-show="cam" aria-pressed="false">Camera coach</button>' : ''}</div>
+    <div class="in"><div class="seg" id="tabs"><button type="button" data-show="demo" aria-pressed="true">Demo</button><button type="button" data-show="0" aria-pressed="false">Video 1</button><button type="button" data-show="1" aria-pressed="false">Video 2</button>${m.coach ? '<button type="button" data-show="cam" aria-pressed="false">Camera ' + (RULES[m.id].kind === 'tips' ? 'tips' : 'coach') + '</button>' : ''}</div>
     <div class="do"><h3>${gate ? gate.ask : amount(it)}</h3><div id="work"></div></div>
     <div class="cols"><section><h3>How to do it</h3><ol>${m.steps.map(s => `<li>${s}</li>`).join('')}</ol></section><section><h3>Common mistakes</h3><ul>${m.fixes.map(s => `<li>${s}</li>`).join('')}</ul><h3 style="margin-top:16px">Why it helps</h3><p>${m.why}</p></section></div></div>`;
   const work = $('work');
@@ -184,7 +200,7 @@ function show(what) {
 // ---- camera coach ----
 function stopCam() { run?.cam?.stop(); if (run) { run.cam = null; run.camTicket = (run.camTicket || 0) + 1; if (run.clipUrl) { URL.revokeObjectURL(run.clipUrl); run.clipUrl = null; } } }
 function camIntro(note = '') {
-  $('stage').innerHTML = `<div class="away">${note ? `<p role="alert"><b>${note}</b></p>` : ''}<p>${run.m.side} It counts for you and gives form tips. The picture stays on this device.</p><div class="seg"><button type="button" class="go" data-cam="user">Front camera</button><button type="button" data-cam="environment">Back camera</button></div></div>`;
+  $('stage').innerHTML = `<div class="away">${note ? `<p role="alert"><b>${note}</b></p>` : ''}<p>${run.m.side} ${{ reps: 'It counts your reps and gives form tips.', hold: 'The clock runs only while your form is right.', tips: 'It gives form tips. It can’t count this one, so tap each set yourself. Record a clip to check it in slow motion.' }[RULES[run.m.id].kind]} The picture stays on this device.</p><div class="seg"><button type="button" class="go" data-cam="user">Front camera</button><button type="button" data-cam="environment">Back camera</button></div></div>`;
 }
 async function startCam(facing) {
   stopCam();
@@ -201,14 +217,15 @@ async function startCam(facing) {
       progress: p => { if (cue.isConnected) cue.textContent = `Getting the coach ready, ${p}%`; },
       onFrame(rep, type) {
         const n = type === 'hold' ? rep.seconds : rep.count, now = performance.now(), goal = mine.it.target;
-        const shown = type === 'hold' ? clock(n) : String(n);
+        const shown = type === 'tips' ? '' : type === 'hold' ? clock(n) : String(n);
+        if (type === 'tips' && rep.seen && rep.good) mine.usedCam = true;
         if (count.textContent !== shown) count.textContent = shown;
         if (rep.cue) { cue.textContent = rep.cue; cue.dataset.at = now; tell(rep.cue, now); }
-        else if (now - (cue.dataset.at || 0) > 2500) cue.textContent = type === 'hold' ? (rep.good ? 'Good. Hold it there' : 'Get into position') : n ? 'Looking good' : 'I can see you. Go when ready';
+        else if (now - (cue.dataset.at || 0) > 2500) cue.textContent = type === 'tips' ? (rep.good ? 'Looking good' : 'I’m watching your form') : type === 'hold' ? (rep.good ? 'Good. Hold it there' : 'Get into position') : n ? 'Looking good' : 'I can see you. Go when ready';
         if (rep.rep && !rep.cue) tell(String(n), now, true);
         if (n > mine.best) mine.usedCam = true;
         mine.best = Math.max(mine.best, n);
-        if (!mine.gate && n >= goal * (mine.camSets || 0) + goal && mine.sets < mine.it.sets) { mine.camSets = (mine.camSets || 0) + 1; markSet(mine.sets, true); cue.textContent = 'Set done'; cue.dataset.at = now; tell('Set done', now, true); }
+        if (type !== 'tips' && !mine.gate && n >= goal * (mine.camSets || 0) + goal && mine.sets < mine.it.sets) { mine.camSets = (mine.camSets || 0) + 1; markSet(mine.sets, true); cue.textContent = 'Set done'; cue.dataset.at = now; tell('Set done', now, true); }
       },
     });
     if (run !== mine || mine.camTicket !== ticket) return cam.stop();
