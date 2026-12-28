@@ -13,6 +13,15 @@ const KINDS = [
 const kindOf = label => KINDS.find(([r]) => r.test(label))?.[1] || label;
 const round = v => Math.round(v * 10) / 10;
 
+/**
+ * all (slate id -> value) with one more added, keeping the latest `limit`. at(value, id): when it was saved.
+ * Sorted by time on purpose: browsers list number-like keys lowest first, whatever order they were added in.
+ */
+export function keepLatest(all, id, value, limit, at = v => v.at) {
+  const rest = Object.entries(all).filter(([k]) => k !== String(id)).sort((a, b) => (at(b[1], b[0]) || 0) - (at(a[1], a[0]) || 0));
+  return Object.fromEntries([...(value ? [[id, value]] : []), ...rest].slice(0, limit));
+}
+
 /** A small copy of everything needed to compare later. picks: the user's own edits. */
 export function snapshot(slate, lineup, settings, picks = {}, now = Date.now()) {
   const players = {};

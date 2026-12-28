@@ -557,3 +557,13 @@ test('ownership summary: every contest side by side, nothing personal', async ()
   assert.doesNotMatch(text, /secretuser|Bo Two/);
   assert.match(P.ownershipReport([{ ...slate, real: { 'al one': { own: 33, pts: 3 } } }], 19), /unknown.*\n.*\nAl One Jr\.\|WR\|A\|12\.5\|3\|20\|33$/);
 });
+
+test('the latest slates are kept by when they were seen, not by slate number', async () => {
+  const { keepLatest } = await import('../app/lineup-lab/changes.js');
+  let all = {};
+  // A weekly football slate has a lower number than the daily ones opened around it.
+  for (const [id, at] of [[50, 1], [90, 2], [91, 3], [10, 4], [92, 5], [93, 6]]) all = JSON.parse(JSON.stringify(keepLatest(all, id, { at }, 4)));
+  assert.deepEqual(Object.keys(all), ['10', '91', '92', '93']);
+  assert.deepEqual(Object.keys(keepLatest(all, 10, null, 4)), ['91', '92', '93']);
+  assert.deepEqual(Object.keys(keepLatest({ 5: 'a', 6: 'b', 7: 'c' }, 8, 'd', 2, (_, k) => ({ 5: 9, 6: 1, 7: 2 })[k])), ['5', '8']);
+});

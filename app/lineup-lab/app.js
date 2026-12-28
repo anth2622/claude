@@ -5,12 +5,12 @@ import { canTrack, gradeRecord, isDue, makeRecord, summarize, trackingProblems, 
 import { mergeInjuries, project } from './project.js';
 import { checkKey, hasProps, loadProps } from './props.js';
 import { hasCeiling, lineupCeiling, playerCeiling } from './ceiling.js';
-import { compare, snapshot } from './changes.js';
+import { compare, keepLatest, snapshot } from './changes.js';
 import { addStandings, makePast, matchContest, ownershipMiss, ownershipReport, readContest, realFor, recoverPast, standingsText, trimPast } from './past.js';
 import { crowdView } from './ownership.js';
 import { loadTonight, loadUsualStarters } from './starters.js';
 
-const VERSION = 20; // keep in step with the cache name in sw.js
+const VERSION = 21; // keep in step with the cache name in sw.js
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -468,10 +468,10 @@ function setPick(id, change) {
   if (next.sits === 'out') { delete next.role; delete next.min; if (next.mode === 'lock') delete next.mode; }
   for (const k in next) if (next[k] == null) delete next[k];
   if (Object.keys(next).length) state.picks[id] = next; else delete state.picks[id];
-  const all = load('ll.picks', {});
-  delete all[state.slate.id];
-  all[state.slate.id] = state.picks;
-  save('ll.picks', Object.fromEntries(Object.entries(all).slice(-10)));
+  const slateId = state.slate.id, times = { ...load('ll.pickTimes', {}), [slateId]: Date.now() };
+  const all = keepLatest(load('ll.picks', {}), slateId, Object.keys(state.picks).length ? state.picks : null, 30, (_, k) => times[k]);
+  save('ll.picks', all);
+  save('ll.pickTimes', Object.fromEntries(Object.keys(all).map(k => [k, times[k] || 0])));
   compareEdit();
   rebuild();
 }
@@ -496,9 +496,7 @@ const settingsNow = s => [prefs.contest, canStack(s) ? prefs.stack : '', hasCeil
 /** Saved after every build, so the next visit can say what moved, even if the app was closed in between. */
 function remember(s) {
   state.seen = snapshot(s, state.lineups[0], settingsNow(s), state.picks);
-  const all = load('ll.seen', {});
-  delete all[s.id];
-  save('ll.seen', Object.fromEntries([...Object.entries(all).slice(-4), [s.id, state.seen]]));
+  save('ll.seen', keepLatest(load('ll.seen', {}), s.id, state.seen, 20));
 }
 
 const when = t => `${new Date(t).toDateString() === new Date().toDateString() ? '' : `${new Date(t).toLocaleDateString([], { weekday: 'short' })} `}${fmtTime(t)}`;
