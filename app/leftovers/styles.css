@@ -3,7 +3,7 @@
 [hidden]{display:none!important}
 body{margin:0;background:var(--ink);color:var(--cream);font:600 16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
 h1,h2,button,#who,#set text{font-family:"Lilita One","Arial Black",system-ui,sans-serif;font-weight:400}
-header,#controls,#note,#rundown,#settings,footer{width:min(1240px,100%);margin-inline:auto;padding-inline:max(16px,env(safe-area-inset-left),env(safe-area-inset-right))}
+header,#controls,#note,#rundown,#classics,#settings,footer{width:min(1240px,100%);margin-inline:auto;padding-inline:max(16px,env(safe-area-inset-left),env(safe-area-inset-right))}
 header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 20px;padding-block:calc(10px + env(safe-area-inset-top)) 10px}
 h1{margin:0;font-size:clamp(24px,5vw,34px);line-height:1.05}
 nav{display:flex;align-items:center;gap:8px}
@@ -65,3 +65,7 @@ footer{font-size:14px;color:#d9cdf2;padding-block:16px calc(24px + env(safe-area
 #player a{display:grid;place-items:center;height:100%;padding:24px;color:var(--sun);font-size:24px;font-weight:800}
 @keyframes flapl{to{transform:rotate(48deg)}}
 @keyframes flapr{to{transform:rotate(-48deg)}}
+h3{font:400 21px "Lilita One","Arial Black",system-ui,sans-serif;margin:18px 0 10px}
+#classics ol{grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr))}
+#classics button{display:flex;align-items:center;gap:12px;padding:10px 12px;min-height:60px}
+#classics i{font:400 17px "Lilita One","Arial Black",system-ui,sans-serif;color:#fff;border-radius:8px;padding:8px 0;width:72px;text-align:center;flex:none}

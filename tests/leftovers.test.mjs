@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { LEAGUES, parseEvent, facts, rank, dayKey, loadDay } from '../app/leftovers/feed.js';
 import { bigPlay, describe } from '../app/leftovers/plays.js';
+import { CLASSICS, classicSegment, classicLines } from '../app/leftovers/classics.js';
 import { writeEdition, arrange, allLines, clipId } from '../app/leftovers/script.js';
 
 const L = id => LEAGUES.find(l => l.id === id) || { ncaam: { id: 'ncaam', name: 'College hoops', sport: 'basketball', weight: 10 }, nhl: { id: 'nhl', name: 'NHL', sport: 'hockey' }, mlb: { id: 'mlb', name: 'MLB', sport: 'baseball' } }[id];
@@ -99,3 +100,12 @@ test('plays are described only when understood', () => {
 });
 
 test('only the NBA and NFL are covered', () => assert.deepEqual(LEAGUES.map(l => l.id).sort(), ['nba', 'nfl']));
+
+test('every classic has a story, a clip and a recorded joke', () => {
+  const have = new Set(classicLines().map(b => clipId(b.who, b.text))), ids = new Set();
+  for (const [team, t] of Object.entries(CLASSICS)) for (const c of t.clips) {
+    assert.match(c.yt, /^[\w-]{11}$/); assert.ok(!ids.has(c.yt)); ids.add(c.yt);
+    const beats = classicSegment(team, c).beats;
+    assert.ok(beats[1].tape); for (const b of [beats[0], beats[2]]) assert.ok(have.has(clipId(b.who, b.text)));
+  }
+});

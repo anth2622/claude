@@ -1,5 +1,6 @@
 import { LEAGUES, loadDay, rank, dayKey, dayLabel, facts, NEW_YORK } from './feed.js';
 import { writeEdition, arrange, clipId, HOSTS } from './script.js';
+import { CLASSICS, classicSegment } from './classics.js';
 import { studio, monitor, esc, ink } from './studio.js';
 
 const $ = id => document.getElementById(id);
@@ -13,8 +14,8 @@ const save = () => { try { localStorage.setItem(KEY, JSON.stringify(settings)); 
 const snapshot = $('snapshot') ? JSON.parse($('snapshot').textContent) : null;
 
 let back = 1, day = snapshot?.day || dayKey(1), games = [], show = [], seg = 0, beat = 0;
-let playing = false, turn = 0, timer = 0, loadId = 0, teams = new Map();
-let edition = null, clips = new Set(), packed = null; // packed: a saved edition's recordings, in one file
+let playing = false, turn = 0, timer = 0, loadId = 0, teams = new Map(), classicTeam = null;
+let known = new Set(), edition = null, clips = new Set(), packed = null; // packed: a saved edition's recordings, in one file
 const synth = window.speechSynthesis;
 $('set-box').innerHTML = studio;
 $('desk').textContent = `Back to ${HOSTS.lead} and ${HOSTS.pal}`; $('who').textContent = HOSTS.lead;
@@ -56,7 +57,7 @@ function draw() {
   $('line').textContent = b.text;
   const all = show.reduce((n, x) => n + x.beats.length, 0), done = show.slice(0, seg).reduce((n, x) => n + x.beats.length, 0) + beat;
   $('bar').style.width = `${100 * done / Math.max(1, all - 1)}%`;
-  document.querySelectorAll('#rundown [data-id]').forEach(el => {
+  document.querySelectorAll('#rundown [data-id], #classics [data-id]').forEach(el => {
     if (el.dataset.id === s.id || el.dataset.id === b.game?.id) el.setAttribute('aria-current', 'true'); else el.removeAttribute('aria-current');
   });
 }
@@ -69,17 +70,18 @@ function hush() {
 function closeTape() { if (!tape.hidden) { tape.hidden = true; $('player').replaceChildren(); $('set-box').hidden = false; } }
 
 // The clip plays in ESPN's own embedded player, so the footage stays with its owners.
-function rollTape(g) {
+function rollTape(g, c) {
   if (snapshot) { // the saved edition's page can't hold other sites' players
     const a = document.createElement('a');
-    a.href = g.video; a.target = '_blank'; a.rel = 'noopener'; a.textContent = `Watch ${g.away.short} at ${g.home.short} on ESPN`;
+    a.href = c ? `https://www.youtube.com/watch?v=${encodeURIComponent(c.yt)}` : g.video; a.target = '_blank'; a.rel = 'noopener'; a.textContent = c ? `Watch ${c.title} on YouTube` : `Watch ${g.away.short} at ${g.home.short} on ESPN`;
     $('player').replaceChildren(a); $('set-box').hidden = true; tape.hidden = false;
     message("Tap the link to watch the real clip, then come back and tap the yellow button!");
     return;
   }
   const f = document.createElement('iframe');
-  f.src = `https://www.espn.com/core/video/iframe?id=${encodeURIComponent(g.videoId)}&endcard=false`;
-  f.title = `Highlights: ${g.away.short} at ${g.home.short}`;
+  f.src = c ? `https://www.youtube.com/embed/${encodeURIComponent(c.yt)}?playsinline=1&rel=0` : `https://www.espn.com/core/video/iframe?id=${encodeURIComponent(g.videoId)}&endcard=false`;
+  f.title = c ? c.title : `Highlights: ${g.away.short} at ${g.home.short}`;
+  f.referrerPolicy = 'strict-origin-when-cross-origin'; // YouTube won't play without knowing the site
   f.allow = 'autoplay; fullscreen; encrypted-media; picture-in-picture'; f.allowFullscreen = true;
   $('player').replaceChildren(f);
   $('set-box').hidden = true; tape.hidden = false;
@@ -96,7 +98,7 @@ function perform() {
   hush(); draw();
   const b = current();
   if (!b || !playing) return;
-  if (b.tape) { rollTape(b.game); return; }
+  if (b.tape) { rollTape(b.game, b.classic); return; }
   const mine = turn, el = $(b.who);
   el.classList.add('talk');
   if (b.pop) { $('lead').classList.add('pop'); ding(); }
@@ -128,6 +130,7 @@ function perform() {
 function advance() {
   if (beat + 1 < show[seg].beats.length) beat++;
   else if (seg + 1 < show.length) { seg++; beat = 0; }
+  else if (classicTeam) { build(); return; }
   else { seg = 0; beat = 0; setPlaying(false); hush(); draw(); return; }
   perform();
 }
@@ -150,6 +153,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && pla
 
 /* ---------- rundown ---------- */
 function build() {
+  classicTeam = null; $('tonight').hidden = true;
   hush(); setPlaying(false); seg = beat = 0;
   const on = rank(games.filter(g => settings.leagues.includes(g.league)), settings.favorites);
   show = edition ? arrange(edition, on, settings.lead) : [];
@@ -167,11 +171,26 @@ function build() {
 $('rundown').onclick = e => {
   const id = e.target.closest('[data-go]')?.dataset.go;
   if (!id) return;
+  if (classicTeam) build();
   for (let s = 0; s < show.length; s++) {
     const b = show[s].beats.findIndex(x => x.game?.id === id);
     if (b >= 0) { setPlaying(true); jump(s, b); $('stage').scrollIntoView({ block: 'nearest' }); return; }
   }
 };
+
+/* ---------- classics ---------- */
+$('classics').innerHTML = `<h2>Knicks and Giants classics</h2>${Object.entries(CLASSICS).map(([team, t]) => `<h3>${team}</h3><ol>${t.clips.map(c =>
+  `<li data-id="classic:${c.yt}"><button data-team="${team}" data-yt="${c.yt}"><i style="background:${t.color}">${c.year}</i><span>${esc(c.title)}</span></button></li>`).join('')}</ol>`).join('')}`;
+$('classics').onclick = e => {
+  const b = e.target.closest('[data-yt]');
+  if (!b) return;
+  classicTeam = b.dataset.team;
+  show = CLASSICS[classicTeam].clips.map(c => classicSegment(classicTeam, c));
+  $('tonight').hidden = false; for (const id of ['play', 'next', 'prev']) $(id).disabled = false;
+  setPlaying(true); jump(show.findIndex(s => s.id === `classic:${b.dataset.yt}`));
+  $('stage').scrollIntoView({ block: 'nearest' });
+};
+$('tonight').onclick = () => { build(); if (!show.length) message('No finished games that day. Try another day, or pick a classic!', 'pal'); };
 
 function message(text, who = 'lead') {
   $('caption').dataset.who = who; $('who').textContent = HOSTS[who]; $('line').textContent = text;
@@ -181,6 +200,7 @@ async function recorded(key) {
   try {
     const res = await fetch('edition.json', { cache: 'no-cache' });
     const e = res.ok ? await res.json() : null;
+    known = new Set(e?.clips || []); // recordings match by their words, so classics work on any night
     return e?.day === key ? { failed: [], pending: 0, ...e } : null;
   } catch { return null; }
 }
@@ -198,18 +218,18 @@ async function load() {
   }
   const r = made || await loadDay(day, LEAGUES.map(l => l.id));
   if (mine !== loadId) return;
-  games = r.games; clips = new Set(made?.clips || []);
+  games = r.games; clips = new Set(made?.clips || known);
   // Always written in the same order as the recordings, whatever this viewer's settings are.
   edition = writeEdition(rank(games, Object.keys(NEW_YORK)), day);
   for (const g of games) for (const t of [g.home, g.away]) teams.set(t.id, `${t.name} (${g.leagueName})`);
   build(); favorites();
   const notes = [];
   if (snapshot) notes.push('This is a saved edition. The installed app loads a new show every morning.');
-  if (games.length && !clips.size) notes.push('No recorded voices for this night, so it plays with captions.');
+  if (games.length && !made) notes.push('No recorded voices for this night, so it plays with captions.');
   if (r.failed.length) notes.push(`Couldn't load ${r.failed.join(', ')}. Check your connection and tap Reload.`);
   if (r.pending) notes.push(`${r.pending} ${r.pending === 1 ? 'game is' : 'games are'} still being played, so not in the show yet.`);
   $('note').textContent = notes.join(' ');
-  if (!show.length) message(r.failed.length ? "I dropped the ball! I couldn't reach the scoreboard." : 'No finished games in your leagues that day. Try another day, or turn on more leagues below.', r.failed.length ? 'lead' : 'pal');
+  if (!show.length) message(r.failed.length ? "I dropped the ball! I couldn't reach the scoreboard." : 'No finished games in your leagues that day. Try another day, or pick a classic below!', r.failed.length ? 'lead' : 'pal');
 }
 const go = d => { back = d; day = dayKey(back); load(); };
 $('earlier').onclick = () => go(back + 1);

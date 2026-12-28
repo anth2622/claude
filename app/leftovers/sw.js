@@ -1,6 +1,6 @@
 // Caches the studio so it opens offline. Scores always come fresh from the network.
-const CACHE = 'leftovers-v7';
-const SHELL = ['./', 'index.html', 'styles.css', 'app.js', 'feed.js', 'script.js', 'studio.js',
+const CACHE = 'leftovers-v8';
+const SHELL = ['./', 'index.html', 'styles.css', 'app.js', 'feed.js', 'script.js', 'studio.js', 'classics.js',
   'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
