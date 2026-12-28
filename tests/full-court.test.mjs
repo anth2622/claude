@@ -121,6 +121,35 @@ test('the coach counts clean reps', () => {
   assert.equal(watch('highknees', 5).count, 11); // it starts and ends with a knee up
   assert.ok([4, 5].includes(watch('bridge', 5).count));
 });
+test('the coach counts the library drills', () => {
+  const kind = k => DRILL_LIBRARY.filter(d => RULES[d.id].kind === k).map(d => d.id);
+  assert.deepEqual([kind('reps').length, kind('hold').length, kind('tips').length], [21, 4, 11]);
+  const off = [];
+  for (const id of kind('reps')) { const r = watch(id, 5); if (r.count < 4 || r.count > 6) off.push(`${id} ${r.count} ${r.cues}`); }
+  for (const id of kind('hold')) { const r = watch(id, 12); if (r.seconds < 6) off.push(`${id} ${r.seconds}s ${r.cues}`); }
+  for (const id of kind('tips')) { const r = watch(id, 12); if (r.cues.length || r.count) off.push(`${id} ${r.count} ${r.cues}`); }
+  assert.deepEqual(off, []);
+});
+test('standing, walking and jogging never count as a library drill', () => {
+  const off = [];
+  const idle = { still: ['calf'], jog: ['ladder'], squat: ['squat'] };
+  for (const d of DRILL_LIBRARY.filter(x => RULES[x.id].kind === 'reps')) for (const [name, [pose]] of Object.entries(idle)) {
+    const c = createCoach(d.id); let out;
+    for (let f = 0; f < 300; f++) out = c.push(landmarks(poseAt(pose, f / 24)), f * 42);
+    if (name === 'squat' && ['hands', 'wallball', 'overshoulder'].includes(d.id)) continue; // arms straight out in front really do look like a catch
+    if (out.count) off.push(`${d.id} ${name} ${out.count}`);
+  }
+  assert.deepEqual(off, []);
+});
+test('the coach spots common mistakes in the library drills', () => {
+  const tall = p => ({ ...p, h: [100, 100.6], n: [100, 54.6], f: [103, 176], g: [97, 176] });
+  assert.deepEqual(watch('spider', 6, tall).cues, ['Get lower']); assert.equal(watch('spider', 6, tall).seconds, 0);
+  assert.deepEqual(watch('behind', 6, tall).cues, ['Stay low']);
+  assert.deepEqual(watch('proagility', 8, tall).cues, ['Get lower on your turns']);
+  assert.ok(watch('carry', 6, p => ({ ...p, a: [p.n[0] + 30, p.n[1] + 44], b: [p.n[0] - 30, p.n[1] + 44] })).cues.includes('Tuck the ball high and tight'));
+  assert.deepEqual(watch('ladder', 9, () => POSES.calf[0]).cues, ['Keep your feet moving']);
+  assert.equal(watch('closeout', 4, p => ({ ...p, h: [100, 100.6], n: [100, 54.6], f: [103, 176], g: [97, 176] })).count, 0);
+});
 test('the coach times holds only in good form', () => {
   assert.ok(watch('plank', 3).seconds >= 5); assert.ok(watch('wallsit', 3).seconds >= 5);
   const sag = watch('plank', 3, p => ({ ...p, h: [p.h[0], p.h[1] + 22] })); assert.equal(sag.seconds, 0); assert.deepEqual(sag.cues, ['Lift your hips into line']);

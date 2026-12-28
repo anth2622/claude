@@ -3,6 +3,7 @@ import { LEVELS, STAGES, POINTS, STREAK_BONUS, WEEK_BONUS, MAX_TIMEOUTS, BALLS, 
   planFor, target, gateFor, fresh, isDone, replay, finish, undo, tryGate, restore } from './game.js';
 import { animate, still, ballSvg } from './figure.js';
 import { openCamera } from './camera.js';
+import { RULES } from './coach.js';
 
 const $ = id => document.getElementById(id), main = $('main'), KEY = 'full-court';
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -93,7 +94,7 @@ function library() {
   const list = MOVES.filter(m => (sport === 'All' || m.sport === sport) && (skill === 'All' || m.skill === skill))
     .filter(m => { const text = `${m.name} ${m.why} ${m.sport} ${m.skill}`.toLowerCase(); return words.every(w => text.includes(w)); });
   $('found').textContent = list.length === 1 ? '1 drill' : `${list.length} drills`;
-  $('lib').innerHTML = list.map(m => `<button type="button" data-move="${m.id}" data-ctx="extra">${still(m.id, '', ball())}<b>${m.name}</b><span>${m.sport}, ${m.skill.toLowerCase()}</span>${m.coach ? '<span>Camera coach</span>' : ''}</button>`).join('')
+  $('lib').innerHTML = list.map(m => `<button type="button" data-move="${m.id}" data-ctx="extra">${still(m.id, '', ball())}<b>${m.name}</b><span>${m.sport}, ${m.skill.toLowerCase()}</span>${m.coach ? `<span>${RULES[m.id].kind === 'tips' ? 'Camera tips' : 'Camera coach'}</span>` : ''}</button>`).join('')
     || '<p>No drills match that. Try another skill, or clear the search.</p>';
 }
 function learn() {
@@ -163,7 +164,7 @@ function openPlayer(id, ctx) {
   const asks = !!gate || m.score;
   player.innerHTML = `<div class="top"><h2 id="player-title">${gate ? `${STAGES[r.stage].name} challenge` : m.name}</h2><button type="button" class="plain" data-act="close">Close</button></div>
     <div class="stage" id="stage"></div>
-    <div class="in"><div class="seg" id="tabs"><button type="button" data-show="demo" aria-pressed="true">Demo</button><button type="button" data-show="0" aria-pressed="false">Video 1</button><button type="button" data-show="1" aria-pressed="false">Video 2</button>${m.coach ? '<button type="button" data-show="cam" aria-pressed="false">Camera coach</button>' : ''}</div>
+    <div class="in"><div class="seg" id="tabs"><button type="button" data-show="demo" aria-pressed="true">Demo</button><button type="button" data-show="0" aria-pressed="false">Video 1</button><button type="button" data-show="1" aria-pressed="false">Video 2</button>${m.coach ? '<button type="button" data-show="cam" aria-pressed="false">Camera ' + (RULES[m.id].kind === 'tips' ? 'tips' : 'coach') + '</button>' : ''}</div>
     <div class="do"><h3>${gate ? gate.ask : amount(it)}</h3><div id="work"></div></div>
     <div class="cols"><section><h3>How to do it</h3><ol>${m.steps.map(s => `<li>${s}</li>`).join('')}</ol></section><section><h3>Common mistakes</h3><ul>${m.fixes.map(s => `<li>${s}</li>`).join('')}</ul><h3 style="margin-top:16px">Why it helps</h3><p>${m.why}</p></section></div></div>`;
   const work = $('work');
@@ -199,7 +200,7 @@ function show(what) {
 // ---- camera coach ----
 function stopCam() { run?.cam?.stop(); if (run) { run.cam = null; run.camTicket = (run.camTicket || 0) + 1; if (run.clipUrl) { URL.revokeObjectURL(run.clipUrl); run.clipUrl = null; } } }
 function camIntro(note = '') {
-  $('stage').innerHTML = `<div class="away">${note ? `<p role="alert"><b>${note}</b></p>` : ''}<p>${run.m.side} It counts for you and gives form tips. The picture stays on this device.</p><div class="seg"><button type="button" class="go" data-cam="user">Front camera</button><button type="button" data-cam="environment">Back camera</button></div></div>`;
+  $('stage').innerHTML = `<div class="away">${note ? `<p role="alert"><b>${note}</b></p>` : ''}<p>${run.m.side} ${{ reps: 'It counts your reps and gives form tips.', hold: 'The clock runs only while your form is right.', tips: 'It gives form tips. It can’t count this one, so tap each set yourself. Record a clip to check it in slow motion.' }[RULES[run.m.id].kind]} The picture stays on this device.</p><div class="seg"><button type="button" class="go" data-cam="user">Front camera</button><button type="button" data-cam="environment">Back camera</button></div></div>`;
 }
 async function startCam(facing) {
   stopCam();
@@ -216,14 +217,15 @@ async function startCam(facing) {
       progress: p => { if (cue.isConnected) cue.textContent = `Getting the coach ready, ${p}%`; },
       onFrame(rep, type) {
         const n = type === 'hold' ? rep.seconds : rep.count, now = performance.now(), goal = mine.it.target;
-        const shown = type === 'hold' ? clock(n) : String(n);
+        const shown = type === 'tips' ? '' : type === 'hold' ? clock(n) : String(n);
+        if (type === 'tips' && rep.seen && rep.good) mine.usedCam = true;
         if (count.textContent !== shown) count.textContent = shown;
         if (rep.cue) { cue.textContent = rep.cue; cue.dataset.at = now; tell(rep.cue, now); }
-        else if (now - (cue.dataset.at || 0) > 2500) cue.textContent = type === 'hold' ? (rep.good ? 'Good. Hold it there' : 'Get into position') : n ? 'Looking good' : 'I can see you. Go when ready';
+        else if (now - (cue.dataset.at || 0) > 2500) cue.textContent = type === 'tips' ? (rep.good ? 'Looking good' : 'I’m watching your form') : type === 'hold' ? (rep.good ? 'Good. Hold it there' : 'Get into position') : n ? 'Looking good' : 'I can see you. Go when ready';
         if (rep.rep && !rep.cue) tell(String(n), now, true);
         if (n > mine.best) mine.usedCam = true;
         mine.best = Math.max(mine.best, n);
-        if (!mine.gate && n >= goal * (mine.camSets || 0) + goal && mine.sets < mine.it.sets) { mine.camSets = (mine.camSets || 0) + 1; markSet(mine.sets, true); cue.textContent = 'Set done'; cue.dataset.at = now; tell('Set done', now, true); }
+        if (type !== 'tips' && !mine.gate && n >= goal * (mine.camSets || 0) + goal && mine.sets < mine.it.sets) { mine.camSets = (mine.camSets || 0) + 1; markSet(mine.sets, true); cue.textContent = 'Set done'; cue.dataset.at = now; tell('Set done', now, true); }
       },
     });
     if (run !== mine || mine.camTicket !== ticket) return cam.stop();

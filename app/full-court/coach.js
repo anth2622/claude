@@ -1,5 +1,6 @@
 // Counts reps and picks one form tip from body landmarks (MediaPipe pose: 33 points, x and y from 0 to 1).
 // No camera code here, so the tests can feed it made-up bodies.
+import { DRILL_RULES, readBody } from './coach-drills.js';
 const P = { nose: 0, sh: [11, 12], el: [13, 14], wr: [15, 16], hip: [23, 24], kn: [25, 26], an: [27, 28] };
 export function angle(a, b, c) {
   const t = Math.abs(Math.atan2(c.y - b.y, c.x - b.x) - Math.atan2(a.y - b.y, a.x - b.x)) * 180 / Math.PI;
@@ -53,10 +54,10 @@ const shot = { need: 'shot', kind: 'reps', step(m, s, t) {
   if (!s.up) {
     if (m.elbow < 115) { s.loaded = true; }
     if (s.loaded) s.knee = Math.min(s.knee ?? 180, m.minKnee);
-    if (s.loaded && m.wristUp && m.elbow > 145) { s.up = t; return { rep: true, cue: s.knee > 165 ? 'Bend your knees more' : null }; }
+    if (s.loaded && m.wristUp && m.elbow > 138) { s.up = t; return { rep: true, cue: s.knee > 165 ? 'Bend your knees more' : null }; }
     return {};
   }
-  if (m.wristUp && m.elbow > 135) return {};
+  if (m.wristUp && m.elbow > 125) return {};
   const held = t - s.up; Object.assign(s, { up: 0, loaded: false, knee: 180 });
   return { cue: held < 500 ? 'Hold your follow-through' : 'Good follow-through' };
 } };
@@ -84,22 +85,26 @@ export const RULES = {
   } },
   plank: hold('line', m => !m.lying ? 'Get into your plank' : m.sag > 0.22 ? 'Lift your hips into line' : m.sag < -0.3 ? 'Lower your hips' : null),
   wallsit: hold('legs', m => m.knee > 118 ? 'Slide lower' : m.knee < 65 ? 'Come up a little' : null),
-  form: shot, freethrow: shot,
+  form: shot, freethrow: shot, pullup: shot, catchshoot: shot, threes: shot,
+  ...DRILL_RULES,
 };
 
 export function createCoach(id) {
-  const rule = RULES[id], mem = {};
+  const rule = RULES[id], mem = {}, drill = id in DRILL_RULES;
+  let points = null;
   let count = 0, ms = 0, last = null, smooth = null, lost = 0;
   return {
     kind: rule.kind,
     push(lm, t, aspect = 1) {
-      const raw = lm && measure(lm, aspect, rule.need);
+      // Library drills smooth the points themselves, since they use both arms and both legs.
+      if (drill && lm) points = lm.map((q, i) => points ? { x: points[i].x * 0.35 + q.x * 0.65, y: points[i].y * 0.35 + q.y * 0.65, visibility: q.visibility } : q);
+      const raw = lm && (drill ? readBody(points, aspect, rule.legs) : measure(lm, aspect, rule.need));
       const dt = last === null ? 0 : Math.min(t - last, 250); last = t;
-      if (!raw) { lost += dt; return { count, seconds: Math.floor(ms / 1000), seen: lost < 700, cue: lost < 700 ? null : 'Step back so I can see all of you' }; }
+      if (!raw) { points = null; lost += dt; return { count, seconds: Math.floor(ms / 1000), seen: lost < 700, cue: lost < 700 ? null : 'Step back so I can see all of you' }; }
       lost = 0;
       // A little smoothing, so one shaky frame can't count as a rep.
-      smooth = smooth ? { ...raw } : raw;
-      for (const k of ['knee', 'minKnee', 'elbow', 'bridge', 'line', 'sag', 'lean']) smooth[k] = mem['_' + k] = mem['_' + k] === undefined ? raw[k] : mem['_' + k] * 0.4 + raw[k] * 0.6;
+      smooth = { ...raw };
+      if (!drill) for (const k of ['knee', 'minKnee', 'elbow', 'bridge', 'line', 'sag', 'lean']) smooth[k] = mem['_' + k] = mem['_' + k] === undefined ? raw[k] : mem['_' + k] * 0.4 + raw[k] * 0.6;
       const out = rule.step(smooth, mem, t);
       if (out.rep) count++;
       if (rule.kind === 'hold' && out.good) ms += dt;
