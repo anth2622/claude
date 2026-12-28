@@ -155,3 +155,25 @@ export function ownershipMiss(past) {
   const rows = past.players.filter(p => p.own !== null).map(p => ({ est: p.own, real: realFor(past, p)?.own ?? null })).filter(r => r.real !== null && Math.max(r.est, r.real) >= 5);
   return rows.length ? { n: rows.length, miss: rows.reduce((s, r) => s + Math.abs(r.est - r.real), 0) / rows.length } : null;
 }
+
+/** Every slate with contest files, as compact text to share: estimates next to each contest's real ownership. No entrants, no lineups. */
+export function ownershipReport(pasts, version) {
+  const clean = v => String(v ?? '').replace(/[|\n]/g, ' ');
+  // Before version 17 only the combined numbers were kept, not which contest they came from.
+  const slates = pasts.map(p => (p.real && !p.contests?.length ? { ...p, contests: [{ id: 'unknown', entries: 0, real: p.real }] } : p))
+    .filter(p => p.contests?.length).sort((a, b) => a.start.localeCompare(b.start));
+  if (!slates.length) return null;
+  const lines = [`Lineup Lab ownership summary, version ${version}, ${slates.length} slate${slates.length > 1 ? 's' : ''}`];
+  for (const s of slates) {
+    const miss = ownershipMiss(s);
+    lines.push('', `# ${s.sport} ${clean(s.label)} | ${s.type} | ${s.start.slice(0, 16)}Z | slate ${s.id}${miss ? ` | typical miss ${miss.miss.toFixed(1)} over ${miss.n}` : ''}`,
+      `contests: ${s.contests.map(c => `${c.id} (${c.entries} entries)`).join(', ')}`,
+      `player|pos|team|proj|scored|est|${s.contests.map((_, i) => `real${i + 1}`).join('|')}`);
+    const own = (c, p) => c.real[normName(p.name)]?.own ?? 0;
+    const top = p => Math.max(p.own ?? 0, ...s.contests.map(c => own(c, p)));
+    for (const p of s.players.filter(x => top(x) >= 1).sort((a, b) => top(b) - top(a))) {
+      lines.push([clean(p.name), clean(p.pos), clean(p.team), p.proj, realFor(s, p)?.pts ?? '', p.own ?? '', ...s.contests.map(c => own(c, p))].join('|'));
+    }
+  }
+  return lines.join('\n');
+}

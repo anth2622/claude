@@ -544,3 +544,16 @@ test('contest files find their own slate, and only when the points prove it', as
   past = P.addStandings(P.addStandings(past, mk('2', 300, 30)), mk('2', 300, 30));
   assert.deepEqual([past.contests.length, P.realFor(past, tonight.players[0])], [2, { own: 25, pts: 5 }]);
 });
+
+test('ownership summary: every contest side by side, nothing personal', async () => {
+  const P = await import('../app/lineup-lab/past.js');
+  const slate = { id: 9, sport: 'NFL', label: 'Main', type: 'Classic', start: '2026-12-27T18:00:00.000Z', entered: [[1, 0]], lineups: [[[1, 0]]], players: [{ id: 1, name: 'Al One Jr.', pos: 'WR', team: 'A', proj: 12.5, own: 20 }, { id: 2, name: 'Bo Two', pos: 'RB', team: 'B', proj: 9, own: 0.4 }] };
+  assert.equal(P.ownershipReport([slate], 19), null);
+  const file = (own, n) => P.readContest(`contest-standings-${n}.csv`, `Rank,EntryId,EntryName,TimeRemaining,Points,Lineup,,Player,Roster Position,%Drafted,FPTS\n1,99,secretuser,0,1,l,,Al One Jr.,WR,${own}%,17.5`);
+  const text = P.ownershipReport([P.addStandings(P.addStandings(slate, file(40, 1111111)), file(30, 2222222))], 19);
+  assert.match(text, /slate 9 \| typical miss 15\.0 over 1/);
+  assert.match(text, /1111111 \(1 entries\), 2222222/);
+  assert.match(text, /\nAl One Jr\.\|WR\|A\|12\.5\|17\.5\|20\|40\|30$/);
+  assert.doesNotMatch(text, /secretuser|Bo Two/);
+  assert.match(P.ownershipReport([{ ...slate, real: { 'al one': { own: 33, pts: 3 } } }], 19), /unknown.*\n.*\nAl One Jr\.\|WR\|A\|12\.5\|3\|20\|33$/);
+});
