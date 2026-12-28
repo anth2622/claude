@@ -347,7 +347,7 @@ Pages: `https://<your-username>.github.io/claude/how-to-draw/`.
 
 # Full Court: basketball fitness challenge (`app/full-court/`)
 
-A 30-workout season you play like a game. Each day has three exercises and one basketball challenge, and the day only counts when all four are done.
+A 30-workout season you play like a game. Each day has three exercises and one basketball challenge, and the day only counts when all four are done. The workout changes every day, finished or not. Tap a day in the week row to see what you did or what's coming up.
 
 - **Milestones:** six stops on a court map, from Driveway to Finals. Workouts move your ball up the court, but each stop has a basketball challenge you must pass to go on, such as 5 of 10 free throws.
 - **Streaks and bonuses:** each day in a row adds 5% to your workout points, up to 50%, with bonuses at 3, 7, 14, 21, 30, 60 and 100 days. Working out 3, 5 or 7 days in a week pays a bonus too, even if they aren't in a row. A timeout covers a missed day.

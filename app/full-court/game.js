@@ -60,11 +60,22 @@ export function target(id, level, stage = 0) {
   const step = m.unit === 'secs' ? 5 : m.base >= 20 ? 5 : m.score ? 2 : 1;
   return Math.max(step, Math.round(raw / step) * step);
 }
-/** The plan for the workout after `n` finished ones. The basketball drill is always last. */
+/** Plan number `n`, counting days from the start. The basketball drill is always last. */
 export function planFor(n, { level = 1, hoop = true, stage = 0 } = {}) {
   const focus = FOCUS[n % 4], set = focus.moves[Math.floor(n / 4) % focus.moves.length];
   const drills = DRILLS[hoop ? 'hoop' : 'solo'];
   return { focus: focus.name, items: [...set, drills[n % drills.length]].map(id => ({ id, sets: byId[id].sets, target: target(id, level, stage) })) };
+}
+/** The day plan 0 falls on. Saves from before plans changed daily have no `start`, so carry on from their last day. */
+export function startOf(state, today = dayKey()) {
+  if (state.start) return state.start;
+  const keys = Object.keys(state.days).sort(), last = keys.pop();
+  if (!last) return today;
+  return addDays(last, -keys.filter(k => isDone(state.days[k])).length);
+}
+/** The workout for a day. It changes every day, finished or not, and is fixed once that day has begun. */
+export function planOn(state, day, today = dayKey()) {
+  return state.days[day]?.plan || planFor(Math.max(0, daysBetween(startOf(state, today), day)), { ...state, stage: state.gates.length });
 }
 export const gateFor = (i, s) => {
   const g = STAGES[i][s.hoop ? 'hoop' : 'solo'], need = g.need[s.level];
@@ -142,8 +153,9 @@ export function replay(state, today = dayKey()) {
 
 /** Finish one item. Returns a new state. The first item of the day fixes that day's plan. */
 export function finish(state, id, result = {}, today = dayKey()) {
-  const s = structuredClone(state), r = replay(state, today);
-  const day = s.days[today] ||= { plan: planFor(r.workouts, { ...s, stage: r.stage }), done: {}, extra: {} };
+  const s = structuredClone(state);
+  s.start = startOf(state, today);
+  const day = s.days[today] ||= { plan: planOn(s, today, today), done: {}, extra: {} };
   if (day.plan.items.some(it => it.id === id) && !day.done[id]) day.done[id] = result;
   else if (!day.done[id]) day.extra[id] = result;
   return s;
@@ -196,6 +208,7 @@ export function restore(text) {
     const s = JSON.parse(text);
     if (s?.v !== 1 || typeof s.days !== 'object' || !Array.isArray(s.gates) || !LEVELS[s.level]) return null;
     const out = { ...fresh(), level: s.level, hoop: !!s.hoop, setup: true, gates: s.gates.slice(0, STAGES.length).map(String) };
+    if (/^\d{4}-\d\d-\d\d$/.test(s.start)) out.start = s.start;
     if (BALLS.some(b => b.id === s.ball)) out.ball = s.ball;
     for (const [k, v] of Object.entries(s.prizes || {})) if (STREAK_BONUS[k]) out.prizes[k] = String(v).slice(0, 80);
     for (const [k, v] of Object.entries(s.tries || {})) if (STAGES[k] && Array.isArray(v)) out.tries[k] = v.map(Number).filter(Number.isFinite);

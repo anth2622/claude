@@ -1,6 +1,6 @@
 import { MOVES, byId, SPORTS, skillsFor } from './moves.js';
 import { LEVELS, STAGES, POINTS, STREAK_BONUS, WEEK_BONUS, MAX_TIMEOUTS, BALLS, BADGES, dayKey, addDays, weekStart,
-  planFor, target, gateFor, fresh, isDone, replay, finish, undo, tryGate, restore } from './game.js';
+  startOf, planOn, target, gateFor, fresh, isDone, replay, finish, undo, tryGate, restore } from './game.js';
 import { animate, still, ballSvg } from './figure.js';
 import { openCamera } from './camera.js';
 import { RULES } from './coach.js';
@@ -13,7 +13,14 @@ const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 let state = fresh(), voice = true, find = '', sport = 'All', skill = 'All';
 try { state = restore(localStorage.getItem(KEY)) || state; voice = localStorage.getItem(KEY + '-voice') !== 'off'; } catch { /* private mode: play without saving */ }
 if (!Object.keys(state.days).length) { try { state.setup = localStorage.getItem(KEY + '-setup') === 'done'; } catch { /* as above */ } }
+/** Remember which day the plans count from. */
+function begin(old) {
+  if (state.start) return;
+  // Someone who set up earlier but hasn't finished anything has already seen the first workout.
+  state.start = old && !Object.keys(state.days).length ? addDays(dayKey(), -1) : startOf(state);
+}
 function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); if (state.setup) localStorage.setItem(KEY + '-setup', 'done'); } catch { /* as above */ } }
+begin(state.setup); save();
 const ball = () => BALLS.find(b => b.id === state.ball) || BALLS[0];
 const ballIcon = b => `<svg viewBox="-11 -11 22 22" aria-hidden="true">${ballSvg(0, 0, 10, b)}</svg>`;
 const speak = text => { if (!voice || !('speechSynthesis' in window)) return; speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance(text)); };
@@ -55,9 +62,37 @@ const setupCard = () => `<section class="setup"><h2>Set up your challenge</h2>
   <div><p>Do you have a hoop?</p><div class="seg"><button type="button" data-hoop="1" aria-pressed="${state.hoop}">Yes</button><button type="button" data-hoop="" aria-pressed="${!state.hoop}">No, just a ball</button></div></div>
   <button type="button" class="go" data-ready>Lock it in</button></section>`;
 
+// ---- the week: tap a day to look at it ----
+let picked = null, week = 0; // picked: a day other than today. week: 0 is this week, -1 last week
+const longDay = k => new Date(k + 'T12:00').toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
+function weekCard(r, key) {
+  const mon = addDays(weekStart(key), week * 7), first = [state.start, ...Object.keys(state.days)].sort()[0];
+  const cells = 'MTWTFSS'.split('').map((l, i) => {
+    const k = addDays(mon, i), ok = isDone(state.days[k]), t = r.used.includes(k), some = state.days[k];
+    const label = `${longDay(k)}${k === key ? ', today' : ''}${ok ? ', worked out' : t ? ', timeout used' : some ? ', started' : ''}`;
+    return `<button type="button" data-day="${k}" aria-pressed="${k === (picked || key)}" aria-label="${label}">${l}<i class="${ok ? 'on' : t ? 'off' : ''}${k === key ? ' now' : ''}">${ok ? '✓' : t ? 'T' : +k.slice(8)}</i></button>`;
+  }).join('');
+  const name = week === 0 ? 'This week' : week === 1 ? 'Next week' : week === -1 ? 'Last week' : `Week of ${new Date(mon + 'T12:00').toLocaleDateString(undefined, { month: 'long', day: 'numeric' })}`;
+  return `<section><div class="head weekhead"><h2>${name}</h2><div><button type="button" data-week="-1" aria-label="Week before" ${mon <= first ? 'disabled' : ''}>‹</button><button type="button" data-week="1" aria-label="Week after" ${week >= 1 ? 'disabled' : ''}>›</button></div></div><div class="week">${cells}</div></section>`;
+}
+function otherDay(r, key) {
+  const k = picked, day = state.days[k], past = k < key, began = day && Object.keys(day.done).length;
+  const back = '<button type="button" data-day="today" style="margin-top:14px">Back to today</button>';
+  const practise = it => { const m = byId[it.id], d = past && day?.done[it.id]; return `<li><button type="button" class="item${d ? ' done' : ''}" data-move="${m.id}" data-ctx="extra">${still(m.id, '', ball())}<div><b>${m.name}</b><span>${amount(it)}${Number.isFinite(d?.score) ? `. Made ${d.score}` : ''}</span></div><em>${past ? (d ? 'Done' : 'Missed') : 'See how'}</em></button></li>`; };
+  const list = p => `<ul class="plan">${p.items.map(practise).join('')}</ul>`;
+  const extras = Object.keys(day?.extra || {}).map(id => byId[id].name);
+  let title = longDay(k), note, body = '';
+  if (!past) { const p = planOn(state, k); note = `Coming up: ${p.focus.toLowerCase()}. You can finish it on the day. Tap a drill to see how it’s done.`; body = list(p); }
+  else if (began) { note = isDone(day) ? `Workout finished, ${nf(r.byDay[k].points)} points.` : `You finished ${Object.keys(day.done).length} of ${day.plan.items.length}, so this day didn’t count toward your streak.`; body = list(day.plan); }
+  else note = k < state.start ? 'This was before you started.' : r.used.includes(k) ? 'You missed this day, and a timeout kept your streak alive.' : 'No workout this day.';
+  if (extras.length) note += ` Extra practice: ${extras.join(', ')}.`;
+  return `<section><div class="head"><h2>${title}</h2></div><p style="margin-bottom:12px">${note}</p>${body}${back}</section>`;
+}
+
 function today() {
   const r = replay(state), key = dayKey(), day = state.days[key];
-  const plan = day?.plan || planFor(r.workouts, { ...state, stage: r.stage }), done = day?.done || {};
+  if (picked === key) picked = null;
+  const plan = planOn(state, key), done = day?.done || {};
   const finished = isDone(day), left = plan.items.filter(it => !done[it.id]).length;
   const nextStreak = Object.keys(STREAK_BONUS).map(Number).find(n => n > r.streak);
   const line = finished ? `Done for today. Come back tomorrow to make it ${r.streak + 1} in a row.`
@@ -67,10 +102,9 @@ function today() {
     const m = byId[it.id], must = m.kind === 'Basketball', d = done[it.id];
     return `<li><button type="button" class="item${must ? ' must' : ''}${d ? ' done' : ''}" data-move="${m.id}" data-ctx="plan">${still(m.id, '', ball())}<div>${must ? '<span>Must do: basketball challenge</span>' : ''}<b>${m.name}</b><span>${amount(it)}</span></div><em>${d ? 'Done' : `+${must ? POINTS.basketball : POINTS.exercise}`}</em></button></li>`;
   };
-  const mon = weekStart(key), wk = 'MTWTFSS'.split('').map((l, i) => { const k = addDays(mon, i), ok = isDone(state.days[k]), t = r.used.includes(k); return `<div>${l}<i class="${ok ? 'on' : t ? 'off' : ''}${k === key ? ' now' : ''}" title="${ok ? 'Worked out' : t ? 'Timeout used' : ''}">${ok ? '✓' : t ? 'T' : +k.slice(8)}</i></div>`; }).join('');
-  main.innerHTML = arena(r) + `<div class="wrap">${state.setup ? '' : setupCard()}${gateCard(r)}<div class="two"><section><div class="head"><h2>${finished ? 'Workout finished' : `Today: ${plan.focus.toLowerCase()}`}</h2><span>${finished ? `${nf(r.byDay[key].points)} points today` : `${left} to go`}</span></div>
-    <p style="margin-bottom:12px">${line}</p><ul class="plan">${plan.items.map(row).join('')}</ul></section>
-    <section><div class="head"><h2>This week</h2><span>${plural(r.week, 'day')}</span></div><div class="week">${wk}</div>
+  main.innerHTML = arena(r) + `<div class="wrap">${state.setup ? '' : setupCard()}${gateCard(r)}${weekCard(r, key)}<div class="two">${picked ? otherDay(r, key) : `<section><div class="head"><h2>${finished ? 'Workout finished' : `Today: ${plan.focus.toLowerCase()}`}</h2><span>${finished ? `${nf(r.byDay[key].points)} points today` : `${left} to go`}</span></div>
+    <p style="margin-bottom:12px">${line}</p><ul class="plan">${plan.items.map(row).join('')}</ul></section>`}
+    <section><div class="head"><h2>Bonuses</h2><span>${plural(r.week, 'day')} this week</span></div>
       <div class="steps">${Object.entries(WEEK_BONUS).map(([n, p]) => `<div><span>${n} days this week</span><span class="${r.week >= n ? 'hit' : ''}">${r.week >= n ? 'Earned' : `+${p}`}</span></div>`).join('')}
       ${nextStreak ? `<div><span>${nextStreak} days in a row</span><span>+${nf(STREAK_BONUS[nextStreak])}</span></div>` : ''}</div></section></div></div>`;
 }
@@ -134,6 +168,8 @@ main.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   const d = b.dataset, again = sel => { save(); render(); main.querySelector(sel)?.focus({ preventScroll: true }); };
   if (d.move) openPlayer(d.move, d.ctx);
+  else if (d.day) { if (d.day === 'today') { picked = null; week = 0; } else picked = d.day; render(); main.querySelector(`[data-day="${picked || dayKey()}"]`)?.focus({ preventScroll: true }); }
+  else if (d.week) { week += +d.week; render(); (main.querySelector(`[data-week="${d.week}"]:enabled`) || main.querySelector('[data-week]:enabled'))?.focus({ preventScroll: true }); }
   else if ('gate' in d) openPlayer(gateFor(replay(state).stage, state).move, 'gate');
   else if (d.level) { state.level = +d.level; again(`[data-level="${d.level}"]`); }
   else if ('hoop' in d) { state.hoop = !!d.hoop; again(`[data-hoop="${d.hoop}"]`); }
@@ -155,11 +191,11 @@ const pic = name => player.querySelector(name);
 
 function openPlayer(id, ctx) {
   const m = byId[id], r = replay(state), day = state.days[dayKey()];
-  const plan = day?.plan || planFor(r.workouts, { ...state, stage: r.stage });
+  const plan = planOn(state, dayKey());
   const gate = ctx === 'gate' ? gateFor(r.stage, state) : null;
   const it = ctx === 'plan' ? plan.items.find(x => x.id === id) : { id, sets: m.note?.startsWith('one set each') ? 2 : 1, target: target(id, state.level, r.stage) };
   const already = ctx === 'gate' ? null : day?.done[id] || day?.extra?.[id];
-  run = { m, ctx, it, gate, sets: 0, cam: null, usedCam: false, timer: 0, best: 0 };
+  run = { day: dayKey(), m, ctx, it, gate, sets: 0, cam: null, usedCam: false, timer: 0, best: 0 };
   const shots = gate ? gate.of || gate.need * 2 : it.sets * it.target;
   const asks = !!gate || m.score;
   player.innerHTML = `<div class="top"><h2 id="player-title">${gate ? `${STAGES[r.stage].name} challenge` : m.name}</h2><button type="button" class="plain" data-act="close">Close</button></div>
@@ -294,7 +330,7 @@ function timer() {
 const scoreValue = () => { const i = $('score'); return Math.min(+i.max, Math.max(0, Math.round(+i.value) || 0)); };
 
 function done() {
-  const { m, ctx, it, gate, usedCam } = run, before = replay(state);
+  const { m, ctx, it, gate, usedCam, day } = run, before = replay(state, day); // it counts for the day it was opened, even past midnight
   if (gate) {
     if (run.timer) return;
     const score = scoreValue(), res = tryGate(state, score);
@@ -307,12 +343,12 @@ function done() {
   const result = {};
   if (m.score) { result.score = scoreValue(); result.of = it.sets * it.target; }
   if (usedCam) result.cam = true;
-  state = finish(state, m.id, result); save();
-  const after = replay(state);
+  state = finish(state, m.id, result, day); save();
+  const after = replay(state, day);
   player.close(); render();
   if (ctx === 'plan' && !before.doneToday && after.doneToday) {
     const prize = STREAK_BONUS[after.streak] && state.prizes[after.streak];
-    party(after.streak > 1 ? `${after.streak} days in a row` : 'Workout finished', prize ? `You earned your prize: ${prize}` : after.gateOpen && !before.gateOpen ? `The ${STAGES[after.stage].name} challenge is open.` : 'See you tomorrow.', after.byDay[dayKey()].rows, before, after);
+    party(after.streak > 1 ? `${after.streak} days in a row` : 'Workout finished', prize ? `You earned your prize: ${prize}` : after.gateOpen && !before.gateOpen ? `The ${STAGES[after.stage].name} challenge is open.` : 'See you tomorrow.', after.byDay[day].rows, before, after);
   }
 }
 function party(title, text, rows, before, after) {
@@ -334,9 +370,9 @@ player.addEventListener('click', e => {
   else if (d.act === 'finish') done();
   else if (d.act === 'clip') clip(b);
   else if (d.act === 'slow') { const v = pic('video'), slow = b.getAttribute('aria-pressed') !== 'true'; v.playbackRate = slow ? 0.35 : 1; b.setAttribute('aria-pressed', slow); }
-  else if (d.act === 'undo') { state = undo(state, run.m.id); save(); player.close(); render(); }
+  else if (d.act === 'undo') { state = undo(state, run.m.id, run.day); save(); player.close(); render(); }
 });
-player.addEventListener('close', () => { stopTimer(); stopCam(); run = null; player.innerHTML = ''; lock?.release(); if ('speechSynthesis' in window) speechSynthesis.cancel(); });
+player.addEventListener('close', () => { stopTimer(); stopCam(); run = null; player.innerHTML = ''; lock?.release(); if ('speechSynthesis' in window) speechSynthesis.cancel(); newDay(); });
 
 // ---- settings ----
 $('open-settings').onclick = () => {
@@ -358,10 +394,17 @@ $('copy').onclick = async () => {
 $('restore').onclick = () => {
   const s = restore($('backup').value.trim());
   $('backup-note').textContent = s ? 'Your progress is back.' : 'That isn’t a Full Court backup. Nothing was changed.';
-  if (s) { state = s; save(); render(); }
+  if (s) { state = s; begin(true); save(); picked = null; week = 0; render(); }
 };
 
+// A new day brings a new workout, also when the app was left open overnight. Phones differ in which event they send.
 let shownDay = dayKey();
-document.addEventListener('visibilitychange', () => { if (!document.hidden && shownDay !== dayKey()) { shownDay = dayKey(); if (!player.open) render(); } });
+function newDay() {
+  if (shownDay === dayKey()) return;
+  if (player.open) { if (!(run.timer || run.cam || run.sets)) player.close(); return; } // in the middle of a drill: wait. Closing calls this again
+  shownDay = dayKey(); picked = null; week = 0; render();
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) newDay(); });
+addEventListener('pageshow', newDay); addEventListener('focus', newDay); setInterval(newDay, 20000);
 render();
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
