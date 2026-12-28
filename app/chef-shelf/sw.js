@@ -1,6 +1,6 @@
 // Caches the whole cookbook so it opens offline in the kitchen.
 const CACHE = 'chef-shelf-v3';
-const PHOTOS = 'chef-shelf-photos-1'; // kept when the app updates
+const PHOTOS = 'chef-shelf-photos-2'; // kept when the app updates; raise the number if a photo is replaced
 const SHELL = ['./', 'index.html', 'styles.css', 'app.js', 'kitchen.js', 'recipes.js', 'art.js', 'library.js', 'improvise.js', 'cuisines.js', 'photos.js',
   ...['west-europe', 'north-europe', 'east-asia', 'south-asia', 'americas', 'middle-east-africa'].map(f => `library/${f}.js`),
   'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/apple-touch-icon.png'];
@@ -18,7 +18,7 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== location.origin) return;
-  // Photos never change, so use the saved copy. They're saved as you see them.
+  // Use the saved copy. They're saved as you see them.
   if (url.pathname.includes('/photos/')) {
     e.respondWith(caches.match(e.request).then(hit => hit || fetch(e.request).then(res => {
       if (res.ok) { const copy = res.clone(); caches.open(PHOTOS).then(c => c.put(e.request, copy)); }
