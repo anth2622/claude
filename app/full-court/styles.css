@@ -44,6 +44,9 @@ h2{font-size:32px}h3{font-size:23px}
 .setup{border:2px solid var(--court);border-radius:14px;padding:16px;display:grid;gap:12px}
 .seg{display:flex;flex-wrap:wrap;gap:8px}.seg button{flex:1 1 auto}
 .seg [aria-pressed=true]{background:var(--court);color:#fff;border-color:var(--court)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:6px 16px 8px;margin-inline:-16px;scrollbar-width:thin}.chips button{flex:none;padding-inline:13px}
+.chips [aria-pressed=true]{background:var(--court);color:#fff;border-color:var(--court)}
+@media(min-width:760px){.chips{flex-wrap:wrap}}
 .week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center;font-size:14px}
 .week i,.cal i{display:grid;place-items:center;aspect-ratio:1;max-width:64px;margin:4px auto 0;width:100%;border-radius:50%;background:var(--pane);font-style:normal;font-weight:700}
 .on{background:var(--ball)!important;color:var(--on-ball)!important}.now{box-shadow:0 0 0 3px var(--court)}.off{background:var(--court)!important;color:#fff}

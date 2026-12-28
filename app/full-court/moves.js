@@ -1,6 +1,8 @@
 // Every exercise and basketball drill. `videos` are YouTube ids, checked by server/check-full-court-videos.mjs.
 // unit: reps or secs. base: a Starter's target per set. coach: the camera can count it. score: ask how many went in.
-export const MOVES = [
+import { DRILL_LIBRARY } from './drills.js';
+
+const CORE = [
   { id: 'squat', name: 'Squat', kind: 'Strength', unit: 'reps', base: 12, sets: 3, coach: true,
     why: 'Leg power for rebounds and lift on your jumper.',
     steps: ['Stand with feet shoulder-width apart, toes turned out slightly.', 'Push your hips back and bend your knees, as if sitting on a chair.', 'Go down until your thighs are about level with the floor.', 'Push through your whole foot to stand tall.'],
@@ -143,4 +145,10 @@ export const MOVES = [
     fixes: ['Weak passes: step into it.', 'Ball coming back low: aim at chest height.'],
     videos: ['MEfbnNR6pOk', '4EPu7vscwIU'] },
 ];
+// The skill each workout drill teaches. Everything else in CORE is a fitness exercise, and its kind is its skill.
+const SKILL = { wraps: 'Dribbling', pound: 'Dribbling', crossover: 'Dribbling', figure8: 'Dribbling', between: 'Dribbling', form: 'Shooting', freethrow: 'Shooting', spots: 'Shooting', layup: 'Layups', mikan: 'Layups', slides: 'Defense', wallpass: 'Passing' };
+export const MOVES = [...CORE.map(m => ({ ...m, sport: SKILL[m.id] ? 'Basketball' : 'Fitness', skill: SKILL[m.id] || m.kind })), ...DRILL_LIBRARY];
+export const SPORTS = ['Basketball', 'Football', 'Fitness'];
+/** The skills to offer for a sport, in the order they first appear. */
+export const skillsFor = sport => [...new Set([...(sport === 'All' ? ['Shooting', 'Passing', 'Dribbling'] : []), ...MOVES.filter(m => sport === 'All' || m.sport === sport).map(m => m.skill)])];
 export const byId = Object.fromEntries(MOVES.map(m => [m.id, m]));
