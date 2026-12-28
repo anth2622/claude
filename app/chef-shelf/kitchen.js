@@ -49,17 +49,18 @@ export const showLine = (i, scale = 1) => [showAmount(i, scale), i.name].filter(
 // ---------- diets ----------
 
 const any = s => new RegExp(`\\b(${s})\\b`);
-const MEAT = any('beef|pork|lamb|veal|chicken|turkey|duck|goose|rabbit|venison|bacon|ham|sausages?|chorizo|prosciutto|pancetta|salami|pepperoni|steaks?|sirloin|brisket|ribs|lard|gelatin|meat|meatballs?|bone broth|oxtail|liver|oxtails?|mutton|frankfurters?|andouille|kielbasa|mortadella|guanciale|speck|jamon|hot dogs?|marrow|suet');
-const FISH = any('fish|cod|salmon|tuna|yellowtail|trout|halibut|tilapia|snapper|sardines?|mackerel|anchov(?:y|ies)|dashi|worcestershire|bonito|shrimps?|prawns?|crabs?|lobsters?|scallops?|clams?|mussels?|oysters?|squid|octopus|calamari|kimchi|caviar|catfish|haddock|crawfish|crayfish|bass|crabmeat|surimi|belacan|(?:red|green|yellow|panang|massaman) curry paste|nuoc cham|thai chile jam');
+const MEAT = any('beef|pork|lamb|veal|chicken|turkey|duck|goose|rabbit|venison|bacon|ham|sausages?|chorizo|prosciutto|pancetta|salami|pepperoni|steaks?|sirloin|brisket|ribs|lard|gelatin|meat|meatballs?|bone broth|oxtail|liver|oxtails?|mutton|frankfurters?|andouille|kielbasa|mortadella|guanciale|speck|jamon|hot dogs?|marrow|suet|quail|bison|kangaroo|elk|ostrich|pheasant|goat(?!(?:\'s)? (?:cheese|milk|yogurt|butter))|tripe|tongue');
+const FISH = any('fish|cod|salmon|tuna|yellowtail|trout|halibut|tilapia|snapper|sardines?|mackerel|anchov(?:y|ies)|dashi|worcestershire|bonito|shrimps?|prawns?|crabs?|lobsters?|scallops?|clams?|mussels?|oysters?|squid|octopus|calamari|kimchi|caviar|catfish|haddock|crawfish|crayfish|bass|crabmeat|surimi|belacan|(?:red|green|yellow|panang|massaman) curry paste|nuoc cham|thai chile jam|flounder|skate|monkfish|barramundi|sole|perch|pollock|mahi(?:-mahi)?|grouper|swordfish|eel|herring|whitefish|seafood|langoustines?|cockles?|whelks?');
 const DAIRY = any('butter|milk|buttermilk|cream|creme|cheese|yogurt|yoghurt|ghee|parmesan|pecorino|gruyere|mozzarella|cheddar|ricotta|feta|mascarpone|halloumi|brie|chocolate|custard|whey|kefir|puff pastry|labneh|paneer|queso|cotija|quark|emmental|manchego|provolone|fontina|stilton|taleggio|gorgonzola|dulce de leche|caramel|khoa|crema|half-and-half|comte|roquefort|curds?|brioche|naan|cookies?|biscuits?|muffins?|croissants?');
 const EGG = any('eggs?|yolks?|mayonnaise|mayo|meringue|tagliatelle|egg noodles|brioche|ladyfingers|cookies?|pappardelle|ice cream');
-const GLUTEN = any('flour|bread|breadcrumbs|baguette|buns?|spaghetti|linguine|tagliatelle|macaroni|pasta|penne|rigatoni|fettuccine|lasagna|noodles|couscous|bulgur|barley|farro|semolina|rye|pastry|crackers?|panko|injera|soy sauce|miso|gochujang|beer|malt|seitan|bean paste|black beans, fermented|fermented black beans|ya cai|worcestershire|hoisin|oyster sauce|sausages?|pizza dough|wheat|oats|tortillas, flour|pita|naan|sake|freekeh|lavash|phyllo|filo|flatbreads?|taboon|matzo|matzah|kataifi|udon|ramen|soba|orzo|gnocchi|vermicelli|tagliolini|pappardelle|orecchiette|ladyfingers|biscuits?|cookies?|graham|ale|stout|dumpling wrappers|wonton wrappers|egg roll wrappers|teriyaki sauce|roti|paratha|chapati|brioche|rolls?|tempura|wrappers|crumbs|muffins?|ciabatta|sourdough|digestives?|sponge|cake');
+const GLUTEN = any('flour|bread|breadcrumbs|baguette|buns?|spaghetti|linguine|tagliatelle|macaroni|pasta|penne|rigatoni|fettuccine|lasagna|noodles|couscous|bulgur|barley|farro|semolina|rye|pastry|crackers?|panko|injera|soy sauce|miso|gochujang|beer|malt|seitan|bean paste|black beans, fermented|fermented black beans|ya cai|worcestershire|hoisin|oyster sauce|sausages?|pizza dough|wheat|oats|tortillas, flour|pita|naan|sake|freekeh|lavash|phyllo|filo|flatbreads?|taboon|matzo|matzah|kataifi|udon|ramen|soba|orzo|gnocchi|vermicelli|tagliolini|pappardelle|orecchiette|ladyfingers|biscuits?|cookies?|graham|ale|stout|dumpling wrappers|wonton wrappers|egg roll wrappers|teriyaki sauce|roti|paratha|chapati|brioche|rolls?|tempura|wrappers|crumbs|muffins?|ciabatta|sourdough|digestives?|sponge|cake|bucatini|ziti|farfalle|ditalini|fusilli|cavatappi|tortellini|ravioli|trenette|cornflakes|cornbread|fried onions|fried shallots|stuffing mix|croutons?|pretzels?|spelt');
 const NUTS = any('almonds?|walnuts?|pecans?|peanuts?|cashews?|pistachios?|hazelnuts?|macadamias?|pine nuts?|nuts?|praline|marzipan|chocolate');
 // Phrases that contain one of the words above but don't count.
 const HARMLESS = [
   [/\b(coconut|almond|oat|soy) (milk|cream|yogurt)\b/g, m => (m.startsWith('almond') ? 'almond' : m.startsWith('oat') ? 'oat' : '')],
-  [/\b(rice|corn|chickpea|almond|coconut|potato|tapioca) flour\b/g, m => (m.startsWith('almond') ? 'almond' : '')],
+  [/\b(rice|corn|chickpea|almond|coconut|potato|tapioca|teff|cassava|buckwheat) flour\b/g, m => (m.startsWith('almond') ? 'almond' : '')],
   [/\b(sweet potato starch|rice|glass|cellophane|mung bean) (noodles|vermicelli|paper wrappers|wrappers|flakes)\b/g, ''], [/\b(peanut|almond|cashew) butter\b/g, m => m.split(' ')[0]],
+  [/\bseafood seasoning\b|\bcrab boil seasoning\b|\bduck sauce\b/g, ''], [/\boyster crackers\b/g, 'crackers'],
   [/\b(bean curd|cocoa butter|rice paper|rice cakes?|rice crackers?|peppermint|cream of tartar|butter beans?|butter lettuce|butternut|nutmeg|oyster mushrooms?|eggplants?)\b/g, ''],
 ];
 
@@ -101,7 +102,7 @@ export function mealsOf(r) {
 
 export function prepare(r) {
   const items = r.ingredients.map(readIngredient);
-  return { ...r, items, meals: mealsOf(r), diets: dietsOf(items), found: {}, search: ' ' + fold([r.title, r.chef, r.cuisine, r.course, r.main, r.about, ...r.ingredients].join(' ')).replace(/[^a-z0-9]+/g, ' ') };
+  return { ...r, items, meals: mealsOf(r), diets: items.length ? dietsOf(items) : [], found: {}, search: ' ' + fold([r.title, r.chef, r.cuisine, r.course, r.main, r.about, ...r.ingredients].join(' ')).replace(/[^a-z0-9]+/g, ' ') };
 }
 
 // Does it contain this food? Remembered per recipe, because the counts ask again and again.
@@ -133,9 +134,12 @@ export function filterRecipes(all, { q = '', picks = {}, saved = null } = {}, sk
     && GROUPS.every(g => g === skip || !picks[g]?.length || TESTS[g](r, picks[g])));
 }
 // How many recipes each choice would show, given everything picked in the other groups.
+// The list for each group is worked out once per set of filters, since a screen asks for over 150 counts.
+const counted = new WeakMap();
 export function countFor(all, f, group, value) {
-  const v = NARROW.includes(group) ? [...new Set([...(f.picks[group] || []), value])] : [value];
-  return filterRecipes(all, f, group).filter(r => TESTS[group](r, v)).length;
+  let lists = counted.get(f); if (lists?.all !== all) counted.set(f, lists = { all });
+  const list = lists[group] ||= filterRecipes(all, f, group), v = NARROW.includes(group) ? [...new Set([...(f.picks[group] || []), value])] : [value];
+  return list.filter(r => TESTS[group](r, v)).length;
 }
 
 const name = (a, b) => fold(a.title).localeCompare(fold(b.title));
