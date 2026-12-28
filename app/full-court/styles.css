@@ -48,6 +48,8 @@ h2{font-size:32px}h3{font-size:23px}
 .chips [aria-pressed=true]{background:var(--court);color:#fff;border-color:var(--court)}
 @media(min-width:760px){.chips{flex-wrap:wrap}}
 .week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center;font-size:14px}
+.week button{display:block;min-height:0;padding:4px 2px 6px;border:0;background:none;color:inherit;font:inherit;border-radius:10px}.week button[aria-pressed=true]{background:var(--pane);font-weight:700;box-shadow:inset 0 0 0 2px var(--court)}
+.weekhead div{display:flex;gap:8px}.weekhead button{min-width:44px;padding:0;font-size:22px}
 .week i,.cal i{display:grid;place-items:center;aspect-ratio:1;max-width:64px;margin:4px auto 0;width:100%;border-radius:50%;background:var(--pane);font-style:normal;font-weight:700}
 .on{background:var(--ball)!important;color:var(--on-ball)!important}.now{box-shadow:0 0 0 3px var(--court)}.off{background:var(--court)!important;color:#fff}
 .steps{display:grid;gap:8px;margin-top:14px}

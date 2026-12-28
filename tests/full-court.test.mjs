@@ -9,8 +9,7 @@ import { POSES, poseAt, solve } from '../app/full-court/figure.js';
 
 const D0 = '2026-03-02'; // a Monday, and the US clocks change that week
 function workout(s, day, score) {
-  const r = G.replay(s, day);
-  for (const it of G.planFor(r.workouts, { ...s, stage: r.stage }).items) s = G.finish(s, it.id, byId[it.id].score && score !== undefined ? { score, of: 20 } : {}, day);
+  for (const it of G.planOn(s, day, day).items) s = G.finish(s, it.id, byId[it.id].score && score !== undefined ? { score, of: 20 } : {}, day);
   return s;
 }
 const days = (...offsets) => offsets.reduce((s, n) => workout(s, G.addDays(D0, n)), G.fresh());
@@ -56,6 +55,24 @@ test('a day only counts when the basketball drill is done too', () => {
   const r = G.replay(s, D0);
   assert.equal(r.streak, 1); assert.equal(r.points, 3 * 20 + 40 + 50);
   assert.equal(G.replay(G.undo(s, items[0].id, D0), D0).streak, 0);
+});
+test('every day brings a new workout, finished or not', () => {
+  const ids = (s, d) => G.planOn(s, d, d).items.map(i => i.id).join(), at = n => G.addDays(D0, n);
+  let s = { ...G.fresh(), start: D0 };
+  for (let n = 0; n < 40; n++) assert.notEqual(ids(s, at(n)), ids(s, at(n + 1)), n); // nothing done at all
+  const first = G.planOn(s, D0, D0).items[0].id;
+  s = G.finish(s, first, {}, D0); // one exercise, then the day is left unfinished
+  assert.notEqual(ids(s, D0), ids(s, at(1)));
+  assert.equal(ids(s, at(1)), G.planFor(1, s).items.map(i => i.id).join());
+  assert.equal(G.restore(JSON.stringify(s)).start, D0);
+  // Saves from the last release have no start: carry on from the last day, never repeat it.
+  for (const old of [days(0), days(0, 1, 2), days(0, 4), days(0, 1, 5), s]) {
+    const { start, ...was } = old, last = Object.keys(was.days).sort().at(-1), next = G.addDays(last, 1);
+    const plan = G.planOn(was, next, next).items.map(i => i.id).join();
+    assert.notEqual(plan, was.days[last].plan.items.map(i => i.id).join());
+    const kept = { ...was, start: G.startOf(was, next) };
+    assert.equal(ids(kept, next), plan); assert.notEqual(ids(kept, next), ids(kept, G.addDays(next, 1)));
+  }
 });
 test('streaks boost points and pay bonuses once', () => {
   const r = G.replay(days(0, 1, 2), G.addDays(D0, 2));
