@@ -137,6 +137,13 @@ export function writeEdition(games, day) {
 /** Every line that needs a recording. */
 export const allLines = e => [...e.open.beats, ...[...e.full.values()].flatMap(s => s.beats), e.rapidOpen, ...e.rapid.values(), ...e.quips, ...e.close.beats].filter(b => b.text);
 
+/** Lines that never change, so they're recorded once and kept. */
+export function keptLines() {
+  const e = writeEdition([], ''), name = '\u0000';
+  const jokes = Object.values(JOKES).flat().map(j => (typeof j === 'function' ? j(name) : j)).flat().map(([who, text]) => say(who, text));
+  return [...allLines(e), ...[...ROLL, ...Object.values(LEARN)].map(t => say('lead', t)), ...jokes].filter(b => !b.text.includes(name));
+}
+
 /** Puts together one viewer's show from the edition, in the order given. */
 export function arrange(edition, games, lead = 5) {
   if (!games.length) return [];

@@ -4,7 +4,7 @@ import { LEAGUES, parseEvent, facts, rank, dayKey, loadDay } from '../app/leftov
 import { bigPlay, describe } from '../app/leftovers/plays.js';
 import { needed } from '../server/check-leftovers.mjs';
 import { CLASSICS, classicSegment, classicLines } from '../app/leftovers/classics.js';
-import { writeEdition, arrange, allLines, clipId } from '../app/leftovers/script.js';
+import { writeEdition, keptLines, arrange, allLines, clipId } from '../app/leftovers/script.js';
 
 const L = id => LEAGUES.find(l => l.id === id) || { ncaam: { id: 'ncaam', name: 'College hoops', sport: 'basketball', weight: 10 }, nhl: { id: 'nhl', name: 'NHL', sport: 'hockey' }, mlb: { id: 'mlb', name: 'MLB', sport: 'baseball' } }[id];
 const team = (homeAway, id, name, score, lines, extra = {}) => ({
@@ -119,4 +119,11 @@ test('the morning job records a new night once, and again only when more clips a
   assert.equal(needed(live([a, b]), day, now([a, b])), false);
   assert.equal(needed(live([a, b]), day, now([a, { ...b, videoId: '2' }])), true);
   assert.equal(needed(null, day, { ...now([a]), pending: 1 }), false);
+});
+
+test('reusable lines cover the fixed parts of any show, and never name a player', () => {
+  const kept = new Set(keptLines().map(b => clipId(b.who, b.text)));
+  const e = writeEdition([], 'any night');
+  for (const b of [...e.open.beats, e.rapidOpen, ...e.quips, ...e.close.beats]) assert.ok(kept.has(clipId(b.who, b.text)));
+  for (const b of keptLines()) assert.doesNotMatch(b.text, /undefined|\u0000/);
 });
