@@ -23,7 +23,7 @@ def number(n):
     if n < 1000 or 1100 <= n < 2000 or 2010 <= n < 2100: # as people say scores and years: one fifteen, nineteen seventy
         rest = n % 100
         return number(n // 100) + ' ' + ('hundred' if not rest else 'oh ' + ONES[rest] if rest < 10 else number(rest))
-    return ' '.join(number(int(d)) for d in str(n)) if n >= 10000 else f'{number(n // 1000)} thousand' + (f' {number(n % 1000)}' if n % 1000 else '')
+    return f'{number(n // 1000)} thousand' + (f' {number(n % 1000)}' if n % 1000 else '')
 
 def words(text):
     text = re.sub(r'\bGo{3,}d\b', 'Good', plain(text))
