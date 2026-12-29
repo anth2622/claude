@@ -300,7 +300,7 @@ Their names are in `HOSTS` at the top of `script.js`.
 
 - **Press Start the show.** They introduce each game, the official highlight clip plays in ESPN's embedded player, then they give the score and explain terms like overtime. Made for kids.
 - **Order:** New York teams first (change them under Your show), then overtime, close games and comebacks. The rest are read in Score zoomies.
-- **Voices** are recorded with [Chatterbox](https://github.com/resemble-ai/chatterbox), a free expressive voice model. Bluey and Darla are original characters built from synthetic voices (`server/leftovers-voices/`). Every take is transcribed and compared with the script; unclear ones are redone. Older nights play with captions.
+- **Voices:** Bluey uses [Kokoro](https://github.com/thewh1teagle/kokoro-onnx) (`server/record-bluey.py`) and Darla uses [Chatterbox](https://github.com/resemble-ai/chatterbox) (`server/record-leftovers.py`), both free voice models. They're original characters built from synthetic voices. Darla's takes are transcribed and compared with the script; unclear ones are redone. Older nights play with captions.
 
 Scores and clips come from ESPN's public feed: no key, but it is unofficial and could change.
 Pages: `https://<your-username>.github.io/claude/leftovers/`.

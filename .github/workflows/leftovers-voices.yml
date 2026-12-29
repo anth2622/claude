@@ -7,8 +7,8 @@ on:
     # Around the clock, because GitHub can start scheduled runs hours late. Most stop in seconds: nothing new to record.
     - cron: '7,27,47 * * * *'
   push:
-    branches: [main, claude/jolly-lovelace-covtcf]
-    paths: ['server/*leftovers*', 'server/leftovers-voices/**', 'app/leftovers/*.js', '.github/workflows/leftovers-voices.yml']
+    branches: [main] # not other branches: the site picks up the newest recordings
+    paths: ['server/*leftovers*', 'server/record-bluey.py', 'server/leftovers-voices/**', 'app/leftovers/*.js', '.github/workflows/leftovers-voices.yml']
   workflow_dispatch:
 
 permissions:
@@ -29,6 +29,7 @@ jobs:
     outputs:
       record: ${{ steps.check.outputs.record }}
       shards: ${{ steps.plan.outputs.shards }}
+      bluey: ${{ steps.plan.outputs.bluey }}
     steps:
       - uses: actions/checkout@v4
       - name: Anything new to record?
@@ -81,8 +82,32 @@ jobs:
         uses: actions/upload-artifact@v4
         with: { name: 'leftovers-part-${{ steps.part.outputs.n }}', path: out, retention-days: 1, if-no-files-found: ignore }
 
+  bluey:
+    needs: plan
+    if: needs.plan.outputs.record == 'true' && needs.plan.outputs.bluey == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      MODELS: https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: leftovers-plan, path: plan }
+      - name: Record Bluey
+        run: |
+          pip install -q kokoro-onnx==0.7.0
+          command -v ffmpeg || (sudo apt-get update -q && sudo apt-get install -yq ffmpeg)
+          curl -fsSL --retry 4 -o /tmp/kokoro.onnx $MODELS/kokoro-v1.0.onnx
+          curl -fsSL --retry 4 -o /tmp/voices.bin $MODELS/voices-v1.0.bin
+          echo "7d5df8ecf7d4b1878015a32686053fd0eebe2bc377234608764cc0ef3636a6c5  /tmp/kokoro.onnx
+          bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d  /tmp/voices.bin" | sha256sum -c
+          python server/record-bluey.py plan/todo.json out /tmp/kokoro.onnx /tmp/voices.bin
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: leftovers-part-bluey, path: out, retention-days: 1, if-no-files-found: ignore }
+
   finish:
-    needs: [plan, record]
+    needs: [plan, record, bluey]
     if: always() && !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.record == 'true'
     runs-on: ubuntu-latest
     steps:
