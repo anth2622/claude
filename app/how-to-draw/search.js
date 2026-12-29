@@ -1,12 +1,15 @@
 // Turns a typed prompt ("teach me how to draw a puppy please") into matching tutorials.
 const FILLER = new Set(('a an the of and or to in on at for from with my me i we you it its is are be can could would will want wanna like '
   + 'love need please how do does draw drawing drawn sketch sketching doodle make create teach show learn tutorial video videos lesson step '
-  + 'by steps easy simple cute cool really very some something kid kids beginner beginners his her their your that this up picture pictures').split(' '));
+  + 'by steps easy simple cute cool really very some something kid kids beginner beginners his her their your that this up picture pictures '
+  + 'as wearing dressed holding playing doing eating having going').split(' '));
 const SAME = {
   doggy: 'dog', doggie: 'dog', pup: 'puppy', kitty: 'kitten', kitties: 'kitten', bunnies: 'bunny', puppies: 'puppy', ponies: 'pony',
   butterflies: 'butterfly', fairies: 'fairy', people: 'person', wolves: 'wolf', dino: 'dinosaur', rex: 'trex', xmas: 'christmas',
   automobile: 'car', lorry: 'truck', mountains: 'mountain', dunking: 'dunk', shoot: 'player', pokémon: 'pokemon', charley: 'charlie',
   snoopys: 'snoopy', peanut: 'peanuts', knight: 'castle', footballer: 'soccer', shades: 'shading',
+  danced: 'dance', dances: 'dance', dancing: 'dance', sleeping: 'sleep', sleepy: 'sleep', asleep: 'sleep', hugging: 'hug', leaves: 'leaf',
+  skating: 'skate', santas: 'santa', valentines: 'valentine', aviator: 'pilot',
 };
 
 export function wordsOf(text) {

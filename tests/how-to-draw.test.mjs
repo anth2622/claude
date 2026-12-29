@@ -22,6 +22,14 @@ test('prompts find the right tutorial', () => {
   assert.match(top('eyes').words, /^eye/);
 });
 
+test('Snoopy outfits and places can be asked for in plain words', () => {
+  for (const [ask, word] of [['Snoopy dressed as a cowboy', 'cowboy'], ['snoopy as a vampire', 'vampire'], ['Snoopy ice skating', 'skating'],
+    ['Snoopy playing baseball', 'baseball'], ['Snoopy wearing sunglasses', 'sunglasses'], ['Snoopy sleeping', 'sleeping'],
+    ['snoopy dancing', 'dancing'], ['Snoopy in a santa hat', 'santa'], ['Snoopy eating ice cream', 'cream'], ['Snoopy in autumn leaves', 'leaves']])
+    assert.ok(top(ask)?.words.split(' ').includes(word), ask);
+  assert.ok(LIBRARY.filter(v => v.group === 'snoopy').length >= 125);
+});
+
 test('partial matches are not passed off as exact', () => {
   const r = find('a dragon riding a skateboard', LIBRARY);
   assert.equal(r.exact.length, 0);

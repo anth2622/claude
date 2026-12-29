@@ -18,6 +18,44 @@ snoopy | woodstock peanuts bird | DxFM01sGNmI
 snoopy | charlie brown peanuts | ZpjaKjNz0Eo QX-oK84O858
 snoopy | charlie brown lucy peanuts | dMZ85wYreV8
 snoopy | linus peanuts | BW4axNinl08
+snoopy | snoopy santa hat christmas costume outfit | P5bgHAJojNE _wyZgnC2OnQ cmh-vPo-Fh8
+snoopy | snoopy christmas santa holiday | EUsdnVeBxhM o7WI37imDas GHCoS0gBuG0 Avhcu9DP8uE 7EvOJCcaZlw Wi3MMjiQcTY HrqxpiP7bD0 jYNGcniRo6U 8mZsYKIaBdA PUN0uUxZvjE
+snoopy | snoopy christmas tree | pZryWzDDFfU EPbwTm1KcLo
+snoopy | snoopy woodstock christmas | wkLFIft9R10 TRDTCokcWAY
+snoopy | charlie brown christmas tree peanuts | -eLNjeTXb_Y
+snoopy | snoopy cowboy sheriff hat western costume outfit | LBLD4Qe1Fv4
+snoopy | snoopy vampire dracula cape halloween costume outfit | 1A81h5YbaAM
+snoopy | snoopy witch hat halloween costume outfit | eCqnmwuZQ2Q
+snoopy | snoopy halloween | Q2Vjkh_O0Ds
+snoopy | great pumpkin patch halloween charlie brown linus peanuts | lYR26pm258w
+snoopy | snoopy red baron flying ace pilot plane costume outfit | 4XHdNRHwLlM
+snoopy | snoopy joe cool sunglasses costume outfit | akOYDNv4zHE mvQ7uoaPCyQ Xfp4CctNZg8
+snoopy | snoopy ice skating skates winter snow | sBTPEoK1nRo
+snoopy | snoopy winter snow scarf hat | kR0Jl5H0QOs PhbCjTKisik
+snoopy | snoopy baseball sports | QfbJ-8lpnwU
+snoopy | charlie brown baseball sports peanuts | sc2PpCHOdpE
+snoopy | snoopy autumn fall leaves leaf | Z384qffkK7Q 6b1oCzujQUA
+snoopy | snoopy thanksgiving turkey | NnzCYtANcbs VrIBw3GCUoU
+snoopy | snoopy easter bunny egg | h-vG4smC-XQ
+snoopy | snoopy chinese lunar new year | nT0-VSbGgw4
+snoopy | snoopy flower spring garden | gQn_yHpYnw8 xts_wYcp8Zg oIUO3bBYdho
+snoopy | snoopy flower pot spring garden | q0AWVZPs9sM
+snoopy | snoopy flower bouquet spring | OEn7SyY7h7k
+snoopy | snoopy ice cream food summer | j3k1-Kl4pKg
+snoopy | snoopy dance dancing happy | yGfuCJS9DqA o5nu4S_sXwE FGsz4ssPMLo AaLp2Bmc-lE Ng1DuKIRUXY
+snoopy | snoopy sleeping sleepy asleep nap bed | zrEEZGcJzu4 6N3M-a-jw1A ciNX0ZWmAas 0GT-OYHPETg
+snoopy | snoopy lying down nap | 8dFd63wUTyA
+snoopy | snoopy doghouse house | 3cPWDvCiqhg mM88nUk7ol8
+snoopy | snoopy heart valentine love | zE5WJfqNBVE Y_iHDhDVLUs pmEnUzHaeAI lMd6xGIm_jA O8m1TYB7s4Y kOYbfV7iFgg yfGX8RfA8g8 GDVY9lU_G4M CUo5nVX4AJQ BDnNO9-pY0Y 0AD7PY_8cZQ
+snoopy | snoopy heart balloon valentine | ISQ74sL1XSE
+snoopy | snoopy woodstock heart valentine | qgnCCs0sDFo
+snoopy | snoopy charlie brown heart valentine | jQYkTHYZ0mk
+snoopy | snoopy woodstock | 7AYzk7-rfJI cXFCvQVGrxg 3FxMymQUnGU xKepELteJKk eWBxuXnpffM g1eHT7VAr_w 5Or5CDK5j0g Yroxwp2w0u0 BwPsi1PBf24 RNNeIPPv44U
+snoopy | woodstock backpack hiking peanuts bird | uB0q_Dpxeuc
+snoopy | woodstock peanuts bird | Xcdi9RijjrI CI-er4D-kew -01rouA4Suw
+snoopy | snoopy charlie brown hug hugging | Fzj2YiczREg PlyiqErKUk0
+snoopy | snoopy charlie brown peanuts | VcXkOtgTobg jCaDgADqoSk LUyWtGltpew eOson8Ge2Ik uvK4e8w3MTw VWx5qHZftSg
+snoopy | snoopy peanuts | dQ2vZMP3AXg LVIlTqIdcmE bhcxMrP4Ulg UF5tvP85DS4 c72wckxANs8 EHMb8P0oARE jx2eIG8dS40 Sy-jWxAHutw
 animals | dog puppy | pQKwHWaa3XA 2chDnUsXIM0 m8vHagexW5o bVBW7kQShCg q8dze-KqJTs cfCG9LdxdL8
 animals | cat kitten | s6RS_anFcZM -ZKGHbZmMyk XSu24eKHShE 0WtqVg8RNio gz0hoVJDYFo Xg0HwCfu9N0
 animals | horse pony | Sf5uG2wfUgQ casoasOqObI tQNbRUuzLXw tsUnITr1-U0 U8HbiLNQ3SM
@@ -84,6 +122,18 @@ skills | perspective street city | Y5j5r3yDd2I
 skills | graffiti letters lettering 3d | ALAOglcOUCc A7RZqlBVZrA iSHN0JATCuA hOi-kzCcgXM Jr5Yp30skMI
 `;
 
+// English names for tutorials whose own titles aren't in English. The drawing is easy to follow without the words.
+const NAMES = {
+  'cmh-vPo-Fh8': 'Snoopy in a Christmas hat (in Spanish)', PhbCjTKisik: 'Winter Snoopy step by step (in Spanish)',
+  'QfbJ-8lpnwU': 'Snoopy playing baseball (in Japanese)', sc2PpCHOdpE: 'Charlie Brown playing baseball (in Japanese)',
+  'j3k1-Kl4pKg': 'Snoopy eating ice cream (in Japanese)', '0GT-OYHPETg': 'Snoopy asleep on his tummy (in Japanese)',
+  '8dFd63wUTyA': 'Snoopy lying down (in French)', mM88nUk7ol8: 'Snoopy on top of his doghouse (in Portuguese)',
+  Y_iHDhDVLUs: 'Snoopy with a heart (in Spanish)', pmEnUzHaeAI: 'Valentine Snoopy in markers (in Spanish)',
+  yfGX8RfA8g8: 'Kawaii Snoopy in love (in Spanish)', BwPsi1PBf24: 'Snoopy and Woodstock, very easy (in Portuguese)',
+  RNNeIPPv44U: 'Woodstock and Snoopy (in Japanese)', uB0q_Dpxeuc: 'Woodstock wearing a backpack (in Japanese)',
+  '-01rouA4Suw': 'Easy Woodstock, explained slowly (in Japanese)', PlyiqErKUk0: 'Snoopy hugging Charlie Brown (in Japanese)',
+};
+
 const jobs = PICKS.trim().split('\n').flatMap(line => {
   const [group, words, ids] = line.split('|').map(s => s.trim());
   return ids.split(/\s+/).map(id => ({ id, group, words }));
@@ -100,7 +150,7 @@ for (let i = 0; i < jobs.length; i += 6) {
     if ([400, 401, 403, 404].includes(res.status)) { console.warn(`dropped ${j.id} (${res.status}): ${j.words}`); return null; }
     if (!res.ok) { failed++; console.warn(`could not check ${j.id} (${res.status})`); return null; }
     const v = await res.json();
-    return { ...j, title: v.title, by: v.author_name };
+    return { ...j, title: NAMES[j.id] || v.title, by: v.author_name };
   }));
   found.push(...batch.filter(Boolean));
 }
