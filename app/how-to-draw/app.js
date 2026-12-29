@@ -6,6 +6,12 @@ const GROUPS = [['snoopy', 'Snoopy and friends'], ['animals', 'Animals'], ['char
   ['holidays', 'Holidays'], ['skills', 'Drawing skills']];
 const SHORT = { characters: 'Characters', fantasy: 'Fantasy', people: 'People', nature: 'Nature', go: 'Things that go', skills: 'Skills', snoopy: 'Snoopy' };
 
+// Ways to narrow a big topic: [address, name, words a tutorial needs one of].
+const NARROW = { snoopy: [['outfits', 'Outfits', 'outfit ace cool'], ['places', 'Doghouse and outdoors', 'doghouse snow leaves garden patch hiking baseball'],
+  ['christmas', 'Christmas', 'christmas'], ['halloween', 'Halloween', 'halloween'], ['valentine', 'Hearts', 'valentine'],
+  ['holidays', 'More holidays', 'thanksgiving easter lunar'], ['woodstock', 'Woodstock', 'woodstock'], ['charlie', 'Charlie Brown', 'charlie'],
+  ['dancing', 'Dancing', 'dancing'], ['sleeping', 'Sleeping', 'nap']] };
+
 const $ = id => document.getElementById(id);
 const main = $('main');
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -34,11 +40,15 @@ function home() {
   }).join('');
 }
 
-function topic(id) {
+function topic(path) {
+  const [id, part] = path.split('/');
   const g = GROUPS.find(([x]) => x === id);
   if (!g) return home();
-  lastList = LIBRARY.filter(v => v.group === id);
-  main.innerHTML = topics(id) + `<h1>${g[1]}</h1><p class="note">${tally(lastList.length)}</p>` + grid(lastList);
+  const narrow = NARROW[id] || [], now = narrow.find(([x]) => x === part);
+  const wanted = now?.[2].split(' ');
+  lastList = LIBRARY.filter(v => v.group === id && (!wanted || v.words.split(' ').some(w => wanted.includes(w))));
+  const chip = (to, name, on) => `<a href="#/topic/${id}${to}"${on ? ' aria-current="true"' : ''}>${name}</a>`;
+  main.innerHTML = topics(id) + `<h1>${g[1]}</h1>${narrow.length ? `<div class="narrow">${chip('', 'All', !now)}${narrow.map(n => chip('/' + n[0], n[1], n === now)).join('')}</div>` : ''}<p class="note">${tally(lastList.length)}</p>` + grid(lastList);
   main.querySelector('[aria-current]').scrollIntoView({ block: 'nearest', inline: 'center' });
 }
 
