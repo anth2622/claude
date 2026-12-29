@@ -43,7 +43,7 @@ const JOKES = {
   ],
   rout: [
     [D("At some point, you just say, good game, and go get a sandwich."), B("What point is that?"), D("For me? The beginning.")],
-    [B("That's okay! I once lost a race to a parked car."), D("How did you lose to a parked car?"), B("It had a head start.")],
+    [B("That's okay! I once lost a race to a parked car."), D("How did you lose to a parked car?"), B("The car had a head start.")],
     [D("The nice thing to do is look away. That's what I do when you miss the couch.")],
   ],
   extra: [
@@ -74,7 +74,7 @@ const JOKES = {
     [D("Play it again. I was busy judging someone.")],
     [B("I do that move all the time! In my sleep! My legs go and everything!"), D("That, I can confirm.")],
     [D("Okay. I'll say it. I lifted my head for that. Both ears. That's a rave review.")],
-    [B("That was the greatest thing I've ever seen!"), D("You said that about the vacuum."), B("It ate a sock, Darla!")],
+    [B("That was the greatest thing I've ever seen!"), D("You said that about the vacuum."), B("Because it ate a whole sock, Darla!")],
   ],
   sign: [
     [D("And that's that. Is it dinner? It feels like dinner."), B("It's morning."), D("That's not what I asked.")],

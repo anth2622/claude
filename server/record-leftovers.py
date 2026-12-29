@@ -1,4 +1,4 @@
-"""Records the show's lines with Chatterbox, an open-source expressive voice model, checking every take by listening back.
+"""Records Darla's lines with Chatterbox, an open-source expressive voice model, checking every take by listening back.
 Usage: python server/record-leftovers.py LINES.json OUT_DIR MODEL_DIR LISTENER_DIR [SHARD/SHARDS]
 Needs ffmpeg, chatterbox-tts, faster-whisper. The starting voices in leftovers-voices/ are synthetic: nobody's real voice is copied."""
 import json, re, subprocess, sys, tempfile, unicodedata
@@ -6,8 +6,7 @@ from difflib import SequenceMatcher
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-CAST = {  # how each dog performs, then the pitch finish
-    'lead': (dict(exaggeration=.7, cfg_weight=.45, temperature=.75), 'rubberband=pitch=1.2:formant=preserved'),
+CAST = {  # how Darla performs, then the pitch finish
     'pal': (dict(exaggeration=.95, cfg_weight=.35, temperature=.8), 'rubberband=pitch=0.93:formant=shifted'),
 }
 GOOD, POOR, TAKES = .93, .7, 4
@@ -95,7 +94,7 @@ def main():
             raw = subprocess.run(['ffmpeg', '-loglevel', 'error', '-i', f.name, '-ar', '16000', '-ac', '1', '-f', 'f32le', '-'], capture_output=True, check=True).stdout
         return ' '.join(s.text.strip() for s in listener.transcribe(np.frombuffer(raw, 'float32'), language='en', beam_size=3)[0])
 
-    todo = [l for l in json.loads(lines_file.read_text())][k::n]
+    todo = [l for l in json.loads(lines_file.read_text()) if l['who'] in CAST][k::n]
     scores = {}
     for line in todo:
         want, best = sounds(words(line['text']), True), (-1, None, '')
