@@ -27,7 +27,15 @@ test('Snoopy outfits and places can be asked for in plain words', () => {
     ['Snoopy playing baseball', 'baseball'], ['Snoopy wearing sunglasses', 'sunglasses'], ['Snoopy sleeping', 'sleeping'],
     ['snoopy dancing', 'dancing'], ['Snoopy in a santa hat', 'santa'], ['Snoopy eating ice cream', 'cream'], ['Snoopy in autumn leaves', 'leaves']])
     assert.ok(top(ask)?.words.split(' ').includes(word), ask);
-  assert.ok(LIBRARY.filter(v => v.group === 'snoopy').length >= 125);
+  assert.ok(LIBRARY.filter(v => v.group === 'snoopy').length >= 220);
+});
+
+test('Charlie Brown and Woodstock can be asked for by name, place and holiday', () => {
+  assert.equal(top('Charlie Brown').words, 'charlie brown peanuts');
+  assert.equal(top('Woodstock').words, 'woodstock peanuts bird');
+  for (const [ask, ...words] of [['Woodstock riding a bike', 'woodstock', 'bike'], ['Charlie Brown Christmas', 'charlie', 'christmas'],
+    ['Charlie Brown as a ghost', 'charlie', 'ghost'], ['Charlie Brown and Woodstock', 'charlie', 'woodstock'], ['Woodstock pixel art', 'woodstock', 'pixel'], ['painting Charlie Brown', 'charlie', 'paint']])
+    for (const w of words) assert.ok(top(ask)?.words.split(' ').includes(w), `${ask}: ${top(ask)?.words}`);
 });
 
 test('partial matches are not passed off as exact', () => {
