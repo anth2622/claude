@@ -99,7 +99,7 @@ def main():
     scores = {}
     for line in todo:
         want, best = sounds(words(line['text']), True), (-1, None, '')
-        named = [sounds(n, True) for n in FIND.findall(plain(line['text'])) if n not in ('Bluey', 'Darla')]
+        named = [sounds(n, True) for n in {*FIND.findall(plain(line['text'])), *(w for p in line.get('names', []) for w in plain(p).split())} - {'Bluey', 'Darla', 'II', 'III', 'IV'}]
         for take in range(TAKES):
             torch.manual_seed(5 + take)
             wav = voice.generate(script(line['text'], take), audio_prompt_path=str(HERE / f"leftovers-voices/{line['who']}.flac"), **CAST[line['who']][0]).squeeze().numpy()
@@ -108,8 +108,8 @@ def main():
             said = min((max(closest(n, sounds(heard(got), names)) for names in (True, False)) for n in named), default=1)
             if said < .75: score -= .05 + (.75 - said) / 2 # one wrong name matters more than its few sounds
             if score > best[0]: best = (score, wav, got)
-            if score >= GOOD: break
-        scores[line['id']] = round(best[0], 3)
+            if score >= GOOD and said >= .75: break
+        scores[line['id']] = best[0]
         note = '' if best[0] >= GOOD else '  CHECK' if best[0] >= POOR else '  LEFT OUT'
         print(f"{best[0]:.2f} take {take + 1} | {line['text']} | {best[2]}{note}", flush=True)
         if best[0] >= POOR: finish(best[1], line['who'], out / f"{line['id']}.mp3") # a garbled line plays as a caption instead

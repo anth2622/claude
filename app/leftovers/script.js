@@ -38,12 +38,12 @@ const JOKES = {
   ],
   close: [
     [D("I couldn't watch. I covered my eyes with my ears."), B("I couldn't watch either. I was looking at the wrong wall.")],
-    [B("I stayed calm the entire time."), D("You ate a pillow."), B("Calmly!")],
+    [B("I stayed calm the entire time."), D("You ate a pillow."), B("I ate it very calmly!")],
     [D("Why can't they decide this earlier? They had all day! It's like people who say goodbye at the door for an hour.")],
   ],
   rout: [
     [D("At some point, you just say, good game, and go get a sandwich."), B("What point is that?"), D("For me? The beginning.")],
-    [B("That's okay! I once lost a race to a parked car."), D("How?"), B("It had a head start.")],
+    [B("That's okay! I once lost a race to a parked car."), D("How did you lose to a parked car?"), B("It had a head start.")],
     [D("The nice thing to do is look away. That's what I do when you miss the couch.")],
   ],
   extra: [

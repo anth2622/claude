@@ -226,3 +226,6 @@ II=ðə sˈɛkənd
 III=ðə θˈɜːd
 IV=ðə fˈɔːɹθ
 Eli=ˈiːlaɪ
+Kel'el=kəlˈɛl
+Lendeborg=lˈɛndəbɔːɹɡ
+Yaxel=jˈæksəl

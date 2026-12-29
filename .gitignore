@@ -4,4 +4,5 @@ app/leftovers/audio/
 app/leftovers/edition.json
 app/leftovers/lines.json
 app/leftovers/todo.json
+app/leftovers/redone.txt
 __pycache__/
