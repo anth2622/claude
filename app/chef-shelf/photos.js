@@ -645,6 +645,7 @@ export const PHOTOS = {
   "pistachio-baklava": ["Baklava(1).png", "Sakaman", "CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0"],
   "pisto-with-fried-eggs": ["Pisto.jpg", "Boca Dorada", "CC BY-SA 2.0", "https://creativecommons.org/licenses/by-sa/2.0"],
   "pizza-margherita": ["Neapolitan pizza at Trappica (48701940197).jpg", "Bex Walton from London, England", "CC BY 2.0", "https://creativecommons.org/licenses/by/2.0"],
+  "pizza-rustica": ["Pizza Rustica 10.jpg", "Key West Wedding Photography", "CC BY 2.0", "https://creativecommons.org/licenses/by/2.0"],
   "pizzelle": ["AnisePizzelle.JPG", "Jonathunder", "CC BY-SA 3.0", "https://creativecommons.org/licenses/by-sa/3.0"],
   "plokkfiskur": ["Plokkfiskur 2.jpg", "Jasnaah", "CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0"],
   "poached-salmon-cucumber-sauce": ["Poached salmon.jpg", "ProjectManhattan", "CC0", "http://creativecommons.org/publicdomain/zero/1.0/deed.en"],
