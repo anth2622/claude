@@ -56,6 +56,36 @@ snoopy | woodstock peanuts bird | Xcdi9RijjrI CI-er4D-kew -01rouA4Suw
 snoopy | snoopy charlie brown hug hugging | Fzj2YiczREg PlyiqErKUk0
 snoopy | snoopy charlie brown peanuts | VcXkOtgTobg jCaDgADqoSk LUyWtGltpew eOson8Ge2Ik uvK4e8w3MTw VWx5qHZftSg
 snoopy | snoopy peanuts | dQ2vZMP3AXg LVIlTqIdcmE bhcxMrP4Ulg UF5tvP85DS4 c72wckxANs8 EHMb8P0oARE jx2eIG8dS40 Sy-jWxAHutw
+snoopy | charlie brown peanuts | RI9XG8MVaqc IcAqXRa2g6I -Yc5-uonFrE PCtR5p0mm7E DfgaSWnoVTY pgSDCTsNBkE a81Wj-_yoWY 7FS_oyP4Q0Y wMfwsTyBRfA anq4qY2XCvk okhVxgn2Juk TuhWHCvPRpo daHBgZm89Ik J8U-V_iuqv4 -krzBuRgHMc 4IkESwCA2Ic f1xvESIP9ps fuE-nQgHCrQ gi1Qt84MBi8 Ovphkuiy2zo 6tlf5XedVhY 5kgWxl_jtzI ouqKaLYMwbI Uwbj0eJKEwY sg30SlDQfrM dS0vUbWdNxg IaIxeZ2IERE v63bc1jQSvk NTBatB3DEYM 617X2P5VnGg
+snoopy | charlie brown speed drawing peanuts | 2KhLWMatQFM NFacdhciiwk M-Lz7tE51IU
+snoopy | charlie brown painting paint peanuts | MVI1YTN_2as K4AXVyWywms 75oQ8DmFrtA yLU5pd4giqU
+snoopy | charlie brown pixel art peanuts | xTGlqVuPSLM
+snoopy | snoopy charlie brown pixel art peanuts | nOajlz4_cdk
+snoopy | charlie brown christmas peanuts | 48P3mctsNqE 87N8NUj8NpY uxcrtMXuFRQ icbTv4nXqlg -3G_QbAZP3E uaIXvw7_Njw
+snoopy | charlie brown christmas tree peanuts | 06H8JgF6MiE
+snoopy | charlie brown christmas painting paint peanuts | 1gX8bjfwRM8
+snoopy | charlie brown christmas tree painting paint peanuts | OvkiaNq-MGA Gzb0_-1737Q
+snoopy | snoopy charlie brown christmas peanuts | O-UmQHqeAIA
+snoopy | charlie brown christmas gang speed drawing peanuts | -pIS0F5qv1o
+snoopy | charlie brown ghost halloween outfit costume peanuts | gdeSIcJqV9o NKPqlRzOZSo TbaNHu5InCE
+snoopy | charlie brown linus great pumpkin halloween peanuts | Upk_1qSiR9o
+snoopy | charlie brown thanksgiving pastel gang peanuts | KQjibgzaG2w
+snoopy | snoopy charlie brown peanuts | 9lJyWEDVUhM jTSZ8e0lJkg fCLYhSZC0oA PDYqF-y3no8 KnyF8T761KE gGZFGImHsBA bl4zLfpQIu8
+snoopy | snoopy charlie brown pastel peanuts | rjX1nU1nlUU
+snoopy | snoopy woodstock charlie brown gang peanuts | JaIgge4YP1U
+snoopy | woodstock peanuts bird | rgi7FItHZDo 50vLJxl25N8 meLGFHgCwjk zhBzhVO3u0Q WZ1-C2XDJQY x1uokFD1EVE aCeczy6Ab84 bmGrWLRc34g I45wP_P-dxw PsTdLwVhkwc utLTGdMn4qM I8goGC27GwY -FWcJptjC5M R3nv0JG1pDU YCuBK0DZr44 HCJQ2JE59Ug
+snoopy | woodstock bicycle bike riding peanuts bird | Ta1i_iHerAU ipT2YQQDCd0
+snoopy | woodstock backpack hiking peanuts bird | URuJJAjWZQI
+snoopy | woodstock pixel art peanuts bird | zk4b9-esZqI vkQvXe7iksc
+snoopy | snoopy woodstock | TqyNtcUxkLc uHwU2bRYtso bQTaYTgK7K8 0yG8g2lXWuQ 43buEPCuqAI ax2G4LwbUnA
+snoopy | snoopy woodstock birdbath ice winter snow | UU8Z0FMBSJU
+snoopy | snoopy woodstock pixel art | B-cdHWt8_Co
+snoopy | snoopy woodstock watercolor painting paint | QBn4ueu_qLQ
+snoopy | snoopy woodstock christmas | O7_nUWPGQPc
+snoopy | snoopy woodstock christmas coloring | BpVipuDGJa8
+snoopy | snoopy woodstock halloween coloring | Gzjbi1TMoZs
+snoopy | snoopy woodstock halloween wizard outfit costume coloring | TsfDCSuLuFk
+snoopy | snoopy woodstock thanksgiving pilgrim outfit costume | 88UGpBaj47Y
 animals | dog puppy | pQKwHWaa3XA 2chDnUsXIM0 m8vHagexW5o bVBW7kQShCg q8dze-KqJTs cfCG9LdxdL8
 animals | cat kitten | s6RS_anFcZM -ZKGHbZmMyk XSu24eKHShE 0WtqVg8RNio gz0hoVJDYFo Xg0HwCfu9N0
 animals | horse pony | Sf5uG2wfUgQ casoasOqObI tQNbRUuzLXw tsUnITr1-U0 U8HbiLNQ3SM
@@ -132,6 +162,29 @@ const NAMES = {
   yfGX8RfA8g8: 'Kawaii Snoopy in love (in Spanish)', BwPsi1PBf24: 'Snoopy and Woodstock, very easy (in Portuguese)',
   RNNeIPPv44U: 'Woodstock and Snoopy (in Japanese)', uB0q_Dpxeuc: 'Woodstock wearing a backpack (in Japanese)',
   '-01rouA4Suw': 'Easy Woodstock, explained slowly (in Japanese)', PlyiqErKUk0: 'Snoopy hugging Charlie Brown (in Japanese)',
+  'IaIxeZ2IERE': 'Charlie Brown step by step (in Spanish)',
+  'v63bc1jQSvk': 'Charlie Brown, quick and easy (in Spanish)',
+  'NTBatB3DEYM': 'Charlie Brown, drawn slowly (in Japanese)',
+  '617X2P5VnGg': 'Easy Charlie Brown, explained slowly (in Japanese)',
+  'nOajlz4_cdk': 'Charlie Brown and Snoopy in pixel art (in Japanese)',
+  'fCLYhSZC0oA': 'Snoopy and Charlie Brown characters (in Spanish)',
+  'PDYqF-y3no8': 'Charlie Brown and Snoopy, short version (in Korean)',
+  'KnyF8T761KE': 'Snoopy and Charlie Brown, draw along (in Korean)',
+  'gGZFGImHsBA': 'Snoopy and Charlie Brown (in Korean)',
+  'bl4zLfpQIu8': 'Snoopy and Charlie Brown, draw and color (in Korean)',
+  'rjX1nU1nlUU': 'Snoopy and Charlie Brown in oil pastel (in Korean)',
+  'JaIgge4YP1U': 'Charlie Brown, Snoopy and Woodstock (in Portuguese)',
+  'R3nv0JG1pDU': 'Woodstock step by step (in Spanish)',
+  'YCuBK0DZr44': 'How to draw Woodstock (in Portuguese)',
+  'HCJQ2JE59Ug': 'How to draw Woodstock, from Rádio Comercial (in Portuguese)',
+  'Ta1i_iHerAU': 'Woodstock riding a bicycle, drawn slowly (in Japanese)',
+  'ipT2YQQDCd0': 'Woodstock riding a bicycle (in Japanese)',
+  'URuJJAjWZQI': 'Woodstock wearing a backpack, quicker version (in Japanese)',
+  'zk4b9-esZqI': 'Woodstock in pixel art (in Spanish)',
+  'vkQvXe7iksc': 'Painting Woodstock in pixel art (in Spanish)',
+  '0yG8g2lXWuQ': 'Snoopy with Woodstock, draw and color (in Spanish)',
+  '43buEPCuqAI': 'Woodstock and Snoopy, quicker version (in Japanese)',
+  'ax2G4LwbUnA': 'Snoopy and Woodstock, draw and color (in Korean)',
 };
 
 const jobs = PICKS.trim().split('\n').flatMap(line => {

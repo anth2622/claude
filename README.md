@@ -337,7 +337,7 @@ Tests: `node --test tests/chef-shelf.test.mjs tests/chef-plan.test.mjs tests/imp
 
 Pick a how-to-draw video or type what you want to draw. Videos play inside the app from YouTube, with back 10 seconds, pause and half speed for drawing along.
 
-- **Library:** about 340 tutorials checked with YouTube: 131 of Snoopy and friends (outfits, places, holidays) first, then animals, characters, fantasy, people, nature, vehicles, sports, food, holidays and drawing skills.
+- **Library:** about 440 tutorials checked with YouTube: 231 of Snoopy, Charlie Brown, Woodstock and friends (outfits, places, holidays) first, then animals, characters, fantasy, people, nature, vehicles, sports, food, holidays and drawing skills.
 - **Type anything:** the library answers first. For everything else, add a free YouTube key under **Settings** and results play in the app, with strict safe search. Without a key, the app links to the YouTube search.
 - **Saved** tutorials and the key stay on that device. Never commit the key to this repo.
 

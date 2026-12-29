@@ -7,10 +7,10 @@ const GROUPS = [['snoopy', 'Snoopy and friends'], ['animals', 'Animals'], ['char
 const SHORT = { characters: 'Characters', fantasy: 'Fantasy', people: 'People', nature: 'Nature', go: 'Things that go', skills: 'Skills', snoopy: 'Snoopy' };
 
 // Ways to narrow a big topic: [address, name, words a tutorial needs one of].
-const NARROW = { snoopy: [['outfits', 'Outfits', 'outfit ace cool'], ['places', 'Doghouse and outdoors', 'doghouse snow leaves garden patch hiking baseball'],
+const NARROW = { snoopy: [['outfits', 'Outfits', 'outfit ace cool'], ['places', 'Doghouse and outdoors', 'doghouse snow leaves garden patch hiking baseball bicycle'],
   ['christmas', 'Christmas', 'christmas'], ['halloween', 'Halloween', 'halloween'], ['valentine', 'Hearts', 'valentine'],
   ['holidays', 'More holidays', 'thanksgiving easter lunar'], ['woodstock', 'Woodstock', 'woodstock'], ['charlie', 'Charlie Brown', 'charlie'],
-  ['dancing', 'Dancing', 'dancing'], ['sleeping', 'Sleeping', 'nap']] };
+  ['dancing', 'Dancing', 'dancing'], ['sleeping', 'Sleeping', 'nap'], ['paint', 'Painting and pixel art', 'paint pixel pastel']] };
 
 const $ = id => document.getElementById(id);
 const main = $('main');
