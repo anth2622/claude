@@ -12,3 +12,4 @@ day,id,matchup,market,side,line,odds,prob,edge_pts,ev,stake,result,profit,close_
 20261221,401910160,NY @ CLE,spread,away,1.5,-106,0.5406,7.8,0.0507,1.0,L,-1.0,2.5,-1.0,
 20261221,401910159,PHI @ CHA,spread,home,2.5,-111,0.5362,7.0,0.0193,1.0,W,0.901,1.5,1.0,
 20261227,401910197,CHA @ MIA,spread,away,9.5,-110,0.5252,5.3,0.0026,1.0,W,0.909,10.5,-1.0,
+20261229,401910214,MIA @ DAL,spread,home,1.5,-111,0.5333,6.5,0.0137,1.0,pending,,,,
