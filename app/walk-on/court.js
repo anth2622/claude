@@ -1,0 +1,250 @@
+// Basketball you play with your own hands: one possession at a time, side on, one against one with a teammate to pass to.
+import { figure, pose, shadow, basketball, crowd, banner, dark, light, TAU } from './art.js';
+const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
+const RIM = 12.1, RIMY = 3.05, LINE = 5.6, W = 13.4; // meters: rim, three-point line, width of the view
+
+export class Court {
+  // o: { type, me, foe, mate (looks), skills, guard, energy, height, home, done(result), say(text), sound(name), practice, hint }
+  constructor(o) {
+    Object.assign(this, o); this.t = 0; this.wait = 0.9; this.ending = 0; this.msg = ''; this.clock = 9; this.ph = 0; this.trail = []; this.netT = 0; this.shake = 0;
+    this.x = { type: o.type, pts: 0 };
+    this.mateX = 6.4 + Math.random() * 3; this.mateOpen = false; this.mateT = 0.6 + Math.random();
+    const you = o.type === 'offense';
+    this.p = { x: you ? 2.4 : 5.6, y: 0, vy: 0, face: you ? 1 : -1, mode: 'move' };
+    this.d = { x: you ? 5.2 : 2.2, y: 0, vy: 0, face: you ? -1 : 1, frozen: 0, mode: 'move' };
+    this.ball = { mode: you ? 'me' : 'foe', x: 0, y: 1 };
+    this.meter = null; this.cool = 0; this.dash = 0; this.stuck = 0; this.lag = [];
+    this.tired = 0.78 + 0.22 * o.energy;
+    if (!you) this.plan();
+  }
+  plan() { this.goal = [4.4 + Math.random() * 1.2, 7.5 + Math.random() * 1.2, 10.9][Math.floor(Math.random() * 3)]; this.foeT = 1 + Math.random() * 1.6; this.foeDir = 1; this.foeBeat = 0.5; }
+  finish(msg, extra = {}, good = null) {
+    if (this.ending) return;
+    Object.assign(this.x, extra); this.msg = msg; this.ending = 1.35; this.good = good;
+    if (good !== null) this.sound(good ? 'cheer' : 'groan');
+  }
+  step(dt, inp) {
+    if (this.wait > 0) { this.wait -= dt; this.ph += dt * 3; return; }
+    this.t += dt; this.netT = Math.max(0, this.netT - dt); this.cool -= dt; this.dash -= dt; this.stuck -= dt;
+    if (this.ball.mode === 'fly') this.fly(dt);
+    if (this.ending) {
+      this.ending -= dt; for (const q of [this.p, this.d]) this.fall(q, dt);
+      if (this.ending <= 0) { this.ending = 9; this.done(this.x); }
+      return;
+    }
+    if (this.x.type === 'defense' && this.ball.mode !== 'me') this.stepDefense(dt, inp); else this.stepOffense(dt, inp);
+  }
+  fall(q, dt) { if (q.y > 0 || q.vy > 0) { q.y += q.vy * dt; q.vy -= 9.8 * dt; if (q.y <= 0) { q.y = 0; q.vy = 0; } } }
+
+  // ----- You have the ball
+  stepOffense(dt, inp) {
+    const { p, d, skills: k } = this, g = this.guard;
+    this.clock -= dt;
+    this.mateT -= dt; if (this.mateT <= 0) { this.mateOpen = !this.mateOpen; this.mateT = this.mateOpen ? 0.8 + k.handle * 0.008 : 0.7 + Math.random() * 1.1; }
+    this.mateX += Math.sin(this.t * 0.9) * dt * 0.8;
+    if (this.ball.mode !== 'me') { this.fall(p, dt); this.fall(d, dt); return; }
+    if (this.clock <= 0 && !this.meter) return this.finish('Shot clock!', { to: true }, false);
+    // Defender follows where you were a moment ago
+    this.lag.push([this.t, p.x]); const late = 0.34 - g * 0.0022; while (this.lag.length > 2 && this.lag[1][0] < this.t - late) this.lag.shift();
+    d.frozen -= dt; d.face = p.x > d.x ? 1 : -1;
+    if (d.frozen <= 0 && d.y === 0) {
+      const want = Math.min(RIM - 0.4, this.lag[0][1] + (this.fast ? 0.1 : 0.95)), v = (2.7 + g * 0.021) * (this.fast ? 1.02 : 1);
+      d.x += clamp(want - d.x, -v * dt, v * dt); d.moving = Math.abs(want - d.x) > 0.05;
+    }
+    this.fall(d, dt);
+    if (this.meter) return this.shooting(dt, inp);
+    const dir = this.dash > 0 ? 1 : inp.x, v = (3 + k.handle * 0.013) * this.tired * (this.dash > 0 ? 1.75 : 1);
+    let nx = clamp(p.x + dir * v * dt, 0.6, RIM - 0.35);
+    const gap = d.x - p.x;
+    if (this.dash <= 0 && dir > 0 && gap > 0 && gap < 0.62 && d.frozen <= 0) nx = Math.min(p.x + v * 0.22 * dt, d.x - 0.45); // walled off
+    p.x = Math.max(0.6, nx); p.moving = !!dir; if (dir) p.face = dir; this.ph += dt * (dir ? 10 : 3);
+    if (inp.hit('b') && this.cool <= 0) {
+      this.cool = 1.15; this.sound('squeak');
+      const near = Math.abs(gap) < 1.6 && !this.fast;
+      if (!near) this.dash = 0.22;
+      else if (Math.random() < 0.3 + k.handle * 0.0062 - g * 0.0022) { d.frozen = 0.75 + k.handle * 0.004; this.dash = 0.42; this.pop = ['Crossed!', this.t]; }
+      else if (Math.random() < 0.2) { this.ball.mode = 'gone'; return this.finish('Stolen!', { to: true }, false); }
+      else this.pop = ['Defender stayed with you', this.t];
+    }
+    if (inp.hit('p')) return this.pass();
+    if (inp.hit('a')) this.jump();
+  }
+  dist() { return RIM - this.p.x; }
+  jump() {
+    const { p, d, skills: k } = this, dist = this.dist(), near = dist < 2.3;
+    const press = clamp(1 - (Math.abs(d.x - p.x) - 0.45) / 1.7, 0, 1) * (d.frozen > 0 ? 0.35 : 1) * (this.fast && d.x < p.x ? 0.4 : 1);
+    const dunk = near && k.finish >= 50 && press < 0.85 && dist > 0.5, three = p.x < LINE;
+    const skill = near ? k.finish : k.shoot;
+    let zone = dunk ? 0.2 : near ? 0.06 + skill * 0.0012 : 0.03 + skill * 0.0013 - Math.max(0, dist - 3) * 0.0045;
+    zone = Math.max(0.022, zone * this.tired - press * 0.045);
+    this.meter = { v: 0, best: near ? 0.62 : 0.7, zone, press, near, dunk, three, skill, from: p.x };
+    p.face = 1; p.vy = near ? 4.6 : 3.9; p.y = 0.01; this.sound('jump');
+    if (d.frozen <= 0 && Math.abs(d.x - p.x) < 1.9) d.jumpIn = 0.24 - this.guard * 0.0014 + Math.random() * 0.14;
+  }
+  shooting(dt, inp) {
+    const { p, d, meter: m } = this;
+    m.v += dt / (m.near ? 0.62 : 0.72); this.fall(p, dt);
+    if (m.near) p.x = Math.min(RIM - (m.dunk ? 0.3 : 0.5), p.x + dt * 3);
+    if (d.jumpIn !== undefined && (d.jumpIn -= dt) <= 0) { d.vy = 3.6; d.y = 0.01; d.jumpIn = undefined; }
+    if (!inp.held('a') && m.v > 0.12 || m.v >= 1) this.release();
+  }
+  release() {
+    const { p, d, meter: m, guard: g } = this, off = Math.abs(m.v - m.best), green = off <= m.zone;
+    this.meter = null; p.mode = m.dunk ? 'dunk' : 'follow';
+    if (!green && !m.dunk && d.y > 0.12 && Math.abs(d.x - p.x) < 1.05 && Math.random() < 0.12 + g * 0.003) {
+      this.ball = { mode: 'fly', kind: 'loose', x: p.x + 0.4, y: p.y + 2.3, vx: -4, vy: 2 }; this.sound('thud');
+      return this.finish('Blocked!', { shot: true, three: m.three }, false);
+    }
+    const chance = green ? 1 : m.dunk ? 0.72 : clamp((0.2 + m.skill * 0.0042 - m.press * 0.14 + (m.near ? 0.07 : 0)) * (1 - (off - m.zone) / 0.34), 0.02, 0.85);
+    this.shoot(p, Math.random() < chance, m.three ? 3 : 2, m, green, v => {
+      if (v) this.finish(m.dunk ? 'Slam dunk! +2' : green ? `Perfect! +${m.three ? 3 : 2}` : `Good! +${m.three ? 3 : 2}`, { shot: true, pts: m.three ? 3 : 2, three: m.three, dunk: m.dunk }, true);
+      else this.finish(m.v < m.best - m.zone ? 'Too early' : m.v > m.best + m.zone ? 'Too late' : 'No good', { shot: true, three: m.three }, false);
+    });
+  }
+  shoot(who, made, pts, m, green, after) {
+    const h = (who === this.p ? this.height : 1), sx = who.x + 0.25, sy = who.y + 2.25 * h, dunk = m.dunk;
+    const T = dunk ? 0.14 : 0.55 + (RIM - sx) * 0.062, ex = made ? RIM : RIM + (Math.random() < 0.5 ? -0.24 : 0.26), ey = made ? RIMY : RIMY + 0.14;
+    this.ball = { mode: 'fly', kind: 'shot', x: sx, y: sy, sx, sy, ex, ey, t: 0, T, lift: dunk ? 0.1 : 1.1 + (RIM - sx) * 0.13, made, green, after }; this.sound('shot');
+  }
+  pass() {
+    const k = this.skills, open = this.mateOpen, sx = this.p.x, tx = this.mateX; this.sound('shot');
+    const ok = Math.random() < (open ? 0.93 : 0.35 + k.handle * 0.004);
+    this.ball = { mode: 'fly', kind: 'pass', x: sx, y: 1.3, sx, sy: 1.3, ex: tx, ey: 1.35, t: 0, T: 0.16 + Math.abs(tx - sx) * 0.035, lift: 0.25, after: () => {
+      if (!ok) { this.ball.mode = 'gone'; return this.finish('Pass picked off', { to: true }, false); }
+      const three = this.mateX < LINE + 0.8, hit = Math.random() < (open ? 0.5 : 0.28) + k.handle * 0.0028;
+      this.mateShot = 0.7;
+      this.shoot({ x: this.mateX, y: 0.3 }, hit, 2, {}, false, v => v ? this.finish(`Assist! +${three ? 3 : 2}`, { assist: three ? 3 : 2 }, true) : this.finish('Good pass, teammate missed', {}, null));
+    } };
+  }
+  fly(dt) {
+    const b = this.ball;
+    if (b.kind === 'loose') { b.x += b.vx * dt; b.y += b.vy * dt; b.vy -= 9.8 * dt; if (b.y < 0.12) { b.y = 0.12; b.vy = Math.abs(b.vy) * 0.6; if (b.vy > 1) this.sound('bounce'); } return; }
+    b.t += dt / b.T; const t = Math.min(1, b.t);
+    b.x = b.sx + (b.ex - b.sx) * t; b.y = b.sy + (b.ey - b.sy) * t + b.lift * 4 * t * (1 - t);
+    if (b.green) { this.trail.push([b.x, b.y]); if (this.trail.length > 14) this.trail.shift(); }
+    if (t < 1) return;
+    const { after, made, kind } = b;
+    if (kind === 'shot') {
+      this.trail = [];
+      if (made) { this.ball = { mode: 'fly', kind: 'loose', x: RIM, y: RIMY - 0.1, vx: 0.2, vy: -2.4 }; this.netT = 0.45; this.sound('swish'); }
+      else { this.ball = { mode: 'fly', kind: 'loose', x: b.x, y: b.y + 0.05, vx: -1.6 - Math.random() * 2, vy: 2.6 }; this.sound('rim'); }
+    }
+    after(made);
+  }
+
+  // ----- They have the ball
+  stepDefense(dt, inp) {
+    const { p, d, skills: k } = this, g = this.guard; this.ph += dt * 9; this.fall(p, dt); this.fall(d, dt);
+    if (this.stuck <= 0 && p.y === 0) { const v = (3.1 + k.defense * 0.014) * this.tired; p.x = clamp(p.x + inp.x * v * dt, 0.6, RIM + 0.3); p.moving = !!inp.x; }
+    p.face = d.x > p.x ? 1 : -1;
+    if (inp.hit('a') && p.y === 0 && this.stuck <= 0) { p.vy = 3.7; p.y = 0.01; this.sound('jump'); }
+    if (this.ball.mode !== 'foe') return;
+    const gap = p.x - d.x;
+    if (inp.hit('b') && this.cool <= 0 && p.y === 0) {
+      this.cool = 0.85; this.reach = this.t; this.sound('squeak');
+      if (Math.abs(gap) < 1.15 && !this.foeUp && Math.random() < 0.16 + k.defense * 0.0042 - g * 0.0012) {
+        Object.assign(this.x, { stl: true }); this.sound('cheer'); this.pop = ['Steal! Go score!', this.t];
+        this.ball.mode = 'me'; this.fast = true; this.clock = 6; this.lag = []; p.x = Math.max(3.4, Math.min(p.x, 5)); d.x = p.x - 1.7; d.frozen = 0.35; p.face = 1; return;
+      }
+      this.stuck = 0.42; this.pop = ['Missed the steal', this.t];
+    }
+    if (this.foeUp) {
+      this.foeUp -= dt;
+      if (this.foeUp <= 0) this.foeShoot(gap);
+      return;
+    }
+    this.foeT -= dt; this.foeBeat -= dt;
+    if (this.foeBeat <= 0) { this.foeBeat = 0.35 + Math.random() * 0.5; this.foeDir = Math.random() < 0.24 ? -0.7 : Math.random() < 0.12 ? 0 : 1; }
+    const v = 2.2 + g * 0.021, wall = gap > 0 && gap < 0.7 && p.y === 0 && this.stuck <= 0;
+    d.x = clamp(d.x + this.foeDir * v * (wall && this.foeDir > 0 ? 0.25 : 1) * dt, 0.8, this.goal); d.face = 1; d.moving = this.foeDir !== 0;
+    if (wall && this.burst === undefined) this.burst = 0.35 + Math.random() * 0.6;
+    if (wall && (this.burst -= dt) <= 0) { // he tries to shake you
+      this.burst = 0.8 + Math.random();
+      if (Math.random() < 0.42 + g * 0.003 - k.defense * 0.004) { this.stuck = 0.55; this.foeDir = 1.5; this.foeBeat = 0.5; this.goal = Math.max(this.goal, 10.9); this.pop = ['He got past you', this.t]; this.sound('squeak'); }
+    }
+    if (d.x >= this.goal - 0.05 || (this.foeT <= -1.8)) { this.foeUp = 0.42; d.vy = 3.7; d.y = 0.01; this.sound('jump'); }
+  }
+  foeShoot(gap) {
+    const { p, d, skills: k } = this, g = this.guard, near = Math.abs(gap), dist = RIM - d.x, three = d.x < LINE, up = p.y > 0.22;
+    if (up && near < 1.1 && Math.random() < 0.16 + k.defense * 0.0045 - g * 0.0015) {
+      this.ball = { mode: 'fly', kind: 'loose', x: d.x + 0.3, y: d.y + 2.3, vx: -5, vy: 2.5 }; this.sound('thud');
+      return this.finish('Blocked by you!', { blk: true }, true);
+    }
+    const cover = clamp(1 - (near - 0.5) / 1.6, 0, 1), base = dist < 2 ? 0.8 : three ? 0.48 : 0.6;
+    const chance = clamp(base + g * 0.002 - cover * (0.14 + k.defense * 0.0028) - (up && near < 1.6 ? 0.08 : 0), 0.06, 0.92);
+    this.shoot(d, Math.random() < chance, 2, {}, false, v => v ? this.finish(`They score ${three ? 3 : 2}`, { allowed: three ? 3 : 2 }, false) : this.finish(cover > 0.4 ? 'Great stop!' : 'They missed', {}, true));
+  }
+
+  // ----- Picture
+  draw(c, w, h) {
+    // Narrow screens zoom in and follow the play; wide ones show the whole half court
+    const wide = clamp(w / h * 8.6, 8.2, W), m = Math.min(w / wide, h / 5.4), seen = w / m, fy = h * 0.84;
+    const flying = this.ball.mode === 'fly' && this.ball.kind !== 'pass', aim = flying ? Math.max(this.ball.x, this.p.x) + 1 : (this.p.x + this.d.x) / 2 + seen * 0.2;
+    const to = seen >= W ? W / 2 : clamp(aim, seen / 2, W - seen / 2); this.cam = this.cam === undefined ? to : this.cam + (to - this.cam) * 0.1;
+    const ox = w / 2 - this.cam * m, X = x => ox + x * m, Y = y => fy - y * m;
+    const home = this.home, wall = h * 0.6, s = m * 0.98;
+    crowd(c, w, wall, home.color, home.trim, 0, clamp(m * 0.36, 11, 24));
+    c.fillStyle = home.color; c.fillRect(0, wall - m * 0.55, w, m * 0.55); c.fillStyle = home.trim; c.fillRect(0, wall - m * 0.6, w, m * 0.06);
+    c.fillStyle = home.trim; c.font = `${m * 0.34}px Graduate, Georgia, serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
+    for (let x = X(-13.5); x < w + m * 4; x += m * 5.5) c.fillText(home.nick.toUpperCase(), x, wall - m * 0.26);
+    // Hardwood
+    const f = c.createLinearGradient(0, wall, 0, h); f.addColorStop(0, '#d99a55'); f.addColorStop(1, '#f2c07a'); c.fillStyle = f; c.fillRect(0, wall, w, h - wall);
+    c.strokeStyle = 'rgba(120,60,20,.16)'; c.lineWidth = 1; c.beginPath();
+    for (let i = 1; i < 9; i++) { const y = wall + (h - wall) * (i / 9) ** 1.3; c.moveTo(0, y); c.lineTo(w, y); } c.stroke();
+    const quad = (x1, x2, col) => { const y1 = wall + (h - wall) * 0.22, y2 = wall + (h - wall) * 0.86, sk = m * 0.5; c.beginPath(); c.moveTo(X(x1) + sk, y1); c.lineTo(X(x2) + sk, y1); c.lineTo(X(x2) - sk * 0.4, y2); c.lineTo(X(x1) - sk * 0.4, y2); c.closePath(); if (col) { c.fillStyle = col; c.fill(); } c.strokeStyle = '#fff7e8'; c.lineWidth = Math.max(2, m * 0.055); c.stroke(); };
+    quad(7.6, 13, home.color);
+    c.beginPath(); c.moveTo(X(LINE) + m * 0.75, wall + 2); c.quadraticCurveTo(X(LINE) - m * 0.55, (wall + h) / 2, X(LINE) + m * 0.2, h); c.lineWidth = Math.max(2, m * 0.06); c.stroke();
+    c.fillStyle = '#7a4218'; c.font = `${clamp(m * 0.26, 11, 20)}px Barlow, sans-serif`; c.textAlign = 'left'; c.fillText('3-point line', X(LINE) + m * 0.15, h - clamp(m * 0.2, 9, 18)); 
+    // Hoop
+    c.fillStyle = '#4b4450'; c.fillRect(X(13), Y(3.3), m * 0.14, m * 3.3); c.fillRect(X(12.55), Y(3.2), m * 0.55, m * 0.1);
+    c.fillStyle = 'rgba(255,255,255,.9)'; c.fillRect(X(12.46), Y(4.05), m * 0.1, m * 1.15); c.fillStyle = home.color; c.fillRect(X(12.46), Y(2.98), m * 0.1, m * 0.09);
+    const net = front => {
+      const l = X(RIM - 0.25), r = X(RIM + 0.25), y = Y(RIMY), sw = Math.sin(this.netT * 26) * this.netT * m * 0.25;
+      c.strokeStyle = front ? '#fff' : 'rgba(255,255,255,.55)'; c.lineWidth = Math.max(1, m * 0.026); c.beginPath();
+      for (let i = 0; i <= 4; i++) { c.moveTo(l + (r - l) * i / 4, y); c.lineTo(l + (r - l) * (0.2 + 0.6 * ((i + (front ? 1 : 0)) % 5) / 4) + sw, y + m * 0.45); } c.stroke();
+      c.strokeStyle = '#e4431f'; c.lineWidth = Math.max(2.5, m * 0.07); c.beginPath(); c.ellipse((l + r) / 2, y, (r - l) / 2, m * 0.07, 0, front ? 0 : Math.PI, front ? Math.PI : TAU); c.stroke();
+    };
+    net(false);
+    const you = this.x.type === 'offense' || this.ball.mode === 'me' || this.fast, { p, d } = this, bench = fy - (h - wall) * 0.36;
+    // Teammate
+    if (this.x.type === 'offense') {
+      const mx = X(this.mateX), ms = s * 0.86; shadow(c, mx, bench, ms);
+      const on = this.mateOpen && this.ball.mode === 'me';
+      if (on) { c.strokeStyle = '#fff'; c.lineWidth = 3; c.beginPath(); c.ellipse(mx, bench, ms * 0.62, ms * 0.19, 0, 0, TAU); c.stroke(); }
+      figure(c, mx, bench, ms, this.mate, pose(this.ball.mode === 'fly' && this.mateShot ? 'follow' : on ? 'open' : 'set', this.ph), this.mateShot || this.p.x > this.mateX ? 1 : -1);
+      if (on) banner(c, 'Open', mx, bench - ms * 2.75, clamp(m * 0.3, 13, 24), '#1c0c16', '#fff');
+    }
+    // The two of you
+    const drawOne = (q, look, hasBall, tall, mine) => {
+      shadow(c, X(q.x), fy, s * (1 - q.y * 0.3));
+      if (mine) { c.fillStyle = '#fff'; const ay = Y(q.y) - s * 2.5 * tall; c.beginPath(); c.moveTo(X(q.x) - 7, ay - 9); c.lineTo(X(q.x) + 7, ay - 9); c.lineTo(X(q.x), ay); c.fill(); }
+      let ps = 'guard';
+      if (hasBall) ps = q.y > 0 ? (mine && this.meter?.dunk ? 'dunk' : 'shoot') : 'dribble';
+      else if (this.good && mine && this.ending) ps = 'cheer';
+      else if (q.y > 0) ps = q.mode === 'follow' || (!mine && !you) ? 'follow' : q.mode === 'dunk' ? 'dunk' : 'jump';
+      else if (this.ending) ps = 'idle';
+      const hand = figure(c, X(q.x), Y(q.y), s * tall, look, pose(ps, q.moving || !hasBall ? this.ph : 0), q.face, q.frozen > 0 && this.dash < 0.2 && !hasBall && !mine ? 0.18 : 0);
+      if (hasBall) {
+        if (q.y > 0) basketball(c, hand.x + q.face * m * 0.02, hand.y - m * 0.14, m * 0.15, 0.3);
+        else { const b = Math.abs(Math.cos(this.ph * 0.85)); basketball(c, hand.x + q.face * m * 0.06, fy - m * 0.14 - b * (fy - hand.y - m * 0.2), m * 0.15, this.ph * 0.4); }
+      }
+    };
+    drawOne(d, this.foe, this.ball.mode === 'foe', 1.02, false);
+    drawOne(p, this.me, this.ball.mode === 'me', this.height, true);
+    this.trail.forEach(([x, y], i) => { c.fillStyle = `rgba(255,240,180,${i / 24})`; c.beginPath(); c.arc(X(x), Y(y), m * 0.13, 0, TAU); c.fill(); });
+    if (this.ball.mode === 'fly') basketball(c, X(this.ball.x), Math.max(m * 0.2, Y(this.ball.y)), m * 0.15, this.t * 9);
+    net(true);
+    // Shot meter beside you
+    if (this.meter) {
+      const q = this.meter, bw = clamp(m * 0.3, 15, 26), bh = clamp(m * 2.1, 110, 190), bx = Math.max(8, X(p.x) - s * 0.8 - bw), by = Math.max(8, Y(p.y) - s * 1 - bh / 2);
+      c.fillStyle = 'rgba(28,12,22,.88)'; c.beginPath(); c.roundRect(bx - 4, by - 4, bw + 8, bh + 8, 8); c.fill();
+      c.fillStyle = '#3ddc74'; c.fillRect(bx, by + bh * (1 - q.best - q.zone), bw, Math.max(4, bh * q.zone * 2));
+      c.fillStyle = '#fff'; c.fillRect(bx - 4, by + bh * (1 - Math.min(1, q.v)) - 2, bw + 8, 4);
+    }
+    const size = clamp(w * 0.045, 18, 38);
+    if (this.wait > 0) banner(c, this.last ? 'Last shot!' : you ? 'Your ball' : 'Get a stop', w / 2, h * 0.17, size);
+    else if (this.ending && this.msg) banner(c, this.msg, w / 2, h * 0.17, size, this.good ? '#1c0c16' : '#fff', this.good ? '#ffe27a' : undefined);
+    else if (this.pop && this.t - this.pop[1] < 0.9) banner(c, this.pop[0], w / 2, h * 0.17, size * 0.8);
+    if (you && !this.ending && this.wait <= 0 && this.ball.mode === 'me') banner(c, String(Math.max(0, Math.ceil(this.clock))), Math.min(w - 24, X(12.5)), Math.max(16, Y(4.45)), clamp(m * 0.36, 14, 26), this.clock < 3 ? '#ffb3a1' : '#fff');
+  }
+}

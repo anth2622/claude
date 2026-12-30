@@ -418,3 +418,17 @@ A 3D island game for kids around age 10, part shop-building game and part obstac
 `logic.js` holds the questions and level rules, `world.js` the 3D world and movement, `action.js` the blaster, gloops, rings, pets, boss and day and night, `app.js` the stations, quests and screens. `vendor/` is three.js 0.160.0 (MIT). Change the number in `sw.js` with every release. Open `#test` to get `window.cove` for debugging.
 
 Tests: `node --test tests/coin-cove.test.mjs`. Pages: `https://<your-username>.github.io/claude/coin-cove/`.
+
+# Walk-On: basketball and football careers (`app/walk-on/`)
+
+Create a college basketball or football player who starts out bad and barely plays. Play your own minutes, finish tasks for tokens, level up, get drafted and go pro. You can keep one career going in each sport.
+
+- **Tokens:** tasks pay them. For example: first college win 5, more than 5 minutes in a game 3, every 5 wins 10, a championship 25. Ten tokens buy a level, and a level gives three skill upgrades.
+- **Basketball:** one possession at a time. Time your shot, cross over, pass to an open teammate, and steal or block on defense.
+- **Football:** three plays to score, as a quarterback, running back or receiver.
+- **Career:** 10-game seasons and a four-team playoff, up to four college years, a draft, then up to 15 pro years. Playing well earns more minutes.
+- Keyboard or touch. Careers are saved in that browser. All teams are made up.
+
+`logic.js` holds the rules, `court.js` and `field.js` the two sports, `art.js` the players and crowd, `app.js` the screens, controls and sound. Change the number in `sw.js` with every release. Open `#test` to get `window.walkOn` for debugging.
+
+Tests: `node --test tests/walk-on.test.mjs`. Pages: `https://<your-username>.github.io/claude/walk-on/`.
