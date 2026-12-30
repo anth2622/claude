@@ -74,3 +74,27 @@ label.f { display: grid; gap: 4px; } label.c { display: flex; gap: 10px; align-i
 @media (min-width: 600px) { .pond { --c: 6; --r: 4; } }
 @media (max-width: 480px) { .menu b { font-size: 13px; } .menu span { font-size: 19px; } .scene { height: 190px; } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+/* the arcade menu and the other games */
+.arcade { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; } .arcade button { display: grid; justify-items: center; align-content: start; gap: 6px; padding: 14px 8px 10px; line-height: 1; } .arcade svg { width: 56px; height: 56px; } .arcade b { font: 13px/1.4 var(--big); color: var(--sun); } .arcade span { font-size: 19px; color: var(--dim); } .arcade i { font-style: normal; font-size: 18px; color: var(--green); }
+.mark svg { width: 88px; height: 88px; } .how { max-width: 32em; font-size: 24px; line-height: 1.2; } .how p + p { margin-top: 10px; }
+.hp { width: 14px; height: 18px; background: var(--red); } .hp.lit { background: var(--sun); }
+.sheet button:disabled, .deals button:disabled { opacity: .4; cursor: default; }
+.sky { position: relative; flex: 1; min-height: 250px; border: 2px solid var(--line); overflow: hidden; background: linear-gradient(#07030f, #1d0b38 80%, #4a1450); }
+.rock { position: absolute; top: 0; width: 33.3%; text-align: center; font-size: clamp(21px, 5.6vw, 34px); line-height: 1; padding: 10px 2px; white-space: nowrap; will-change: transform; } .rock::before { content: ''; position: absolute; inset: 0 6% 0; background: #5a2a1a; border: 2px solid #ff8a3c; z-index: -1; } .rock { z-index: 1; } .rock.hit { color: #000; background: var(--sun); }
+.city { position: absolute; inset: auto 0 0; display: flex; gap: 3%; padding: 0 3%; } .city i { flex: 1; height: 16px; background: var(--cyan); } .city i:nth-child(even) { height: 24px; align-self: end; } .city .out { background: #3a1f60; height: 5px !important; align-self: end; }
+.sky + .note { text-align: center; color: var(--sun); min-height: 1.3em; margin: -8px 0; }
+.gun { flex-wrap: nowrap; } .gun .box { flex: 1; text-align: center; min-width: 90px; } .gun button { white-space: nowrap; }
+.keys.wide { width: 100%; max-width: 420px; margin: 0 auto; gap: 6px; } .keys.wide button { min-height: 46px; font-size: 27px; padding: 2px; }
+.split { display: grid; gap: 14px; } @media (min-width: 620px) { .split { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } }
+.clues { margin: 0; padding-left: 1.3em; font-size: 25px; line-height: 1.15; } .clues li { padding: 4px 0; } .clues .bad { color: var(--red); }
+.code { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; } .code span { background: #000; border: 2px solid var(--green); color: var(--green); font-size: 40px; line-height: 1; padding: 8px 12px; min-width: 48px; text-align: center; }
+.scratch { display: grid; grid-template-columns: 2em repeat(10, minmax(0, 1fr)); gap: 3px; align-items: center; } .scratch b { font-weight: 400; } .scratch button { padding: 0; min-height: 44px; } .scratch button[aria-pressed=true] { background: #000; border-color: #3a1f60; color: #75689a; text-decoration: line-through; }
+.sea { width: 100%; max-width: 440px; margin: auto; background: #04180f; border: 2px solid var(--green); } .sea text { font: .55px var(--txt); fill: #8fd8b0; text-anchor: middle; } .sea .d { font-size: .68px; fill: var(--sun); }
+.dial { display: grid; grid-template-columns: 1.2em 1fr 1.6fr 1fr; gap: 8px; align-items: center; text-align: center; } .dial b { font: 18px var(--big); color: var(--cyan); } .dial output { font-size: 38px; line-height: 1; } .dial button { font-size: 30px; line-height: 1; }
+.log { margin: 0; padding-left: 1.4em; line-height: 1.15; }
+.deals { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .deals button { display: grid; gap: 2px; line-height: 1.05; padding: 8px; align-content: center; } .deals small { color: var(--dim); }
+.list button { flex: none; min-height: 44px; } .list li { flex-wrap: wrap; align-items: center; } .paths { display: grid; gap: 10px; } .paths button { text-align: left; line-height: 1.1; font-size: 25px; } .paths .go { text-align: center; font-size: 15px; } details p { margin: 4px 0 10px; } .list button { white-space: nowrap; } .list button ~ *, .list small { flex: 0 1 auto; }
+summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--cyan); }
+.tiles.parts button { width: auto; height: auto; min-height: 56px; padding: 8px 14px; } .tiles.parts small { display: block; font-size: 18px; color: var(--cyan); } .tiles.parts small[hidden] { display: none; } #acts { justify-content: center; }
+.keys .full { grid-column: 1 / -1; min-height: 44px; }

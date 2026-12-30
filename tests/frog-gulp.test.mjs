@@ -9,7 +9,7 @@ const T = '2026-03-01';
 const answerAll = (kid, subject, day, ok = () => true) => E.finishRound(kid, E.makeRound(kid, subject, day, { rnd: rng(7) }).map((q, i) => ({ q, ok: ok(q, i) })), day);
 const value = t => { // works out a maths pad independently of the app
   const of = t.match(/^(\d+)\/(\d+) of (\d+)$/); if (of) return of[3] / of[2] * of[1];
-  return Function(`return ${t.replace(/×/g, '*').replace(/−/g, '-').replace(/÷/g, '/')}`)();
+  return Function(`return ${t.replace(/(\d+)% of (\d+)/, '$1 * $2 / 100').replace(/²/g, '**2').replace(/³/g, '**3').replace(/×/g, '*').replace(/−/g, '-').replace(/÷/g, '/')}`)();
 };
 
 test('every skill makes full ponds and sound questions', () => {
@@ -31,12 +31,13 @@ test('every skill makes full ponds and sound questions', () => {
 
 test('maths answers are right, checked independently', () => {
   for (const s of SUBJECTS.math) for (let i = 0, rnd = rng(9); i < 300; i++) {
-    const q = s.ask(rnd), m = q.q.match(/^([\d.]+(?:\/\d+ of \d+)?.*) = \?$/);
+    const q = s.ask(rnd), m = q.q.match(/^([\d.(−].*) = \?$/);
     if (m && !/tens|ones/.test(q.q)) assert.ok(Math.abs(value(m[1]) - +q.a) < 1e-9, `${q.q} ${q.a}`);
     const p = E.makePond(s.id, rnd), target = p.rule.match(/equals ([\d.]+)$/)?.[1];
     for (const x of p.pads) {
       if (target) assert.equal(Math.abs(value(x.t) - target) < 1e-9, x.ok, `${p.rule}: ${x.t}`);
-      if (p.rule.includes('true')) { const [l, r] = x.t.split(' = '); assert.equal(Math.abs(value(l) - r) < 1e-9, x.ok, x.t); }
+      const eq = p.rule.match(/where x = (\d+)/); if (eq) { const [l, r] = x.t.replace(/(\d)x/, '$1*x').split(' = '); assert.equal(Function('x', `return ${l}`)(+eq[1]) === +r, x.ok, x.t); }
+      if (p.rule.includes('true')) { const [l, r] = x.t.split(' = '); assert.equal(Math.abs(value(l) - value(r)) < 1e-9, x.ok, x.t); }
     }
   }
 });
@@ -44,7 +45,7 @@ test('maths answers are right, checked independently', () => {
 test('placement finds the level', () => {
   for (const subject of ['math', 'reading']) for (let level = 0; level <= SUBJECTS[subject].length; level++) for (const grade of [0, 3, 5]) {
     const p = E.placement(subject, grade); let n = 0;
-    while (!p.done) { p.answer(SUBJECTS[subject].findIndex(s => s.id === p.skill) < level); assert.ok(++n < 14); }
+    while (!p.done) { p.answer(SUBJECTS[subject].findIndex(s => s.id === p.skill) < level); assert.ok(++n < 16); }
     assert.equal(p.level, level);
   }
 });
@@ -91,7 +92,7 @@ test('backups survive a round trip and drop junk', () => {
   const bad = E.cleanKid({ name: 'x'.repeat(99), skin: '"><b>', skills: { nope: {}, 'm-count': { st: 'evil', box: 99 } }, days: { '<b>': {} } });
   assert.equal(bad.name.length, 20); assert.equal(bad.skin, 'green'); assert.deepEqual(bad.days, {}); assert.equal(bad.skills['m-count'].st, 'new');
   assert.throws(() => E.cleanKid({}));
-  assert.deepEqual(E.cleanScores([{ name: 'A', score: 5, level: 1 }, null, { name: 'B', score: '9', level: 2, x: 1 }]), [{ name: 'B', score: 9, level: 2 }, { name: 'A', score: 5, level: 1 }]);
+  assert.deepEqual(E.cleanScores([{ name: 'A', score: 5, level: 1 }, null, { name: 'B', score: '9', level: 2, x: 1 }]), [{ name: 'B', score: 9, level: 2, game: 'gulp' }, { name: 'A', score: 5, level: 1, game: 'gulp' }]);
   assert.deepEqual(E.cleanScores('junk'), []);
 });
 

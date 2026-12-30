@@ -106,10 +106,12 @@ export function summary(kid, today) {
 const n = (v, max = 1e9) => Number.isFinite(+v) ? Math.min(Math.max(Math.round(+v), 0), max) : 0;
 const isDay = k => /^\d{4}-\d\d-\d\d$/.test(k);
 const text = (v, max = 200) => String(v ?? '').slice(0, max);
-export const cleanScores = l => (Array.isArray(l) ? l : []).filter(s => s && s.name).map(s => ({ name: text(s.name, 20), score: n(s.score), level: n(s.level, 999) })).sort((a, b) => b.score - a.score).slice(0, 10);
+export const cleanScores = l => (Array.isArray(l) ? l : []).filter(s => s && s.name).map(s => ({ name: text(s.name, 20), score: n(s.score), level: n(s.level, 999), game: s.game && /^[a-z]{3,12}$/.test(s.game) ? s.game : 'gulp' })).sort((a, b) => b.score - a.score).filter((s, i, all) => all.slice(0, i).filter(x => x.game === s.game).length < 10);
+// a fact missed in a game turns up again in training
+export const noteMiss = (kid, id, q) => { const list = (kid.miss[id] || []).filter(m => m.key !== q.key); kid.miss[id] = [...list, q].slice(-10); };
 export function cleanKid(k) {
   if (!k || typeof k !== 'object' || !text(k.name).trim()) throw new Error('That is not a Frog Gulp backup');
-  const kid = newKid(text(k.name, 20), n(k.grade, 5));
+  const kid = newKid(text(k.name, 20), n(k.grade, 6));
   if (/^[a-z0-9]{4,12}$/.test(k.id)) kid.id = k.id;
   Object.assign(kid, { flies: n(k.flies), goal: n(k.goal, 60) || 20, calm: !!k.calm, aloud: !!k.aloud });
   if (Array.isArray(k.owned)) kid.owned = [...new Set(['green', 'none', ...k.owned.map(x => text(x, 12))])].slice(0, 40);
@@ -119,7 +121,7 @@ export function cleanKid(k) {
     kid.skills[id] = { st: ['learning', 'passed'].includes(s.st) ? s.st : 'new', win: Array.isArray(s.win) ? s.win.slice(-PASS.of).map(x => x ? 1 : 0) : [], box: n(s.box, GAPS.length - 1), due: isDay(s.due) ? s.due : '', n: n(s.n), right: n(s.right), ...(s.placed ? { placed: true } : {}), ...(isDay(s.on) ? { on: s.on } : {}) };
   }
   for (const [id, list] of Object.entries(k.miss || {})) if (ALL[id] && Array.isArray(list)) {
-    kid.miss[id] = list.slice(-10).filter(q => q && ['num', 'pick', 'spell'].includes(q.type)).map(q => ({ type: q.type, q: text(q.q), a: text(q.a, 40), why: text(q.why), key: text(q.key), ...(q.say ? { say: text(q.say) } : {}), ...(q.dots ? { dots: n(q.dots, 10) } : {}), ...(q.dec ? { dec: true } : {}), ...(q.type === 'pick' ? { opts: (Array.isArray(q.opts) ? q.opts : [q.a]).slice(0, 4).map(o => text(o, 40)) } : {}) }));
+    kid.miss[id] = list.slice(-10).filter(q => q && ['num', 'pick', 'spell'].includes(q.type)).map(q => ({ type: q.type, q: text(q.q), a: text(q.a, 40), why: text(q.why), key: text(q.key), ...(q.say ? { say: text(q.say) } : {}), ...(q.dots ? { dots: n(q.dots, 10) } : {}), ...(q.dec ? { dec: true } : {}), ...(q.neg ? { neg: true } : {}), ...(q.type === 'pick' ? { opts: (Array.isArray(q.opts) ? q.opts : [q.a]).slice(0, 4).map(o => text(o, 40)) } : {}) }));
   }
   for (const [d, v] of Object.entries(k.days || {})) if (isDay(d) && v) kid.days[d] = { sec: n(v.sec), n: n(v.n), right: n(v.right) };
   for (const [id, v] of Object.entries(k.stories || {})) if (/^s\d+$/.test(id)) kid.stories[id] = n(v, 10);

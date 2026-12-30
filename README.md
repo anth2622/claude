@@ -371,11 +371,17 @@ Pages: `https://<your-username>.github.io/claude/full-court/`.
 
 # Frog Gulp: math and reading for kids (`app/frog-gulp/`)
 
-An original retro arcade game for kindergarten to grade 5, in the spirit of 90s computer-lab games. Move a pixel frog around a grid, gulp the squares that fit the rule and dodge the enemies. Then a bonus round of ten check questions decides whether the player moves up.
+An original retro arcade of math and reading games, in the spirit of 90s computer-lab games. Best for ages 8 to 12; training covers kindergarten to grade 6.
 
-- **Arcade:** endless levels, combos, extra lives and a high-score table. It never changes training progress. Four enemies: Snapper goes straight, Drifter turns at random, Stalker hunts you, Sludge refills cleared squares. Blue squares are safe.
-
-- **23 math skills** from counting to decimals, **16 reading skills** from letters to Greek and Latin roots, and 9 short original stories with questions.
+- **Gulp:** move a pixel frog around a grid, gulp what fits the rule and dodge four kinds of enemies.
+- **Skyfall:** type the answer to blast falling sums. Uses the player's own level, and missed facts come back in training.
+- **Vault:** work out a code from logic clues. Every vault has exactly one answer, and a wrong code shows which clues it breaks.
+- **Sonar:** find subs on a coordinate grid from their distance. They start moving at level 4.
+- **Night Market:** ten nights of buying and selling, with unit prices, percents and true tips.
+- **Blackwater:** a text adventure where the clues are in the words. Details change every time.
+- **Word Lab:** build words from Greek and Latin parts.
+- **Training:** a Gulp board, then ten check questions that decide whether the player moves up. The other games never change a player's level.
+- **28 math skills** from counting to solving for x, **18 reading skills** from letters to Greek and Latin roots, and 9 short original stories with questions.
 - **Finds the level:** a short quiz picks the starting skill for each subject.
 - **Moving up:** 9 of the last 10 first tries on the check, never the board. Learned skills come back after 1, 3, 7, 21 and 60 days. Three good checks make a skill "locked in"; a forgotten one goes back into practice.
 - **Grown-ups page:** minutes, first-try accuracy, recent misses, every skill's status, daily minutes, reading aloud, switching enemies off, and backup.
@@ -384,7 +390,7 @@ An original retro arcade game for kindergarten to grade 5, in the spirit of 90s 
 
 It is practice for core skills, not a curriculum, and nobody has measured its effect on learning yet.
 
-- `skills.js` holds every skill and its questions, `engine.js` the learning rules, `stories.js` the stories, `art.js` the drawings. To add a skill, add an entry to `math` or `reading` in teaching order. Keep existing ids, because saved progress uses them.
+- `skills.js` holds every skill and its questions, `engine.js` the learning rules, `stories.js` the stories, `art.js` the drawings, `logic.js` the rules of the other games, `games.js` their screens, `adventure.js` the Blackwater story. To add a skill, add an entry to `math` or `reading` in teaching order. Keep existing ids, because saved progress uses them.
 - Change the number in `sw.js` with every release.
 
-Tests: `node --test tests/frog-gulp.test.mjs`. Pages: `https://<your-username>.github.io/claude/frog-gulp/`.
+Tests: `node --test tests/frog-gulp.test.mjs tests/frog-gulp-games.test.mjs`. Pages: `https://<your-username>.github.io/claude/frog-gulp/`.

@@ -33,19 +33,20 @@ const equals = list => ({
   ask: askFact(list),
 });
 // "Gulp every true number sentence", for facts where few share an answer
-const truths = list => ({
+const minus = v => String(v).replace('-', '−');
+const truths = (list, more = {}) => ({
   pond(rnd) {
     const some = shuffle(list, rnd).slice(0, 24);
     return {
       rule: 'Gulp the number sentences that are true',
-      good: some.slice(0, 10).map(f => ({ t: `${f.t} = ${f.v}`, why: `${f.t} = ${f.v} is true` })),
+      good: some.slice(0, 10).map(f => ({ t: `${f.t} = ${minus(f.v)}`, why: `${f.t} = ${minus(f.v)} is true` })),
       bad: some.slice(10).map(f => {
-        const wrong = pick([f.v + 1, f.v - 1, f.v + 10, f.v - 10, f.v + 2].filter(v => v >= 0), rnd);
-        return { t: `${f.t} = ${wrong}`, why: `${f.t} is ${f.v}, not ${wrong}` };
+        const wrong = pick([f.v + 1, f.v - 1, f.v + 10, f.v - 10, f.v + 2].filter(v => v >= 0 || more.neg), rnd);
+        return { t: `${f.t} = ${minus(wrong)}`, why: `${f.t} is ${minus(f.v)}, not ${minus(wrong)}` };
       }),
     };
   },
-  ask: askFact(list),
+  ask: rnd => { const f = pick(list, rnd); return num(`${f.t} = ?`, f.v, `${f.t} = ${minus(f.v)}`, more); },
 });
 const sort = (rule, all, test, why) => ({ rule, good: all.filter(test).map(n => ({ t: String(n), why: why(n) })), bad: all.filter(n => !test(n)).map(n => ({ t: String(n), why: why(n) })) });
 const factorsOf = n => range(1, n).filter(d => n % d === 0);
@@ -106,6 +107,18 @@ const math = [
     pond(rnd) { const n = pick(range(8, 16), rnd), pad = (a, b) => ({ t: `${tenth(a)} + ${tenth(b)}`, why: `${tenth(a)} + ${tenth(b)} = ${tenth(a + b)}` });
       return { rule: `Gulp everything that equals ${tenth(n)}`, good: range(1, n - 1).map(a => pad(a, n - a)), bad: range(1, n - 1).flatMap(a => [pad(a, n - a + 1), pad(a, n - a + 10)]) }; },
     ask(rnd) { const a = pick(range(2, 48), rnd), b = pick(range(2, 48), rnd); return num(`${tenth(a)} + ${tenth(b)} = ?`, +tenth(a + b), `${tenth(a)} + ${tenth(b)} = ${tenth(a + b)}`, { dec: true }); } },
+  { id: 'm-ratio', grade: 6, name: 'Equal ratios',
+    pond(rnd) { const [n, d] = pick([[1, 3], [2, 3], [3, 4], [2, 5], [3, 5], [4, 5], [5, 6]], rnd), pad = ([a, b]) => ({ t: `${a} : ${b}`, why: `${a} : ${b} is ${a * d === b * n ? '' : 'not '}the same as ${n} : ${d}` });
+      return { rule: `Gulp ratios equal to ${n} : ${d}`, good: range(2, 11).map(k => pad([n * k, d * k])), bad: range(2, 9).flatMap(k => [[n * k + 1, d * k], [n * k, d * k + 2], [n + k, d + k]]).filter(([a, b]) => a * d !== b * n).map(pad) }; },
+    ask(rnd) { const [n, d] = pick([[1, 3], [2, 3], [3, 4], [2, 5], [3, 5], [4, 5], [5, 6]], rnd), k = pick(range(2, 9), rnd); return num(`${n} : ${d} = ? : ${d * k}`, n * k, `${n} : ${d} = ${n * k} : ${d * k}. Both sides times ${k}`); } },
+  { id: 'm-percent', grade: 6, name: 'Percents', ...truths([5, 10, 20, 25, 30, 50, 75].flatMap(p => range(1, 20).map(k => k * 20).filter(n => n * p % 100 === 0 && n <= 240).map(n => ({ t: `${p}% of ${n}`, v: n * p / 100 })))) },
+  { id: 'm-negative', grade: 6, name: 'Negative numbers', ...truths(range(-9, 9).flatMap(a => range(1, 9).flatMap(b => [{ t: `${minus(a)} + ${b}`, v: a + b }, { t: `${minus(a)} − ${b}`, v: a - b }, { t: `${minus(a)} + (−${b})`, v: a - b }])).filter(f => f.v < 0 || f.t.startsWith('−')), { neg: true }) },
+  { id: 'm-powers', grade: 6, name: 'Powers', ...truths([...range(2, 12).map(a => ({ t: `${a}²`, v: a * a })), ...range(2, 5).map(a => ({ t: `${a}³`, v: a ** 3 })), ...range(2, 6).flatMap(a => range(2, 5).filter(b => b !== a).map(b => ({ t: `${a}² + ${b}²`, v: a * a + b * b })))]) },
+  { id: 'm-equation', grade: 6, name: 'Solve for x',
+    pond(rnd) { const x = pick(range(2, 9), rnd), make = v => { const a = pick(range(2, 6), rnd), b = pick(range(1, 9), rnd); return pick([{ t: `${a}x = ${a * v}` }, { t: `${a}x + ${b} = ${a * v + b}` }, { t: `x + ${b} = ${v + b}` }, { t: `${a + b}x = ${(a + b) * v}` }].map(p => ({ ...p, why: `In ${p.t}, x is ${v}` })), rnd); };
+      const uniq = l => [...new Map(l.map(p => [p.t, p])).values()];
+      return { rule: `Gulp equations where x = ${x}`, good: uniq(range(1, 30).map(() => make(x))), bad: uniq(range(1, 40).map(() => make(pick(range(1, 10).filter(v => v !== x), rnd)))) }; },
+    ask(rnd) { const x = pick(range(2, 9), rnd), a = pick(range(2, 7), rnd), b = pick(range(1, 12), rnd), sub = rnd() < .5 && a * x > b, t = `${a}x ${sub ? '−' : '+'} ${b} = ${sub ? a * x - b : a * x + b}`; return num(`${t}. What is x?`, x, `${sub ? 'Add' : 'Take away'} ${b}, then divide by ${a}: x = ${x}`); } },
 ];
 
 /* ---------- reading ---------- */
@@ -191,6 +204,12 @@ const reading = [
   { id: 'r-roots', grade: 5, name: 'Greek and Latin roots', ...wordSkill({
     sets: [['seeing', w('vision visible spectator visual spectacles'), w('village vitamin')], ['water', w('aquarium hydrant hydrate aquatic dehydrated'), w('quarter hybrid')], ['writing', w('scribble autograph manuscript describe inscription'), w('screen graph')], ['carrying', w('portable transport import export porter'), w('popular portion')], ['light', w('photograph photon telephoto photosynthesis'), w('phone phantom')]],
     rule: c => `Gulp words with a root about ${c}`, q: c => `Which word has a root about ${c}?`, yes: (x, c) => `${x} has a root about ${c}`, no: (x, c) => `${x} does not have a root about ${c}` }) },
+  { id: 'r-tone', grade: 5, name: 'The feel of a word', ...wordSkill({
+    sets: [['good', w('thrifty curious confident determined slender youthful honest frank')], ['bad', w('stingy nosy arrogant pigheaded scrawny childish sneaky smug')]],
+    rule: c => c === 'good' ? 'Gulp words that make someone sound good' : 'Gulp words that make someone sound bad', q: c => `Which word would you use to make someone sound ${c}?`, yes: (x, c) => `${x} has a ${c} feel`, no: (x, c) => `${x} has a ${c === 'good' ? 'bad' : 'good'} feel` }) },
+  { id: 'r-academic', grade: 6, name: 'Textbook words', ...wordSkill({
+    sets: [['show', w('demonstrate illustrate reveal display')], ['change', w('alter modify transform convert')], ['limit', w('restrict confine curb constrain')], ['enough', w('sufficient ample adequate')], ['support', w('reinforce bolster sustain uphold')], ['short', w('concise brief terse succinct')]],
+    rule: c => `Gulp words that mean almost the same as ${c}`, q: c => `Which word means almost the same as ${c}?`, yes: (x, c) => `${x} means almost the same as ${c}`, no: (x, c) => `${x} does not mean ${c}` }) },
 ];
 // “photograph” and “graph” also carry the writing root, so they are never offered as wrong answers for it.
 const roots = reading.find(s => s.id === 'r-roots');
@@ -202,5 +221,5 @@ const roots = reading.find(s => s.id === 'r-roots');
 
 export const SUBJECTS = { math, reading };
 export const ALL = Object.fromEntries([...math.map(s => ({ ...s, subject: 'math' })), ...reading.map(s => ({ ...s, subject: 'reading' }))].map(s => [s.id, s]));
-export const GRADES = ['Kindergarten', 'Grade 1', 'Grade 2', 'Grade 3', 'Grade 4', 'Grade 5'];
-export const spoken = s => s.replace(/×/g, 'times').replace(/−/g, 'minus').replace(/÷/g, 'divided by').replace(/\+/g, 'plus').replace(/=/g, 'equals').replace(/(\d)\/(\d)/g, '$1 over $2').replace(/ \?$/, ' what?').replace(/[“”]/g, '').replace(/___/g, 'blank');
+export const GRADES = ['Kindergarten', 'Grade 1', 'Grade 2', 'Grade 3', 'Grade 4', 'Grade 5', 'Grade 6'];
+export const spoken = s => s.replace(/²/g, ' squared').replace(/³/g, ' cubed').replace(/−(?=\d)/g, ' negative ').replace(/×/g, 'times').replace(/−/g, 'minus').replace(/÷/g, 'divided by').replace(/\+/g, 'plus').replace(/=/g, 'equals').replace(/(\d)\/(\d)/g, '$1 over $2').replace(/ \?$/, ' what?').replace(/[“”]/g, '').replace(/___/g, 'blank');

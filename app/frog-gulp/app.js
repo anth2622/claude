@@ -1,7 +1,8 @@
 import { SUBJECTS, ALL, GRADES, shuffle, spoken } from './skills.js';
 import * as E from './engine.js';
 import { STORIES } from './stories.js';
-import { frog, foe, scene, SKINS, HATS, FOES } from './art.js';
+import { frog, foe, scene, mark, SKINS, HATS, FOES } from './art.js';
+import { GAMES, makeGames } from './games.js';
 
 const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const view = $('#view'), esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`);
@@ -24,7 +25,7 @@ const beep = (...notes) => {
   } catch { /* no sound here */ }
 };
 const SFX = { hop: () => beep([260, 0, .04]), yes: (m = 1) => beep([440 + m * 60], [660 + m * 90, .07, .12]), no: () => beep([170, 0, .14, 'sawtooth'], [110, .13, .28, 'sawtooth']), life: () => beep([784], [988, .08], [1319, .16, .25]), win: () => beep([523], [659, .09], [784, .18], [659, .27], [1047, .36, .3]),
-  beat: n => beep([n % 2 ? 62 : 73, 0, .09, 'triangle', .14]) };
+  ping: d => beep([1100 - d * 60, 0, .3, 'sine', .12]), beat: n => beep([n % 2 ? 62 : 73, 0, .09, 'triangle', .14]) };
 const synth = window.speechSynthesis;
 const english = () => { try { return synth?.getVoices().filter(v => /^en/i.test(v.lang)) || []; } catch { return []; } };
 const canSpeak = () => db.sound && english().length > 0;
@@ -52,7 +53,7 @@ function who() {
     ${db.kids.length ? `<h2>Select player</h2><div class="who">${db.kids.map((k, i) => `<button data-kid="${i}">${frog(k.skin, k.hat)}${esc(k.name)}</button>`).join('')}</div>` : ''}
     ${db.kids.length ? '<div class="row"><button id="add">New player</button><button class="flat" id="parents">Grown-ups</button></div>' : ''}
     <form class="sheet" id="new" ${db.kids.length ? 'hidden' : ''}><label class="f" for="name">Player name<input id="name" maxlength="20" autocomplete="off" required></label>
-    <label class="f" for="grade">Grade<select id="grade">${GRADES.map((g, i) => `<option value="${i}" ${i === 3 ? 'selected' : ''}>${g}</option>`).join('')}</select></label>
+    <label class="f" for="grade">Grade<select id="grade">${GRADES.map((g, i) => `<option value="${i}" ${i === 5 ? 'selected' : ''}>${g}</option>`).join('')}</select></label>
     <button class="go">Start</button><p>Names and scores stay on this device.</p></form>${db.kids.length ? '' : '<button class="flat" id="parents">Grown-ups: how it works, or restore a backup</button>'}`);
   on('[data-kid]', b => { kid = db.kids[b.dataset.kid]; home(); });
   on('#add', b => { $('#new').hidden = false; b.hidden = true; $('#name').focus(); });
@@ -62,14 +63,15 @@ function who() {
 
 const skillLine = s => { if (!kid.placed[s]) return 'Take the level test'; const id = E.current(kid, s); return id ? ALL[id].name : 'All clear. Keep it sharp'; };
 function home() {
-  const mins = Math.floor(E.day(kid, today()).sec / 60), done = mins >= kid.goal, best = Math.max(0, ...db.scores.map(s => s.score));
+  const mins = Math.floor(E.day(kid, today()).sec / 60), done = mins >= kid.goal, best = g => db.scores.find(s => s.game === g)?.score;
   show(`${scene(kid.skin, kid.hat)}<div class="row"><h2 class="grow">${esc(kid.name)}</h2><span>${kid.flies} flies</span></div>
-    <div><p>${done ? "Today's training is done. Go do something else for a while." : `Training today: ${mins} of ${kid.goal} min`}</p><div class="bar"><i style="width:${Math.min(100, mins / kid.goal * 100)}%"></i></div></div>
-    <div class="menu">${['math', 'reading'].map(s => `<button data-go="${s}"><b>${NAMES[s]}</b><span>${skillLine(s)}</span></button>`).join('')}
-    <button id="arcade"><b>Arcade</b><span>${best ? `High score ${best}` : 'Endless mode'}</span></button><button id="story"><b>Read</b><span>${Object.keys(kid.stories).length} of ${STORIES.length} stories</span></button><button id="shop"><b>Skins</b><span>Spend your flies</span></button></div>
+    <div><p>${done ? "That's your time for today. Go do something else for a while." : `Played today: ${mins} of ${kid.goal} min`}</p><div class="bar"><i style="width:${Math.min(100, mins / kid.goal * 100)}%"></i></div></div>
+    <h2>Games</h2><div class="arcade">${Object.entries(GAMES).map(([g, [name, line]]) => `<button data-game="${g}">${mark(g)}<b>${name}</b><span>${line}</span>${best(g) !== undefined ? `<i>Best ${best(g)}</i>` : ''}</button>`).join('')}</div>
+    <h2>Training</h2><div class="menu">${['math', 'reading'].map(s => `<button data-go="${s}"><b>${NAMES[s]}</b><span>${skillLine(s)}</span></button>`).join('')}
+    <button id="story"><b>Read</b><span>${Object.keys(kid.stories).length} of ${STORIES.length} stories</span></button><button id="shop"><b>Skins</b><span>Spend your flies</span></button></div>
     <div class="row"><button class="flat" id="sound" aria-pressed="${db.sound}">Sound: ${db.sound ? 'on' : 'off'}</button><button class="flat" id="switch">Switch player</button><button class="flat" id="parents">Grown-ups</button></div>`);
   on('[data-go]', b => kid.placed[b.dataset.go] ? start(b.dataset.go) : place(b.dataset.go));
-  on('#arcade', arcadeMenu); on('#story', stories); on('#shop', shop); on('#switch', who); on('#parents', gate);
+  on('[data-game]', b => b.dataset.game === 'gulp' ? arcadeMenu() : games[b.dataset.game]()); on('#story', stories); on('#shop', shop); on('#switch', who); on('#parents', gate);
   on('#sound', () => { db.sound = !db.sound; save(); home(); });
 }
 
@@ -82,7 +84,7 @@ function question(el, q, done, { teach = true } = {}) {
   const tiles = q.type === 'spell' ? shuffle([...q.a, ...shuffle([...'abdeimnoprstu'].filter(c => !q.a.includes(c))).slice(0, 2)]) : [];
   el.innerHTML = `<div class="frog">${me('happy')}</div><h2 class="${isSum && !q.dots ? 'sum' : 'words'}">${esc(q.q)}</h2>${q.dots ? dots(q.dots) : ''}${canSpeak() ? ear : ''}
     ${q.type === 'pick' ? `<div class="opts ${long ? 'long' : ''}">${q.opts.map((o, i) => `<button data-o="${i}">${esc(o)}</button>`).join('')}</div>` : `<div class="box" id="typed" aria-live="polite"></div>`}
-    ${isSum ? `<div class="keys">${[7, 8, 9, 4, 5, 6, 1, 2, 3, q.dec ? '.' : 'Clear', 0].map(k => `<button data-k="${k}">${k}</button>`).join('')}<button class="go" data-k="ok">OK</button></div>` : ''}
+    ${isSum ? `<div class="keys">${[7, 8, 9, 4, 5, 6, 1, 2, 3, q.dec ? '.' : q.neg ? '−' : 'Clear', 0].map(k => `<button data-k="${k}">${k}</button>`).join('')}<button class="go" data-k="ok">OK</button>${q.dec || q.neg ? '<button class="full" data-k="Clear">Clear</button>' : ''}</div>` : ''}
     ${tiles.length ? `<div class="tiles">${tiles.map((c, i) => `<button data-t="${i}">${c}</button>`).join('')}</div><div class="row"><button data-undo>Undo</button><button class="go" data-done>Done</button></div>` : ''}<div data-why></div>`;
   const speak = () => say(q.say || q.q);
   if (kid.aloud || q.type === 'spell') speak();
@@ -101,8 +103,8 @@ function question(el, q, done, { teach = true } = {}) {
   const put = s => { typed = s; $('#typed', el).textContent = s; };
   const key = k => {
     if (over) return;
-    if (k === 'ok') { if (/\d/.test(typed)) finish(Math.abs(+typed - +q.a) < 1e-9); }
-    else if (k === 'Clear') put(''); else if (k === 'del') put(typed.slice(0, -1));
+    if (k === 'ok') { if (/\d/.test(typed)) finish(Math.abs(+typed.replace('−', '-') - +q.a) < 1e-9); }
+    else if (k === 'Clear') put(''); else if (k === '−') put(typed.startsWith('−') ? typed.slice(1) : `−${typed}`); else if (k === 'del') put(typed.slice(0, -1));
     else if (typed.length < 5 && !(k === '.' && typed.includes('.'))) put(typed + k);
   };
   $$('[data-k]', el).forEach(b => b.addEventListener('click', () => key(b.dataset.k)));
@@ -111,7 +113,7 @@ function question(el, q, done, { teach = true } = {}) {
   $$('[data-t]', el).forEach(b => b.addEventListener('click', () => { used.push(b); b.disabled = true; put(typed + tiles[b.dataset.t]); }));
   $('[data-undo]', el)?.addEventListener('click', () => { if (used.length) { used.pop().disabled = false; put(typed.slice(0, -1)); } });
   $('[data-done]', el)?.addEventListener('click', () => typed && finish(typed === q.a));
-  question.key = e => { if (!isSum || over || e.target.closest('button') && e.key === 'Enter' && e.target.dataset.k !== undefined) return; if (/^[\d.]$/.test(e.key) && (e.key !== '.' || q.dec)) key(e.key); else if (e.key === 'Enter') key('ok'); else if (e.key === 'Backspace') key('del'); };
+  question.key = e => { if (!isSum || over || e.target.closest('button') && e.key === 'Enter' && e.target.dataset.k !== undefined) return; if (/^[\d.]$/.test(e.key) && (e.key !== '.' || q.dec)) key(e.key); else if (e.key === '-' && q.neg) key('−'); else if (e.key === 'Enter') key('ok'); else if (e.key === 'Backspace') key('del'); };
 }
 addEventListener('keydown', e => { if ($('.ask')) question.key?.(e); });
 
@@ -150,7 +152,7 @@ const arcadeSkill = run => {
 function pond(run) {
   const arcade = run.mode === 'arcade', id = arcade ? arcadeSkill(run) : E.current(kid, run.subject) || shuffle(SUBJECTS[run.subject])[0].id;
   const { rule, pads, spare } = E.makePond(id), N = pads.length, kinds = foesFor(run);
-  const tick = Math.max(480, arcade ? 1050 - run.level * 55 : [1500, 1300, 1100, 950, 850, 800][kid.grade] - run.level * 20);
+  const tick = Math.max(480, arcade ? 1050 - run.level * 55 : [1500, 1300, 1100, 950, 850, 800, 780][kid.grade] - run.level * 20);
   if (!arcade) run.lives = 3;
   let frogAt = 0, combo = 0, over = false, paused = true, safeUntil = 0, path = [], hopper = null, beat = 0, refills = 4, left = pads.filter(p => p.ok).length;
   const foes = [], size = t => t.length > 8 ? 'l' : t.length > 5 ? 'm' : t.length < 3 ? 's' : '', mult = () => Math.min(5, 1 + Math.floor(combo / 3));
@@ -222,7 +224,7 @@ function pond(run) {
   };
   kinds.forEach((kind, i) => { const el = document.createElement('div'); el.className = 'mover'; el.innerHTML = foe(kind); put(el, -3, -3); $('#foes').append(el); foes.push({ kind, el, r: -3, c: -3, wait: 2 + i * 3 }); });
   const timer = setInterval(swim, tick);
-  addEventListener('resize', draw); addEventListener('keydown', keys); on('#back', () => arcade && run.score ? gameOver(run) : home()); on('[data-say]', () => say(rule));
+  addEventListener('resize', draw); addEventListener('keydown', keys); on('#back', () => arcade && run.score > 0 ? gameOver(run) : home()); on('[data-say]', () => say(rule));
   frogAt = pads.findIndex(p => !p.ok); moveSafe(); hud(); draw(); // starts on a wrong square, so nothing is given away for free
   const fresh = kinds.length && (arcade ? NEW_AT[run.level] : run.level === 1 && kinds[kinds.length - 1]);
   pop(`<h2>Level ${run.level}</h2><p>${esc(rule)}</p>${fresh ? `<div class="new">${foe(fresh)}<div><b>${FOES[fresh][0]}</b><br>${FOES[fresh][1]}</div></div>` : ''}${run.level === 1 ? `<p style="font-size:21px">Tap a square to go there and gulp. On a keyboard: arrows or WASD, space to gulp.${kinds.length ? ' Blue squares are safe.' : ''}</p>` : ''}<button class="go">Go</button>`);
@@ -231,18 +233,22 @@ function pond(run) {
 
 /* ---------- arcade ---------- */
 const start = subject => pond({ mode: 'train', subject, level: 1, score: 0 });
-const table = run => db.scores.length ? `<table class="scores"><tr><th>#</th><th>Name</th><th>Level</th><th>Score</th></tr>${db.scores.map((s, i) => `<tr class="${s === run ? 'mine' : ''}"><td>${i + 1}</td><td>${esc(s.name)}</td><td>${s.level}</td><td>${s.score}</td></tr>`).join('')}</table>` : '<p>No scores yet. Be the first.</p>';
+const table = (game, run) => { const list = db.scores.filter(s => s.game === game); return list.length ? `<table class="scores"><tr><th>#</th><th>Name</th><th>${game === 'market' ? 'Night' : game === 'blackwater' ? 'Clues' : 'Level'}</th><th>Score</th></tr>${list.map((s, i) => `<tr class="${s === run ? 'mine' : ''}"><td>${i + 1}</td><td>${esc(s.name)}</td><td>${s.level}</td><td>${s.score}</td></tr>`).join('')}</table>` : '<p>No scores yet. Be the first.</p>'; };
 function arcadeMenu() {
-  show(`${topbar('Arcade')}<h2>Endless boards. Three lives. How far can you get?</h2><p>Every level is faster, with new enemies. An extra life every 1,000 points. Arcade is for fun: it doesn't change your training level.</p>
-    <div class="menu">${[['math', 'Math', 'Numbers only'], ['reading', 'Words', 'Words only'], ['mix', 'Mixed', 'Anything goes']].map(([k, a, b]) => `<button data-a="${k}"><b>${a}</b><span>${b}</span></button>`).join('')}</div><section class="sheet"><h2>High scores</h2>${table()}</section>`);
+  show(`${topbar('Gulp')}<h2>Endless boards. Three lives. How far can you get?</h2><p>Every level is faster, with new enemies. An extra life every 1,000 points. It doesn't change your training level.</p>
+    <div class="menu">${[['math', 'Math', 'Numbers only'], ['reading', 'Words', 'Words only'], ['mix', 'Mixed', 'Anything goes']].map(([k, a, b]) => `<button data-a="${k}"><b>${a}</b><span>${b}</span></button>`).join('')}</div><section class="sheet"><h2>High scores</h2>${table('gulp')}</section>`);
   on('#back', home); on('[data-a]', b => pond({ mode: 'arcade', subject: b.dataset.a, level: 1, score: 0, lives: 3 }));
 }
-function gameOver(run) {
-  const mine = { name: kid.name, score: run.score, level: run.level }; db.scores = [...db.scores, mine].sort((a, b) => b.score - a.score).slice(0, 10); save();
-  const rank = db.scores.indexOf(mine); if (rank === 0) SFX.win();
-  show(`${topbar('Game over')}<div class="ask"><div class="frog">${me(rank === 0 ? 'gulp' : 'ouch')}</div><h2>${rank === 0 ? 'New high score' : 'Game over'}</h2><p>${run.score} points, level ${run.level}</p><section class="sheet" style="width:100%">${table(mine)}</section><button class="go" id="again">Play again</button></div>`);
-  on('#back', home); on('#again', () => pond({ mode: 'arcade', subject: run.subject, level: 1, score: 0, lives: 3 }));
+const gameOver = run => finish('gulp', run.score, run.level, () => pond({ mode: 'arcade', subject: run.subject, level: 1, score: 0, lives: 3 }));
+// Every game ends here: high scores, a few flies, and anything worth knowing about how it ended.
+function finish(game, score, level, again, notes = []) {
+  const mine = { name: kid.name, score, level, game }, flies = Math.min(25, Math.floor(score / 40));
+  db.scores = [...db.scores, mine].sort((a, b) => b.score - a.score).filter((s, i, all) => all.slice(0, i).filter(x => x.game === s.game).length < 10); kid.flies += flies; save();
+  const top = db.scores.find(s => s.game === game) === mine && score > 0; if (top) SFX.win();
+  show(`${topbar(GAMES[game][0])}<div class="ask"><div class="frog">${me(top ? 'gulp' : 'ouch')}</div><h2>${top ? 'New high score' : game === 'market' || game === 'blackwater' ? 'The end' : 'Game over'}</h2><p>Score ${score}. ${flies} flies earned.</p>${notes.length ? `<div class="how">${notes.map(t => `<p>${esc(t)}</p>`).join('')}</div>` : ''}<section class="sheet" style="width:100%">${table(game, mine)}</section><div class="row"><button class="go" id="again">Play again</button><button id="home">All games</button></div></div>`);
+  on('#back', home); on('#home', home); on('#again', again);
 }
+const games = makeGames({ $: s => $(s, view), $$: s => $$(s, view), on, show, esc, topbar, home, finish, SFX, kid: () => kid, miss: (id, q) => { E.noteMiss(kid, id, q); save(); }, aloud: t => { if (kid.aloud) say(t); } });
 
 /* ---------- the recall check ---------- */
 function check(run) {
@@ -276,7 +282,7 @@ function results(run, answers) {
 
 /* ---------- stories ---------- */
 function stories() {
-  const mine = [0, 0, 1, 1, 2, 2][kid.grade], bands = ['Short', 'Medium', 'Long'];
+  const mine = [0, 0, 1, 1, 2, 2, 2][kid.grade], bands = ['Short', 'Medium', 'Long'];
   show(`${topbar('Read')}${[mine, ...[0, 1, 2].filter(b => b !== mine)].map(b => `<h2>${bands[b]}</h2><div class="menu">${STORIES.filter(s => s.band === b).map(s => `<button data-s="${s.id}"><b>${esc(s.title)}</b><span>${kid.stories[s.id] !== undefined ? `Best: ${kid.stories[s.id]} of ${s.qs.length}` : 'New'}</span></button>`).join('')}</div>`).join('')}`);
   on('#back', home); on('[data-s]', b => story(STORIES.find(s => s.id === b.dataset.s)));
 }
@@ -330,7 +336,7 @@ function parents(k, from, note = '') {
   ${['math', 'reading'].map(x => `<section class="sheet"><h2>${NAMES[x]}</h2><ul class="list">${SUBJECTS[x].map(row).join('')}</ul><button data-re="${x}">Find ${NAMES[x].toLowerCase()} level again</button></section>`).join('')}
   <section class="sheet"><h2>Settings for ${esc(k.name)}</h2><label class="f" for="goal">Minutes a day<select id="goal">${[10, 15, 20, 30, 45].map(m => `<option ${m === k.goal ? 'selected' : ''}>${m}</option>`).join('')}</select></label>
     <label class="c"><input type="checkbox" id="aloud" ${k.aloud ? 'checked' : ''}>Read questions aloud</label><label class="c"><input type="checkbox" id="calm" ${k.calm ? 'checked' : ''}>No enemies</label><button id="del">Remove ${esc(k.name)}</button></section>` : ''}
-  <section class="sheet"><h2>How it works</h2><p>Each math or reading level is a board, then a bonus round of 10 check questions. Only first tries on the check count. Arcade never changes progress. Learned skills come back after 1, 3, 7, 21 and 60 days, and a forgotten one goes back into practice.</p><p>It covers core skills, not a whole school curriculum: no geometry, measurement, writing or long books. Nothing replaces reading together.</p>${canSpeak() ? '' : '<p>This device has no English voice, or sound is off, so reading aloud and spelling are off.</p>'}</section>
+  <section class="sheet"><h2>How it works</h2><p>Each math or reading level is a board, then a bonus round of 10 check questions. Only first tries on the check count. The other games never move a player up or down, but facts missed in Skyfall come back in training. Learned skills come back after 1, 3, 7, 21 and 60 days, and a forgotten one goes back into practice.</p><p>The games use logic, coordinates, unit prices, percents, word parts and close reading. It still isn't a whole school curriculum: there is little geometry, no writing and no long books. Nothing replaces reading together.</p>${canSpeak() ? '' : '<p>This device has no English voice, or sound is off, so reading aloud and spelling are off.</p>'}</section>
   <section class="sheet"><h2>Backup</h2><p>Progress lives only in this browser. Copy a backup now and then, or to move to another device.</p>${db.kids.length ? '<button id="copy">Copy backup</button>' : ''}<label class="f" for="paste">Paste a backup here<textarea id="paste" rows="3"></textarea></label><p class="err" role="alert" hidden></p><button id="restore">Restore</button></section>`);
   const again = n => parents(k, from, n);
   on('#back', () => { save(); if (from === home && !db.kids.includes(kid)) who(); else from(); }); on('[data-pick]', b => parents(db.kids[b.dataset.pick], from));

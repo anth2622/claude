@@ -35,3 +35,14 @@ export const scene = (skin, hat) => {
   box(56, 63, 48, 4, '#178a2e'); box(60, 62, 40, 1, '#4be04b'); box(60, 67, 40, 1, '#0b4f1c');
   return `<div class="scene" aria-hidden="true"><svg viewBox="0 0 160 70" preserveAspectRatio="xMidYMax slice" shape-rendering="crispEdges">${out.join('')}</svg><div class="hero">${frog(skin, hat)}</div></div>`;
 };
+
+// One 16 x 16 picture per game, for the menu
+const MARKS = {
+  skyfall: ['......R.', '.....R.R', '.....RRY', '....RRYY', '....RYYW', '....RSSS', '...RSSSS', '...RSSES', '....SSSS', '........', '........', '........', '..C.....', '.CCC..C.', '.CCC.CCC', 'TTTTTTTT'],
+  vault: ['........', '.VVVVVVV', '.VTTTTTT', '.VTTTTTT', '.VTTTTYY', '.VTTTYTT', 'VVTTYTTY', 'VVTTYTYY', '.VTTYTYY', '.VTTYTTY', '.VTTTYTT', '.VTTTTYY', '.VTTTTTT', '.VVVVVVV', '..VV....', '........'],
+  sonar: ['........', '.....GGG', '...GG...', '..G.....', '.G....GG', '.G...G..', 'G...G...', 'G...G..Y', 'G...G..Y', 'G...G...', '.G...G..', '.G....GG', '..G.....', '...GG...', '.....GGG', '........'],
+  market: ['.......Y', '......YY', '......SS', '.....SSS', '....RRRR', '...RRYYY', '..RRYYWW', '..RRYWWW', '..RRYWWW', '..RRYYWW', '...RRYYY', '....RRRR', '.....SSS', '......SS', '.......Y', '.......Y'],
+  blackwater: ['.......R', '......RR', '.....RRR', '.....VYY', '.....VYY', '.....VVV', '.....VVV', '....VVVV', '....VVVV', '....VVEE', '...VVVEE', '...VVVEE', 'TTTTTTTT', 'CTTCCTTT', 'TTTTTTCC', '........'],
+  lab: ['.....VVV', '......V.', '......V.', '......V.', '......V.', '.....V..', '....V...', '....VMMM', '...VMMMM', '..VMMWMM', '..VMMMMM', '.VMMMMWM', '.VMMMMMM', '.VVVVVVV', '........', '........'],
+};
+export const mark = id => id === 'gulp' ? frog() : px(MARKS[id], { ...PIX, G: '#4be04b' });
