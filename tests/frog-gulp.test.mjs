@@ -17,7 +17,8 @@ test('every skill makes full ponds and sound questions', () => {
     const rnd = rng(id.length * 31 + id.charCodeAt(3));
     for (let i = 0; i < 150; i++) {
       const p = E.makePond(id, rnd), good = new Set(p.pads.filter(x => x.ok).map(x => x.t + (x.dots || '')));
-      assert.equal(p.pads.length, 20, id);
+      assert.equal(p.pads.length, 24, id); assert.equal(p.spare.length, 8, id);
+      for (const x of p.spare) assert.ok(p.pads.every(y => y.t + (y.dots || '') !== x.t + (x.dots || '') || y.ok === x.ok), id);
       assert.ok(p.rule && p.pads.every(x => (x.t || x.dots) && x.why), id);
       for (const x of p.pads) if (!x.ok) assert.ok(!good.has(x.t + (x.dots || '')), `${id}: ${x.t} is both right and wrong`);
       const q = ALL[id].ask(rnd, { voice: i % 2 === 0 });
@@ -90,6 +91,8 @@ test('backups survive a round trip and drop junk', () => {
   const bad = E.cleanKid({ name: 'x'.repeat(99), skin: '"><b>', skills: { nope: {}, 'm-count': { st: 'evil', box: 99 } }, days: { '<b>': {} } });
   assert.equal(bad.name.length, 20); assert.equal(bad.skin, 'green'); assert.deepEqual(bad.days, {}); assert.equal(bad.skills['m-count'].st, 'new');
   assert.throws(() => E.cleanKid({}));
+  assert.deepEqual(E.cleanScores([{ name: 'A', score: 5, level: 1 }, null, { name: 'B', score: '9', level: 2, x: 1 }]), [{ name: 'B', score: 9, level: 2 }, { name: 'A', score: 5, level: 1 }]);
+  assert.deepEqual(E.cleanScores('junk'), []);
 });
 
 test('stories are complete and days add up across months', () => {

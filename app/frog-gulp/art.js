@@ -1,24 +1,37 @@
-// All drawings. Colors come from these tables only, never from saved text.
-export const SKINS = { green: ['Leaf', 0, '#58b947', '#2f8a35', '#d9f2a5'], blue: ['Sky', 40, '#4aa8f0', '#2573bd', '#d3efff'], pink: ['Berry', 60, '#f7719c', '#c23c6d', '#ffe0ea'], gold: ['Sunny', 100, '#f8b72e', '#c98207', '#fff1c2'], red: ['Tomato', 150, '#ee5544', '#b32a21', '#ffdcd2'], night: ['Midnight', 250, '#5a5fc4', '#363a8c', '#dcdcff'] };
-export const HATS = {
-  none: ['No hat', 0, ''],
-  bow: ['Bow', 30, '<path d="M50 20 34 11v18zM50 20l16-9v18z" fill="#ff5c8a"/><circle cx="50" cy="20" r="5" fill="#c92c5d"/>'],
-  party: ['Party hat', 50, '<path d="M50-2 38 27h24z" fill="#ffd43b"/><path d="m45 11 14 9M41 20l16 7" stroke="#ff5c8a" stroke-width="3"/><circle cx="50" cy="-1" r="4" fill="#ff5c8a"/>'],
-  cap: ['Ball cap', 80, '<path d="M33 27a17 15 0 0 1 34 0z" fill="#2573bd"/><path d="M58 24q20-2 24 5l-24 0z" fill="#1a558d"/>'],
-  wizard: ['Wizard hat', 140, '<path d="M54-8 36 26h30z" fill="#5a3ca8"/><ellipse cx="51" cy="27" rx="24" ry="4.5" fill="#432a86"/><circle cx="50" cy="15" r="3" fill="#ffd43b"/><circle cx="57" cy="20" r="2" fill="#ffd43b"/>'],
-  crown: ['Crown', 220, '<path d="m34 27-3-19 11 9 8-13 8 13 11-9-3 19z" fill="#ffd43b"/><path d="M34 27h32l.6-4H33.4z" fill="#d99a00"/><circle cx="50" cy="19" r="3" fill="#ff5c8a"/>'],
-};
+// Pixel art. Sprites are the left half of a 16 x 16 picture, one letter per pixel, mirrored when drawn.
+// Colors come from these tables only, never from saved text.
+export const SKINS = { green: ['Swamp', 0, '#4be04b', '#178a2e', '#c8ff9a'], blue: ['Ice', 40, '#55d8ff', '#1f6fd0', '#e4fbff'], pink: ['Neon', 60, '#ff55d4', '#a3148c', '#ffd0f4'], gold: ['Gold', 100, '#ffd23c', '#b97a00', '#fff4b8'], red: ['Lava', 150, '#ff5a36', '#a81616', '#ffd08a'], night: ['Shadow', 250, '#8d86ff', '#43389e', '#d9d5ff'] };
+export const HATS = { none: ['Nothing', 0], shades: ['Shades', 50], mohawk: ['Mohawk', 120], crown: ['Crown', 220] };
+const PIX = { K: '#000', W: '#fff', R: '#ff3b3b', Y: '#ffd23c', C: '#55d8ff', M: '#e54be5', S: '#d8a05a', E: '#8f1f1f', T: '#1f6fd0', P: '#7a1b8a', V: '#c9c9d8' };
+const px = (rows, pal = PIX) => `<svg viewBox="0 0 16 ${rows.length}" shape-rendering="crispEdges" aria-hidden="true">${rows.map((r, y) => [...r, ...[...r].reverse()].map((c, x) => c === '.' ? '' : `<path fill="${pal[c]}" d="M${x} ${y}h1v1h-1z"/>`).join('')).join('')}</svg>`;
+const FROG = ['........', '..GGG...', '.GGGGG..', '.GDDDG..', '.GWKKGGG', '.GWKKGGG', '.GGGGGGG', 'GGGGGGGG', 'GDDDDDDD', 'GGGGGGGG', '.GGLLLLL', 'GGGLLLLL', 'GGGDLLLL', 'GGGGDLLL', 'DGGGDDDD', 'DDD.....'];
+const MOODS = { happy: {}, gulp: { 3: '.GWWWG..', 8: 'GKKKKKKK', 9: 'GKRRRRRR', 10: '.GKKKKKK' }, ouch: { 3: '.GKGKG..', 4: '.GGKGGGG', 5: '.GKGKGGG', 8: 'GGGDDDDD', 9: 'GGDGGGGG' } };
+const TOPS = { shades: { 3: 'MMMMMMMM', 4: 'MTCTTMGG', 5: '.MTTMGGG' }, mohawk: { 0: '.......M', 1: '..GGG..M', 2: '.GGGGG.M', 3: '.GDDDG.M' }, crown: { 1: '..GGG.Y.', 2: '.GGGGGYY', 3: '.GDDDGYY' } };
 export const frog = (skin = 'green', hat = 'none', mood = 'happy') => {
-  const [, , c, d, b] = SKINS[skin] || SKINS.green;
-  const eye = x => `<circle cx="${x}" cy="31" r="14" fill="${c}"/>` + (mood === 'ouch' ? `<path d="m${x - 6} 26 12 9m0-9-12 9" stroke="#0d2f33" stroke-width="4" stroke-linecap="round"/>` : `<circle cx="${x}" cy="30" r="9.5" fill="#fff"/><circle cx="${x + (x < 50 ? 1.5 : -1.5)}" cy="31" r="5.5" fill="#0d2f33"/><circle cx="${x + (x < 50 ? 3 : 0)}" cy="28.5" r="2" fill="#fff"/>`);
-  const mouth = { happy: '<path d="M31 53q19 17 38 0" fill="none" stroke="#0d2f33" stroke-width="3.5" stroke-linecap="round"/>', gulp: '<ellipse cx="50" cy="57" rx="16" ry="10" fill="#6e1230"/><ellipse cx="50" cy="62" rx="10" ry="5" fill="#ff5c8a"/>', ouch: '<path d="M36 61q14-11 28 0" fill="none" stroke="#0d2f33" stroke-width="3.5" stroke-linecap="round"/>' }[mood];
-  return `<svg viewBox="0 -8 100 108" aria-hidden="true"><ellipse cx="50" cy="94" rx="40" ry="5" fill="#063c44" opacity=".25"/><path d="M20 66C0 66 2 92 16 94h18zM80 66c20 0 18 26 4 28H66z" fill="${d}"/><path d="M50 34c30 0 36 18 34 34s-14 26-34 26-32-10-34-26 4-34 34-34z" fill="${c}"/><path d="M50 62c17 0 22 8 21 17s-10 15-21 15-20-6-21-15 4-17 21-17z" fill="${b}"/>${eye(31)}${eye(69)}<circle cx="24" cy="54" r="5" fill="#ff8fa9" opacity=".7"/><circle cx="76" cy="54" r="5" fill="#ff8fa9" opacity=".7"/>${mouth}<path d="M10 95q4-8 9 0 5-7 9 0zM72 95q4-7 9 0 5-8 9 0z" fill="${d}"/>${(HATS[hat] || HATS.none)[2]}</svg>`;
+  const [, , G, D, L] = SKINS[skin] || SKINS.green, rows = [...FROG];
+  for (const over of [MOODS[mood], TOPS[hat]]) for (const y in over || {}) rows[y] = over[y];
+  return px(rows, { ...PIX, G, D, L });
 };
-export const turtle = () => `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M14 66 4 82l20-6zM86 66l10 16-20-6zM18 34 8 20l22 6zM82 34l10-14-22 6z" fill="#a34a1f"/><circle cx="50" cy="20" r="17" fill="#c25d2a"/><path d="M36 13l12 6M64 13l-12 6" stroke="#3a1206" stroke-width="4" stroke-linecap="round"/><circle cx="43" cy="22" r="3.5" fill="#fff"/><circle cx="57" cy="22" r="3.5" fill="#fff"/><path d="m41 30 4 4 5-4 5 4 4-4" fill="none" stroke="#fff" stroke-width="2.5"/><ellipse cx="50" cy="58" rx="36" ry="32" fill="#6b2740"/><path d="M50 32 68 45v22L50 80 32 67V45z" fill="#96385a"/><path d="M50 32V26M68 45l12-6M68 67l12 8M50 80v10M32 67l-12 8M32 45l-12-6" stroke="#96385a" stroke-width="4"/></svg>`;
-export const scene = (skin, hat) => `<div class="scene" aria-hidden="true"><svg viewBox="0 0 800 340" preserveAspectRatio="xMidYMax slice"><defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffd98a"/><stop offset="1" stop-color="#ff9ebb"/></linearGradient><linearGradient id="wat" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#1ba0a6"/><stop offset="1" stop-color="#0b6e78"/></linearGradient></defs>
-<path fill="url(#sky)" d="M0 0h800v220H0z"/><circle cx="600" cy="120" r="58" fill="#fff3c4"/><path d="M0 170q90-70 200-30t210-10 190 5 200-20v110H0z" fill="#5aa08c"/><path d="M0 195q120-50 260-15t260-10 280 0v60H0z" fill="#2f8070"/><path d="M0 205h800v135H0z" fill="url(#wat)"/>
-<path d="M540 222h120M560 236h80M575 250h50M90 260h90M640 300h110M30 310h70" stroke="#fff3c4" stroke-width="4" stroke-linecap="round" opacity=".55"/>
-<g stroke="#1f5b36" stroke-width="7" stroke-linecap="round"><path d="M150 265q-6-90 6-160M182 270q2-80 22-130M118 268q-10-60-26-90"/><path d="M690 262q8-80-6-140M660 262q-2-60-22-100"/></g><g fill="#7a3f1d"><rect x="148" y="78" width="16" height="46" rx="8"/><rect x="196" y="112" width="16" height="42" rx="8"/><rect x="676" y="92" width="16" height="46" rx="8"/></g>
-<ellipse cx="400" cy="306" rx="165" ry="30" fill="#084b54" opacity=".5"/><path d="M400 266c95 0 165 14 165 32s-70 32-165 32-165-14-165-32c0-14 40-25 100-30l35 22 0-24z" fill="#8fd14f"/><path d="M235 298c0 18 70 32 165 32s165-14 165-32c-10 14-75 24-165 24s-155-10-165-24z" fill="#4f9428"/>
-<g transform="translate(560 262)"><path d="M0 20q-40-8-34-34 20 2 34 34zM0 20q40-8 34-34-20 2-34 34z" fill="#ff7ea5"/><path d="M0 20q-24-22 0-52 24 30 0 52z" fill="#ffb3cb"/><circle cy="8" r="6" fill="#ffd43b"/></g>
-<g transform="translate(255 100)" fill="#0d2f33"><ellipse rx="7" ry="5"/><path d="M-2-4q-14-16-16-4t16 4zM2-4q14-16 16-4T2-4z" fill="#fff" opacity=".85"/></g><g transform="translate(305 95) scale(1.95)">${frog(skin, hat).replace('<svg viewBox="0 -8 100 108" aria-hidden="true">', '').replace('</svg>', '')}</g></svg></div>`;
+// What each enemy does is in app.js. Names and drawings are this game's own.
+export const FOES = {
+  snapper: ['Snapper', 'Swims in a straight line.', ['........', '......SS', '.....SKS', '.....SSS', '.SS.RRRR', 'SSSRRRRR', '.SRREERR', '..RRERRR', '..REERRE', '..RRERRR', '.SRREERR', 'SSSRRRRR', '.SS.RRRR', '.......S', '.......S', '........']],
+  drifter: ['Drifter', 'Turns when you least expect it.', ['........', '....C...', '.....C.C', 'VV...CCC', 'VVVV.CRC', '.VVVVCCC', '..VVVCCC', '....CCCC', '..CCTTTT', '.C..CCCC', '.C.CTTTT', '..C.CCCC', '.C..TTTT', '.....CCC', '......TC', '.......C']],
+  stalker: ['Stalker', 'Hunts you down.', ['........', '...YYY..', '...YKY.Y', '..YYYYYY', '..YYYYYY', '...YYYYY', '...WYYYY', '...YYYYY', '...WYYYY', '...YYYYY', '....WYYY', '....YYYY', '....WYYY', '....YKYY', '.....YYY', '........']],
+  sludge: ['Sludge', 'Refills squares you already cleared.', ['........', '........', '......MM', '....MMMM', '...MMMMM', '..MMWWMM', '..MMWKMM', '.MMMMMMM', '.MMMMMMM', '.MMKKKKK', '.MMMKWKW', 'MMMMMMMM', 'MMMMMMMM', 'MPMMPMMP', 'M.MP.MM.', '........']],
+};
+export const foe = kind => px(FOES[kind][2]);
+
+// Night swamp title picture, drawn on a coarse pixel grid
+export const scene = (skin, hat) => {
+  const out = [], box = (x, y, w, h, c) => out.push(`<path fill="${c}" d="M${x} ${y}h${w}v${h}h${-w}z"/>`);
+  for (const [x, y] of [[9, 6], [24, 15], [38, 5], [52, 12], [98, 4], [148, 9], [139, 22], [17, 26], [66, 4], [154, 28]]) box(x, y, 1, 1, '#fff');
+  for (let y = -12; y <= 12; y++) { const w = Math.round(Math.sqrt(150 - y * y)); box(118 - w, 20 + y, w * 2, 1, y > 6 ? '#e54be5' : y > 0 ? '#ff7ab8' : '#ffd23c'); }
+  for (const y of [22, 25, 28, 31]) box(100, y, 36, 1, '#0a0014');
+  [14, 9, 17, 11, 6, 13, 19, 10, 15, 7, 12, 18, 8, 14, 10, 16].forEach((h, i) => { box(i * 10, 42 - h, 10, h, '#1d0b38'); box(i * 10 + 3, 40 - h, 4, 2, '#1d0b38'); });
+  box(0, 42, 160, 28, '#12305e'); box(0, 42, 160, 1, '#55d8ff');
+  for (const [x, y, w] of [[104, 45, 28], [109, 48, 18], [113, 51, 10], [6, 47, 12], [30, 52, 9], [136, 56, 14], [12, 61, 16], [116, 63, 12]]) box(x, y, w, 1, x > 100 && x < 115 && y < 52 ? '#ff7ab8' : '#2f6db4');
+  for (const [x, h] of [[4, 30], [9, 22], [14, 34], [146, 32], [152, 24], [157, 36]]) { box(x, 70 - h, 1, h, '#0f6a3a'); box(x - 1, 70 - h, 3, 7, '#8a4a1f'); }
+  box(28, 57, 4, 2, '#0f6a3a'); box(36, 57, 4, 2, '#0f6a3a'); box(29, 57, 2, 1, '#ffd23c'); box(37, 57, 2, 1, '#ffd23c');
+  box(56, 63, 48, 4, '#178a2e'); box(60, 62, 40, 1, '#4be04b'); box(60, 67, 40, 1, '#0b4f1c');
+  return `<div class="scene" aria-hidden="true"><svg viewBox="0 0 160 70" preserveAspectRatio="xMidYMax slice" shape-rendering="crispEdges">${out.join('')}</svg><div class="hero">${frog(skin, hat)}</div></div>`;
+};

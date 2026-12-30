@@ -86,11 +86,11 @@ export function finishRound(kid, answers, today) {
   return events;
 }
 
-// 20 pads for the pond: 7 to 9 right ones, repeats only when a skill has few different pads
+// 24 squares for the board, 8 to 11 of them right, plus spares for refills;, repeats only when a skill has few different pads
 export function makePond(id, rnd = Math.random) {
-  const p = ALL[id].pond(rnd), want = 7 + Math.floor(rnd() * 3);
+  const p = ALL[id].pond(rnd), want = 8 + Math.floor(rnd() * 4);
   const fill = (list, n) => { const out = []; while (out.length < n) out.push(...shuffle(list, rnd).slice(0, n - out.length)); return out; };
-  return { rule: p.rule, pads: shuffle([...fill(p.good, want).map(x => ({ ...x, ok: true })), ...fill(p.bad, 20 - want).map(x => ({ ...x, ok: false }))], rnd) };
+  return { rule: p.rule, pads: shuffle([...fill(p.good, want).map(x => ({ ...x, ok: true })), ...fill(p.bad, 24 - want).map(x => ({ ...x, ok: false }))], rnd), spare: shuffle([...fill(p.good, 3).map(x => ({ ...x, ok: true })), ...fill(p.bad, 5).map(x => ({ ...x, ok: false }))], rnd) };
 }
 
 export function summary(kid, today) {
@@ -106,6 +106,7 @@ export function summary(kid, today) {
 const n = (v, max = 1e9) => Number.isFinite(+v) ? Math.min(Math.max(Math.round(+v), 0), max) : 0;
 const isDay = k => /^\d{4}-\d\d-\d\d$/.test(k);
 const text = (v, max = 200) => String(v ?? '').slice(0, max);
+export const cleanScores = l => (Array.isArray(l) ? l : []).filter(s => s && s.name).map(s => ({ name: text(s.name, 20), score: n(s.score), level: n(s.level, 999) })).sort((a, b) => b.score - a.score).slice(0, 10);
 export function cleanKid(k) {
   if (!k || typeof k !== 'object' || !text(k.name).trim()) throw new Error('That is not a Frog Gulp backup');
   const kid = newKid(text(k.name, 20), n(k.grade, 5));

@@ -371,12 +371,14 @@ Pages: `https://<your-username>.github.io/claude/full-court/`.
 
 # Frog Gulp: math and reading for kids (`app/frog-gulp/`)
 
-An original 90s-style hop-and-munch game for kindergarten to grade 5. A frog hops across lily pads and gulps the right answers while snapping turtles swim by. Then ten check questions decide whether the child moves up.
+An original retro arcade game for kindergarten to grade 5, in the spirit of 90s computer-lab games. Move a pixel frog around a grid, gulp the squares that fit the rule and dodge the enemies. Then a bonus round of ten check questions decides whether the player moves up.
+
+- **Arcade:** endless levels, combos, extra lives and a high-score table. It never changes training progress. Four enemies: Snapper goes straight, Drifter turns at random, Stalker hunts you, Sludge refills cleared squares. Blue squares are safe.
 
 - **23 math skills** from counting to decimals, **16 reading skills** from letters to Greek and Latin roots, and 9 short original stories with questions.
 - **Finds the level:** a short quiz picks the starting skill for each subject.
-- **Moving up:** 9 of the last 10 first tries on the check, never the pond game. Learned skills come back after 1, 3, 7, 21 and 60 days. Three good checks make a skill "locked in"; a forgotten one goes back into practice.
-- **Grown-ups page:** minutes, first-try accuracy, recent misses, every skill's status, daily minutes, reading aloud, a calm pond with no turtles, and backup.
+- **Moving up:** 9 of the last 10 first tries on the check, never the board. Learned skills come back after 1, 3, 7, 21 and 60 days. Three good checks make a skill "locked in"; a forgotten one goes back into practice.
+- **Grown-ups page:** minutes, first-try accuracy, recent misses, every skill's status, daily minutes, reading aloud, switching enemies off, and backup.
 - **Private:** no accounts, ads or tracking. Progress stays in that browser. Copy a backup to move it to another device.
 - Reading aloud and spelling use the device's own voice, and switch off if there isn't one.
 

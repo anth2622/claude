@@ -1,6 +1,6 @@
 // Change the number in CACHE with every release: that is how installed apps notice an update.
 // Caches the app so it plays offline.
-const CACHE = 'frog-gulp-v1';
+const CACHE = 'frog-gulp-v2';
 const SHELL = ['./', 'index.html', 'styles.css', 'app.js', 'art.js', 'skills.js', 'engine.js', 'stories.js',
   'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/apple-touch-icon.png'];
 

@@ -56,8 +56,8 @@ const tenth = n => (n / 10).toFixed(1);
 
 const math = [
   { id: 'm-count', grade: 0, name: 'Count to 10',
-    pond(rnd) { const n = pick(range(3, 9), rnd), pad = k => ({ t: '', dots: k, why: `That pad has ${k}` });
-      return { rule: `Gulp every pad with ${n} bugs`, good: Array(8).fill(pad(n)), bad: range(1, 10).filter(k => k !== n).map(pad) }; },
+    pond(rnd) { const n = pick(range(3, 9), rnd), pad = k => ({ t: '', dots: k, why: `That square has ${k}` });
+      return { rule: `Gulp every square with ${n} bugs`, good: Array(8).fill(pad(n)), bad: range(1, 10).filter(k => k !== n).map(pad) }; },
     ask(rnd) { const n = pick(range(1, 10), rnd); return num('How many bugs?', n, `There are ${n}`, { dots: n, key: `count ${n}` }); } },
   { id: 'm-bigger', grade: 0, name: 'Bigger numbers to 20',
     pond(rnd) { const n = pick(range(6, 14), rnd); return sort(`Gulp numbers bigger than ${n}`, range(0, 20), k => k > n, k => k === n ? `${k} is the same as ${n}` : `${k} is ${k > n ? 'bigger' : 'smaller'} than ${n}`); },
