@@ -1,32 +1,33 @@
 // Coin Cove: ties the 3D world to the learning games. Controls, stations, customers, quests, screens and saving.
 import * as L from './logic.js';
 import { createWorld, person, wearHat, animate, label } from './world.js';
+import { createAction, PETS } from './action.js';
 
 const $ = id => document.getElementById(id), { FRUIT, SKILLS, money } = L, KEY = 'coin-cove-v1';
 const hex = c => '#' + c.toString(16).padStart(6, '0');
 const UPGRADES = [
   ['magnet', 'Coin magnet', 'Coins fly to you', 1200], ['shoes', 'Speedy shoes', 'Run much faster', 2500], ['basket', 'Big basket', 'Pick 6 fruit from each tree', 3000],
-  ['cap', 'Blue cap', 'A hat', 1000], ['boots', 'Bouncy boots', 'Jump again in mid-air', 4500], ['pet', 'Parrot', 'Follows you everywhere', 6000], ['wizard', 'Wizard hat', 'A very tall hat', 7500],
+  ['cap', 'Blue cap', 'A hat', 1000], ['boots', 'Bouncy boots', 'Jump again in mid-air', 4500], ['board', 'Hoverboard', 'Zoom around twice as fast', 4000], ['pet', 'Parrot', 'A pet that finds 1 extra fruit in every tree', 6000], ['wizard', 'Wizard hat', 'A very tall hat', 7500],
 ];
 const HATS = ['cap', 'wizard', 'crown'], SHIRTS = [0xff5a4f, 0x1fb6d9, 0x2ec27e, 0xffc300, 0x8f5bea, 0x2b2f3a], SKINS = [0xffdbb5, 0xf2c18d, 0xc98d5e, 0x9a6238, 0x633d22];
 const PLACES = ['Mango Grove', 'Lemonade Beach', 'Crown Tower', 'Frosty Peaks', 'Sunset Desert', 'Jungle Ruins'];
-const fresh = () => ({ money: 0, stock: Object.fromEntries(Object.keys(FRUIT).map(k => [k, 0])), skills: Object.fromEntries(Object.keys(SKILLS).map(k => [k, L.newSkill()])), bridges: PLACES.map(() => false), own: {}, hat: '', shirt: 0, skin: 1, done: {}, best: 0, week: null, mute: false, v: 2 });
+const fresh = () => ({ money: 0, stock: Object.fromEntries(Object.keys(FRUIT).map(k => [k, 0])), skills: Object.fromEntries(Object.keys(SKILLS).map(k => [k, L.newSkill()])), bridges: PLACES.map(() => false), own: {}, hat: '', shirt: 0, skin: 1, done: {}, best: 0, week: null, mute: false, v: 2, eggs: [], pets: [], petOn: '', walk: 150 });
 let iceNow = null, digNow = null, lootT, pathRun = { on: false, ok: new Set() };
 let S = fresh(), W, busy = false, playing = false, orderNow = null, cratesNow = null, bridgeNow = {}, onClose = null;
 const load = d => { const f = fresh(); if (!d.v) for (const s of Object.values(d.skills || {})) s.level = Math.max(L.START_LEVEL, s.level); // saves from before the harder start
-  return { ...f, ...d, v: 2, stock: { ...f.stock, ...d.stock }, skills: { ...f.skills, ...d.skills }, bridges: f.bridges.map((b, i) => !!d.bridges?.[i]) }; };
+  return { ...f, ...d, v: 2, stock: { ...f.stock, ...d.stock }, skills: { ...f.skills, ...d.skills }, bridges: f.bridges.map((b, i) => !!d.bridges?.[i]), ...(d.own?.pet && !d.pets ? { pets: ['parrot'], petOn: 'parrot' } : {}) }; };
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* private window */ } };
 
 // ---- Sound
 let ac; const tone = (f, t = 0, d = .12, type = 'triangle', v = .12) => { if (S.mute || !ac) return; const o = ac.createOscillator(), g = ac.createGain(), at = ac.currentTime + t; o.type = type; o.frequency.setValueAtTime(f, at); g.gain.setValueAtTime(v, at); g.gain.exponentialRampToValueAtTime(.001, at + d); o.connect(g).connect(ac.destination); o.start(at); o.stop(at + d); };
-const sfx = { coin: () => { tone(988); tone(1319, .07, .2); }, jump: () => tone(330, 0, .14, 'square', .05), pop: () => tone(520, 0, .08), good: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, i * .09, .22)), bad: () => { tone(233, 0, .2, 'sawtooth', .06); tone(175, .14, .3, 'sawtooth', .06); }, splash: () => { for (let i = 0; i < 5; i++) tone(500 - i * 80, i * .04, .1, 'sine'); } };
+const sfx = { coin: () => { tone(988); tone(1319, .07, .2); }, jump: () => tone(330, 0, .14, 'square', .05), pop: () => tone(520, 0, .08), good: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, i * .09, .22)), bad: () => { tone(233, 0, .2, 'sawtooth', .06); tone(175, .14, .3, 'sawtooth', .06); }, shoot: () => { tone(700, 0, .07, 'sine', .08); tone(1050, .04, .08, 'sine', .06); }, squish: n => { tone(300 + Math.min(n, 8) * 70, 0, .1, 'square', .05); tone(600 + Math.min(n, 8) * 120, .05, .14); }, ring: n => { tone(784 + n * 110, 0, .16); tone(1175 + n * 110, .07, .24); }, bounce: () => { tone(220, 0, .1, 'sine'); tone(520, .06, .22, 'sine'); }, boom: () => { tone(90, 0, .35, 'sawtooth', .1); tone(55, .05, .45, 'sine', .25); }, splash: () => { for (let i = 0; i < 5; i++) tone(500 - i * 80, i * .04, .1, 'sine'); } };
 
 // ---- Heads-up display
 let toastT; const toast = (t, ms = 2600) => { $('toast').textContent = t; $('toast').classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => $('toast').classList.remove('on'), ms); };
 const fruitChip = (k, t) => `<span class="fr" style="--c:${hex(FRUIT[k].color)}"><i></i>${t}</span>`;
 function hud() {
   $('cash').textContent = money(S.money);
-  $('bag').innerHTML = Object.keys(FRUIT).filter(k => S.stock[k] > 0).map(k => fruitChip(k, `${S.stock[k]} <span class="sr">${FRUIT[k].many}</span>`)).join('');
+  $('bag').innerHTML = Object.keys(FRUIT).filter(k => S.stock[k] > 0).map(k => fruitChip(k, `${S.stock[k]} <span class="sr">${FRUIT[k].many}</span>`)).join('') + (A?.nextEgg() ? `<span class="fr">Egg: ${Math.ceil(S.walk)} m</span>` : '');
   $('quest').textContent = quest().text;
 }
 const pay = c => { S.money = Math.max(0, S.money + c); hud(); save(); };
@@ -34,15 +35,20 @@ const fruitCount = () => Object.values(S.stock).reduce((a, b) => a + b, 0);
 function tried(skill, clean) { const m = L.record(S.skills[skill], clean); save(); return m > 0 ? ` Level up! ${SKILLS[skill].name} is now level ${S.skills[skill].level}.` : ''; }
 
 function quest() {
+  if (A?.inFight()) return { text: 'Pop two bubbles that make his number. Jump over the red waves!', at: null };
   const st = id => { const s = stations.find(q => q.id === id); return [s.x, s.z]; }, near = () => { const t = W.trees.filter(t => t.wait <= 0 && t.x > -100 && openAt(t)).sort((a, b) => Math.hypot(a.x - W.pl.x, a.z - W.pl.z) - Math.hypot(b.x - W.pl.x, b.z - W.pl.z))[0]; return t ? [t.x, t.z] : null; };
   const b = S.bridges.indexOf(false), cost = b >= 0 && W.bridges[b].cost;
   if (!S.done.shop && fruitCount() < 6) return { text: `Walk into a fruit tree to pick fruit (${fruitCount()} of 6)`, at: near() };
   if (!S.done.shop) return { text: 'Serve your first customer at the fruit stall', at: st('shop') };
+  const touch = document.body.classList.contains('fingers');
+  if (!S.done.gloop) return { text: `Pop 3 gloops! Face one and ${touch ? 'tap Pop' : 'press F, or click it'}`, at: [2, 4] };
+  if (!S.done.rings) return { text: `Climb the hill, bounce on the pink pad, then hold ${touch ? 'Jump' : 'Space'} in the air to glide`, at: [-34, 1] };
   if (b === 1 && !S.done.crates && S.money >= 600) return { text: 'Find the best deal at the crate dock', at: st('crates') };
   if (b === 2 && !S.done.lemon) return { text: 'Open the lemonade lab across the new bridge', at: st('lemon') };
   for (const [i, id, text] of [[3, 'ice', 'Try an ice yard job on Frosty Peaks'], [4, 'dig', 'Hunt for treasure in the Sunset Desert'], [5, 'path', 'Cross the temple path in the Jungle Ruins']]) if (S.bridges[i] && !S.done[id]) return { text, at: id === 'path' && (W.pl.y > 1 || W.pl.z > 78) ? null : st(id) };
   if (b >= 0 && S.money >= cost) return { text: `Build the bridge to ${PLACES[b]}`, at: st('bridge' + b) };
   if (S.bridges[2] && !S.done.crown) return { text: 'Climb the tower course and win the crown', at: onCourse(W.pl) ? null : [2, -46] };
+  if (S.bridges[0] && !S.done.king && S.money < cost) return { text: 'Hop the stones to Palm Islet and battle King Gloop', at: [-32, 47] };
   if (b >= 0 && b < 2 && fruitCount() < 3) return { text: 'Pick more fruit to sell', at: near() };
   if (b >= 0) return { text: `Earn ${money(cost)} for the next bridge. ${money(cost - S.money)} to go.`, at: b < 2 ? st('shop') : st(['', '', 'lemon', 'lemon', 'ice', 'dig'][b]) };
   return { text: 'You opened every island! Beat your tower time, or save up for the workshop.', at: null };
@@ -94,9 +100,9 @@ function shop() {
     };
   }
   function sale() {
-    const tip = o.clean ? 100 : 0; o.lines.forEach(l => { S.stock[l.kind] -= l.qty; }); S.done.shop = true; const up = tried('shop', o.clean); orderNow = null; pay(o.total + tip); serveFront();
+    const tip = o.clean ? 100 * (A.pet().tips || 1) : 0; o.lines.forEach(l => { S.stock[l.kind] -= l.qty; }); S.done.shop = true; const up = tried('shop', o.clean); orderNow = null; pay(o.total + tip); serveFront();
     $('step').innerHTML = `<div class="row"><button class="go" id="next">${fruitCount() ? 'Next customer' : 'Back to the island'}</button></div>`; $('next').onclick = () => { if (fruitCount()) shop(); else shut(); }; $('next').focus({ preventScroll: true });
-    note(`Exactly right. You earned ${money(o.total)}${tip ? ' and a $1.00 tip for getting it all first try' : ''}.${up}`, true); sfx.coin();
+    note(`Exactly right. You earned ${money(o.total)}${tip ? ` and a ${money(tip)} tip for getting it all first try` : ''}.${up}`, true); sfx.coin();
   }
 }
 const cashBtn = c => c >= 100 ? `<button class="bill" data-c="${c}">$${c / 100}</button>` : `<button class="coin c${c}" data-c="${c}">${c}¢</button>`;
@@ -241,25 +247,35 @@ function workshop() {
     <p>Skin</p><div class="row">${SKINS.map((c, i) => `<button class="sw" data-skin="${i}" aria-label="Skin ${i + 1}" aria-pressed="${S.skin === i}" style="--c:${hex(c)}"></button>`).join('')}</div>`);
   $('panel').onclick = e => {
     const d = e.target.closest('button')?.dataset; if (!d) return;
-    if (d.buy) { const u = UPGRADES.find(q => q[0] === d.buy); if (S.money < u[3]) return; S.own[u[0]] = true; if (HATS.includes(u[0])) S.hat = u[0]; pay(-u[3]); sfx.good(); }
+    if (d.buy) { const u = UPGRADES.find(q => q[0] === d.buy); if (S.money < u[3]) return; S.own[u[0]] = true; if (HATS.includes(u[0])) S.hat = u[0]; if (u[0] === 'pet') { S.pets.push('parrot'); S.petOn = 'parrot'; } pay(-u[3]); sfx.good(); }
     else if ('hat' in d) S.hat = d.hat; else if (d.shirt) S.shirt = +d.shirt; else if (d.skin) S.skin = +d.skin; else return;
     const y = $('panel').scrollTop; dress(); save(); workshop(); $('panel').scrollTop = y;
   };
 }
 function menu() {
-  open('Menu', `<p><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> or arrows to run, <kbd>Space</kbd> to jump, <kbd>E</kbd> to use things, drag to look around. On a touch screen, use the left side to run and drag the right side to look.</p>
-    <div class="row"><button id="snd">${S.mute ? 'Turn sound on' : 'Turn sound off'}</button><button id="map">Map</button><button id="home">Back to the fruit stall</button></div>
+  open('Menu', `<p><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> or arrows to run, <kbd>Space</kbd> to jump, <kbd>E</kbd> to use things, <kbd>F</kbd> or click to blast bubbles${S.own.board ? ', <kbd>B</kbd> to ride your hoverboard' : ''}, drag to look around. Jump again in the air and hold to glide.</p><p>On a touch screen, use the left side to run and drag the right side to look. Tap a gloop or a number to blast it.</p>
+    <div class="row"><button id="snd">${S.mute ? 'Turn sound on' : 'Turn sound off'}</button><button id="map">Map</button><button id="pets">Pets</button><button id="home">Back to the fruit stall</button></div>
     <h2 style="margin-top:22px">For grown-ups</h2><p>Three clean answers in a row raise a skill’s level. Two misses in a row lower it.</p>
     <table>${Object.entries(SKILLS).map(([k, v]) => `<tr><td>${v.name}<br><small>${v.where}</small></td><td><span class="lv" role="img" aria-label="Level ${S.skills[k].level} of 5">${[1, 2, 3, 4, 5].map(n => `<i class="${n <= S.skills[k].level ? 'on' : ''}"></i>`).join('')}</span><br><small>${S.skills[k].tries ? `${S.skills[k].first} of ${S.skills[k].tries} right first try` : 'Not tried yet'}</small></td></tr>`).join('')}</table>
     <p>Progress is saved in this browser only.</p><div class="row"><button id="wipe">Start over</button></div>`);
-  $('map').onclick = () => map(false);
+  $('map').onclick = () => map(false); $('pets').onclick = pets;
   $('snd').onclick = () => { S.mute = !S.mute; save(); menu(); }; $('home').onclick = () => { W.pl.safe = [0, 0, 2]; W.respawn(); W.view.yaw = 0; shut(); };
   $('wipe').onclick = e => { if (e.target.dataset.sure) { S = fresh(); save(); location.reload(); } else { e.target.dataset.sure = 1; e.target.textContent = 'Erase everything? Tap again'; } };
+}
+
+function pets() {
+  open('Pets', `<p>${A.EGGS.filter(e => S.eggs.includes(e)).length} of ${A.EGGS.length} hidden eggs found. Look in high places and tricky corners. Travel 150 meters to hatch each one.</p><div class="shop">${S.pets.map(id => `<div><span>${PETS[id].name}<small>${PETS[id].power}</small></span><button data-pet="${id}" ${S.petOn === id ? 'disabled' : ''}>${S.petOn === id ? 'With you' : 'Choose'}</button></div>`).join('') || '<p>No pets yet.</p>'}</div>`);
+  $('panel').onclick = e => { const b = e.target.closest('[data-pet]'); if (b) { S.petOn = b.dataset.pet; save(); pets(); } };
+}
+function king() {
+  open('King Gloop', `<p class="say">King Gloop has a number on his shield. Six number bubbles float around him.</p><p>Pop the two that make his number. Do it 4 times to win. When he slams the ground, jump over the red wave.</p><div class="row"><button class="go" id="next">Battle!</button></div>`);
+  $('next').onclick = () => { shut(); A.startBoss(); };
 }
 
 // ---- Stations
 const FERRY = [[-6, 16], [60, 9], [62, -38], [8, -39], [97, 22], [97, 46], [73, 45]];
 const stations = [
+  { id: 'king', x: -32, z: 46.5, r: 4, say: 'Battle King Gloop', go: king, name: 'King Gloop', y: 7.5 },
   { id: 'ice', x: 106, z: 17, r: 4.4, say: 'Take an ice job', go: ice, name: 'Ice yard', y: 5.4 },
   { id: 'dig', x: 119, z: 96, r: 3.6, say: 'Read the clue', go: digHelp, name: 'Treasure dig', y: 3.6 },
   { id: 'path', x: 67, z: 74, r: 0, name: 'Temple path', y: 6 },
@@ -277,11 +293,10 @@ function signs() {
     if (s.sign) W.scene.remove(s.sign); s.sign = label(s.name, s.id === 'shop' ? { bg: '#ff4d4d', ink: '#fff' } : {}); s.sign.position.set(s.x, s.y, s.z); W.scene.add(s.sign);
   }
 }
-let pet;
+let A;
 function dress() {
   const p = W.pl; p.M.shirt.color.set(SHIRTS[S.shirt]); p.M.skin.color.set(SKINS[S.skin]);
   const f = person({ skin: hex(SKINS[S.skin]) }), head = o => o.children.find(c => Array.isArray(c.material)); head(p.root).material[4] = head(f.root).material[4]; wearHat(p, S.hat);
-  if (S.own.pet && !pet) { pet = new W.T.Group(); const m = (c, w, h, d, x, y, z) => W.mesh(x, y, z, w, h, d, W.lam(c), pet); m(0x2ec27e, .5, .6, .6, 0, 0, 0); m(0xff5a4f, .44, .42, .44, 0, .46, .1); m(0xffc300, .16, .16, .26, 0, .42, .42); m(0x12324a, .46, .1, .1, 0, .54, .2); pet.wings = [m(0x1f9dd9, .5, .1, .4, -.45, .1, 0), m(0x1f9dd9, .5, .1, .4, .45, .1, 0)]; m(0x1f9dd9, .3, .1, .5, 0, -.15, -.5); pet.position.set(p.x, p.y + 4, p.z); W.scene.add(pet); }
 }
 
 // ---- Customers
@@ -309,12 +324,12 @@ function tower() {
   for (const l of c.lava) if (Math.abs(p.x - l.x) < l.w / 2 + .3 && Math.abs(p.z - l.z) < l.d / 2 + .3 && p.y < l.y + .4 && p.y > l.y - .5) { sfx.bad(); toast('Hot! Jump over the red bricks.'); back(); return; }
   const g = c.gates.find(q => !q.solved && p.x < q.x0 + 7 && p.x > q.x0 - 11 && Math.abs(p.y - q.y) < 6);
   if (g) {
-    $('ask').textContent = g.puzzle.q; $('ask').hidden = false; const i = g.pads.findIndex(q => q.s === p.ground);
+    $('ask').textContent = g.puzzle.q; $('ask').hidden = false; W.pl.boarding = false; const i = g.pads.findIndex(q => q.s === p.ground);
     if (i >= 0 && i === g.puzzle.right) { g.solved = true; g.wall.visible = false; W.drop(g.ws); g.pads[i].m.material = W.lam(0x2ec27e); const up = tried('tower', true); pay(100); sfx.good(); toast(`${g.puzzle.q} = ${g.puzzle.a}. The gate is open! +$1.00${up}`); }
     else if (i >= 0) { tried('tower', false); W.drop(g.pads[i].s); falling.push(g.pads[i]); g.again = true; sfx.bad(); toast(`${g.puzzle.q} = ${g.puzzle.a}. Try a new one!`, 4000); }
   }
   if (Math.hypot(p.x - c.crown.x, p.z - c.crown.z) < 2.6 && Math.abs(p.y - c.crown.y) < 3 && p.ground) {
-    const t = Math.round((performance.now() - runStart) / 1000), first = !S.done.crown, rec = !S.best || t < S.best; if (rec) S.best = t; S.done.crown = S.own.crown = true; S.hat = 'crown'; dress(); pay(2000); sfx.good(); setTimeout(sfx.coin, 500);
+    const t = Math.round((performance.now() - runStart) / 1000), first = !S.done.crown, rec = !S.best || t < S.best; if (rec) S.best = t; S.done.crown = S.own.crown = true; S.hat = 'crown'; dress(); pay(2000); A.party(); sfx.good(); setTimeout(sfx.coin, 500);
     p.safe = [7, 0, -44]; W.respawn(); W.view.yaw = Math.PI / 2; resetCourse(); const clock = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
     open(first ? 'You won the crown!' : 'You did it again!', `<p class="say">You climbed the whole tower in ${clock(t)}${rec && !first ? ', a new best' : ''}. Best time: ${clock(S.best)}. You earned $20.00.</p><p>${first ? 'The crown is yours to wear. Change hats in the workshop.' : 'The gates have new questions now.'}</p><div class="row"><button class="go" id="next">Keep playing</button></div>`); $('next').onclick = shut;
   }
@@ -322,25 +337,27 @@ function tower() {
 function back() { W.respawn(); if (W.pl.safe[0] < 2 && W.pl.safe[2] < -30) W.view.yaw = Math.PI / 2; for (const g of W.course.gates) if (g.again) { g.again = false; newGate(g); } falling = []; }
 
 // ---- Controls
-const keys = new Set(), input = { f: 0, r: 0, jump: false }, stick = { id: null, x: 0, y: 0, f: 0, r: 0 }; let drag = null;
+const keys = new Set(), input = { f: 0, r: 0, jump: false, hold: false }, stick = { id: null, x: 0, y: 0, f: 0, r: 0 }; let drag = null;
+const ride = () => { if (!S.own.board || busy) return; riding = !riding; sfx.bounce(); }; let riding = false, tap = null;
 const useNow = () => { if (!busy && playing && nearStation) nearStation.go(); }; let nearStation = null;
 addEventListener('keydown', e => {
   if (e.key === 'Escape' && busy) return shut(); if (!playing || busy || e.ctrlKey || e.metaKey || e.altKey) return;
-  const k = e.code; if (k === 'Space') { if (!e.repeat) input.jump = true; e.preventDefault(); } else if ((k === 'KeyE' || k === 'Enter') && !e.repeat) { if (document.activeElement?.id === 'menu') return; e.preventDefault(); useNow(); } else if (/^(Arrow|Key[WASD])/.test(k)) { keys.add(k); e.preventDefault(); }
+  const k = e.code; if (k === 'Space') { if (!e.repeat) { input.jump = true; input.hold = true; } e.preventDefault(); } else if (k === 'KeyF') { e.preventDefault(); A.shoot(); } else if (k === 'KeyB') { if (!e.repeat) ride(); } else if ((k === 'KeyE' || k === 'Enter') && !e.repeat) { if (document.activeElement?.id === 'menu') return; e.preventDefault(); useNow(); } else if (/^(Arrow|Key[WASD])/.test(k)) { keys.add(k); e.preventDefault(); }
 });
-addEventListener('keyup', e => keys.delete(e.code)); addEventListener('blur', () => keys.clear());
+addEventListener('keyup', e => { keys.delete(e.code); if (e.code === 'Space') input.hold = false; }); addEventListener('blur', () => { keys.clear(); input.hold = false; });
 const cv = $('c');
 cv.onpointerdown = e => {
   if (!playing || busy) return; document.activeElement?.blur(); if (e.pointerType === 'touch') document.body.classList.add('fingers'); try { cv.setPointerCapture(e.pointerId); } catch { /* gone already */ }
+  tap = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now() };
   if (e.pointerType === 'touch' && e.clientX < innerWidth * .45 && stick.id === null) Object.assign(stick, { id: e.pointerId, x: e.clientX, y: e.clientY }); else drag = { id: e.pointerId, x: e.clientX, y: e.clientY };
 };
 cv.onpointermove = e => {
   if (e.pointerId === stick.id) { let x = (e.clientX - stick.x) / 48, y = (e.clientY - stick.y) / 48; const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } stick.r = x; stick.f = -y; $('stick').firstChild.style.transform = `translate(${x * 34}px,${y * 34}px)`; }
   else if (drag?.id === e.pointerId) { W.view.yaw -= (e.clientX - drag.x) * .006; W.view.pitch = Math.max(-.1, Math.min(1.2, W.view.pitch + (e.clientY - drag.y) * .005)); drag.x = e.clientX; drag.y = e.clientY; }
 };
-cv.onpointerup = cv.onpointercancel = e => { if (e.pointerId === stick.id) { Object.assign(stick, { id: null, f: 0, r: 0 }); $('stick').firstChild.style.transform = ''; } if (drag?.id === e.pointerId) drag = null; };
+cv.onpointerup = cv.onpointercancel = e => { if (e.type === 'pointerup' && playing && !busy && tap?.id === e.pointerId && performance.now() - tap.t < 300 && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) < 12) A.shoot([e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2]);  if (e.pointerId === stick.id) { Object.assign(stick, { id: null, f: 0, r: 0 }); $('stick').firstChild.style.transform = ''; } if (drag?.id === e.pointerId) drag = null; };
 cv.addEventListener('wheel', e => { W.view.dist = Math.max(6, Math.min(20, W.view.dist + Math.sign(e.deltaY))); e.preventDefault(); }, { passive: false });
-$('jump').onpointerdown = e => { e.preventDefault(); input.jump = true; }; $('use').onclick = useNow; $('menu').onclick = () => { if (!busy) menu(); };
+$('jump').onpointerdown = e => { e.preventDefault(); input.jump = input.hold = true; }; $('jump').onpointerup = $('jump').onpointercancel = $('jump').onpointerleave = () => { input.hold = false; }; $('pop').onpointerdown = e => { e.preventDefault(); if (!busy) A.shoot(); }; $('ride').onpointerdown = e => { e.preventDefault(); ride(); }; $('use').onclick = useNow; $('menu').onclick = () => { if (!busy) menu(); };
 if (matchMedia('(pointer:coarse)').matches) document.body.classList.add('fingers');
 
 // ---- Main loop
@@ -352,21 +369,23 @@ function step(dt) {
   const p = W.pl;
   if (playing && !busy) {
     const on = (...k) => k.some(q => keys.has(q)) ? 1 : 0; input.f = on('KeyW', 'ArrowUp') - on('KeyS', 'ArrowDown') + stick.f; input.r = on('KeyD', 'ArrowRight') - on('KeyA', 'ArrowLeft') + stick.r; if (!drag) W.view.yaw -= input.r * dt * 1.1;
-    const ev = W.movePlayer(dt, input, S.own); if (ev === 'jump') sfx.jump(); if (ev === 'splash') { sfx.splash(); back(); }
+    const P = A.pet(), calm = onCourse(p) || (p.z > 80 && p.z < 96 && p.x > 12 && p.x < 72 && p.y > 1); // no shortcuts over the jumping courses
+    const ev = W.movePlayer(dt, input, { shoes: S.own.shoes, boots: S.own.boots, board: riding && !calm && !A.inFight(), glide: !calm, high: P.jump && !calm, far: P.glide, fast: P.speed }); if (ev === 'bounce') { sfx.bounce(); A.burst(p.x, p.y, p.z, [0xff5fd2, 0xffffff], 12, 5); } if (ev === 'jump') sfx.jump(); if (ev === 'splash') { sfx.splash(); back(); }
     if (p.ground && !onCourse(p)) for (const [x, z, w, d, at] of HOMES) if (Math.abs(p.x - x) < w / 2 && Math.abs(p.z - z) < d / 2) p.safe = at;
-    for (const t of W.trees) if (t.wait <= 0 && Math.hypot(p.x - t.x, p.z - t.z) < 2.5) { t.wait = 12; const n = S.own.basket ? 6 : 3; S.stock[t.kind] += n; sfx.pop(); toast(`+${n} ${FRUIT[t.kind].many}`, 1200); hud(); save(); }
-    const reach = S.own.magnet ? 5 : 1.5; for (const c of W.coins) if (c.wait <= 0 && Math.hypot(p.x - c.x, p.z - c.z, p.y + 1 - c.y) < reach) { c.wait = 60; pay(25); sfx.coin(); }
+    for (const t of W.trees) if (t.wait <= 0 && Math.hypot(p.x - t.x, p.z - t.z) < 2.5) { t.wait = 12; const n = (S.own.basket ? 6 : 3) + (A.pet().fruit || 0); A.burst(t.x, 3, t.z, [FRUIT[t.kind].color, 0x43b85a], 14); S.stock[t.kind] += n; sfx.pop(); toast(`+${n} ${FRUIT[t.kind].many}`, 1200); hud(); save(); }
+    const reach = S.own.magnet || A.pet().magnet ? 5 : 1.5; for (const c of W.coins) if (c.wait <= 0 && Math.hypot(p.x - c.x, p.z - c.z, p.y + 1 - c.y) < reach) { c.wait = 60; pay(25 * (A.pet().coins || 1)); A.burst(c.x, c.y, c.z, [0xffc300, 0xfff3a0], 7, 4); sfx.coin(); }
     if (!temple()) tower();
+    if (A.inFight()) { $('ask').innerHTML = A.bossText(); $('ask').hidden = false; }
     const spot = digNow && digSpot(p); if (spot) { $('ask').textContent = digNow.text; $('ask').hidden = false; }
-    nearStation = stations.find(s => Math.hypot(p.x - s.x, p.z - s.z) < s.r && Math.abs(p.y) < 2) || null; if (spot && !nearStation) nearStation = digStation; $('use').hidden = !nearStation; if (nearStation) $('use').textContent = nearStation === digStation && S.skills.dig.level < 3 ? `Dig at (${spot})`.replace(',', ', ') : nearStation.say;
+    nearStation = stations.find(s => Math.hypot(p.x - s.x, p.z - s.z) < s.r && Math.abs(p.y) < 2 && !A.inFight()) || null; if (spot && !nearStation) nearStation = digStation; $('use').hidden = !nearStation; if (nearStation) $('use').textContent = nearStation === digStation && S.skills.dig.level < 3 ? `Dig at (${spot})`.replace(',', ', ') : nearStation.say;
   } else { p.speed = 0; input.jump = false; if (!playing) { W.view.yaw += dt * .05; } }
   for (const f of falling) { f.fall += dt * 30; f.m.position.y -= f.fall * dt; }
   moveCrowd(dt);
-  if (pet) { const gx = p.x - Math.sin(p.turn - .9) * 1.6, gz = p.z - Math.cos(p.turn - .9) * 1.6, k = 1 - Math.exp(-dt * 5), y = p.y + 2.6 + Math.sin(performance.now() / 300) * .2; pet.position.lerp(new W.T.Vector3(gx, y, gz), k); pet.rotation.y = p.turn; const w = Math.sin(performance.now() / 60) * .6; pet.wings[0].rotation.z = -w; pet.wings[1].rotation.z = w; }
+  for (const s of stations) if (s.sign) s.sign.visible = s.sign.position.distanceTo(W.camera.position) > 7; // a sign in your face hides the game
   if ((qT -= dt) < 0 && playing) { qT = .4; hud(); const at = digNow?.miss > 2 ? digAt(digNow.x, digNow.y) : digNow && digSpot(p) ? null : quest().at; arrow.at = at; beam.visible = !!at; if (at) beam.position.set(at[0], 10, at[1]); }
   const a = arrow.at, far = a && Math.hypot(a[0] - p.x, a[1] - p.z); arrow.visible = playing && !busy && far > 5 && !onCourse(p);
   if (arrow.visible) { arrow.rotation.y = Math.atan2(a[0] - p.x, a[1] - p.z); arrow.position.set(p.x + Math.sin(arrow.rotation.y) * 2, p.y + .25, p.z + Math.cos(arrow.rotation.y) * 2); }
-  beam.material.opacity = .22 + Math.sin(performance.now() / 300) * .08; W.tick(dt);
+  A.step(dt, playing && !busy); $('ride').hidden = !S.own.board; beam.material.opacity = .22 + Math.sin(performance.now() / 300) * .08; W.tick(dt);
 }
 function loop(now) { requestAnimationFrame(loop); const dt = Math.min(.05, (now - last) / 1000 || .016); last = now; step(dt); }
 
@@ -375,11 +394,12 @@ async function start(hot) {
   await Promise.race([document.fonts?.load('40px "Lilita One"').catch(() => {}), new Promise(r => setTimeout(r, 2500))]); // signs are drawn with this font
   try { W = createWorld(cv); } catch (e) { console.error(e); $('load').textContent = 'This device could not start 3D graphics. Try another browser, such as Chrome or Safari.'; return; }
   const { T, scene } = W; arrow = new T.Mesh(new T.ConeGeometry(.4, 1.1, 4).rotateX(Math.PI / 2).scale(1, .35, 1), new T.MeshBasicMaterial({ color: 0xff4d4d })); beam = new T.Mesh(new T.CylinderGeometry(.9, .9, 22, 16, 1, true), new T.MeshBasicMaterial({ color: 0xfff3a0, transparent: true, side: T.DoubleSide, depthWrite: false })); beam.visible = false; scene.add(arrow, beam);
-  S.bridges.forEach((b, i) => { if (b) W.layPlanks(i, [3, 4, 3], 10, true); }); signs(); dress(); resetCourse(); resetPath(); [0, 1, 2].forEach(i => newcomer(SPOT(i))); hud();
+  S.bridges.forEach((b, i) => { if (b) W.layPlanks(i, [3, 4, 3], 10, true); }); signs(); dress(); resetCourse(); resetPath();
+  A = createAction(W, { S: () => S, pay, tried, toast, sfx, open: (t, b) => { open(t, b); $('next').onclick = shut; }, done: k => { if (!S.done[k]) { S.done[k] = true; save(); } } }); W.hooks.look = A.look; [0, 1, 2].forEach(i => newcomer(SPOT(i))); hud();
   if (hot?.at) { [W.pl.x, W.pl.y, W.pl.z] = hot.at; }
   $('load').hidden = true; $('play').hidden = false; W.view.yaw = .5; W.view.dist = 17;
   $('play').onclick = () => { try { ac ||= new (window.AudioContext || window.webkitAudioContext)(); ac.resume?.(); } catch { /* silent */ } playing = true; document.body.classList.remove('title'); W.view.yaw = 0; W.view.dist = 11; hud(); };
-  if (location.hash === '#test') window.cove = { W, step, get S() { return S; }, hud, get orderNow() { return orderNow; }, get iceNow() { return iceNow; }, get digNow() { return digNow; }, resetPath, get bridgeNow() { return bridgeNow; }, get cratesNow() { return cratesNow; }, resetCourse, signs };
+  if (location.hash === '#test') window.cove = { W, A, keys, input, get riding() { return riding; }, step, get S() { return S; }, hud, get orderNow() { return orderNow; }, get iceNow() { return iceNow; }, get digNow() { return digNow; }, resetPath, get bridgeNow() { return bridgeNow; }, get cratesNow() { return cratesNow; }, resetCourse, signs };
   window.claude?.hot?.snapshot(() => ({ save: S, at: W.pl.x > 4 ? [W.pl.x, W.pl.y, W.pl.z] : null })); requestAnimationFrame(loop);
 }
 if (window.claude?.hot?.ready) window.claude.hot.ready(start); else start(window.claude?.hot?.data);
