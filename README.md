@@ -240,7 +240,7 @@ DraftKings and ESPN don't officially support these feeds, so they could change w
 Tracks StubHub prices for Knicks home games at Madison Square Garden. The schedule loads by itself from ESPN.
 
 - **Games:** every upcoming home game with its cheapest seat, the move since the last earlier day, and new listings. Sort by
-  date, cheapest seat, cheapest bridge seat, biggest drop or rise, new listings or opponent. Tap a game for its daily chart,
+  date, cheapest seat, cheapest bridge seat, biggest drop or rise, new listings or opponent. Tap a game for its daily charts (cheapest, median and mean price, for all seats and for the bridge),
   what changed, and every listing.
 - **Bridge:** only Chase Bridge seats (300 level: 310-316 north, 324-328 south). Filter by game, side, row, bar stools and
   number of tickets.
@@ -254,7 +254,7 @@ game, not individual listings. So there are two ways in:
    One check per game per day is kept, on your device. **Download backup** saves it.
    `node server/add-knicks-prices.mjs <ESPN game id> [time] [levels] < listings.txt` adds a check (bridge only, or levels such as `100,bridge,400`) to `app/knicks-tickets/data/prices.json`
    instead, which every device sees once it's on `main`. That file keeps every listing for each game's last three
-   checks, and only the cheapest price, middle price and listing count for older ones.
+   checks, and only the cheapest, median and mean price and the listing count for older ones.
 2. **Automatic (lowest price per game only):** with StubHub API keys, run this on a computer that stays on:
    `STUBHUB_CLIENT_ID=... STUBHUB_CLIENT_SECRET=... node server/knicks-tickets.mjs --lan`, and open the address it prints.
    Ask StubHub for keys through <https://developer.stubhub.com>. It records prices every 6 hours.

@@ -64,7 +64,8 @@ test('history keeps the latest check per New York day', () => {
 });
 
 test('stats, and games without prices sort last', () => {
-  assert.deepEqual(stats([L('1', '1', 1, 10), L('1', '1', 1, 30)]), { low: 10, median: 20, count: 2 });
+  assert.deepEqual(stats([L('1', '1', 1, 10), L('1', '1', 1, 20), L('1', '1', 1, 70)]), { low: 10, median: 20, mean: 33.33, count: 3 });
+  assert.deepEqual(stats([L('1', '1', 1, 10), L('1', '1', 1, 30)]), { low: 10, median: 20, mean: 20, count: 2 });
   const g = (id, opponent) => ({ id, opponent, date: Number(id) });
   const up = gameView(g('1', 'B'), [snap(22, [L('310', '1', 2, 100)]), snap(23, [L('310', '1', 2, 150)])]);
   const down = gameView(g('2', 'A'), [snap(22, [L('210', '1', 2, 100)]), snap(23, [L('210', '1', 2, 80)])]);

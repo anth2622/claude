@@ -2,6 +2,7 @@
   --bg: #f3f4f7; --card: #fff; --text: #161a22; --muted: #5d6675; --line: #dfe3ea;
   --accent: #1d4fb8; --on-accent: #fff; --soft: #e6ecfb; --warn: #875300; --warn-soft: #fcefd3;
   --down: #006c10; --up: #b3261e; --all: #257de0; --bridge: #f47230;
+  --low: #257de0; --median: #f47230; --mean: #00b894;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
@@ -9,6 +10,7 @@
     --bg: #10131a; --card: #191e28; --text: #e9ecf2; --muted: #9aa4b5; --line: #2b3240;
     --accent: #8fb0ff; --on-accent: #0c1530; --soft: #222d49; --warn: #f3c26b; --warn-soft: #3d2f12;
     --down: #53c556; --up: #ff9d95; --all: #338ced; --bridge: #e76624;
+    --low: #338ced; --median: #e76624; --mean: #00a888;
     color-scheme: dark;
   }
 }
@@ -64,6 +66,7 @@ button.item:focus-visible { outline-offset: -2px; }
 .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); gap: 8px; margin: 10px 0; }
 .tile, .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
 .tile b { display: block; font-size: 25px; line-height: 1.25; }
+.card + .card { margin-top: 8px; }
 .legend { display: flex; gap: 16px; font-size: 13px; color: var(--muted); }
 .legend i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 6px; }
 .chart { position: relative; touch-action: pan-y; }
