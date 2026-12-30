@@ -461,7 +461,7 @@ export function valid(s) {
 // ---------- Training camp: each drill is a set of reps scored out of three stars
 export const DRILLS = {
   basketball: [
-    { id: 'shoot', name: 'Shootaround', text: 'Ten open shots from five spots.', reps: 10, goals: [4, 7, 9], unit: 'makes', rep: i => ({ type: 'offense', open: true, spot: [9.4, 8, 6.4, 5, 3.4][Math.floor(i / 2)] }), score: r => (r.pts ? 1 : 0) },
+    { id: 'shoot', name: 'Shootaround', text: 'Ten open jump shots. Run anywhere on the court to find your spot. Layups do not count.', reps: 10, goals: [4, 7, 9], unit: 'makes', rep: i => ({ type: 'offense', open: true, spot: [[8.6, 0], [11.4, -5.2], [8, 4.4], [11.4, 5.4], [4.6, 0]][Math.floor(i / 2)] }), score: r => (r.pts && !r.near ? 1 : 0) },
     { id: 'layup', name: 'Fast break', text: 'Beat the chaser and finish at the rim.', reps: 8, goals: [4, 6, 8], unit: 'makes', rep: () => ({ type: 'offense', fast: true }), score: r => (r.pts ? 1 : 0) },
     { id: 'pass', name: 'Find the open man', text: 'Wait for a teammate to get open, then pass.', reps: 8, goals: [5, 7, 8], unit: 'good passes', rep: () => ({ type: 'offense' }), score: r => (r.passed ? 1 : 0) },
     { id: 'duel', name: 'One on one', text: 'Six possessions against a real defender.', reps: 6, goals: [5, 9, 13], unit: 'points', rep: () => ({ type: 'offense', solo: true }), score: r => r.pts || 0 },

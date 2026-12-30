@@ -15,7 +15,7 @@ export function ready() {
     const s = new T.Scene(), box = (x, y, z, w, h, d, c, p) => { const m = new T.Mesh(new T.BoxGeometry(w, h, d), new T.MeshBasicMaterial({ color: new T.Color(c).multiplyScalar(p) })); m.position.set(x, y, z); s.add(m); };
     s.background = new T.Color('#2b2733'); for (let i = -2; i < 3; i++) box(i * 4, 7, 0, 1.6, 0.2, 9, '#fff4dc', 9); box(0, -3, 0, 30, 0.2, 30, '#8a5a34', 0.8); box(0, 2, 10, 20, 3, 0.2, '#bcd0ff', 1.2);
     env = new T.PMREMGenerator(R).fromScene(s, 0.03).texture;
-    mats = { body: new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.62, envMapIntensity: 0.55 }), shell: new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.2, metalness: 0.15 }) };
+    mats = { body: new T.MeshStandardMaterial({ vertexColors: true, side: T.DoubleSide, roughness: 0.52, envMapIntensity: 0.5 }), shell: new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.2, metalness: 0.15 }) };
   } catch { failed = true; R = null; }
   return !!R;
 }
@@ -41,8 +41,16 @@ function limb(len, r, seg = 14) {
   for (let i = 1; i <= 4; i++) p.push(new T.Vector2(a * Math.cos(i * Math.PI / 8), a * Math.sin(i * Math.PI / 8)));
   p[0].x = p[p.length - 1].x = 0.0001; return new T.LatheGeometry(p, seg);
 }
+// Pushes cloth in and out so it hangs in folds, more toward the hem
+function folds(g, amount, waves) {
+  const P = g.attributes.position; g.computeBoundingBox(); const top = g.boundingBox.max.y, tall = top - g.boundingBox.min.y;
+  for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i), a = Math.atan2(z, x), d = (top - y) / tall, k = 1 + amount * d * (Math.sin(a * waves + y * 5) * 0.65 + Math.sin(a * (waves - 3) - y * 11) * 0.35); P.setXYZ(i, x * k, y, z * k); }
+  g.computeVertexNormals(); return g;
+}
 const ball = new T.SphereGeometry(1, 20, 14), small = new T.SphereGeometry(1, 10, 8);
 const canvas = (w, h, fn) => { const c = document.createElement('canvas'); c.width = w; c.height = h; fn(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = Math.min(8, R.capabilities.getMaxAnisotropy()); return t; };
+// Height map for the jersey: soft creases plus a fine weave
+let weave; const creases = () => { if (weave) return weave; weave = canvas(512, 512, (c, w, h) => { c.fillStyle = '#808080'; c.fillRect(0, 0, w, h); let n = 3; const r = () => (n = (n * 16807) % 2147483647) / 2147483647; c.lineCap = 'round'; for (let i = 0; i < 60; i++) { const x = r() * w, y = h * 0.3 + r() * h * 0.7, l = 40 + r() * 110, s = (r() - 0.5) * 70, up = i % 2; for (let j = 7; j > 0; j--) { c.strokeStyle = up ? 'rgba(255,255,255,.045)' : 'rgba(0,0,0,.05)'; c.lineWidth = j * 5; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + s, y - l / 2, x + s * 0.3, y - l); c.stroke(); } } c.fillStyle = 'rgba(0,0,0,.09)'; for (let y = 0; y < h; y += 4) for (let x = (y / 4 % 2) * 2; x < w; x += 4) c.fillRect(x, y, 2, 2); }); weave.colorSpace = T.NoColorSpace; return weave; };
 const FONT = 'Graduate, Georgia, serif';
 
 function jersey(look) {
@@ -71,13 +79,13 @@ class Player {
     const prof = hm ? [[0.001, -0.04], [0.15, -0.03], [0.165, 0.08], [0.19, 0.24], [0.225, 0.4], [0.2, 0.5], [0.09, 0.57], [0.001, 0.58]] : [[0.001, -0.05], [0.15, -0.04], [0.15, 0.08], [0.17, 0.22], [0.192, 0.36], [0.178, 0.46], [0.1, 0.53], [0.001, 0.545]];
     const curve = new T.CatmullRomCurve3(prof.map(p => V(p[0], p[1], 0)), false, 'catmullrom', 0.4), tg = new T.LatheGeometry(curve.getPoints(26).map(p => new T.Vector2(Math.max(0.0001, p.x), p.y)), 30); tg.scale(0.74, 1, 1.14);
     { const P = tg.attributes.position, U = tg.attributes.uv; for (let i = 0; i < P.count; i++) U.setY(i, clamp((P.getY(i) + 0.05) / 0.6, 0, 1)); }
-    this.tex = jersey(look); this.mat = new T.MeshStandardMaterial({ map: this.tex, roughness: 0.68, envMapIntensity: 0.5 }); add(this.torso, tg, this.mat);
+    this.tex = jersey(look); this.mat = new T.MeshStandardMaterial({ map: this.tex, bumpMap: creases(), bumpScale: 2.2, roughness: 0.78, envMapIntensity: 0.4 }); add(this.torso, tg, this.mat);
     const neck = [[limb(0.12, [0.062, 0.06]), skinD, M(0.005, 0.64, 0)]];
     if (hm) for (const z of [-1, 1]) neck.push([ball, kit, M(0, 0.47, z * 0.2, 0.15, 0.1, 0.13)], [ball, trim, M(0, 0.485, z * 0.235, 0.1, 0.08, 0.075)]);
     else if (!suit) neck.push([new T.TorusGeometry(0.085, 0.013, 8, 22), trim, M(0.005, 0.525, 0, 0.85, 1, 1.1, Math.PI / 2)]);
     add(this.torso, join(neck));
     // Head
-    const H = [], y = 0.775, head = new T.Group(); this.torso.add(head); this.head = head;
+    const H = [], y = 0.775, head = new T.Group(); this.torso.add(head); this.head = head; head.scale.setScalar(hm ? 0.9 : 0.84); head.position.y = hm ? 0.055 : 0.098; // real proportions: about seven and a half heads tall
     H.push([ball, skin, M(0, y, 0, 0.135, 0.165, 0.128)], [ball, skin, M(0.03, y - 0.075, 0, 0.1, 0.085, 0.095)], [small, skinD, M(0.14, y - 0.015, 0, 0.026, 0.03, 0.022)]);
     for (const z of [-1, 1]) H.push([small, skinD, M(-0.005, y - 0.01, z * 0.128, 0.026, 0.04, 0.016)], [small, '#fbfaf7', M(0.108, y + 0.02, z * 0.05, 0.026, 0.026, 0.029)], [small, '#1a1210', M(0.127, y + 0.02, z * 0.051, 0.011, 0.015, 0.014)], [small, hair, M(0.116, y + 0.066, z * 0.052, 0.016, 0.0065, 0.03, z * 0.12)]);
     H.push([small, dark(skin, 0.45), M(0.118, y - 0.08, 0, 0.014, 0.007, 0.038)], [small, dark(skin, 0.45), M(0.116, y - 0.068, 0.036, 0.013, 0.007, 0.012, 0.5)], [small, dark(skin, 0.45), M(0.116, y - 0.068, -0.036, 0.013, 0.007, 0.012, -0.5)]);
@@ -103,11 +111,12 @@ class Player {
     const leg = z => {
       const hip = new T.Group(), knee = new T.Group(); hip.position.set(0, -0.03, z * 0.09); knee.position.y = -THIGH; hip.add(knee); this.body.add(hip);
       const th = [[limb(THIGH, hm || suit ? [0.105, 0.102, 0.078, 0.068] : [0.095, 0.092, 0.07, 0.06]), legs]];
-      if (!hm && !suit) th.push([limb(0.3, [0.112, 0.128, 0.137, 0.142]), kit], [new T.CylinderGeometry(0.144, 0.146, 0.022, 20), trim, M(0, -0.335, 0)], [new T.BoxGeometry(0.075, 0.27, 0.012), trim, M(0, -0.17, z * 0.13, 1, 1, 1, z * -0.05)]);
+      if (!hm && !suit) th.push([folds(new T.CylinderGeometry(0.112, 0.15, 0.4, 36, 8, true), 0.075, 9), kit, M(0.004, -0.17, 0, 1.02, 1, 0.94)], [folds(new T.CylinderGeometry(0.149, 0.1505, 0.022, 36, 1, true), 0.1, 9), trim, M(0.004, -0.365, 0, 1.03, 1, 0.95)], [new T.BoxGeometry(0.075, 0.27, 0.012), trim, M(0, -0.18, z * 0.138, 1, 1, 1, z * -0.05)], [ball, skin, M(0.014, -0.17, 0, 0.09, 0.17, 0.088)], [ball, skin, M(0.022, -THIGH, 0, 0.056, 0.062, 0.056)]);
       if (hm) th.push([new T.BoxGeometry(0.035, 0.36, 0.012), kit, M(0, -0.2, z * 0.094, 1, 1, 1, z * -0.09)], [ball, dark(legs, 0.07), M(0.03, -THIGH, 0, 0.066, 0.078, 0.066)]);
       add(hip, join(th));
       const sh = [[limb(SHIN, suit ? [0.08, 0.075, 0.07] : [0.06, 0.07, 0.052, 0.04]), legs === skin ? skin : suit ? legs : kit]];
       if (!hm && !suit) sh.push([limb(0.15, [0.052, 0.049]), '#fbfaf5', M(0, -0.28, 0)], [new T.CylinderGeometry(0.056, 0.055, 0.018, 16), trim, M(0, -0.268, 0)]);
+      if (!suit) sh.push([ball, hm ? kit : skin, M(-0.026, -0.13, z * 0.006, 0.052, 0.115, 0.056)]); // calf
       const f = -SHIN; // shoe
       sh.push([ball, shoe, M(0.03, f + 0.005, 0, 0.082, 0.075, 0.062)], [ball, shoe, M(0.1, f - 0.022, 0, 0.115, 0.05, 0.062)], [new T.CapsuleGeometry(0.056, 0.15, 4, 12), hm ? '#dcd8e0' : suit ? shoe : '#ffffff', M(0.066, f - 0.058, 0, 1, 1, 0.3, Math.PI / 2, 0, Math.PI / 2)], [new T.BoxGeometry(0.1, 0.026, 0.13), kit, M(0.055, f + 0.005, 0, 1, 1, 0.92, 0, 0, -0.5)]);
       add(knee, join(sh)); return [hip, knee];
@@ -116,9 +125,11 @@ class Player {
     const arm = z => {
       const s = new T.Group(), e = new T.Group(); s.position.set(0, hm ? 0.45 : 0.445, z * (hm ? 0.262 : 0.215)); e.position.y = -UP; s.add(e); this.torso.add(s);
       const u = [[limb(UP, [0.062, 0.062, 0.05, 0.044]), skin], [ball, suit || hm ? kit : skin, M(0, -0.005, 0, 0.07, 0.07, 0.066)]];
+      if (!suit) u.push([ball, hm ? skin : skin, M(0.014, -0.155, 0, 0.05, 0.095, 0.049)], [ball, skin, M(-0.018, -0.145, 0, 0.046, 0.1, 0.047)]); // biceps and triceps
+      if (!hm && !suit) u.push([ball, skin, M(0, -0.03, z * 0.012, 0.073, 0.085, 0.068)]);
       if (hm || suit) u.push([limb(suit ? UP : 0.17, [0.078, 0.082, suit ? 0.06 : 0.08]), shirt === 'ref' ? '#f3f1ec' : kit]);
       add(s, join(u));
-      const w = [[limb(FORE, [0.045, 0.046, 0.031]), suit && shirt !== 'ref' ? kit : skin]], glove = hm ? trim : skin; // hand with fingers
+      const w = [[limb(FORE, [0.045, 0.053, 0.043, 0.03]), suit && shirt !== 'ref' ? kit : skin]], glove = hm ? trim : skin; // hand with fingers
       w.push([ball, glove, M(0.004, -FORE - 0.05, 0, 0.026, 0.052, 0.044)]); for (let i = 0; i < 4; i++) w.push([small, glove, M(0.006, -FORE - 0.105, -0.032 + i * 0.021, 0.012, 0.034, 0.011)]); w.push([small, glove, M(0.022, -FORE - 0.055, z * -0.044, 0.013, 0.034, 0.013, 0, 0, 0.5)]);
       if (look.band && !hm) w.push([new T.CylinderGeometry(0.041, 0.039, 0.05, 14), trim, M(0, -FORE + 0.035, 0)]);
       add(e, join(w)); const tip = new T.Object3D(); tip.position.y = -FORE - 0.09; e.add(tip); return [s, e, tip];
@@ -149,8 +160,8 @@ function crowd(world, seats, color, trim) {
   world.fans = halves.map(list => {
     const g = new T.Group(), b = new T.InstancedMesh(body, mat, list.length), h = new T.InstancedMesh(head, mat, list.length);
     list.forEach(([x, y, z, dim = 1], i) => {
-      o.position.set(x + (r() - 0.5) * 0.15, y + 0.3, z); o.scale.setScalar(0.92 + r() * 0.2); o.updateMatrix(); b.setMatrixAt(i, o.matrix); b.setColorAt(i, k.set(tones[Math.floor(r() * tones.length)]).multiplyScalar(dim * (0.55 + r() * 0.25)));
-      o.position.y += 0.49; o.updateMatrix(); h.setMatrixAt(i, o.matrix); h.setColorAt(i, k.set(SKINS[Math.floor(r() * 5)]).multiplyScalar(dim * 0.72));
+      o.position.set(x + (r() - 0.5) * 0.15, y + 0.3, z); o.scale.setScalar(0.92 + r() * 0.2); o.updateMatrix(); b.setMatrixAt(i, o.matrix); b.setColorAt(i, k.set(tones[Math.floor(r() * tones.length)]).multiplyScalar(dim * (0.34 + r() * 0.24)));
+      o.position.y += 0.49; o.updateMatrix(); h.setMatrixAt(i, o.matrix); h.setColorAt(i, k.set(SKINS[Math.floor(r() * 5)]).multiplyScalar(dim * 0.5));
     });
     b.frustumCulled = h.frustumCulled = false; g.add(b, h); world.scene.add(g); return g;
   });
@@ -197,8 +208,17 @@ function arena(home, away) {
     c.fillStyle = home.color; c.beginPath(); c.arc(X(-0.4), Z(0), 1.8 * k, 0, 7); c.fill(); c.stroke(); c.fillStyle = home.trim; c.font = `${2.2 * k}px ${FONT}`; c.fillText(home.nick[0], X(-0.4), Z(0.1));
     for (let i = 0; i < 5; i++) { const x = X(-12 + i * 6), g = c.createRadialGradient(x, H / 2, 0, x, H / 2, 6 * k); g.addColorStop(0, 'rgba(255,246,222,.13)'); g.addColorStop(1, 'rgba(255,246,222,0)'); c.fillStyle = g; c.fillRect(0, 0, W, H); } // light on the varnish
   });
-  const floor = mesh(s, new T.PlaneGeometry(32, 17.12), new T.MeshStandardMaterial({ map: wood, roughness: 0.3, metalness: 0.02, envMapIntensity: 0.32 }), -0.3, 0, 0); floor.rotation.x = -Math.PI / 2;
-  mesh(s, new T.PlaneGeometry(110, 90), plain('#17131c', 0.9), 0, -0.02, 0).rotation.x = -Math.PI / 2;
+  // The varnish: the arena is drawn again from under the floor and laid over the wood, stronger at a low angle
+  w.mirror = { rt: new T.WebGLRenderTarget(8, 8, { type: T.HalfFloatType }), cam: new T.PerspectiveCamera(), tex: { value: null }, mat: { value: new T.Matrix4() }, on: { value: 0 } }; w.mirror.tex.value = w.mirror.rt.texture;
+  const varnish = new T.MeshStandardMaterial({ map: wood, roughness: 0.34, metalness: 0.02, envMapIntensity: 0.25 });
+  varnish.onBeforeCompile = q => {
+    Object.assign(q.uniforms, { mTex: w.mirror.tex, mMat: w.mirror.mat, mOn: w.mirror.on });
+    q.vertexShader = q.vertexShader.replace('#include <common>', '#include <common>\nuniform mat4 mMat; varying vec4 vMir; varying vec3 vAt;').replace('#include <project_vertex>', '#include <project_vertex>\nvAt = (modelMatrix * vec4(transformed, 1.0)).xyz; vMir = mMat * vec4(vAt, 1.0);');
+    q.fragmentShader = q.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D mTex; uniform float mOn; varying vec4 vMir; varying vec3 vAt;').replace('#include <opaque_fragment>', `#include <opaque_fragment>
+      if (mOn > 0.0) { vec2 at = vMir.xy / vMir.w * 0.5 + 0.5; vec3 sum = vec3(0.0); for (int i = -2; i <= 2; i++) for (int j = -1; j <= 1; j++) sum += min(texture2D(mTex, at + vec2(float(j) * 0.0022, float(i) * 0.0042)).rgb, vec3(3.0)); float low = 1.0 - clamp(normalize(cameraPosition - vAt).y, 0.0, 1.0); gl_FragColor.rgb = mix(gl_FragColor.rgb, sum / 15.0, (0.1 + 0.42 * low * low * low) * mOn); }`);
+  };
+  const floor = mesh(s, new T.PlaneGeometry(32, 17.12), varnish, -0.3, 0, 0); w.mirror.floor = floor; floor.rotation.x = -Math.PI / 2;
+  w.mirror.under = mesh(s, new T.PlaneGeometry(110, 90), plain('#17131c', 0.9), 0, -0.02, 0); w.mirror.under.rotation.x = -Math.PI / 2;
   // Hoop
   const steel = plain('#33303c', 0.4, { metalness: 0.5 }), red = plain('#f0451f', 0.35, { emissive: '#7a1605' }), pad = plain(home.color, 0.6);
   mesh(s, new T.BoxGeometry(1.5, 0.45, 1.1), pad, 15.4, 0.23, 0, true); const post = mesh(s, new T.BoxGeometry(0.3, 3.5, 0.36), pad, 15, 1.7, 0, true); post.rotation.z = 0.12; const armg = mesh(s, new T.BoxGeometry(2.3, 0.16, 0.2), steel, 13.75, 3.28, 0, true); armg.rotation.z = -0.05;
@@ -260,7 +280,7 @@ const worlds = new Map(); let W = null, last = 0, step = 0.016;
 export function begin(sport, home, away = home) {
   const key = [sport, home.id, home.color, away.id, away.color].join(); W = worlds.get(key);
   if (!W) {
-    if (worlds.size >= 3) { const [k, old] = worlds.entries().next().value; old.men.forEach(m => m.free()); old.scene.traverse(o => { if (o.geometry && o.geometry !== ball) o.geometry.dispose(); for (const m of [].concat(o.material || [])) if (m !== mats.body && m !== mats.shell) { if (m.map && m.map !== glowTex) m.map.dispose(); m.dispose(); } }); worlds.delete(k); }
+    if (worlds.size >= 3) { const [k, old] = worlds.entries().next().value; old.men.forEach(m => m.free()); old.scene.traverse(o => { if (o.geometry && o.geometry !== ball) o.geometry.dispose(); for (const m of [].concat(o.material || [])) if (m !== mats.body && m !== mats.shell) { if (m.map && m.map !== glowTex) m.map.dispose(); m.dispose(); } }); old.mirror?.rt.dispose(); worlds.delete(k); }
     W = sport === 'basketball' ? arena(home, away) : stadium(home, away); worlds.set(key, W);
   }
   const now = performance.now(); step = clamp((now - last) / 1000, 0.001, 0.06); last = now; W.t += step; W.men.forEach(m => { m.used = false; }); W.ball.visible = false; W.trailOn = false; W.cheer = false; if (W.los) W.los.visible = W.ringOn = false; if (W.rings) W.rings.forEach(r => { r.visible = false; }); W.ringN = 0; W.focus = V();
@@ -298,8 +318,26 @@ export function show(c, w, h) {
   cam.aspect = w / h; if (W.shift) cam.setViewOffset(w, h, W.shift * w, 0, w, h); else cam.clearViewOffset(); cam.lookAt(W.look); cam.updateProjectionMatrix(); cam.updateMatrixWorld(true);
   const S = W.sun, b = W.box; S.target.position.set(W.focus.x, 0, W.focus.z); S.position.set(W.focus.x + W.sunAt[0], W.sunAt[1], W.focus.z + W.sunAt[2]); if (S.shadow.camera.right !== b) { Object.assign(S.shadow.camera, { left: -b, right: b, top: b, bottom: -b, near: 1, far: 70 }); S.shadow.camera.updateProjectionMatrix(); }
   const pw = Math.round(w * d), ph = Math.round(h * d), size = R.getSize(new T.Vector2()); if (size.x !== pw || size.y !== ph) R.setSize(pw, ph, false);
-  R.render(scene, cam); c.drawImage(R.domElement, 0, 0, w, h);
+  if (W.mirror) {
+    const q = W.mirror, k = q.cam; q.on.value = scale > 0.7 ? 1 : 0;
+    if (q.on.value) {
+      const z = phone ? 0.35 : 0.5; if (q.rt.width !== Math.round(pw * z) || q.rt.height !== Math.round(ph * z)) q.rt.setSize(Math.round(pw * z), Math.round(ph * z));
+      k.position.set(cam.position.x, -cam.position.y, cam.position.z); k.up.set(0, -1, 0); k.lookAt(W.look.x, -W.look.y, W.look.z); k.updateMatrixWorld(true); k.projectionMatrix.copy(cam.projectionMatrix); k.projectionMatrix.elements[8] *= -1; k.projectionMatrixInverse.copy(k.projectionMatrix).invert();
+      q.mat.value.multiplyMatrices(k.projectionMatrix, k.matrixWorldInverse); const hide = [q.floor, q.under, W.confetti, W.flash, ...(W.rings || [])], was = hide.map(o => o.visible); hide.forEach(o => { o.visible = false; });
+      R.setRenderTarget(q.rt); R.render(scene, k); R.setRenderTarget(null); hide.forEach((o, i) => { o.visible = was[i]; });
+    }
+  }
+  R.render(scene, cam); c.drawImage(R.domElement, 0, 0, w, h); lens(c, w, h);
   // Slow phones get a softer, lighter picture instead of a slow game
   slow = slow * 0.96 + step * 0.04; if (++seen > 90 && slow > 0.03 && scale > 0.5) { scale *= 0.8; seen = 0; if (scale < 0.7) { R.shadowMap.type = T.PCFShadowMap; } }
+}
+// What a camera lens adds: a soft glow round bright lights and darker corners
+let tiny = null, dim = null, dimKey = '';
+function lens(c, w, h) {
+  tiny ??= document.createElement('canvas'); const tw = Math.max(8, Math.round(w / 12)), th = Math.max(8, Math.round(h / 12)); if (tiny.width !== tw || tiny.height !== th) { tiny.width = tw; tiny.height = th; }
+  const g = tiny.getContext('2d'); g.globalCompositeOperation = 'copy'; g.drawImage(c.canvas, 0, 0, tw, th); g.globalCompositeOperation = 'multiply'; g.drawImage(tiny, 0, 0); g.drawImage(tiny, 0, 0);
+  c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.3; c.imageSmoothingQuality = 'high'; c.drawImage(tiny, 0, 0, w, h); c.restore();
+  if (dimKey !== w + 'x' + h) { dimKey = w + 'x' + h; dim = c.createRadialGradient(w / 2, h * 0.55, Math.min(w, h) * 0.45, w / 2, h * 0.55, Math.hypot(w, h) * 0.6); dim.addColorStop(0, 'rgba(8,4,12,0)'); dim.addColorStop(1, 'rgba(8,4,12,.5)'); }
+  c.fillStyle = dim; c.fillRect(0, 0, w, h);
 }
 export function spot(x, y, z, w, h) { const p = V(x, y, z).project(W.cam); return { x: (p.x + 1) / 2 * w, y: (1 - p.y) / 2 * h }; }
