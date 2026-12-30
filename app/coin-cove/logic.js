@@ -6,6 +6,8 @@ export const FRUIT = {
   banana: { name: 'banana', many: 'bananas', price: 50, color: 0xffd60a },
   mango: { name: 'mango', many: 'mangoes', price: 180, color: 0xff8c1a },
   coconut: { name: 'coconut', many: 'coconuts', price: 225, color: 0x7f4f24 },
+  berry: { name: 'snowberry', many: 'snowberries', price: 125, color: 0x7b4fd6 },
+  pineapple: { name: 'pineapple', many: 'pineapples', price: 325, color: 0xe0a800 },
 };
 export const SKILLS = {
   shop: { name: 'Totals and change', where: 'Fruit stall' },
@@ -13,6 +15,9 @@ export const SKILLS = {
   bridge: { name: 'Adding fractions and decimals', where: 'Bridges' },
   lemon: { name: 'Profit', where: 'Lemonade lab' },
   tower: { name: 'Quick math: times, fractions, percents', where: 'Crown tower' },
+  ice: { name: 'Volume', where: 'Ice yard' },
+  dig: { name: 'Coordinates', where: 'Treasure dig' },
+  path: { name: 'Multiples, factors and primes', where: 'Temple path' },
 };
 export const CASH = [1000, 500, 100, 25, 10, 5, 1];
 export const MAX_LEVEL = 5, START_LEVEL = 2; // level 1 is there for anyone who finds the start too hard
@@ -160,4 +165,39 @@ export function makePads(level, r = Math.random) {
     const options = shuffle(r, [a, ...shuffle(r, w).slice(0, 2)]);
     return { q, a, options, right: options.indexOf(a) };
   }
+}
+
+// ---- Ice yard: how many blocks? Each box is [long, deep, high].
+export function makeIce(level, r = Math.random) {
+  const vol = b => b[0] * b[1] * b[2];
+  if (level === 1) { const b = [int(r, 3, 9), 1, int(r, 3, 6)]; return { boxes: [b], a: vol(b), text: `An ice wall is ${b[0]} blocks long, 1 deep and ${b[2]} high. How many blocks is that?`, how: `${b[0]} × ${b[2]} = ${vol(b)}` }; }
+  if (level === 4) { const b = [int(r, 3, 8), int(r, 2, 5), int(r, 2, 7)], base = b[0] * b[1]; return { boxes: [[b[0], b[1], 1]], build: b, a: b[2], text: `You have ${vol(b)} blocks. The tower's bottom layer is ${b[0]} long and ${b[1]} deep. How many blocks high will it be?`, how: `One layer is ${b[0]} × ${b[1]} = ${base} blocks.<br>${vol(b)} ÷ ${base} = ${b[2]} layers` }; }
+  if (level === 5) { const b = [int(r, 3, 7), int(r, 2, 4), int(r, 2, 5)], c = [int(r, 2, 5), int(r, 2, 4), int(r, 2, 6)]; return { boxes: [b, c], a: vol(b) + vol(c), text: `A fort has two parts: ${b.join(' × ')} and ${c.join(' × ')}. How many blocks in all?`, how: `${b.join(' × ')} = ${vol(b)}<br>${c.join(' × ')} = ${vol(c)}<br>${vol(b)} + ${vol(c)} = ${vol(b) + vol(c)}` }; }
+  const b = level === 2 ? [int(r, 2, 5), int(r, 2, 4), int(r, 2, 4)] : [int(r, 4, 10), int(r, 3, 6), int(r, 3, 6)];
+  return { boxes: [b], a: vol(b), text: `An ice fort is ${b[0]} blocks long, ${b[1]} deep and ${b[2]} high. How many blocks is that?`, how: `One layer is ${b[0]} × ${b[1]} = ${b[0] * b[1]} blocks.<br>${b[2]} layers: ${b[0] * b[1]} × ${b[2]} = ${vol(b)}` };
+}
+
+// ---- Treasure dig: a point on a grid that runs from 0 to 10 both ways.
+export function makeDig(level, r = Math.random) {
+  for (;;) {
+    const x = int(r, 1, 10), y = int(r, 1, 10); if (x === y) continue;
+    if (level === 1) return { x, y, text: `Dig at (${x}, ${y})` };
+    if (level === 2) { const a = int(r, 0, 10), b = int(r, 0, 10), dx = x - a, dy = y - b; if (!dx || !dy) continue; return { x, y, text: `Start at (${a}, ${b}). Go ${Math.abs(dx)} ${dx > 0 ? 'right' : 'left'} and ${Math.abs(dy)} ${dy > 0 ? 'up' : 'down'}` }; }
+    if (level === 3) { const k = int(r, 3, 9), m = int(r, 2, 9); return { x, y, text: `Dig at (${x * k} ÷ ${k}, ${y + m} − ${m})` }; }
+    if (level === 4) { const dx = int(r, 1, 4), dy = int(r, 1, 4) * (r() < .5 ? 1 : -1), p = [x - dx, y - dy, x + dx, y + dy]; if (p.some(v => v < 0 || v > 10)) continue; return { x, y, text: `Halfway between (${p[0]}, ${p[1]}) and (${p[2]}, ${p[3]})` }; }
+    const d = pick(r, [3, 4, 5]), k = y - x; if (Math.abs(k) > 5) continue; return { x, y, text: `x is 1/${d} of ${d * x}. y is ${Math.abs(k)} ${k > 0 ? 'more' : 'less'} than x` };
+  }
+}
+
+// ---- Temple path: seven rows of three stones. Only one stone in each row fits the rule.
+export const PATH_ROWS = 7;
+export function makePath(level, r = Math.random) {
+  const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i), prime = n => n > 1 && range(2, Math.floor(Math.sqrt(n))).every(d => n % d);
+  let rule, good, bad;
+  if (level < 3) { const n = level === 1 ? int(r, 3, 5) : int(r, 6, 9); rule = `Multiples of ${n}`; good = range(2, 12).map(k => k * n); bad = range(n + 1, 12 * n).filter(v => v % n); }
+  else if (level === 3) { const n = pick(r, [24, 36, 48, 60]); rule = `Factors of ${n}`; good = range(2, n).filter(v => n % v === 0); bad = range(5, n - 1).filter(v => n % v); }
+  else if (level === 4) { rule = 'Prime numbers'; good = range(2, 60).filter(prime); bad = range(4, 60).filter(v => !prime(v) && (v % 2 || r() < .3)); }
+  else { const [a, b] = pick(r, [[1, 2], [2, 3], [3, 4], [2, 5]]); rule = `Fractions equal to ${a}/${b}`; good = range(2, 10).map(k => `${a * k}/${b * k}`); bad = range(2, 10).flatMap(k => [`${a * k + 1}/${b * k}`, `${a * k}/${b * k + 1}`]); }
+  good = shuffle(r, good); bad = shuffle(r, bad);
+  return { rule, rows: range(0, PATH_ROWS - 1).map(i => { const a = String(good[i % good.length]), options = shuffle(r, [a, String(bad[i * 2]), String(bad[i * 2 + 1])]); return { a, options, right: options.indexOf(a) }; }) };
 }

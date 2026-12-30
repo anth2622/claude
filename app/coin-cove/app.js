@@ -9,10 +9,12 @@ const UPGRADES = [
   ['cap', 'Blue cap', 'A hat', 1000], ['boots', 'Bouncy boots', 'Jump again in mid-air', 4500], ['pet', 'Parrot', 'Follows you everywhere', 6000], ['wizard', 'Wizard hat', 'A very tall hat', 7500],
 ];
 const HATS = ['cap', 'wizard', 'crown'], SHIRTS = [0xff5a4f, 0x1fb6d9, 0x2ec27e, 0xffc300, 0x8f5bea, 0x2b2f3a], SKINS = [0xffdbb5, 0xf2c18d, 0xc98d5e, 0x9a6238, 0x633d22];
-const fresh = () => ({ money: 0, stock: { apple: 0, banana: 0, mango: 0, coconut: 0 }, skills: Object.fromEntries(Object.keys(SKILLS).map(k => [k, L.newSkill()])), bridges: [false, false, false], own: {}, hat: '', shirt: 0, skin: 1, done: {}, best: 0, week: null, mute: false, v: 2 });
+const PLACES = ['Mango Grove', 'Lemonade Beach', 'Crown Tower', 'Frosty Peaks', 'Sunset Desert', 'Jungle Ruins'];
+const fresh = () => ({ money: 0, stock: Object.fromEntries(Object.keys(FRUIT).map(k => [k, 0])), skills: Object.fromEntries(Object.keys(SKILLS).map(k => [k, L.newSkill()])), bridges: PLACES.map(() => false), own: {}, hat: '', shirt: 0, skin: 1, done: {}, best: 0, week: null, mute: false, v: 2 });
+let iceNow = null, digNow = null, lootT, pathRun = { on: false, ok: new Set() };
 let S = fresh(), W, busy = false, playing = false, orderNow = null, cratesNow = null, bridgeNow = {}, onClose = null;
 const load = d => { const f = fresh(); if (!d.v) for (const s of Object.values(d.skills || {})) s.level = Math.max(L.START_LEVEL, s.level); // saves from before the harder start
-  return { ...f, ...d, v: 2, stock: { ...f.stock, ...d.stock }, skills: { ...f.skills, ...d.skills } }; };
+  return { ...f, ...d, v: 2, stock: { ...f.stock, ...d.stock }, skills: { ...f.skills, ...d.skills }, bridges: f.bridges.map((b, i) => !!d.bridges?.[i]) }; };
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* private window */ } };
 
 // ---- Sound
@@ -32,17 +34,18 @@ const fruitCount = () => Object.values(S.stock).reduce((a, b) => a + b, 0);
 function tried(skill, clean) { const m = L.record(S.skills[skill], clean); save(); return m > 0 ? ` Level up! ${SKILLS[skill].name} is now level ${S.skills[skill].level}.` : ''; }
 
 function quest() {
-  const st = id => { const s = stations.find(q => q.id === id); return [s.x, s.z]; }, near = () => { const t = W.trees.filter(t => t.wait <= 0 && (S.bridges[0] || t.x < 25) && t.z < 30).sort((a, b) => Math.hypot(a.x - W.pl.x, a.z - W.pl.z) - Math.hypot(b.x - W.pl.x, b.z - W.pl.z))[0]; return t ? [t.x, t.z] : null; };
+  const st = id => { const s = stations.find(q => q.id === id); return [s.x, s.z]; }, near = () => { const t = W.trees.filter(t => t.wait <= 0 && t.x > -100 && openAt(t)).sort((a, b) => Math.hypot(a.x - W.pl.x, a.z - W.pl.z) - Math.hypot(b.x - W.pl.x, b.z - W.pl.z))[0]; return t ? [t.x, t.z] : null; };
   const b = S.bridges.indexOf(false), cost = b >= 0 && W.bridges[b].cost;
   if (!S.done.shop && fruitCount() < 6) return { text: `Walk into a fruit tree to pick fruit (${fruitCount()} of 6)`, at: near() };
   if (!S.done.shop) return { text: 'Serve your first customer at the fruit stall', at: st('shop') };
   if (b === 1 && !S.done.crates && S.money >= 600) return { text: 'Find the best deal at the crate dock', at: st('crates') };
   if (b === 2 && !S.done.lemon) return { text: 'Open the lemonade lab across the new bridge', at: st('lemon') };
-  if (b >= 0 && S.money >= cost) return { text: `Build the bridge to ${['Mango Grove', 'Lemonade Beach', 'Crown Tower'][b]}`, at: st('bridge' + b) };
+  for (const [i, id, text] of [[3, 'ice', 'Try an ice yard job on Frosty Peaks'], [4, 'dig', 'Hunt for treasure in the Sunset Desert'], [5, 'path', 'Cross the temple path in the Jungle Ruins']]) if (S.bridges[i] && !S.done[id]) return { text, at: id === 'path' && (W.pl.y > 1 || W.pl.z > 78) ? null : st(id) };
+  if (b >= 0 && S.money >= cost) return { text: `Build the bridge to ${PLACES[b]}`, at: st('bridge' + b) };
+  if (S.bridges[2] && !S.done.crown) return { text: 'Climb the tower course and win the crown', at: onCourse(W.pl) ? null : [2, -46] };
   if (b >= 0 && b < 2 && fruitCount() < 3) return { text: 'Pick more fruit to sell', at: near() };
-  if (b >= 0) return { text: `Earn ${money(cost)} for the next bridge. ${money(cost - S.money)} to go.`, at: b === 2 ? st('lemon') : st('shop') };
-  if (!S.done.crown) return { text: 'Climb the tower course and win the crown', at: onCourse(W.pl) ? null : [2, -46] };
-  return { text: 'You wear the crown! Beat your time, or save up for the workshop.', at: null };
+  if (b >= 0) return { text: `Earn ${money(cost)} for the next bridge. ${money(cost - S.money)} to go.`, at: b < 2 ? st('shop') : st(['', '', 'lemon', 'lemon', 'ice', 'dig'][b]) };
+  return { text: 'You opened every island! Beat your tower time, or save up for the workshop.', at: null };
 }
 
 // ---- Panels
@@ -100,7 +103,7 @@ const cashBtn = c => c >= 100 ? `<button class="bill" data-c="${c}">$${c / 100}<
 
 // Crate dock
 function crates() {
-  const kinds = S.bridges[0] ? Object.keys(FRUIT) : ['apple', 'banana'];
+  const kinds = ['apple', 'banana', ...(S.bridges[0] ? ['mango', 'coconut'] : []), ...(S.bridges[3] ? ['berry'] : []), ...(S.bridges[5] ? ['pineapple'] : [])];
   const c = cratesNow ||= L.makeCrates(S.skills.crates.level, kinds), f = FRUIT[c.kind];
   open('Crate dock', `<p>Which crate gives you the best price for one ${f.name}? You sell them for about ${money(f.price)} each.</p>
     <div class="offers">${c.offers.map((o, i) => `<button data-i="${i}" ${o.price > S.money ? 'disabled' : ''}><span class="big">${o.n}</span>${f.many}<span class="big">${money(o.was)}</span>${o.pct ? `<span class="sale">${o.pct}% off</span>` : ''}<span class="u"></span></button>`).join('')}</div>
@@ -118,9 +121,9 @@ function crates() {
 function bridge(i) {
   const built = S.bridges[i], w = W.bridges[i], reward = 300 + S.skills.bridge.level * 100;
   if (!built && S.money < w.cost) return toast(`The planks cost ${money(w.cost)}. You need ${money(w.cost - S.money)} more.`);
-  const b = bridgeNow[i] ||= { ...L.makeBridge(built ? S.skills.bridge.level : Math.max(i + 2, S.skills.bridge.level)), clean: true }, t = n => L.lengthText(n, b.d);
+  const b = bridgeNow[i] ||= { ...L.makeBridge(built ? S.skills.bridge.level : Math.max([2, 3, 4, 3, 4, 5][i], S.skills.bridge.level)), clean: true }, t = n => L.lengthText(n, b.d);
   const laid = []; let miss = 0;
-  if (!built) W.view.fixed = w.axis === 'x' ? [[28, 9, w.z + 16], [28, -5, w.z]] : [[w.x + 16, 9, -28], [w.x, -5, -28]];
+  if (!built) W.view.fixed = w.axis === 'x' ? [[w.x, 9, w.z + 16], [w.x, -5, w.z]] : [[w.x + 16, 9, w.z], [w.x, -5, w.z]];
   open(built ? 'Bridge repairs' : 'Build the bridge', `<p>${built ? `Fix a broken bridge nearby for ${money(reward)}.` : `Planks cost ${money(w.cost)}, paid when it fits.`} The gap is <span class="big">${t(b.gap)}</span> meters. Pick planks that add up to it exactly.</p>
     <div class="gap" id="gap"></div><div class="planks" id="planks">${b.planks.map((n, j) => `<button data-j="${j}" style="width:calc(${n / b.gap * 55}% - 10px)">${t(n)}</button>`).join('')}</div>
     <div class="row"><button class="go" id="test">Test the bridge</button></div>${NOTE}`, { low: !built, close: () => { if (!S.bridges[i]) W.layPlanks(i, [], 1); } });
@@ -132,7 +135,7 @@ function bridge(i) {
     if (sum !== b.gap) { b.clean = false; miss++; return note(`${laid.length > 1 ? `${list} = ${t(sum)}` : t(sum)} meters. That is ${t(Math.abs(b.gap - sum))} too ${sum > b.gap ? 'long' : 'short'}.${miss > 2 ? ` Try starting with the ${t(b.planks[b.ways[0][0]])} plank.` : ''}`); }
     const up = tried('bridge', b.clean); delete bridgeNow[i];
     if (built) { pay(reward); note(`${list} = ${t(b.gap)}. It fits! You earned ${money(reward)}.${up}`, true); sfx.coin(); }
-    else { S.bridges[i] = true; W.layPlanks(i, laid.map(j => b.planks[j]), b.gap, true); signs(); pay(-w.cost); note(`${list} = ${t(b.gap)}. A perfect fit! The way to ${['Mango Grove', 'Lemonade Beach', 'Crown Tower'][i]} is open.${up}`, true); }
+    else { S.bridges[i] = true; W.layPlanks(i, laid.map(j => b.planks[j]), b.gap, true); signs(); pay(-w.cost); note(`${list} = ${t(b.gap)}. A perfect fit! The way to ${PLACES[i]} is open. The ferry goes there now too.${up}`, true); }
     $('planks').onclick = null; $('test').textContent = built ? 'Another repair' : 'Cross the bridge'; $('test').onclick = () => { if (built) bridge(i); else shut(); };
   };
   draw();
@@ -165,6 +168,70 @@ function lemon() {
   };
 }
 
+// Ice yard: a drawing of the blocks, and how many it takes
+function boxArt(boxes) {
+  const s = Math.min(26, 250 / Math.max(...boxes.map(b => (b[0] + b[1]) * .87)), 170 / Math.max(...boxes.map(b => b[2] + (b[0] + b[1]) * .5)));
+  return `<div class="row ice">${boxes.map(([l, d, h]) => {
+    const P = (x, y, z) => `${((x - y) * .87 * s).toFixed(1)},${((x + y) * .5 * s - z * s).toFixed(1)}`, q = (a, b, c, e, f) => `<polygon points="${a} ${b} ${c} ${e}" fill="${f}"/>`; let o = '';
+    for (let x = 0; x < l; x++) for (let y = 0; y < d; y++) o += q(P(x, y, h), P(x + 1, y, h), P(x + 1, y + 1, h), P(x, y + 1, h), '#e6f7ff');
+    for (let x = 0; x < l; x++) for (let z = 0; z < h; z++) o += q(P(x, d, z), P(x + 1, d, z), P(x + 1, d, z + 1), P(x, d, z + 1), '#a5dcf7');
+    for (let y = 0; y < d; y++) for (let z = 0; z < h; z++) o += q(P(l, y, z), P(l, y + 1, z), P(l, y + 1, z + 1), P(l, y, z + 1), '#74c2ea');
+    const x0 = -d * .87 * s - 3, y0 = -h * s - 3, w = (l + d) * .87 * s + 6, ht = (h + (l + d) * .5) * s + 6; return `<svg width="${w}" height="${ht}" viewBox="${x0} ${y0} ${w} ${ht}" stroke="#2b7fae" stroke-width="1.5" stroke-linejoin="round" role="img" aria-label="${l} long, ${d} deep, ${h} high">${o}</svg>`; }).join('')}</div>`;
+}
+function ice() {
+  const q = iceNow ||= { ...L.makeIce(S.skills.ice.level), miss: 0 }, reward = 500 + S.skills.ice.level * 200;
+  open('Ice yard', `<p class="say">${q.text}</p>${boxArt(q.boxes)}<div id="step"><form class="row" id="f"><label for="ans">Answer</label><input id="ans" type="text" inputmode="numeric" autocomplete="off"><button class="go">Check</button></form></div>${NOTE}`);
+  const end = clean => { const up = tried('ice', clean); S.done.ice = true; W.showIce(q.build || q.boxes[0]); iceNow = null; pay(clean ? reward : reward / 2); $('step').innerHTML = '<div class="row"><button class="go" id="next">Next job</button></div>'; $('next').onclick = ice; $('next').focus({ preventScroll: true }); return up; };
+  $('f').onsubmit = e => {
+    e.preventDefault(); const t = $('ans').value.trim(); if (!/^\d+$/.test(t)) return note('Type a whole number.');
+    if (+t === q.a) { const clean = !q.miss, up = end(clean); note(`Yes, ${q.a}! It is built in the yard. You earned ${money(clean ? reward : reward / 2)}.${up}`, true); return sfx.coin(); }
+    if (!q.miss++) return note(q.boxes.length > 1 ? 'Not quite. Count each part on its own, then add them.' : 'Not quite. Count the blocks in one layer first. How many layers are there?');
+    end(false); note(`${q.how}<br>You get half pay, ${money(reward / 2)}, this time.`);
+  };
+}
+
+// Treasure dig: walk to the right spot on the desert grid
+const digSpot = p => { const g = W.dig, x = Math.round((p.x - g.ox) / g.step), y = Math.round((g.oz - p.z) / g.step); return S.bridges[4] && x >= 0 && x <= g.n && y >= 0 && y <= g.n && Math.abs(p.y) < 1 ? [x, y] : null; };
+const digAt = (x, y) => [W.dig.ox + x * W.dig.step, W.dig.oz - y * W.dig.step];
+function digHelp() {
+  digNow ||= { ...L.makeDig(S.skills.dig.level), miss: 0 };
+  open('Treasure dig', `<p class="say">${digNow.text}</p><p>The desert floor is a grid. The first number tells you how far to go across, the second how far to go up, away from this sign.</p><p>Walk to the spot where the lines cross and dig.</p><div class="row"><button class="go" id="next">Start digging</button></div>`); $('next').onclick = shut;
+}
+function digHere() {
+  const at = digSpot(W.pl); if (!at || !digNow) return; const q = digNow, [x, y] = at;
+  if (x === q.x && y === q.y) { const clean = !q.miss, up = tried('dig', clean), won = (clean ? 500 : 250) + S.skills.dig.level * 200; S.done.dig = true; const [a, b] = digAt(x, y); W.loot.position.set(a, .2, b); W.loot.visible = true; clearTimeout(lootT); lootT = setTimeout(() => { W.loot.visible = false; }, 5000); digNow = { ...L.makeDig(S.skills.dig.level), miss: 0 }; pay(won); sfx.good(); sfx.coin(); return toast(`Treasure at (${x}, ${y})! +${money(won)}${up}`, 3600); }
+  q.miss++; if (q.miss === 1) tried('dig', false); sfx.bad();
+  toast(q.miss < 3 ? `Nothing here. You dug at (${x}, ${y}).${x === q.y && y === q.x ? ' Across comes first, then up.' : ''}` : `The treasure is at (${q.x}, ${q.y}). Follow the light.`, 4200);
+}
+
+// Temple path: hop along the stones that fit the rule
+function temple() {
+  const p = W.pl, t = W.path; if (!S.bridges[5] || p.x > 71 || p.x < 12 || Math.abs(p.z - t.start.z) > 7) { if (pathRun.on) resetPath(); return false; }
+  const row = t.rows.findIndex(r => r.some(q => q.s === p.ground));
+  if (p.ground && p.y < .5) { if (!pathRun.on) return false; toast(`Back to the start. Rule: ${t.quiz.rule}`); sfx.bad(); Object.assign(p, { x: 67, y: 3.1, z: 88, vy: 0 }); W.view.yaw = Math.PI / 2; resetPath(); return true; }
+  if (p.y < 2.9 && row < 0 && !pathRun.on) return false;
+  if (row >= 0) {
+    pathRun.on = true; const i = t.rows[row].findIndex(q => q.s === p.ground), pad = t.rows[row][i];
+    if (i === t.quiz.rows[row].right) { if (!pathRun.ok.has(row)) { pathRun.ok.add(row); pad.m.material = W.lam(0x2ec27e); tone(440 + row * 70, 0, .2); } }
+    else { W.drop(pad.s); falling.push(pad); if (!pathRun.missed) tried('path', false); pathRun.missed = true; sfx.bad(); toast(`${t.quiz.rows[row].options[i]} does not fit: ${t.quiz.rule}.`, 3500); }
+  }
+  if (p.x < 23 && p.ground && p.y > 2.9 && pathRun.on) {
+    const all = pathRun.ok.size >= L.PATH_ROWS - 1, up = all ? tried('path', true) : ''; S.done.path = true; const won = all ? 800 + S.skills.path.level * 250 : 200; pay(won); sfx.good(); sfx.coin(); toast(`You crossed the temple path! +${money(won)}${up}`, 4200); resetPath();
+  }
+  $('ask').textContent = t.quiz.rule; $('ask').hidden = false; return true;
+}
+function resetPath() { pathRun = { on: false, ok: new Set(), missed: false }; falling = []; W.dressPath(L.makePath(S.skills.path.level)); }
+
+// Ferry and map
+const ISLES = [['Home Island', -32, 2, 104, 32, [0, 0, 6]], ['Mango Grove', 56, -4, 40, 32, [38, 0, -2]], ['Lemonade Beach', 56, -46, 40, 20, [48, 0, -39]], ['Crown Tower', 12, -46, 16, 20, [7, 0, -44]], ['Frosty Peaks', 124, -8, 64, 68, [97, 0, 18]], ['Sunset Desert', 124, 76, 64, 68, [100, 0, 46]], ['Jungle Ruins', 44, 76, 64, 68, [73, 0, 48]]];
+const isOpen = i => !i || S.bridges[i - 1], isleAt = o => ISLES.findIndex(([, x, z, w, d]) => Math.abs(o.x - x) < w / 2 + 2 && Math.abs(o.z - z) < d / 2 + 2), openAt = o => { const i = isleAt(o); return i >= 0 && isOpen(i); };
+function map(ride) {
+  const here = isleAt(W.pl), col = ['#6fd04f', '#8ed64c', '#ffe39a', '#c9b6f2', '#f4f9ff', '#f2b36b', '#3fae52'];
+  open(ride ? 'Ferry' : 'Map', `<svg class="map" viewBox="-92 -64 256 182" role="img" aria-label="Map of the islands"><rect x="-92" y="-64" width="256" height="182" fill="#18b9d8"/><rect x="-46" y="42" width="28" height="24" fill="#ffe39a"/>${ISLES.map(([n, x, z, w, d], i) => `<g opacity="${isOpen(i) ? 1 : .45}"><rect x="${x - w / 2}" y="${z - d / 2}" width="${w}" height="${d}" rx="2" fill="${col[i]}"/>${n.split(' ').map((t, j) => `<text x="${x}" y="${z + j * 8}" text-anchor="middle" font-size="${w < 20 ? 5.5 : 7.5}">${t}</text>`).join('')}</g>`).join('')}<circle cx="${W.pl.x}" cy="${W.pl.z}" r="3.5" fill="#ff4d4d" stroke="#fff" stroke-width="1.5"/></svg>
+    <p>${ride ? 'Rides are free. Where to?' : 'The red dot is you. Take the ferry from any blue ferry sign to skip the walk.'}</p>${ride ? `<div class="row">${ISLES.map(([n], i) => isOpen(i) && i !== here ? `<button data-to="${i}">${n}</button>` : '').join('') || 'Build a bridge to open more stops.'}</div>` : ''}`);
+  $('panel').onclick = e => { const b = e.target.closest('[data-to]'); if (!b) return; W.pl.safe = ISLES[+b.dataset.to][5]; W.respawn(); W.view.yaw = 0; sfx.splash(); shut(); toast(`Welcome to ${b.textContent}`); };
+}
+
 // Workshop, menu
 function workshop() {
   const hats = HATS.filter(h => S.own[h]);
@@ -181,21 +248,28 @@ function workshop() {
 }
 function menu() {
   open('Menu', `<p><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> or arrows to run, <kbd>Space</kbd> to jump, <kbd>E</kbd> to use things, drag to look around. On a touch screen, use the left side to run and drag the right side to look.</p>
-    <div class="row"><button id="snd">${S.mute ? 'Turn sound on' : 'Turn sound off'}</button><button id="home">Back to the fruit stall</button></div>
+    <div class="row"><button id="snd">${S.mute ? 'Turn sound on' : 'Turn sound off'}</button><button id="map">Map</button><button id="home">Back to the fruit stall</button></div>
     <h2 style="margin-top:22px">For grown-ups</h2><p>Three clean answers in a row raise a skill’s level. Two misses in a row lower it.</p>
     <table>${Object.entries(SKILLS).map(([k, v]) => `<tr><td>${v.name}<br><small>${v.where}</small></td><td><span class="lv" role="img" aria-label="Level ${S.skills[k].level} of 5">${[1, 2, 3, 4, 5].map(n => `<i class="${n <= S.skills[k].level ? 'on' : ''}"></i>`).join('')}</span><br><small>${S.skills[k].tries ? `${S.skills[k].first} of ${S.skills[k].tries} right first try` : 'Not tried yet'}</small></td></tr>`).join('')}</table>
     <p>Progress is saved in this browser only.</p><div class="row"><button id="wipe">Start over</button></div>`);
+  $('map').onclick = () => map(false);
   $('snd').onclick = () => { S.mute = !S.mute; save(); menu(); }; $('home').onclick = () => { W.pl.safe = [0, 0, 2]; W.respawn(); W.view.yaw = 0; shut(); };
   $('wipe').onclick = e => { if (e.target.dataset.sure) { S = fresh(); save(); location.reload(); } else { e.target.dataset.sure = 1; e.target.textContent = 'Erase everything? Tap again'; } };
 }
 
 // ---- Stations
+const FERRY = [[-6, 16], [60, 9], [62, -38], [8, -39], [97, 22], [97, 46], [73, 45]];
 const stations = [
+  { id: 'ice', x: 106, z: 17, r: 4.4, say: 'Take an ice job', go: ice, name: 'Ice yard', y: 5.4 },
+  { id: 'dig', x: 119, z: 96, r: 3.6, say: 'Read the clue', go: digHelp, name: 'Treasure dig', y: 3.6 },
+  { id: 'path', x: 67, z: 74, r: 0, name: 'Temple path', y: 6 },
+  ...FERRY.map(([x, z], i) => ({ id: 'ferry' + i, x, z, r: 2.6, say: 'Ride the ferry', go: () => map(true), name: 'Ferry', y: 3.6 })),
   { id: 'shop', x: 0, z: -7.5, r: 6, say: 'Serve customer', go: shop, name: 'Fruit stall', y: 5.6 },
   { id: 'crates', x: 12, z: 24, r: 4, say: 'Look at crates', go: crates, name: 'Crate dock', y: 5 },
   { id: 'work', x: 13, z: -5, r: 3.4, say: 'Open workshop', go: workshop, name: 'Workshop', y: 6.8 },
   { id: 'lemon', x: 48, z: -47, r: 4.4, say: 'Sell lemonade', go: lemon, name: 'Lemonade lab', y: 5.4 },
   { id: 'bridge0', x: 20.5, z: 0, r: 3.4, go: () => bridge(0), y: 3.6 }, { id: 'bridge1', x: 48, z: -20.5, r: 3.4, go: () => bridge(1), y: 3.6 }, { id: 'bridge2', x: 35.5, z: -46, r: 3.4, go: () => bridge(2), y: 3.6 },
+  { id: 'bridge3', x: 76.5, z: -4, r: 3.4, go: () => bridge(3), y: 3.6 }, { id: 'bridge4', x: 124, z: 26.5, r: 3.4, go: () => bridge(4), y: 3.6 }, { id: 'bridge5', x: 91.5, z: 76, r: 3.4, go: () => bridge(5), y: 3.6 },
 ];
 function signs() {
   for (const s of stations) {
@@ -271,8 +345,9 @@ if (matchMedia('(pointer:coarse)').matches) document.body.classList.add('fingers
 
 // ---- Main loop
 const onCourse = p => p.x < 3 && p.z < -30;
+const digStation = { say: 'Dig here', go: digHere };
 let arrow, beam, last = 0, qT = 0;
-const HOMES = [[0, 2, 40, 34, [0, 0, 6]], [-32, 2, 24, 34, [-23, 0, 6]], [-32, 50, 20, 16, [-32, 0, 45]], [48, -4, 24, 32, [38, 0, -2]], [68, -4, 16, 32, [62, 0, -4]], [56, -46, 40, 20, [48, 0, -39]], [12, -46, 16, 20, [7, 0, -44]]];
+const HOMES = [[0, 2, 40, 34, [0, 0, 6]], [-32, 2, 24, 34, [-23, 0, 6]], [-64, 2, 40, 34, [-50, 0, 2]], [-32, 54, 28, 24, [-32, 0, 45]], [124, -8, 64, 68, [96, 0, -4]], [124, 76, 64, 68, [124, 0, 48]], [44, 76, 64, 68, [73, 0, 72]], [48, -4, 24, 32, [38, 0, -2]], [68, -4, 16, 32, [62, 0, -4]], [56, -46, 40, 20, [48, 0, -39]], [12, -46, 16, 20, [7, 0, -44]]];
 function step(dt) {
   const p = W.pl;
   if (playing && !busy) {
@@ -281,13 +356,14 @@ function step(dt) {
     if (p.ground && !onCourse(p)) for (const [x, z, w, d, at] of HOMES) if (Math.abs(p.x - x) < w / 2 && Math.abs(p.z - z) < d / 2) p.safe = at;
     for (const t of W.trees) if (t.wait <= 0 && Math.hypot(p.x - t.x, p.z - t.z) < 2.5) { t.wait = 12; const n = S.own.basket ? 6 : 3; S.stock[t.kind] += n; sfx.pop(); toast(`+${n} ${FRUIT[t.kind].many}`, 1200); hud(); save(); }
     const reach = S.own.magnet ? 5 : 1.5; for (const c of W.coins) if (c.wait <= 0 && Math.hypot(p.x - c.x, p.z - c.z, p.y + 1 - c.y) < reach) { c.wait = 60; pay(25); sfx.coin(); }
-    tower();
-    nearStation = stations.find(s => Math.hypot(p.x - s.x, p.z - s.z) < s.r && Math.abs(p.y) < 2) || null; $('use').hidden = !nearStation; if (nearStation) $('use').textContent = nearStation.say;
+    if (!temple()) tower();
+    const spot = digNow && digSpot(p); if (spot) { $('ask').textContent = digNow.text; $('ask').hidden = false; }
+    nearStation = stations.find(s => Math.hypot(p.x - s.x, p.z - s.z) < s.r && Math.abs(p.y) < 2) || null; if (spot && !nearStation) nearStation = digStation; $('use').hidden = !nearStation; if (nearStation) $('use').textContent = nearStation === digStation && S.skills.dig.level < 3 ? `Dig at (${spot})`.replace(',', ', ') : nearStation.say;
   } else { p.speed = 0; input.jump = false; if (!playing) { W.view.yaw += dt * .05; } }
   for (const f of falling) { f.fall += dt * 30; f.m.position.y -= f.fall * dt; }
   moveCrowd(dt);
   if (pet) { const gx = p.x - Math.sin(p.turn - .9) * 1.6, gz = p.z - Math.cos(p.turn - .9) * 1.6, k = 1 - Math.exp(-dt * 5), y = p.y + 2.6 + Math.sin(performance.now() / 300) * .2; pet.position.lerp(new W.T.Vector3(gx, y, gz), k); pet.rotation.y = p.turn; const w = Math.sin(performance.now() / 60) * .6; pet.wings[0].rotation.z = -w; pet.wings[1].rotation.z = w; }
-  if ((qT -= dt) < 0 && playing) { qT = .4; hud(); const at = quest().at; arrow.at = at; beam.visible = !!at; if (at) beam.position.set(at[0], 10, at[1]); }
+  if ((qT -= dt) < 0 && playing) { qT = .4; hud(); const at = digNow?.miss > 2 ? digAt(digNow.x, digNow.y) : digNow && digSpot(p) ? null : quest().at; arrow.at = at; beam.visible = !!at; if (at) beam.position.set(at[0], 10, at[1]); }
   const a = arrow.at, far = a && Math.hypot(a[0] - p.x, a[1] - p.z); arrow.visible = playing && !busy && far > 5 && !onCourse(p);
   if (arrow.visible) { arrow.rotation.y = Math.atan2(a[0] - p.x, a[1] - p.z); arrow.position.set(p.x + Math.sin(arrow.rotation.y) * 2, p.y + .25, p.z + Math.cos(arrow.rotation.y) * 2); }
   beam.material.opacity = .22 + Math.sin(performance.now() / 300) * .08; W.tick(dt);
@@ -299,11 +375,11 @@ async function start(hot) {
   await Promise.race([document.fonts?.load('40px "Lilita One"').catch(() => {}), new Promise(r => setTimeout(r, 2500))]); // signs are drawn with this font
   try { W = createWorld(cv); } catch (e) { console.error(e); $('load').textContent = 'This device could not start 3D graphics. Try another browser, such as Chrome or Safari.'; return; }
   const { T, scene } = W; arrow = new T.Mesh(new T.ConeGeometry(.4, 1.1, 4).rotateX(Math.PI / 2).scale(1, .35, 1), new T.MeshBasicMaterial({ color: 0xff4d4d })); beam = new T.Mesh(new T.CylinderGeometry(.9, .9, 22, 16, 1, true), new T.MeshBasicMaterial({ color: 0xfff3a0, transparent: true, side: T.DoubleSide, depthWrite: false })); beam.visible = false; scene.add(arrow, beam);
-  S.bridges.forEach((b, i) => { if (b) W.layPlanks(i, [3, 4, 3], 10, true); }); signs(); dress(); resetCourse(); [0, 1, 2].forEach(i => newcomer(SPOT(i))); hud();
+  S.bridges.forEach((b, i) => { if (b) W.layPlanks(i, [3, 4, 3], 10, true); }); signs(); dress(); resetCourse(); resetPath(); [0, 1, 2].forEach(i => newcomer(SPOT(i))); hud();
   if (hot?.at) { [W.pl.x, W.pl.y, W.pl.z] = hot.at; }
   $('load').hidden = true; $('play').hidden = false; W.view.yaw = .5; W.view.dist = 17;
   $('play').onclick = () => { try { ac ||= new (window.AudioContext || window.webkitAudioContext)(); ac.resume?.(); } catch { /* silent */ } playing = true; document.body.classList.remove('title'); W.view.yaw = 0; W.view.dist = 11; hud(); };
-  if (location.hash === '#test') window.cove = { W, step, get S() { return S; }, hud, get orderNow() { return orderNow; }, get bridgeNow() { return bridgeNow; }, get cratesNow() { return cratesNow; }, resetCourse, signs };
+  if (location.hash === '#test') window.cove = { W, step, get S() { return S; }, hud, get orderNow() { return orderNow; }, get iceNow() { return iceNow; }, get digNow() { return digNow; }, resetPath, get bridgeNow() { return bridgeNow; }, get cratesNow() { return cratesNow; }, resetCourse, signs };
   window.claude?.hot?.snapshot(() => ({ save: S, at: W.pl.x > 4 ? [W.pl.x, W.pl.y, W.pl.z] : null })); requestAnimationFrame(loop);
 }
 if (window.claude?.hot?.ready) window.claude.hot.ready(start); else start(window.claude?.hot?.data);
