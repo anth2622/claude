@@ -80,14 +80,20 @@ function spark(series, key) {
   return `<svg class="spark" viewBox="0 0 72 30" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="var(--${key})" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`;
 }
 
-const ALL_LINES = [['all', 'Cheapest seat'], ['bridge', 'Cheapest bridge seat']];
-let plot = null;
-function chart(series) {
-  if (series.length < 2) return '<p class="muted small">The price chart starts after a second day of prices.</p>';
-  const LINES = ALL_LINES.filter(([k]) => series.some(s => s[k].low != null));
-  if (!LINES.length) return '<p class="muted small">No prices to chart.</p>';
-  const W = Math.min(728, document.documentElement.clientWidth - 32) - 30, H = 190, L = 48, R = 50, T = 12, B = 24;
-  const values = series.flatMap(s => LINES.map(([k]) => s[k].low)).filter(v => v != null);
+const LINES = [['low', 'Cheapest'], ['median', 'Median'], ['mean', 'Mean']];
+const CHARTS = { all: 'All seats', bridge: 'Bridge seats' };
+const plots = {};
+// One chart for each group: the mean of all seats is far above the bridge prices, and would flatten those lines.
+function charts(series, groups = Object.keys(CHARTS)) {
+  if (series.length < 2) return '<div class="card"><p class="muted small">The price chart starts after a second day of prices.</p></div>';
+  const shown = groups.filter(k => series.some(s => s[k].low != null));
+  return shown.map(k => `<div class="card">${chart(series, k)}</div>`).join('') || '<div class="card"><p class="muted small">No prices to chart.</p></div>';
+}
+
+function chart(series, group) {
+  const lines = LINES.filter(([k]) => series.some(s => s[group][k] != null));
+  const W = Math.min(728, document.documentElement.clientWidth - 32) - 30, H = 210, L = 48, R = 54, T = 12, B = 24;
+  const values = series.flatMap(s => lines.map(([k]) => s[group][k])).filter(v => v != null);
   let lo = Math.min(...values), hi = Math.max(...values);
   const rough = Math.max((hi - lo) / 3, 1), mag = 10 ** Math.floor(Math.log10(rough));
   const step = [1, 2, 5, 10].map(m => m * mag).find(m => m >= rough);
@@ -99,37 +105,42 @@ function chart(series) {
   for (let v = lo; v <= hi + step / 2; v += step) svg += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${money(v)}</text>`;
   svg += `<text x="${L}" y="${H - 4}">${shortDay(series[0].at)}</text><text x="${W - R}" y="${H - 4}" text-anchor="end">${shortDay(series.at(-1).at)}</text>`;
   const ends = [];
-  for (const [k] of LINES) {
+  for (const [k] of lines) {
     let d = '', pen = false;
-    series.forEach((s, i) => { if (s[k].low == null) { pen = false; return; } d += `${pen ? 'L' : 'M'}${x(i)} ${y(s[k].low)}`; pen = true; });
+    series.forEach((s, i) => { const v = s[group][k]; if (v == null) { pen = false; return; } d += `${pen ? 'L' : 'M'}${x(i)} ${y(v)}`; pen = true; });
     svg += `<path d="${d}" fill="none" stroke="var(--${k})" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
-    const v = series.at(-1)[k].low;
+    const v = series.at(-1)[group][k];
     if (v == null) continue;
     svg += `<circle cx="${x(series.length - 1)}" cy="${y(v)}" r="4" fill="var(--${k})" stroke="var(--card)" stroke-width="2"/>`;
     ends.push({ y: y(v) + 4, v });
   }
-  if (ends.length === 2 && ends[0].v === ends[1].v) ends.pop();
-  if (ends.length === 2 && Math.abs(ends[0].y - ends[1].y) < 14) { const [a, b] = ends.sort((p, q) => p.y - q.y), m = (a.y + b.y) / 2; a.y = m - 7; b.y = m + 7; }
+  // Labels that would overlap are spread 14 apart, from the top, then moved up if the last one falls off the bottom.
+  ends.sort((a, b) => a.y - b.y);
+  ends.forEach((e, i) => { if (i) e.y = Math.max(e.y, ends[i - 1].y + 14); });
+  for (let i = ends.length - 1, max = H - B + 4; i >= 0; i--, max -= 14) ends[i].y = Math.min(ends[i].y, max);
   svg += ends.map(e => `<text class="end" x="${W - R + 9}" y="${e.y}">${money(e.v)}</text>`).join('');
-  plot = { series, xs: series.map((_, i) => x(i)), W };
-  return `<div class="legend">${LINES.map(([k, n]) => `<span><i style="background:var(--${k})"></i>${n}</span>`).join('')}</div>
-    <div class="chart" id="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Cheapest seat and cheapest bridge seat by day. The same numbers are in the table below.">${svg}<line id="cross" y1="${T}" y2="${H - B}" stroke="var(--muted)" visibility="hidden"/></svg><div class="tip" id="tip" hidden></div></div>
-    <details><summary>Day by day</summary><table><tr><th>Day</th><th>Cheapest</th><th>Middle price</th><th>Bridge</th><th>Listings</th></tr>
-    ${series.toReversed().map(s => `<tr><td>${shortDay(s.at)}</td><td>${money(s.all.low)}</td><td>${money(s.all.median)}</td><td>${money(s.bridge.low)}</td><td>${s.all.count || s.bridge.count || '–'}</td></tr>`).join('')}</table></details>`;
+  plots[group] = { series, xs: series.map((_, i) => x(i)), W, lines };
+  return `<b>${CHARTS[group]}</b><div class="legend">${lines.map(([k, n]) => `<span><i style="background:var(--${k})"></i>${n}</span>`).join('')}</div>
+    <div class="chart" data-chart="${group}"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${CHARTS[group]}: ${lines.map(([, n]) => n.toLowerCase()).join(', ')} price by day. The same numbers are in the table below.">${svg}<line class="cross" y1="${T}" y2="${H - B}" stroke="var(--muted)" visibility="hidden"/></svg><div class="tip" hidden></div></div>
+    <details><summary>Day by day</summary><table><tr><th>Day</th>${LINES.map(([, n]) => `<th>${n}</th>`).join('')}<th>Listings</th></tr>
+    ${series.toReversed().map(s => `<tr><td>${shortDay(s.at)}</td>${LINES.map(([k]) => `<td>${money(s[group][k])}</td>`).join('')}<td>${s[group].count || '–'}</td></tr>`).join('')}</table></details>`;
 }
 
 function hover(e) {
-  const box = e.target.closest?.('#chart'), tip = $('tip');
-  if (!tip) return;
-  tip.hidden = !box;
-  $('cross').setAttribute('visibility', box ? 'visible' : 'hidden');
-  if (!box) return;
-  const rect = box.getBoundingClientRect(), scale = rect.width / plot.W, at = (e.clientX - rect.left) / scale;
-  const i = plot.xs.reduce((best, v, j) => Math.abs(v - at) < Math.abs(plot.xs[best] - at) ? j : best, 0), s = plot.series[i];
-  $('cross').setAttribute('x1', plot.xs[i]); $('cross').setAttribute('x2', plot.xs[i]);
-  tip.innerHTML = `<b>${shortDay(s.at)}</b>${s.all.low == null ? '' : `<br>Cheapest ${money(s.all.low)}`}${s.bridge.low == null ? '' : `<br>Bridge ${money(s.bridge.low)}`}`;
-  const px = plot.xs[i] * scale;
-  tip.style.left = `${px > rect.width / 2 ? px - tip.offsetWidth - 10 : px + 10}px`;
+  const over = e.target.closest?.('.chart');
+  for (const box of document.querySelectorAll('.chart')) {
+    const tip = box.querySelector('.tip'), cross = box.querySelector('.cross');
+    tip.hidden = box !== over;
+    cross.setAttribute('visibility', box === over ? 'visible' : 'hidden');
+    if (box !== over) continue;
+    const { series, xs, W, lines } = plots[box.dataset.chart];
+    const rect = box.getBoundingClientRect(), scale = rect.width / W, at = (e.clientX - rect.left) / scale;
+    const i = xs.reduce((best, v, j) => Math.abs(v - at) < Math.abs(xs[best] - at) ? j : best, 0), s = series[i];
+    cross.setAttribute('x1', xs[i]); cross.setAttribute('x2', xs[i]);
+    tip.innerHTML = `<b>${shortDay(s.at)}</b>${lines.map(([k, n]) => s[box.dataset.chart][k] == null ? '' : `<br>${n} ${money(s[box.dataset.chart][k])}`).join('')}`;
+    const px = xs[i] * scale;
+    tip.style.left = `${px > rect.width / 2 ? px - tip.offsetWidth - 10 : px + 10}px`;
+  }
 }
 
 const seatName = l => `${/^\d/.test(l.section) ? 'Section ' : ''}${esc(l.section)}${isBarStool(l) ? ', bar stools' : l.row ? `, row ${esc(l.row)}` : ''}`;
@@ -167,7 +178,7 @@ function gameScreen() {
   const add = state.sample ? '' : `<button class="btn" data-act="add-game">Add prices</button>`;
   const link = v.url && /^https:\/\/www\.stubhub\.com\//.test(v.url) ? `<a class="btn" href="${esc(v.url)}" target="_blank" rel="noopener">Open on StubHub</a>` : '';
   const lowTile = `<div class="tile"><span class="small muted">Cheapest seat</span><b>${money(v.low)}</b><span class="small">${moveText(v.move, v.moveSince && shortDay(v.moveSince))}</span></div>`;
-  if (!v.now) return `${head}${v.lowAt ? `<div class="tiles">${lowTile}</div><div class="row">${link}${add}</div><h2>Price by day</h2><div class="card">${chart(v.series)}</div><p class="muted">Add listings to see bridge seats, new listings and price changes by seat.</p>` : noPrices()}`;
+  if (!v.now) return `${head}${v.lowAt ? `<div class="tiles">${lowTile}</div><div class="row">${link}${add}</div><h2>Price by day</h2>${charts(v.series)}<p class="muted">Add listings to see bridge seats, new listings and price changes by seat.</p>` : noPrices()}`;
   const countMove = v.before && v.next.complete && `${v.next.complete}` === `${v.prev.complete}` ? v.next.listings.length - v.prev.listings.length : null;
   const levels = byLevel(v.prev, v.next), partial = levelsOf(v.next);
   const q = state.seats.q.trim().toLowerCase();
@@ -178,13 +189,13 @@ function gameScreen() {
     <div class="tiles">
       ${lowTile}
       <div class="tile"><span class="small muted">Cheapest bridge seat</span><b>${money(v.now.bridge.low)}</b><span class="small">${moveText(v.bridgeMove, since)}</span></div>
-      <div class="tile"><span class="small muted">Middle price</span><b>${money(v.now.all.median)}</b><span class="small">${v.now.all.median != null && v.before?.all.median != null ? moveText(v.now.all.median - v.before.all.median, since) : ''}</span></div>
+      <div class="tile"><span class="small muted">Median price</span><b>${money(v.now.all.median)}</b><span class="small">${v.now.all.median != null && v.before?.all.median != null ? moveText(v.now.all.median - v.before.all.median, since) : ''}</span></div>
       <div class="tile"><span class="small muted">${v.next.complete === 'bridge' ? 'Bridge listings' : v.next.complete ? 'Listings' : 'Listings you added'}</span><b>${v.next.listings.length}</b><span class="small muted">${countMove ? `${countMove > 0 ? '+' : ''}${countMove} since ${since}` : ''}</span></div>
     </div>
     ${partial?.length > 1 ? `<p class="muted small">Covers only the ${partial.map(k => LEVELS[k].replace('Bridge', 'bridge')).join(', ').replace(/, ([^,]*)$/, ' and $1')}.</p>` : ''}
     <div class="row">${link}${add}</div>
     ${levels.length > 1 ? `<h2>By level</h2><ul class="list">${levels.map(x => `<li><button class="item" data-level="${x.level}"><span class="grow"><b>${LEVELS[x.level]}</b><span class="sub">${plural(x.count, 'listing')}</span></span><span class="price num"><b>${money(x.low)}</b><span class="sub">${moveText(x.move) || 'cheapest'}</span></span></button></li>`).join('')}</ul>` : ''}
-    <h2>Price by day</h2><div class="card">${chart(v.series)}</div>
+    <h2>Price by day</h2>${charts(v.series)}
     <h2>What changed ${since ? `<span class="muted">since ${since}</span>` : ''}</h2>${changesBlock([v])}
     <h2 id="seats">${v.next.complete === 'bridge' ? 'Bridge listings' : 'All listings'} <span class="muted">from ${shortDay(v.next.at)}, ${fmtTime(v.next.at)}</span></h2>
     <div class="filters three">${select('Level', 'seats.level', [['', 'All'], ...levels.map(x => [x.level, LEVELS[x.level]])], state.seats.level)}<label class="field">Section<input data-set="seats.q" value="${esc(state.seats.q)}" placeholder="310" autocapitalize="off"></label>
@@ -225,9 +236,9 @@ function bridgeScreen() {
     <div class="filters">${select('Game', 'bridge.game', gameOptions('All games'), f.game)}${select('Sort by', 'prefs.bridgeSort', Object.entries(sorts).map(([k, [t]]) => [k, t]), prefs.bridgeSort)}</div>
     <div class="filters three">${select('Side', 'bridge.side', [['', 'Both'], ['north', 'North'], ['south', 'South']], f.side)}${select('Row', 'bridge.row', [['', 'Any'], ['1', 'Row 1'], ['2', 'Row 2'], ['BS', 'Bar stools']], f.row)}${select('Tickets', 'bridge.qty', [['', 'Any'], ['2', '2 or more'], ['4', '4 or more']], f.qty)}</div>
     <div class="tiles"><div class="tile"><span class="small muted">Cheapest</span><b>${money(s.low)}</b><span class="small">${one && !f.side && !f.row && !f.qty ? moveText(one.bridgeMove, one.prev && shortDay(one.prev.at)) : ''}</span></div>
-      <div class="tile"><span class="small muted">Middle price</span><b>${money(s.median)}</b></div>
+      <div class="tile"><span class="small muted">Median price</span><b>${money(s.median)}</b></div>
       <div class="tile"><span class="small muted">Bridge listings</span><b>${s.count}</b><span class="small muted">${list.some(v => v.changes.fresh) ? `${rows.filter(r => r.fresh).length || 'none'} new` : ''}</span></div></div>
-    ${one ? `<div class="card">${chart(one.series)}</div>` : ''}
+    ${one ? `${charts(one.series, ['bridge'])}` : ''}
     <h2>Bridge listings</h2>
     ${rows.length ? `<ul class="list">${shown.map(r => seatRow(r.l, { kind: r.fresh ? 'fresh' : '', game: !f.game && r.v.game })).join('')}</ul>` : '<p class="muted">No bridge seats match.</p>'}
     ${rows.length > shown.length ? `<p><button class="btn" data-act="bridge-all">Show all ${rows.length}</button></p>` : ''}`;
@@ -350,7 +361,7 @@ document.addEventListener('input', e => {
 });
 document.addEventListener('pointermove', hover);
 document.addEventListener('pointerdown', hover);
-addEventListener('resize', () => { if ($('chart')) render(); });
+addEventListener('resize', () => { if (document.querySelector('.chart')) render(); });
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 start();

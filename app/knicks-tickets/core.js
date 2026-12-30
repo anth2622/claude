@@ -91,9 +91,10 @@ export function parsePasted(text) {
 // ---------- numbers ----------
 
 export function stats(listings) {
-  if (!listings.length) return { low: null, median: null, count: 0 };
+  if (!listings.length) return { low: null, median: null, mean: null, count: 0 };
   const p = listings.map(l => l.price).sort((a, b) => a - b), m = p.length >> 1;
-  return { low: p[0], median: p.length % 2 ? p[m] : (p[m - 1] + p[m]) / 2, count: p.length };
+  return { low: p[0], median: p.length % 2 ? p[m] : (p[m - 1] + p[m]) / 2,
+    mean: Math.round(p.reduce((a, b) => a + b) / p.length * 100) / 100, count: p.length };
 }
 
 const numbers = snap => snap.summary
@@ -178,7 +179,7 @@ export function gameView(game, history, lows = []) {
   const change = k => now?.[k].low != null && before?.[k].low != null ? now[k].low - before[k].low : null;
   const changes = diff(prev, next);
   const series = history.filter(s => s.source === next?.source).map(summarize);
-  const none = { low: null, median: null, count: null };
+  const none = { low: null, median: null, mean: null, count: null };
   const official = lows.at(-1), earlier = official && lows.findLast(x => dayOf(x.at) < dayOf(official.at));
   if (official) {
     const byDay = new Map(series.map(s => [s.day, { ...s, all: { ...s.all, low: null } }]));
