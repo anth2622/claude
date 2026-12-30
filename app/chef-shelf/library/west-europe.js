@@ -480,6 +480,23 @@ export default `
 * Cook over medium-low heat for 6 to 8 minutes, until the bottom is a crisp brown crust. Pour off the fat, slide onto a plate and flip back in for 5 minutes more.
 * Blot, cut into wedges and serve hot with the salad.
 
+# chicken-scarpariello | Chicken scarpariello | Lidia Bastianich | Italian | Main | Chicken | 20 | 45 | 0 | 2 | 6 | pieces #c98238 #a8472b #cf3a2c
+> Shoemaker’s chicken: browned chicken and sausage in a sharp sauce of pickled cherry peppers.
+- 3 lb bone-in chicken thighs and drumsticks; patted dry
+- 2 tbsp olive oil
+- 0.5 lb sweet Italian sausages; in 1-inch pieces
+- 8 cloves garlic; sliced
+- 6 pickled cherry peppers; stemmed, seeded and quartered
+- 0.25 cup red wine vinegar
+- 0.5 cup dry white wine
+- 1 cup chicken stock
+- 0.25 cup parsley; chopped
+- salt and black pepper
+* Heat the oven to 450°F. Season the chicken and brown it in the oil in a large ovenproof skillet, about 10 minutes. Set aside, then brown the sausage.
+* Pour off most of the fat. Cook the garlic and cherry peppers for 2 minutes until the garlic is gold.
+* Add the vinegar and wine and boil until reduced by half. Add the stock, then return the chicken, skin up, and the sausage.
+* Roast for 20 to 25 minutes, until the chicken reaches 175°F and the sauce is syrupy. Finish with the parsley.
+
 # orecchiette-broccoli-rabe | Orecchiette with sausage and broccoli rabe | Lidia Bastianich | Italian | Main | Pasta and rice | 15 | 20 | 0 | 1 | 6 | grains #e9cf90 #96502f #3e7034
 > The bitter greens of Puglia against sweet sausage, caught in little ears of pasta.
 - 1 lb orecchiette pasta
@@ -730,6 +747,22 @@ export default `
 * Toss the tomatoes with the salt and leave for 10 minutes. Pour off the juice and mix in the basil, pepper and half the oil.
 * Grill or broil the bread for 1 to 2 minutes a side until charred at the edges.
 * Rub one side with the cut garlic and drizzle with the rest of the oil. Top with the tomatoes and serve right away.
+
+# eggs-in-purgatory | Eggs in purgatory | Traditional | Italian | Breakfast | Eggs and cheese | 5 | 25 | 0 | 1 | 2 | eggs #cf3a22 #ffc83d #4e8b3a
+> A Neapolitan pan of eggs poached in hot, garlicky tomato sauce.
+- 2 tbsp olive oil
+- 2 cloves garlic; sliced
+- 0.5 tsp red pepper flakes
+- 14 oz canned whole tomatoes; crushed by hand
+- 4 eggs
+- 3 tbsp Parmesan cheese; grated
+- 6 basil leaves; torn
+- 4 slices crusty bread; toasted
+- salt
+* Sizzle the garlic and pepper flakes in the oil in a 10-inch skillet for 1 minute. Add the tomatoes and a pinch of salt and simmer for 12 minutes until thick.
+* Make four hollows and crack an egg into each. Salt lightly and sprinkle with the Parmesan.
+* Cover and cook on low for 5 to 7 minutes, until the whites are set and the yolks still soft.
+* Scatter with the basil and eat from the pan with the toast.
 
 # polenta-with-mushrooms | Soft polenta with mushrooms | Traditional | Italian | Main | Vegetables | 10 | 45 | 0 | 1 | 4 | grains #f1cc55 #7b5233 #5c8a45
 > Cornmeal cooked slowly until sweet and smooth, under garlicky browned mushrooms.

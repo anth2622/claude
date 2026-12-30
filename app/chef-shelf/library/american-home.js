@@ -86,6 +86,24 @@ export default `
 * Add the potatoes and carrots. Simmer for 30 to 35 minutes, until the vegetables are soft and the beef is tender.
 * Stir in the peas for 3 minutes. Remove the bay leaf and season.
 
+# porcupine-meatballs | Porcupine meatballs | Traditional | American | Main | Beef | 20 | 55 | 0 | 1 | 4 | meatballs #a5452c #f3ead2 #5d8f3f
+> Grains of rice puff out of the meatballs as they simmer in tomato sauce, which explains the name.
+- 1.25 lb ground beef
+- 0.5 cup long-grain white rice; uncooked
+- 1 onion; finely chopped, divided
+- 1 egg
+- 1.25 tsp salt
+- 0.5 tsp black pepper
+- 1 tbsp vegetable oil
+- 28 oz canned tomato sauce
+- 1 cup water
+- 1 tbsp Worcestershire sauce
+- 1 tbsp brown sugar
+* Mix the beef, dry rice, half the onion, the egg, salt and pepper. Roll into 16 balls.
+* Cook the rest of the onion in the oil in a wide, deep skillet over medium heat for 5 minutes.
+* Stir in the tomato sauce, water, Worcestershire sauce and sugar. Bring to a simmer and lower in the meatballs in one layer.
+* Cover tightly and simmer on low for 45 minutes, turning them once, until the rice is soft and the centers read 160°F. Add a splash of water if the sauce gets too thick.
+
 # beef-stroganoff-noodles | Beef stroganoff with egg noodles | Traditional | American | Main | Beef | 20 | 30 | 0 | 2 | 4 | noodles #d9b987 #7a4a2c #6f9a45
 > The American family version, with strips of seared sirloin in a sour cream and mushroom sauce.
 - 12 oz egg noodles
@@ -165,6 +183,26 @@ export default `
 * Heat the oil to 350°F in a deep, heavy skillet. Fry 2 steaks at a time for 3 to 4 minutes a side, until deep golden and 160°F inside. Drain on a rack.
 * Carefully pour off all but ¼ cup of the oil. Whisk in the saved flour over medium heat for 2 minutes until light gold.
 * Slowly whisk in the milk. Simmer for 4 to 5 minutes until thick, season with the rest of the salt and pepper, and pour over the steaks.
+
+# oven-beef-brisket | Oven brisket with onions | Traditional | American | Main | Beef | 25 | 240 | 20 | 2 | 8 | slab #5f2f1c #a8622f #d8a860
+> A holiday brisket baked under a blanket of onions, then sliced thin into its own gravy.
+- 4 lb beef brisket; flat cut, with some fat left on
+- 2 tsp salt
+- 1 tsp black pepper
+- 2 tsp paprika
+- 2 tbsp vegetable oil
+- 4 onions; sliced
+- 6 cloves garlic; crushed
+- 3 tbsp tomato paste
+- 2 cups beef stock
+- 2 tbsp brown sugar
+- 2 tbsp cider vinegar
+- 3 carrots; thickly sliced
+* Heat the oven to 325°F. Rub the brisket with the salt, pepper and paprika. Brown it in the oil in a large ovenproof pot, 5 minutes a side. Set aside.
+* Cook the onions in the fat for 12 minutes until golden. Stir in the garlic and tomato paste for 1 minute, then the stock, sugar and vinegar.
+* Return the brisket fat side up, spoon some onions over it and add the carrots around it. Cover tightly and bake for 3 to 3½ hours, until a fork slides in and out easily.
+* Rest the brisket for 20 minutes. Skim the fat from the sauce and simmer it for a few minutes if it is thin.
+* Slice the meat thinly across the grain and serve with the onions, carrots and sauce.
 
 # corned-beef-cabbage | Corned beef and cabbage | Traditional | American | Main | Beef | 15 | 200 | 10 | 1 | 6 | slab #b5524a #c8d68a #e08a35
 > The one-pot St. Patrick’s Day dinner, with the vegetables cooked in the broth.
@@ -323,6 +361,26 @@ export default `
 * Meanwhile, grill or pan-fry the hot dogs over medium heat for 6 to 8 minutes, turning, until browned and steaming hot, 165°F.
 * Set the hot dogs in the buns. Spoon over the chili and top with the cheese and the rest of the onion.
 
+# beef-enchilada-casserole | Beef enchilada casserole | Traditional | Tex-Mex | Main | Beef | 20 | 50 | 10 | 1 | 8 | pizza #b5472a #f0c04a #5d8f3f
+> All the taste of enchiladas, stacked in layers instead of rolled one at a time.
+- 3 tbsp vegetable oil
+- 3 tbsp all-purpose flour
+- 3 tbsp chili powder
+- 2 tsp ground cumin; divided
+- 2.5 cups beef stock
+- 8 oz canned tomato sauce
+- 1.5 tsp salt; divided
+- 1.5 lb ground beef
+- 1 onion; chopped
+- 15 oz canned black beans; drained and rinsed
+- 14 corn tortillas; halved
+- 3 cups Monterey Jack cheese; shredded
+- 3 scallions; sliced
+* Heat the oven to 375°F. Stir the oil and flour in a saucepan over medium heat for 1 minute. Add the chili powder and half the cumin for 30 seconds, then whisk in the stock, tomato sauce and ½ teaspoon of the salt. Simmer for 8 minutes.
+* Brown the beef and onion in a skillet for 8 minutes until no pink is left. Drain, then stir in the beans, the rest of the cumin and salt, and ½ cup of the sauce.
+* Spread a little sauce in a 13 by 9-inch baking dish. Layer a third of the tortillas, half the beef, a third of the cheese and some sauce. Repeat, then finish with the last tortillas, sauce and cheese.
+* Bake for 25 to 30 minutes until bubbling and golden. Let it stand for 10 minutes and scatter with the scallions.
+
 # steak-fajitas | Steak fajitas | Traditional | Tex-Mex | Main | Beef | 20 | 20 | 120 | 1 | 4 | tacos #e8cd95 #7a3a24 #c4402a
 > Lime-marinated skirt steak with charred peppers and onions, wrapped up at the table.
 - 1.5 lb beef skirt steak; or flank steak
@@ -382,6 +440,26 @@ export default `
 * Stir in the garlic, tomato paste, paprika and salt for 1 minute. Add the stock, milk and macaroni and bring to a simmer.
 * Cover and cook on medium-low for 10 to 12 minutes, stirring often so the pasta doesn’t stick, until it is tender and a little loose sauce is left.
 * Take it off the heat. Stir in the cheese a handful at a time, then the mustard and pepper. It will thicken as it stands.
+
+# american-goulash | American goulash | Traditional | American | Main | Pasta and rice | 15 | 40 | 0 | 1 | 6 | noodles #c4502c #8a4a2a #6f9a45
+> School-lunch goulash: macaroni, beef and tomato cooked in one pot. Not much like the Hungarian one.
+- 1.5 lb ground beef
+- 1 onion; chopped
+- 1 green bell pepper; chopped
+- 3 cloves garlic; minced
+- 1 tbsp paprika
+- 2 tsp dried oregano
+- 1.5 tsp salt
+- 28 oz canned diced tomatoes
+- 15 oz canned tomato sauce
+- 2 cups beef stock
+- 1 tbsp Worcestershire sauce
+- 2 cups elbow macaroni
+- 1 cup cheddar cheese; shredded, optional
+* Brown the beef, onion and bell pepper in a large pot over medium-high heat for 10 minutes, until no pink is left. Drain the fat.
+* Stir in the garlic, paprika, oregano and salt for 1 minute. Add the tomatoes, tomato sauce, stock and Worcestershire sauce. Cover and simmer for 12 minutes.
+* Stir in the macaroni. Cover and simmer for 12 to 14 minutes, stirring often, until the pasta is tender.
+* Take off the heat, stir in the cheese if using, and let it stand for a few minutes to thicken.
 
 # beef-tamale-pie | Tamale pie | Traditional | Tex-Mex | Main | Beef | 20 | 50 | 10 | 1 | 6 | pie #e6b84a #8f4326 #5d8f3f
 > Spiced beef with corn and olives, baked under a soft lid of cheesy cornbread.
@@ -446,6 +524,22 @@ export default `
 * While it rests, stir the sour cream, horseradish and lemon juice together, with a pinch of salt.
 * Cut the meat off the bones in one piece, slice it thickly and serve with the horseradish cream.
 
+# hot-roast-beef-sandwiches | Open-faced hot roast beef sandwiches | Traditional | American | Main | Beef | 10 | 20 | 0 | 1 | 4 | slab #7a4128 #a8703f #e9d9ae
+> A lunch-counter plate of white bread and leftover roast beef, all under onion gravy.
+- 4 tbsp butter
+- 1 onion; thinly sliced
+- 0.25 cup all-purpose flour
+- 2.5 cups beef stock
+- 1 tbsp Worcestershire sauce
+- 1.25 lb cooked roast beef; thinly sliced
+- 4 thick slices white bread
+- 1 tbsp parsley; chopped
+- salt and black pepper
+* Cook the onion in the butter in a large skillet over medium heat for 8 minutes until golden.
+* Stir in the flour and cook for 2 minutes until it smells nutty. Slowly stir in the stock and Worcestershire sauce, then simmer for 4 minutes until smooth and thick.
+* Lay the beef in the gravy and warm on low for 3 to 4 minutes, until steaming hot, 165°F. Season.
+* Toast the bread and put a slice on each plate. Pile on the beef, pour over the gravy and scatter with the parsley.
+
 # natchitoches-meat-pies | Natchitoches meat pies | Traditional | Creole | Main | Beef | 45 | 40 | 60 | 3 | 6 | pieces #cf9645 #a8662f #6f9a45
 > Louisiana half-moon pies with a peppery beef and pork filling and a crisp fried crust.
 - 3.5 cups all-purpose flour; divided
@@ -467,6 +561,25 @@ export default `
 * Roll the dough ⅛ inch thick and cut twelve 5-inch rounds, rerolling the scraps. Spoon about 3 tablespoons of filling onto each, wet the edges, fold over and press tightly with a fork.
 * Heat the oil to 350°F in a deep, heavy pot, no more than half full. Fry 3 pies at a time for 5 to 6 minutes, turning, until deep golden and 165°F in the middle.
 * Drain on a rack and cool for a few minutes, as the filling is very hot.
+
+# corn-chip-chili-pie | Corn chip chili pie | Traditional | Tex-Mex | Main | Beef | 15 | 45 | 0 | 1 | 6 | bibimbap #8f3a22 #e8b03f #7fb04a
+> Football-game food: thick Texas beef chili ladled over salty corn chips.
+- 1.5 lb ground beef
+- 1 onion; chopped, divided
+- 3 cloves garlic; minced
+- 3 tbsp chili powder
+- 2 tsp ground cumin
+- 1 tsp salt
+- 15 oz canned tomato sauce
+- 1 cup beef stock
+- 1 tbsp masa harina
+- 9 oz corn chips
+- 1.5 cups cheddar cheese; shredded
+- 1 jalapeño; sliced
+* Set aside ¼ cup of the onion. Brown the beef with the rest in a pot over medium-high heat for 8 minutes, until no pink is left. Drain the fat.
+* Stir in the garlic, chili powder, cumin and salt for 1 minute. Add the tomato sauce and stock and simmer, partly covered, for 30 minutes.
+* Mix the masa harina with 2 tablespoons water, stir it in and simmer for 5 minutes until thick.
+* Divide the corn chips among bowls. Ladle over the chili and top with the cheese, saved onion and jalapeño. Eat before the chips soften.
 
 # cheese-enchiladas-chili-gravy | Cheese enchiladas with chili gravy | Traditional | Tex-Mex | Main | Eggs and cheese | 25 | 35 | 0 | 2 | 4 | tacos #a8401f #f0b83f #f3ead6
 > The Texas combination plate classic, with a smooth cumin gravy made from pantry spices.
@@ -721,6 +834,29 @@ export default `
 * Melt the rest of the butter and mix with the panko and remaining Parmesan. Scatter over the top.
 * Bake for 25 to 30 minutes, until golden and bubbling, 165°F in the middle. Rest for 5 minutes.
 
+# king-ranch-chicken | King Ranch chicken casserole | Traditional | Tex-Mex | Main | Chicken | 25 | 60 | 10 | 1 | 8 | pizza #e0a548 #c4402a #5d8f3f
+> Texas comfort: chicken, corn tortillas and peppers layered in a creamy chile and tomato sauce.
+- 4 tbsp butter
+- 1 onion; chopped
+- 1 red bell pepper; chopped
+- 1 poblano pepper; chopped
+- 3 cloves garlic; minced
+- 0.25 cup all-purpose flour
+- 1 tbsp chili powder
+- 1 tsp ground cumin
+- 1.25 tsp salt
+- 2 cups chicken stock
+- 10 oz canned tomatoes with green chiles
+- 0.75 cup sour cream
+- 4 cups cooked chicken; shredded
+- 14 corn tortillas; quartered
+- 3 cups cheddar cheese; shredded
+* Heat the oven to 350°F. Cook the onion, bell pepper and poblano in the butter in a large skillet over medium heat for 9 minutes. Add the garlic for 1 minute.
+* Stir in the flour, chili powder, cumin and salt for 1 minute. Gradually add the stock, then the tomatoes with their juice. Simmer for 5 minutes until thick.
+* Off the heat, stir in the sour cream and then the chicken.
+* Layer a third of the tortillas, half the chicken mixture and a third of the cheese in a greased 13 by 9-inch baking dish. Repeat, then finish with the rest of the tortillas and cheese.
+* Cover with foil and bake for 20 minutes. Uncover and bake for 15 to 20 minutes more, until bubbling and 165°F in the middle. Rest for 10 minutes.
+
 # cornflake-oven-fried-chicken | Cornflake oven-fried chicken | Traditional | American | Main | Chicken | 20 | 50 | 60 | 1 | 4 | pieces #cf8f3a #e8b45a #6f9a45
 > All the crunch and none of the hot oil, thanks to a box of cereal.
 - 3 lb bone-in chicken thighs and drumsticks; skin removed
@@ -759,6 +895,26 @@ export default `
 * Add the tomatoes, stock and currants and bring to a simmer. Return the chicken, skin side up.
 * Cover partly and simmer for 35 to 40 minutes, until the chicken is tender and at least 165°F.
 * Serve over the rice, scattered with the almonds.
+
+# southern-smothered-chicken | Smothered chicken with onion gravy | Traditional | Southern | Main | Chicken | 20 | 75 | 0 | 1 | 4 | stew #a8703a #c9925a #6f9a45
+> Floured, browned and left to simmer under a blanket of onion gravy. Rice or biscuits are a must.
+- 3 lb bone-in chicken pieces; patted dry
+- 2 tsp salt
+- 1 tsp black pepper
+- 1 tsp paprika
+- 0.5 tsp cayenne
+- 0.67 cup all-purpose flour; divided
+- 0.33 cup vegetable oil
+- 2 onions; thinly sliced
+- 1 stalk celery; chopped
+- 3 cloves garlic; minced
+- 3 cups chicken stock
+- 1 tsp dried thyme
+* Season the chicken with the salt, pepper, paprika and cayenne. Coat it in ⅓ cup of the flour.
+* Brown it in the oil in a large, heavy skillet over medium-high heat, about 6 minutes a side. Set aside. Pour off all but ¼ cup of the fat.
+* Lower the heat to medium. Cook the onions and celery for 12 minutes until golden. Add the garlic and the rest of the flour and stir for 2 minutes.
+* Slowly stir in the stock and thyme until smooth. Return the chicken with its juices.
+* Cover and simmer on low for 40 to 45 minutes, turning once, until tender and at least 165°F at the bone.
 
 # chicken-a-la-king | Chicken à la king | Traditional | American | Main | Chicken | 20 | 25 | 0 | 1 | 4 | stew #ecd8a2 #c4402a #7fa84f
 > Diced chicken, mushrooms and sweet red peppers in a sherry cream sauce, spooned over toast.
@@ -833,6 +989,49 @@ export default `
 * Heat a grill to about 375°F with the burners or coals on one side only. Fill the stand’s cup halfway with beer. Lower the chicken over it so it stands steady on its legs.
 * Set it in a drip pan on the cooler side of the grill. Close the lid and cook for 70 to 80 minutes, until both the breast and inner thigh read 165°F.
 * Lift the chicken off carefully with thick gloves and tongs, as the beer is scalding. Rest for 15 minutes, then carve. Throw away the beer.
+
+# chicken-rice-casserole | Creamy chicken and rice casserole | Traditional | American | Main | Chicken | 20 | 65 | 10 | 1 | 6 | grains #ead9a8 #c9925a #6f9a45
+> Everything bakes in one dish, and the rice cooks in the chicken juices. No canned soup needed.
+- 4 tbsp butter
+- 1 onion; finely chopped
+- 8 oz mushrooms; chopped
+- 0.25 cup all-purpose flour
+- 2.5 cups chicken stock
+- 1 cup whole milk
+- 1 tsp dried thyme
+- 2 tsp salt; divided
+- 1.25 cups long-grain white rice
+- 2 lb boneless chicken thighs; skinless
+- 1 tsp paprika
+- 2 tbsp parsley; chopped
+- black pepper
+* Heat the oven to 375°F. Cook the onion and mushrooms in the butter in a large saucepan over medium heat for 10 minutes. Stir in the flour for 1 minute.
+* Slowly stir in the stock, milk, thyme and 1¼ teaspoons of the salt. Bring to a simmer, stirring.
+* Spread the dry rice in a greased 13 by 9-inch baking dish and pour over the hot sauce. Stir to level it.
+* Lay the chicken on top and season with the paprika, pepper and the rest of the salt. Cover tightly with foil and bake for 40 minutes.
+* Uncover and bake for 10 to 15 minutes, until the rice is tender and the chicken reads at least 165°F. Rest for 10 minutes and scatter with the parsley.
+
+# chicken-noodle-casserole | Chicken noodle casserole | Traditional | American | Main | Chicken | 20 | 45 | 5 | 1 | 6 | noodles #ecd28a #e08a35 #7fa84f
+> The flavors of chicken noodle soup in a creamy bake, with buttery cracker crumbs.
+- 12 oz wide egg noodles
+- 6 tbsp butter; divided
+- 1 onion; chopped
+- 2 carrots; diced small
+- 2 stalks celery; diced
+- 0.33 cup all-purpose flour
+- 2 cups chicken stock
+- 1.5 cups whole milk
+- 0.5 cup sour cream
+- 1.5 tsp salt
+- 3 cups cooked chicken; shredded
+- 1 cup frozen peas
+- 30 butter crackers; crushed
+- black pepper
+* Heat the oven to 375°F. Boil the noodles in salted water for 2 minutes less than the package says, then drain.
+* Cook the onion, carrots and celery in 4 tablespoons of the butter in a large pot over medium heat for 10 minutes. Stir in the flour for 1 minute.
+* Gradually add the stock and milk and simmer for 4 minutes until thick. Off the heat, stir in the sour cream, salt and some pepper.
+* Fold in the noodles, chicken and peas and spread in a greased 13 by 9-inch baking dish.
+* Melt the rest of the butter, mix with the crackers and scatter on top. Bake for 25 minutes, until golden and bubbling, 165°F in the middle. Rest for 5 minutes.
 
 # nashville-hot-chicken | Nashville hot chicken | Traditional | Southern | Main | Chicken | 30 | 35 | 120 | 3 | 4 | pieces #a8321a #d0561f #7fa84f
 > Fried chicken painted with fiery cayenne oil, served on white bread with pickles.
@@ -1029,6 +1228,46 @@ export default `
 * Heat the oil in a large skillet over medium heat. Cook the burgers for 5 to 6 minutes a side, until browned and 165°F in the center.
 * Lay the cheese on top, cover the pan and let it melt for 1 minute.
 * Serve on the buns with the avocado, tomato and lettuce.
+
+# chicken-etouffee | Chicken étouffée | Traditional | Creole | Main | Chicken | 20 | 70 | 0 | 2 | 6 | stew #a8562c #c98a52 #7fa84f
+> Boneless thighs smothered in a peanut-colored roux with onion, celery and bell pepper.
+- 2 lb boneless chicken thighs; in 1½-inch pieces
+- 2 tsp Creole seasoning; salt-free
+- 1.5 tsp salt
+- 0.33 cup vegetable oil
+- 0.5 cup all-purpose flour
+- 1 onion; chopped
+- 1 green bell pepper; chopped
+- 2 stalks celery; chopped
+- 4 cloves garlic; minced
+- 3 cups chicken stock
+- 1 tbsp tomato paste
+- 1 bay leaf
+- 2 tbsp butter
+- 3 scallions; sliced
+- 6 cups cooked white rice
+* Season the chicken with the Creole seasoning and salt. Brown it in the oil in a heavy pot over medium-high heat, in batches, about 4 minutes a side. Lift it out.
+* Lower the heat to medium. Stir in the flour and cook for 10 to 12 minutes, stirring all the time, until the color of peanut butter. Take care, as hot roux burns.
+* Add the onion, bell pepper and celery and cook for 7 minutes. Stir in the garlic and tomato paste for 1 minute.
+* Slowly stir in the stock until smooth. Add the bay leaf and chicken and simmer on low, partly covered, for 30 minutes, until tender and at least 165°F.
+* Remove the bay leaf, stir in the butter and scallions, and serve over the rice.
+
+# huli-huli-chicken | Huli huli chicken | Traditional | Hawaiian | Main | Chicken | 15 | 35 | 240 | 1 | 6 | pieces #a34a1f #d08a35 #f0c84a
+> Roadside grilled chicken with pineapple and ginger. Huli means turn, so keep it moving.
+- 3 lb boneless chicken thighs; skin on or off
+- 1 cup canned pineapple juice
+- 0.5 cup soy sauce
+- 0.5 cup brown sugar
+- 0.33 cup ketchup
+- 2 tbsp ginger; grated
+- 4 cloves garlic; minced
+- 1 tbsp rice vinegar
+- 1 tbsp vegetable oil
+* Whisk the pineapple juice, soy sauce, sugar, ketchup, ginger, garlic and vinegar. Save 1 cup in the refrigerator. Pour the rest over the chicken and refrigerate for 4 hours or overnight.
+* Simmer the saved marinade in a small pan for 10 minutes until syrupy. Set half aside for serving.
+* Heat a grill to medium, about 375°F, and brush the grates with the oil. Lift out the chicken, pat it dry and throw away its marinade.
+* Grill for 16 to 20 minutes, turning every 3 to 4 minutes. Brush with the glaze in the last 6 minutes. It is ready when charred in spots and at least 165°F.
+* Spoon over the clean glaze and serve.
 
 # chicken-quesadillas | Chicken quesadillas | Traditional | Tex-Mex | Main | Chicken | 15 | 25 | 0 | 1 | 4 | tacos #e0ae5a #f2c94f #5d8f3f
 > Golden folded tortillas full of chicken, peppers and stretchy cheese, ready before anyone complains.
@@ -1227,6 +1466,23 @@ export default `
 * Layer the salami, ham, mortadella and both cheeses on the bottom half. Close it up.
 * Wrap tightly and refrigerate for 1 hour with a heavy pan on top, so the bread soaks up the oil.
 * Cut into 6 wedges. Keep any leftovers cold.
+
+# ham-cheese-sliders | Baked ham and cheese sliders | Traditional | American | Main | Pork | 15 | 25 | 0 | 1 | 6 | burger #d99a45 #d98a8a #f2d06b
+> Soft little rolls with melted Swiss and a buttery poppy seed glaze. A pan never lasts long.
+- 12 sweet dinner rolls; joined in one sheet
+- 3 tbsp mayonnaise
+- 12 oz cooked ham; thinly sliced
+- 8 oz sliced Swiss cheese
+- 6 tbsp butter; melted
+- 1 tbsp Dijon mustard
+- 1 tbsp brown sugar
+- 2 tsp Worcestershire sauce
+- 1 tbsp poppy seeds
+- 0.5 tsp onion powder
+* Heat the oven to 350°F. Slice the whole sheet of rolls in half across the middle. Set the bottom in a greased 13 by 9-inch baking dish.
+* Spread with the mayonnaise. Layer on half the cheese, the ham and the rest of the cheese, then add the tops.
+* Whisk the butter, mustard, sugar, Worcestershire sauce, poppy seeds and onion powder. Brush all of it over the rolls.
+* Cover with foil and bake for 15 minutes. Uncover and bake for 8 to 10 minutes more, until golden with melted cheese and hot ham. Pull apart to serve.
 
 # pork-and-sauerkraut | Pork and sauerkraut | Traditional | American | Main | Pork | 15 | 200 | 10 | 1 | 6 | stew #c9a060 #ecdfae #a8623a
 > The Pennsylvania Dutch meal for New Year’s Day, eaten for good luck.

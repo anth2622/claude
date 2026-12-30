@@ -236,6 +236,22 @@ export default `
 * Bake for 35 to 40 minutes, until deep golden at the edges.
 * Loosen the sides and flip onto a platter. Pour over most of the syrup, scatter with pistachios and serve hot, with more syrup on the side.
 
+# kuku-sabzi | Kuku sabzi | Samin Nosrat | Persian | Main | Eggs and cheese | 30 | 40 | 0 | 2 | 6 | round #3f6b2c #6f9440 #d9b24a
+> An Iranian frittata that is mostly greens and herbs, with just enough egg to bind it.
+- 1.5 lb Swiss chard; about 2 bunches
+- 6 tbsp olive oil
+- 1 leek; white and pale green part, finely sliced
+- 2 cups cilantro; finely chopped
+- 1 cup dill; finely chopped
+- 0.5 tsp ground turmeric
+- 7 eggs
+- salt and black pepper
+* Strip the chard leaves and wash them. Wilt in 1 tablespoon of the oil, cool, squeeze very dry and chop.
+* Soften the leek in 2 tablespoons of the oil with a pinch of salt for about 12 minutes. Cool slightly.
+* Mix the chard, leek, herbs, turmeric, 1¼ teaspoons of salt and some pepper. Stir in the eggs one at a time until the greens are just bound.
+* Heat the remaining oil in a 10-inch nonstick pan over medium heat. Add the mixture, press it flat and cook for 8 to 10 minutes until the underside is dark golden.
+* Slide onto a plate, flip back into the pan and cook for another 6 to 8 minutes, until set in the middle. Serve warm or cool.
+
 # mast-o-khiar | Cucumber and herb yogurt | Samin Nosrat | Persian | Side | Vegetables | 15 | 0 | 15 | 1 | 6 | soup #f3f1e2 #8fb765 #a83450
 > Mast-o-khiar: thick yogurt with cucumber, raisins, walnuts and dried mint, served beside rice.
 - 0.25 cup raisins
@@ -657,6 +673,24 @@ export default `
 * Uncover, crush with a potato masher and cook for 10 to 15 minutes, until thick and the oil separates.
 * Stir in the lemon juice and cilantro. Serve warm or cold.
 
+# kefta-tagine | Kefta tagine with eggs | Traditional | Moroccan | Main | Beef | 20 | 35 | 0 | 1 | 4 | eggs #b83a1e #fdf3dc #5f8f3a
+> Small spiced meatballs in tomato sauce, with eggs cracked in at the end.
+- 1 lb ground beef
+- 1 onion; grated, divided
+- 4 cloves garlic; crushed, divided
+- 2 tsp ground cumin
+- 1 tbsp paprika
+- 0.25 tsp cayenne pepper
+- 0.5 cup parsley; chopped
+- 2 tbsp olive oil
+- 28 oz canned crushed tomatoes
+- 4 eggs
+- salt and black pepper
+* Mix the beef with half the onion, half the garlic, half the cumin and paprika, the cayenne, half the parsley, 1 teaspoon of salt and some pepper. Roll into 1-inch balls.
+* Cook the rest of the onion and garlic in the oil for 5 minutes. Add the rest of the cumin and paprika, the tomatoes and ½ teaspoon of salt. Simmer for 12 minutes.
+* Add the meatballs, cover and simmer for 10 to 12 minutes, turning once, until they reach 160°F.
+* Crack in the eggs, cover and cook for 4 to 6 minutes, until the whites are set. Scatter with the rest of the parsley.
+
 # bissara | Bissara | Traditional | Moroccan | Soup | Beans and lentils | 10 | 50 | 0 | 1 | 4 | soup #b9b356 #d9cf7e #b5401f
 > A thick winter soup of split fava beans, eaten early in the morning with bread and oil.
 - 2 cups dried split fava beans; skinless, rinsed
@@ -685,6 +719,22 @@ export default `
 * Heat a dry nonstick skillet over medium heat. Stir the batter and pour in ¼ cup. Do not flip it.
 * Cook for 2 to 3 minutes, until the top is full of holes and no longer wet. Cool the pan base briefly under water between pancakes if they brown too fast. Do not stack them while hot.
 * Melt the butter with the honey and pour over the pancakes.
+
+# misir-wat | Misir wat | Traditional | Ethiopian | Main | Beans and lentils | 15 | 50 | 0 | 1 | 4 | stew #a02f16 #c9572a #e6b15a
+> Red lentils simmered in berbere and slow-cooked onion until thick enough to scoop with injera.
+- 2 red onions; very finely chopped
+- 0.33 cup vegetable oil
+- 2 tbsp berbere spice
+- 4 cloves garlic; crushed
+- 1 tbsp ginger; grated
+- 2 tbsp tomato paste
+- 1.5 cups red lentils; rinsed
+- 0.25 tsp ground cardamom
+- salt
+* Cook the onions in a dry heavy pot over medium-low heat for 10 minutes, stirring and adding a splash of water if they stick. Add the oil and cook for 5 minutes.
+* Stir in the berbere, garlic, ginger and tomato paste. Cook gently for 5 minutes, adding water by the spoonful so the spice doesn’t burn.
+* Add the lentils and 4 cups of water. Simmer for 25 to 30 minutes, stirring often, until soft and thick.
+* Stir in the cardamom and 1¼ teaspoons of salt. Serve with injera or rice.
 
 # shiro-wat | Shiro wat | Traditional | Ethiopian | Main | Beans and lentils | 10 | 20 | 0 | 1 | 4 | stew #c4702a #dd9444 #5a8c34
 > A smooth, spicy chickpea flour stew that comes together in half an hour.

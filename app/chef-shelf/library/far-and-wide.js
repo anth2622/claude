@@ -75,6 +75,23 @@ export default `
 * Grill or pan-fry over medium-high heat for 8 to 10 minutes, turning, until brown all over and 160°F inside.
 * Warm the pita breads on the grill for the last minute. Fill with the ćevapi and serve with the onion and ajvar.
 
+# spiral-burek | Spiral meat burek | Traditional | Balkan | Main | Beef | 40 | 50 | 10 | 2 | 6 | round #d79a45 #8a4a25 #f2d79a
+> Crisp coils of phyllo with peppery beef and onion, good hot or cold with yogurt.
+- 1.5 lb ground beef
+- 2 onions; finely chopped
+- 1 tsp sweet paprika
+- 1 lb phyllo pastry; thawed
+- 0.5 cup butter; melted
+- 0.25 cup vegetable oil
+- 1 cup plain yogurt; for serving
+- salt and black pepper
+* Heat the oven to 375°F. Mix the raw beef, onions, paprika, 1½ teaspoons of salt and 1½ teaspoons of black pepper.
+* Mix the butter and oil. Brush a 12-inch round pan or a rimmed baking sheet with some of it.
+* Keep the phyllo under a towel. Lay out 2 sheets, brush with the butter mix, and set a thin line of filling along a long edge. Roll into a loose rope.
+* Coil the rope in the middle of the pan. Repeat with the rest, joining each rope to the end of the last. Brush the top well.
+* Bake for 45 to 50 minutes, until deep golden and the filling reaches 160°F. Flick 2 tablespoons of water over the top and rest under a towel for 10 minutes.
+* Cut into wedges and serve with the yogurt.
+
 # tave-kosi | Tavë kosi | Traditional | Balkan | Main | Lamb | 20 | 130 | 15 | 2 | 6 | slab #ecd9a4 #c98c3e #7a4a2a
 > Albania’s baked lamb and rice under a tangy, puffed yogurt custard.
 - 2.5 lb boneless lamb shoulder; in 1½-inch chunks
@@ -1472,6 +1489,29 @@ export default `
 * Blend the hot cassava with the coconut milk and 1 cup of water until smooth.
 * Sear the shrimp in half the palm oil over medium-high heat for 1 minute a side. Lift out. Cook the onion, bell pepper, jalapeño and the rest of the garlic in the last of the oil for 7 minutes. Add the tomatoes for 5 minutes.
 * Stir in the cassava cream and simmer for 6 minutes, stirring. Add the shrimp and cook for 2 to 3 minutes, until pink and opaque. Season, top with the cilantro, and serve with rice.
+
+# jamaican-oxtail | Jamaican oxtail with butter beans | Traditional | Caribbean | Main | Beef | 25 | 210 | 240 | 2 | 6 | stew #5a2a18 #8a4426 #ecdcae
+> Browned hard, braised until sticky, and finished with soft butter beans.
+- 4 lb oxtails; cut into joints, fat trimmed
+- 2 tbsp brown sugar; divided
+- 2 tbsp soy sauce
+- 1 tbsp Worcestershire sauce
+- 2 tsp ground allspice
+- 1 tbsp browning sauce; optional
+- 2 tbsp vegetable oil
+- 2 onions; chopped
+- 6 cloves garlic; chopped
+- 4 scallions; chopped
+- 6 sprigs thyme
+- 1 Scotch bonnet chile; whole, or habanero
+- 3 tbsp ketchup
+- 2 cans butter beans; 15 oz each, drained
+- salt and black pepper
+* Toss the oxtails with 1 tablespoon of the brown sugar, the soy sauce, Worcestershire, allspice, browning sauce, 2 teaspoons of salt and some black pepper. Chill for 4 hours or overnight.
+* Brown the oxtails very well in the oil in a heavy pot over medium-high heat, in batches, about 15 minutes. Lift out.
+* Cook the onions, garlic and scallions in the pot for 6 minutes, scraping up the bits. Add the thyme, whole chile, ketchup and the rest of the brown sugar.
+* Return the oxtails with 5 cups of water. Cover and simmer on low for 2½ to 3 hours, until the meat is falling off the bone. Skim off the fat.
+* Take out the thyme and chile. Add the butter beans and simmer uncovered for 15 minutes, until the gravy is thick and glossy.
 
 # adobong-pusit | Squid adobo in its ink | Traditional | Filipino | Main | Seafood | 20 | 20 | 0 | 2 | 4 | stew #2a2428 #6a5a68 #c8452c
 > Adobong pusit: tender squid in a jet black sauce of vinegar, soy, garlic and ink.

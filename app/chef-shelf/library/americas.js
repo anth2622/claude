@@ -1,6 +1,8 @@
 export const chefs = {
+  'James Beard': 'Oregon-born dean of American cookery',
   'Alice Waters': 'Founder of Chez Panisse, champion of local, seasonal food',
   'Paul Prudhomme': 'Louisiana chef who made blackened fish famous',
+  'Emeril Lagasse': 'New Orleans restaurateur and television showman',
   'Diana Kennedy': 'British-born recorder of Mexico’s regional cooking',
   'Pati Jinich': 'Mexico City-born host of Pati’s Mexican Table',
   'Gastón Acurio': 'Lima chef who took Peruvian cooking around the world',
@@ -40,6 +42,21 @@ export default `
 * Whisk the sugar and eggs until thick, then whisk in the butter, sour cream and vanilla.
 * Fold in the dry ingredients until a few streaks remain. Fold in the blueberries.
 * Fill the cups, sprinkle with turbinado sugar and bake for 18 to 22 minutes, until a toothpick comes out clean.
+
+# denver-omelette | Denver omelette | Traditional | American | Breakfast | Eggs and cheese | 10 | 10 | 0 | 1 | 2 | slab #f0c040 #d9776a #4f8f3a
+> The diner omelette, folded around ham, green pepper, onion and cheddar.
+- 5 eggs
+- 1 tbsp whole milk
+- 2 tbsp butter
+- 0.5 green bell pepper; diced
+- 0.5 onion; diced
+- 3 oz smoked ham; diced
+- 2 oz cheddar cheese; grated
+- salt and black pepper
+* Melt half the butter in a 10-inch nonstick skillet over medium heat. Cook the pepper, onion and ham for 5 minutes, until lightly browned. Tip onto a plate.
+* Beat the eggs with the milk, salt and pepper. Melt the remaining butter in the skillet and pour in the eggs.
+* Draw the set edges to the center and tilt the pan so the liquid egg runs underneath, about 2 minutes.
+* When the top is barely wet, add the cheese and filling to one half. Fold, cook for 1 minute more and cut in two.
 
 # turkey-meatloaf | Turkey meatloaf | Ina Garten | American | Main | Chicken | 20 | 85 | 10 | 1 | 6 | slab #a9502c #d8a878 #5d8f3a
 > Soft-cooked onions and stock keep lean turkey moist, with a ketchup glaze on top.
@@ -137,6 +154,24 @@ export default `
 * Beat in the brown butter and brown sugar. Mix in the flour just until combined, then the chocolate. Cover and chill overnight.
 * Heat the oven to 325°F. Set 3-tablespoon balls of dough well apart on lined baking sheets.
 * Bake for 13 to 16 minutes, until the edges are golden and the centers are still soft. Cool on the pan.
+
+# forty-clove-chicken | Chicken with 40 cloves of garlic | James Beard | American | Main | Chicken | 20 | 90 | 0 | 1 | 6 | stew #d6b070 #c78c45 #6d9a45
+> Sealed in the pot, whole garlic cloves turn mild and soft enough to spread on toast.
+- 0.33 cup olive oil
+- 8 whole chicken legs; or 16 drumsticks and thighs
+- 4 stalks celery; sliced
+- 2 onions; chopped
+- 6 sprigs parsley
+- 1 tbsp tarragon; chopped
+- 0.5 cup dry vermouth
+- 1 pinch grated nutmeg
+- 40 cloves garlic; separated but not peeled
+- 1 baguette; sliced and toasted
+- salt and black pepper
+* Heat the oven to 375°F. Coat the chicken with the oil, salt and pepper.
+* Spread the celery, onions, parsley and tarragon in a heavy casserole. Lay the chicken on top and add the vermouth, nutmeg and garlic.
+* Cover tightly with foil and then the lid. Bake for 90 minutes without opening, until the chicken is tender and at least 175°F.
+* Serve with the pan juices and toast. Squeeze the garlic from its skins onto the bread.
 
 # baked-goat-cheese | Baked goat cheese with garden lettuces | Alice Waters | American | Starter | Eggs and cheese | 15 | 8 | 240 | 1 | 4 | rounds #e6b766 #fbf3e0 #6aa344
 > Crumbed rounds of thyme-scented goat cheese, warmed until soft and set beside a sharp green salad.
@@ -328,6 +363,23 @@ export default `
 * Melt the butter in the hot skillet until it foams. Pour most of it into the batter, stir, and scrape the batter into the skillet.
 * Bake for 18 to 22 minutes, until browned at the edge and firm in the center. Turn out while hot.
 
+# collard-greens | Collard greens with smoked turkey | Traditional | Southern | Side | Vegetables | 20 | 105 | 0 | 1 | 8 | stew #3f5f2a #8c4a34 #d8a24a
+> Long-simmered greens with a smoky, peppery broth worth saving for cornbread.
+- 1 tbsp vegetable oil
+- 1 onion; chopped
+- 4 cloves garlic; crushed
+- 1.5 lb smoked turkey wings
+- 8 cups water
+- 3 lb collard greens; stemmed, washed well and cut in wide ribbons
+- 0.5 tsp red pepper flakes
+- 1 tsp sugar
+- 2 tbsp cider vinegar
+- salt and black pepper
+* Soften the onion in the oil in a large pot for 5 minutes. Stir in the garlic for 1 minute.
+* Add the turkey and water. Simmer, partly covered, for 40 minutes.
+* Add the collards by handfuls with the pepper flakes and sugar. Simmer for 45 to 60 minutes, until silky.
+* Pull the turkey meat from the bones and return it to the pot. Stir in the vinegar and season at the end.
+
 # pimento-cheese | Pimento cheese | Traditional | Southern | Starter | Eggs and cheese | 15 | 0 | 30 | 1 | 8 | grains #f0923a #d8432a #f8d27a
 > Grate the cheddar yourself; bagged shreds are coated and won’t turn creamy.
 - 8 oz sharp cheddar cheese; coarsely grated
@@ -414,6 +466,20 @@ export default `
 * Whisk the eggs, sugar, syrup, melted butter, bourbon, vanilla and remaining salt. Put the pecans in the crust and pour the filling over.
 * Bake for 45 to 50 minutes, until the edge is puffed and the center moves slightly. Cool for 3 hours before cutting.
 
+# corn-pudding | Corn pudding | Edna Lewis | Southern | Side | Vegetables | 20 | 45 | 0 | 1 | 6 | round #f2cc55 #fae7a0 #c98f30
+> Fresh corn in a light, nutmeg-scented custard, baked in a water bath so it stays smooth.
+- 2 cups corn kernels; from about 4 ears
+- 3 tbsp sugar
+- 1 tsp salt
+- 2 eggs; beaten
+- 2 cups whole milk
+- 3 tbsp butter; melted
+- 0.25 tsp grated nutmeg
+* Heat the oven to 350°F and butter a 1½-quart baking dish. Cut the corn from the cobs, then scrape the cobs for their milk.
+* Mix the corn with the sugar and salt. Stir in the eggs, milk and melted butter. Pour into the dish and dust with nutmeg.
+* Set the dish in a roasting pan and pour in hot water to come halfway up the side.
+* Bake for 40 to 45 minutes, until golden and a knife in the center comes out clean.
+
 # sausage-gravy | Biscuits with sausage gravy | Traditional | Southern | Breakfast | Pork | 15 | 30 | 0 | 1 | 4 | stew #efe0c4 #9a5f3f #d9a558
 > Peppery milk gravy made in the sausage pan, over quick cream biscuits.
 - 2 cups self-rising flour; for the biscuits
@@ -445,6 +511,26 @@ export default `
 * Mix the spices and herbs. Keep half the butter warm for serving. Dip the fish in the rest and coat both sides with the spices.
 * Cook two fillets at a time for about 2 minutes, until deeply dark underneath. Spoon a teaspoon of the dipping butter on each, standing back from flare-ups.
 * Turn and cook for 2 minutes more, until the fish flakes. Serve with the warm butter and lemon.
+
+# barbecue-shrimp | New Orleans barbecue shrimp | Emeril Lagasse | Creole | Starter | Seafood | 25 | 30 | 0 | 2 | 4 | shrimp #9a5a2a #ee8050 #f4e3bd
+> No grill in sight: shrimp in a dark, creamy Worcestershire sauce made for bread.
+- 1.5 lb large shrimp; shell on
+- 2 tbsp Creole seasoning; salted
+- 2 tbsp olive oil
+- 0.25 cup onion; chopped
+- 4 cloves garlic; minced
+- 1 lemon; juiced
+- 0.33 cup Worcestershire sauce
+- 0.5 cup dry white wine
+- 1 cup water
+- 2 bay leaves
+- 1 cup heavy cream
+- 2 tbsp butter
+- 1 loaf French bread; warm
+* Peel and devein the shrimp, leaving the tails on. Keep the shells. Toss the shrimp with half the seasoning and chill.
+* Heat half the oil in a saucepan. Cook the onion and garlic for 1 minute. Add the shells, the rest of the seasoning, lemon juice, Worcestershire, wine, water and bay leaves. Boil for 15 minutes.
+* Strain into a clean pan and boil down until syrupy, about 5 minutes.
+* Sear the shrimp in the remaining oil for 1 minute a side. Add the cream and the syrup and simmer for 3 minutes. Swirl in the butter and serve with the bread.
 
 # red-jambalaya | Chicken and sausage jambalaya | Traditional | Creole | Main | Pasta and rice | 20 | 55 | 0 | 2 | 8 | grains #c9713a #8c3a22 #5f9a3c
 > New Orleans red jambalaya, with tomato and the rice cooked in the same pot.
@@ -850,6 +936,19 @@ export default `
 * Drain, cover with fresh water and simmer for 15 minutes, until it flakes. Cool, then flake finely, removing any bones.
 * Mix the flour and baking powder. Stir in the cold water and egg, then the cod, scallions, garlic, chile and thyme. It should be a thick batter.
 * Heat 1 inch of oil to 350°F. Fry tablespoons of batter in batches for 2 to 3 minutes a side, until brown and cooked in the middle. Serve with lime.
+
+# tembleque | Tembleque | Traditional | Caribbean | Dessert | Sweets | 5 | 12 | 240 | 1 | 6 | round #fdf8ec #f1e4c6 #9a5a2c
+> Puerto Rico’s trembling coconut pudding, set with cornstarch and dusted with cinnamon.
+- 27 oz canned coconut milk; 2 cans, full fat
+- 0.5 cup cornstarch
+- 0.67 cup sugar
+- 0.25 tsp salt
+- 1 tsp vanilla extract
+- 0.5 tsp ground cinnamon
+* Whisk ½ cup of the coconut milk with the cornstarch until smooth.
+* Heat the remaining coconut milk, sugar and salt over medium heat until steaming. Whisk in the cornstarch mixture.
+* Cook for 6 to 8 minutes, whisking all the time, until it bubbles and is very thick. Stir in the vanilla.
+* Pour into 6 wet molds or an 8-inch dish. Chill for 4 hours, turn out and dust with cinnamon.
 
 # ceviche-clasico | Classic Peruvian ceviche | Gastón Acurio | Peruvian | Starter | Seafood | 25 | 0 | 0 | 2 | 4 | petals #f6ede0 #c06a9a #e8862c
 > Fish cut thick and dressed minutes before eating, in lime juice sharpened with chile and ginger.

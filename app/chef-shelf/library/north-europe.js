@@ -1069,6 +1069,37 @@ export default `
 * Stir the yogurt with the garlic, oil, vinegar, dill and the rest of the salt.
 * Fold in the cucumber. Chill for an hour so the garlic mellows.
 
+# shrimp-saganaki | Shrimp saganaki | Traditional | Greek | Main | Seafood | 10 | 20 | 0 | 1 | 4 | shrimp #cc4326 #f08a62 #fbf5e6
+> Shrimp in a quick tomato and ouzo sauce, with feta softening on top.
+- 3 tbsp olive oil
+- 1 onion; finely chopped
+- 3 cloves garlic; sliced
+- 0.5 tsp red pepper flakes
+- 0.25 cup ouzo; or dry white wine
+- 14 oz canned chopped tomatoes
+- 1.5 lb large shrimp; peeled and deveined
+- 5 oz feta cheese; in chunks
+- 2 tbsp parsley; chopped
+- salt and black pepper
+* Soften the onion in the oil in a wide skillet for 6 minutes. Add the garlic and pepper flakes for 1 minute.
+* Take the pan off the heat, add the ouzo, then return it and boil until nearly gone. Add the tomatoes and simmer for 6 minutes until thick.
+* Season lightly and nestle in the shrimp. Cook for 2 minutes and turn them.
+* Dot with the feta, cover and cook for 2 to 3 minutes, until the shrimp are pink and firm. Finish with parsley.
+
+# greek-lemon-potatoes | Greek lemon potatoes | Traditional | Greek | Side | Vegetables | 10 | 80 | 0 | 1 | 6 | pieces #e6b840 #f3d674 #7d9a4a
+> They braise in lemony broth first, then roast in what is left until the edges crisp.
+- 3 lb Yukon Gold potatoes; peeled, in thick wedges
+- 0.5 cup olive oil
+- 0.33 cup lemon juice
+- 1.25 cups vegetable stock
+- 5 cloves garlic; crushed
+- 1 tbsp dried oregano
+- 1.5 tsp salt
+- black pepper
+* Heat the oven to 400°F. Toss everything together in a large metal roasting pan and spread the potatoes in one layer.
+* Roast for 40 minutes, then turn the potatoes and baste them.
+* Roast for 35 to 40 minutes more, turning once, until the liquid is gone and the potatoes are golden and crusty. Add a splash of water if the pan dries before they are tender.
+
 # strapatsada | Eggs scrambled with tomato and feta | Traditional | Greek | Breakfast | Eggs and cheese | 5 | 15 | 0 | 1 | 3 | grains #ec9a4c #f9d978 #fff6ea
 > Strapatsada, or kagianas. Cook the tomatoes nearly dry before the eggs go in.
 - 3 tomatoes; large and ripe

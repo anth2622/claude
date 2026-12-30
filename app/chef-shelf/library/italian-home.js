@@ -102,6 +102,29 @@ export default `
 * Add the tomatoes and basil, season, and simmer for 15 minutes.
 * Slip in the meatballs. Simmer on low, partly covered, for 45 minutes, stirring gently. They are done at 160°F. Serve over spaghetti or with bread.
 
+# sunday-gravy | Sunday gravy with sausage and ribs | Traditional | Italian American | Main | Pork | 30 | 210 | 0 | 2 | 8 | stew #a82a18 #6e2f1e #4a8a3a
+> The pot that simmers all Sunday. Toss the sauce with pasta first, then serve the meat as its own course.
+- 2 lb pork spareribs; cut into single ribs
+- 1.5 lb sweet Italian pork sausage links
+- 1 lb beef chuck; in 3-inch pieces
+- 3 tbsp olive oil
+- 1 onion; finely chopped
+- 6 cloves garlic; minced
+- 6 oz canned tomato paste
+- 1 cup dry red wine
+- 84 oz canned whole tomatoes; crushed by hand
+- 2 cups water
+- 2 bay leaves
+- 1 bunch basil; divided
+- 1.5 lb rigatoni
+- 1 cup Pecorino Romano cheese; grated
+- salt and black pepper
+* Season the ribs and beef. Brown the ribs, beef and sausages in the oil in a very large pot, in batches, about 10 minutes each. Set aside.
+* Cook the onion in the fat for 8 minutes. Add the garlic and tomato paste and stir for 3 minutes, until the paste darkens. Boil the wine in the pot for 2 minutes.
+* Add the tomatoes, water, bay leaves and half the basil. Return the ribs and beef and simmer on low, partly covered, for 2 hours, stirring now and then.
+* Add the sausages and simmer for 45 minutes more, until they reach 160°F and the ribs are falling from the bone. Skim the fat and season.
+* Boil the rigatoni until al dente. Toss with plenty of sauce and half the Pecorino. Serve the meat on a platter with more sauce, cheese and the rest of the basil.
+
 # eggplant-rollatini | Eggplant rollatini | Traditional | Italian American | Main | Vegetables | 35 | 60 | 0 | 2 | 6 | rounds #b8371f #f6ead0 #4a8c3a
 > Roasted eggplant rolled around ricotta, then baked in tomato sauce. No frying needed.
 - 2 lb eggplants; cut lengthwise into ¼-inch slices
@@ -160,6 +183,23 @@ export default `
 * Spread 1 cup of sauce in a deep 9-by-13-inch dish. Add 4 noodles, half the ricotta, a third of the mozzarella and a quarter of the remaining sauce. Repeat.
 * Finish with the last 4 noodles, all the remaining sauce, and the rest of the mozzarella and Parmesan.
 * Cover with oiled foil and bake for 30 minutes. Uncover and bake for 25 minutes more, until browned and bubbling. Rest for 20 minutes before cutting.
+
+# stuffed-shells | Spinach and ricotta stuffed shells | Traditional | Italian American | Main | Pasta and rice | 30 | 55 | 0 | 1 | 6 | petals #c23c22 #f7ead0 #3f7d38
+> Big shells hold a good spoonful of filling. They freeze well before baking, too.
+- 12 oz jumbo pasta shells
+- 10 oz frozen chopped spinach; thawed and squeezed dry
+- 24 oz ricotta cheese; whole milk
+- 1 egg; beaten
+- 0.75 cup Parmesan cheese; grated, divided
+- 10 oz mozzarella cheese; shredded, divided
+- 0.25 tsp grated nutmeg
+- 4 cups marinara sauce
+- salt and black pepper
+* Heat the oven to 375°F. Boil the shells for 2 minutes less than the package says. Drain, rinse with cool water and spread out.
+* Mix the spinach, ricotta, egg, half the Parmesan, half the mozzarella and the nutmeg. Season well.
+* Spread 2 cups of the sauce in a 9-by-13-inch dish. Spoon about 2 tablespoons of filling into each shell and set them open side up in the sauce.
+* Spoon over the remaining sauce and scatter with the rest of the cheeses. Cover with foil and bake for 25 minutes.
+* Uncover and bake for 15 minutes more, until bubbling and hot in the center.
 
 # manicotti | Cheese manicotti with homemade crepes | Traditional | Italian American | Main | Pasta and rice | 40 | 60 | 30 | 2 | 6 | rounds #c23c22 #fbf0d6 #4a8c3a
 > Many Italian American grandmothers use thin crepes, not pasta tubes. They are softer and easier to fill.
@@ -231,6 +271,26 @@ export default `
 * Add the garlic and oregano for 1 minute. Add the wine and boil for 2 minutes, scraping the pan.
 * Stir in the tomatoes and nestle in the sausages. Cover and simmer for 12 to 15 minutes, until they reach 160°F inside.
 * Stir in the vinegar and season with salt and pepper.
+
+# beef-braciole | Beef braciole | Traditional | Italian American | Main | Beef | 35 | 150 | 0 | 3 | 6 | rounds #a83420 #6b3520 #4a8c3a
+> Thin beef rolled around garlicky crumbs and cheese, then simmered in sauce until you can cut it with a fork.
+- 2 lb beef top round; in 8 thin slices, pounded ¼ inch thick
+- 0.75 cup dried breadcrumbs
+- 0.75 cup Pecorino Romano cheese; grated
+- 0.25 cup parsley; chopped
+- 0.25 cup pine nuts; optional
+- 5 cloves garlic; minced, divided
+- 5 tbsp olive oil; divided
+- 4 oz prosciutto; thinly sliced
+- 1 onion; chopped
+- 0.5 cup dry red wine
+- 42 oz canned crushed tomatoes
+- salt and black pepper
+* Mix the breadcrumbs, Pecorino, parsley, pine nuts if using, half the garlic and 3 tablespoons of the oil.
+* Season the beef lightly. Lay prosciutto on each slice and press on the crumbs, leaving a small border. Roll up tightly, tuck in the sides and tie with kitchen string.
+* Brown the rolls on all sides in the rest of the oil in a wide pot, about 8 minutes. Set aside.
+* Cook the onion in the pot for 6 minutes, then add the remaining garlic for 1 minute. Add the wine and boil for 2 minutes. Stir in the tomatoes and season.
+* Return the rolls, cover and simmer on low for 1.5 to 2 hours, turning now and then, until a fork slides in easily. Remove the string before serving in the sauce.
 
 # shrimp-fra-diavolo | Shrimp fra diavolo | Traditional | Italian American | Main | Seafood | 15 | 30 | 0 | 1 | 4 | noodles #d23c1e #f39a6a #4a8c3a
 > Shrimp in a tomato sauce with a real kick. Add more pepper flakes if you dare.
@@ -343,6 +403,23 @@ export default `
 * Pour in the cream and simmer for 2 minutes.
 * Add the pasta and vegetables, lemon zest, 1 tablespoon of lemon juice and the Parmesan. Toss, loosening with pasta water until glossy.
 * Season with salt, pepper and more lemon. Top with the basil.
+
+# linguine-red-clam-sauce | Linguine with red clam sauce | Traditional | Italian American | Main | Seafood | 15 | 30 | 30 | 1 | 4 | noodles #d04a2a #efd9b0 #4a8c3a
+> The tomato one. Fresh clams open right in the sauce and season it with their juice.
+- 3 lb littleneck clams
+- 1 lb linguine
+- 0.25 cup olive oil
+- 5 cloves garlic; sliced
+- 0.5 tsp red pepper flakes
+- 0.5 cup dry white wine
+- 28 oz canned whole tomatoes; crushed by hand
+- 0.25 cup parsley; chopped
+- salt
+* Soak the clams in cold salted water for 30 minutes, then scrub them. Throw out any with broken shells, or open ones that don't close when tapped.
+* Cook the garlic and pepper flakes in the oil in a wide pot for 1 minute. Add the wine for 2 minutes, then the tomatoes. Simmer for 15 minutes.
+* Add the clams, cover and cook over medium-high for 6 to 9 minutes, until they open. Throw out any that stay shut.
+* Meanwhile, boil the linguine in lightly salted water until just short of al dente. Save 1 cup of the water and drain.
+* Toss the linguine with the clams and sauce for 1 minute, adding pasta water if tight. Taste for salt and add the parsley.
 
 # clams-oreganata | Baked clams oreganata | Traditional | Italian American | Starter | Seafood | 30 | 15 | 30 | 2 | 4 | petals #cda25c #e9d09a #4f8a3c
 > Garlicky, lemony crumbs over juicy clams. Ask the fish market to open them if you like.
@@ -546,6 +623,28 @@ export default `
 * Simmer for 15 to 20 minutes, until the greens are silky and the broth is lightly thick.
 * Remove the rind. Season and serve with the Pecorino.
 
+# antipasto-salad | Chopped antipasto salad | Traditional | Italian American | Main | Vegetables | 25 | 0 | 0 | 1 | 4 | bibimbap #7fae4c #c8432e #f3dfa0
+> The deli counter in a bowl, with a sharp oregano dressing.
+- 1 head romaine lettuce; chopped
+- 0.5 small radicchio; shredded
+- 15 oz canned chickpeas; drained and rinsed
+- 1 cup cherry tomatoes; halved
+- 4 oz salami; cut into strips
+- 4 oz provolone cheese; cubed
+- 0.5 cup roasted red peppers; sliced
+- 0.33 cup pickled pepperoncini; sliced
+- 0.33 cup black olives; pitted
+- 0.25 small red onion; thinly sliced
+- 3 tbsp red wine vinegar
+- 1 tsp dried oregano
+- 1 clove garlic; finely grated
+- 0.33 cup olive oil
+- salt and black pepper
+* Whisk the vinegar, oregano, garlic, ½ teaspoon of salt and some pepper. Slowly whisk in the oil.
+* Toss the red onion and chickpeas in the dressing in a large bowl and leave for 10 minutes while you chop the rest.
+* Add the romaine, radicchio, tomatoes, salami, provolone, red peppers, pepperoncini and olives.
+* Toss well, taste for salt and serve right away.
+
 # spaghetti-meat-sauce | Weeknight spaghetti with meat sauce | Traditional | Italian American | Main | Beef | 10 | 45 | 0 | 1 | 6 | noodles #c03a22 #8a3a22 #4a8c3a
 > The red sauce most of us grew up on, made from a pound of beef and two cans of tomatoes.
 - 1 lb ground beef
@@ -586,6 +685,25 @@ export default `
 * Turn the green layer onto a parchment-lined board. Spread with half the jam. Add the plain layer, the rest of the jam and then the red. Wrap, weigh down with a pan and a few cans, and chill for 3 hours.
 * Melt the chocolate with the oil. Spread half over the top and chill for 20 minutes until set. Flip, coat the other side and chill for 30 minutes.
 * Trim the edges and cut into 48 small bars with a warm knife, 2 for each person.
+
+# ricotta-cookies | Glazed ricotta cookies | Traditional | Italian American | Dessert | Baking | 25 | 30 | 90 | 1 | 20 | rounds #f3e0b4 #fffaf0 #e85a8a
+> Soft, cakey and a little lemony, with a thin glaze and bright sprinkles.
+- 2 cups all-purpose flour
+- 1 tsp baking powder
+- 0.5 tsp salt
+- 0.5 cup butter; softened
+- 1 cup sugar
+- 1 egg
+- 1 cup ricotta cheese; whole milk
+- 1 tsp vanilla extract
+- 1 lemon; zest and juice
+- 1.5 cups powdered sugar
+- 2 tbsp rainbow sprinkles
+* Beat the butter and sugar for 3 minutes until fluffy. Beat in the egg, ricotta, vanilla and lemon zest. Stir in the flour, baking powder and salt until just combined. Chill for 30 minutes.
+* Heat the oven to 350°F and line two baking sheets. Drop heaped tablespoons of dough 2 inches apart, to make about 40.
+* Bake one sheet at a time for 12 to 14 minutes, until set and barely gold underneath. Cool completely, about 1 hour.
+* Whisk the powdered sugar with about 2 tablespoons of lemon juice until thick but pourable.
+* Dip the tops in the glaze and add the sprinkles before it sets.
 
 # zeppole | Zeppole | Traditional | Italian American | Dessert | Baking | 15 | 25 | 75 | 2 | 6 | meatballs #dfa857 #fff6e6 #f7ecd6
 > Street fair fried dough, puffy and light, buried in powdered sugar.
@@ -718,6 +836,24 @@ export default `
 * Spoon the filling on one half of each, leaving a 1-inch border. Wet the edge, fold over, and press and crimp to seal. Cut a small slit in the top.
 * Brush with the rest of the oil, slide onto parchment and then onto the hot sheet. Bake for 18 to 22 minutes until well browned. Cool for 5 minutes and serve with the marinara.
 
+# steak-pizzaiola | Steak pizzaiola | Traditional | Italian | Main | Beef | 10 | 40 | 0 | 1 | 4 | slab #b8371f #6b3322 #4f8f3e
+> Beef in the pizza maker’s style, with tomatoes, garlic and oregano.
+- 2 lb boneless beef ribeye steaks; about 1 inch thick
+- 3 tbsp olive oil; divided
+- 5 cloves garlic; sliced
+- 0.25 tsp red pepper flakes
+- 0.5 cup dry white wine
+- 28 oz canned whole tomatoes; crushed by hand
+- 1.5 tsp dried oregano
+- 1 tbsp capers; optional
+- 2 tbsp parsley; chopped
+- salt and black pepper
+* Pat the steaks dry and season well. Sear in 1 tablespoon of the oil in a large heavy skillet over high heat for 2 to 3 minutes a side, until browned. Set aside.
+* Lower the heat to medium. Cook the garlic and pepper flakes in the rest of the oil for 1 minute. Add the wine and boil for 2 minutes.
+* Add the tomatoes, oregano, capers if using, and some salt. Simmer for 20 minutes until thick.
+* Return the steaks and their juices. Simmer for 3 to 5 minutes, turning once, until 135°F for medium-rare or 145°F for medium.
+* Rest the steaks for 5 minutes, slice, and serve with the sauce and parsley.
+
 # veal-milanese | Veal Milanese with arugula | Traditional | Italian | Main | Beef | 20 | 15 | 0 | 2 | 4 | slab #d9a24a #e8c06a #4f8f3e
 > A golden cutlet fried in butter, with a sharp little salad on top.
 - 4 veal cutlets; about 5 oz each, pounded ¼ inch thick
@@ -849,6 +985,24 @@ export default `
 * Boil the spaghetti in salted water until just short of al dente. Save 1 cup of the water and drain.
 * Toss the spaghetti in the sauce for 2 minutes with a splash of the water. Off the heat, stir in the Parmesan and torn basil leaves.
 
+# spinach-ricotta-ravioli | Spinach and ricotta ravioli | Traditional | Italian | Main | Pasta and rice | 75 | 15 | 30 | 3 | 4 | petals #f0d58a #fbf3dc #4a8038
+> Fresh egg pasta with a light filling and a simple butter sauce. Good for a slow afternoon.
+- 2.25 cups all-purpose flour; plus more for rolling
+- 4 eggs; divided
+- 1 tbsp olive oil
+- 8 oz baby spinach
+- 1 cup ricotta cheese; drained
+- 1 cup Parmesan cheese; grated, divided
+- 0.25 tsp grated nutmeg
+- 6 tbsp butter
+- 1 lemon; zest only
+- salt and black pepper
+* Mix the flour with 3 of the eggs, the oil and a pinch of salt. If dry, add water a teaspoon at a time. Knead for 10 minutes until smooth. Wrap and rest for 30 minutes.
+* Wilt the spinach in a pan for 2 minutes. Cool, squeeze very dry and chop finely. Mix with the ricotta, half the Parmesan, the nutmeg, the last egg, salt and pepper.
+* Roll the dough into thin sheets, thin enough to see your hand through. Set teaspoons of filling 2 inches apart on half the sheets. Brush around them with water, lay the other sheets on top, press out the air and cut into squares.
+* Boil in salted water in batches for 3 to 4 minutes, until the edges are tender and the filling is hot. Save some of the water.
+* Melt the butter in a skillet with ¼ cup of the water, swirling until creamy. Turn the ravioli in it with the lemon zest and serve with the rest of the Parmesan.
+
 # tortellini-alla-panna | Tortellini with cream, ham and peas | Traditional | Italian | Main | Pasta and rice | 5 | 20 | 0 | 1 | 4 | petals #f3e2b6 #e8a0a0 #6cab48
 > Tortellini alla panna: rich, quick and popular with children.
 - 18 oz fresh cheese tortellini pasta
@@ -953,6 +1107,19 @@ export default `
 * Shape about 3 tablespoons of potato around each stick of mozzarella to make 18 small logs. Chill for 45 minutes.
 * Beat the last 2 eggs. Roll the logs in flour, egg and breadcrumbs.
 * Heat 2 inches of oil in a deep pot to 350°F. Fry 5 at a time for 3 to 4 minutes, until deep golden and hot through. Drain, salt lightly and serve hot.
+
+# broccoli-rabe-garlic | Broccoli rabe with garlic and chili | Traditional | Italian | Side | Vegetables | 10 | 10 | 0 | 1 | 4 | noodles #4f7f38 #e8d59a #c9402a
+> A quick boil tames the bitterness, then garlic and olive oil do the rest.
+- 2 bunches broccoli rabe; tough ends trimmed
+- 0.25 cup olive oil
+- 5 cloves garlic; sliced
+- 0.5 tsp red pepper flakes
+- 1 tbsp lemon juice
+- salt
+* Boil the broccoli rabe in well salted water for 2 minutes, until bright green. Drain and press out the water.
+* Warm the garlic and pepper flakes in the oil in a large skillet over medium heat for 2 minutes, until just golden.
+* Add the greens and a pinch of salt. Cook for 4 to 5 minutes, turning often, until the thick stems are tender.
+* Finish with the lemon juice.
 
 # mozzarella-in-carrozza | Mozzarella in carrozza | Traditional | Italian | Starter | Eggs and cheese | 15 | 15 | 15 | 1 | 4 | pieces #dfa648 #fff3da #c23c22
 > Mozzarella in a carriage: a fried cheese sandwich with crisp, sealed edges.
@@ -1216,6 +1383,28 @@ export default `
 * Brush the steak with the oil, using the rosemary as a brush. Rest for 10 minutes.
 * Cut the meat off the bone and slice it thickly. Finish with pepper, the board juices and the lemon.
 
+# brasato-al-barolo | Beef braised in Barolo | Traditional | Italian | Main | Beef | 25 | 225 | 0 | 2 | 6 | stew #4f1f22 #7a3a2a #c98a4a
+> Piedmont’s Sunday roast, cooked slowly in a whole bottle of red wine.
+- 3.5 lb boneless beef chuck roast; tied
+- 3 tbsp olive oil
+- 2 onions; chopped
+- 2 carrots; chopped
+- 2 stalks celery; chopped
+- 4 cloves garlic; crushed
+- 2 tbsp tomato paste
+- 3 cups Barolo wine; or another dry Nebbiolo
+- 1 cup beef stock
+- 2 bay leaves
+- 2 sprigs rosemary
+- 1 cinnamon stick
+- 2 tbsp butter
+- salt and black pepper
+* Heat the oven to 300°F. Season the beef well and brown it on all sides in the oil in a heavy ovenproof pot, about 12 minutes. Set aside.
+* Cook the onions, carrots and celery in the pot for 10 minutes. Add the garlic and tomato paste for 2 minutes.
+* Pour in the wine and boil for 5 minutes. Add the stock, bay leaves, rosemary and cinnamon, and return the beef.
+* Cover and braise in the oven for 2.5 to 3 hours, turning once, until a fork slides in with no effort.
+* Lift out the beef and cover it. Discard the herbs and cinnamon, blend the sauce and boil for 8 to 10 minutes until it coats a spoon. Whisk in the butter and season. Slice the beef and spoon the sauce over.
+
 # vitello-tonnato | Vitello tonnato | Traditional | Italian | Main | Beef | 25 | 60 | 300 | 2 | 6 | petals #e6c9a8 #f3e6c6 #6a8a3a
 > Cold sliced veal under a creamy tuna sauce. Odd on paper, wonderful on a hot day.
 - 2 lb boneless veal eye round or top round roast
@@ -1407,6 +1596,18 @@ export default `
 * Heat the oven to 350°F. Roll out a bit more than half the dough on a floured surface and line a 9-inch tart pan. Whisk the custard smooth and spread it in.
 * Roll out the rest of the dough, lay it on top and seal the edge. Brush with a little water, press on the pine nuts and prick with a fork.
 * Bake for 40 to 45 minutes, until golden. Cool for 2.5 hours and dust with the powdered sugar. Keep leftovers in the fridge.
+
+# coffee-granita | Coffee granita with whipped cream | Traditional | Italian | Dessert | Sweets | 15 | 0 | 210 | 1 | 6 | soup #3a2018 #7a4a30 #fff6e6
+> Icy coffee crystals under soft cream. In Sicily this counts as breakfast.
+- 3 cups strong hot coffee
+- 0.67 cup sugar
+- 1 tsp vanilla extract
+- 1 cup heavy cream
+- 1 tbsp powdered sugar
+* Stir the sugar into the hot coffee until it dissolves. Add the vanilla and cool for 30 minutes.
+* Pour into a wide metal pan and freeze for 45 minutes, until icy at the edges.
+* Scrape with a fork, pushing the ice to the middle. Freeze and scrape every 30 minutes for about 2 hours more, until it is all loose crystals.
+* Whip the cream with the powdered sugar to soft peaks. Layer with the granita in cold glasses.
 
 # piadina | Piadina with prosciutto and arugula | Traditional | Italian | Main | Baking | 25 | 15 | 30 | 1 | 4 | tacos #ecd3a2 #c8574a #4f8a3c
 > Romagna’s quick griddle bread, folded around soft cheese and ham.

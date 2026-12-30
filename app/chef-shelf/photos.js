@@ -1,4 +1,4 @@
-// Food photos from Wikimedia Commons: file name, author, licence, licence link. Pictures are in photos/<recipe id>.webp.
+// Food photos: file name or title, author, licence, licence link, and the photo's page if it isn't on Wikimedia Commons. Pictures are in photos/<recipe id>.webp.
 export const PHOTOS = {
   "acqua-pazza": ["Acqua Pazza in Ebisu.jpg", "Syced", "CC0", "http://creativecommons.org/publicdomain/zero/1.0/deed.en"],
   "adana-kebab": ["Adana kebab.jpg", "Anatolianpride", "Public domain", ""],

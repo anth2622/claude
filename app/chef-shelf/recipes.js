@@ -460,6 +460,32 @@ const TEXT = `
 * Spread on the sauce and take the cheese right to the edge.
 * Bake for 12 to 15 minutes until browned and bubbling. If the base is pale, crisp it on the stove for a minute or two.
 
+# halal-cart-chicken | Halal cart-style chicken and rice | J. Kenji López-Alt | American | Main | Chicken | 25 | 35 | 60 | 2 | 6 | grains #edb63a #a8602c #ffffff
+> The New York street plate: lemony chicken, yellow rice, white sauce.
+- 2 lb boneless chicken thighs; skinless
+- 3 tbsp lemon juice
+- 1 tbsp oregano; chopped
+- 0.5 tsp ground coriander
+- 3 cloves garlic; chopped
+- 0.25 cup olive oil
+- 2 tbsp butter
+- 0.5 tsp ground turmeric
+- 0.25 tsp ground cumin
+- 1.5 cups basmati rice
+- 2.5 cups chicken stock
+- 0.5 cup mayonnaise
+- 0.5 cup Greek yogurt
+- 1 tbsp sugar
+- 2 tbsp white vinegar
+- 1 head iceberg lettuce; shredded
+- 1 tomato; in wedges
+- salt and black pepper
+* Blend 2 tablespoons of the lemon juice with the oregano, coriander, garlic, oil, salt and pepper. Coat the chicken in half of it and refrigerate for 1 hour.
+* Whisk the mayonnaise, yogurt, sugar, vinegar and the last of the lemon juice with plenty of pepper for the white sauce.
+* Sear the chicken for about 6 minutes a side until it reaches 165°F. Chop it and toss with the rest of the marinade, simmering for 1 minute.
+* Melt the butter with the turmeric and cumin, toast the rice in it for 4 minutes, then add the stock. Cover and simmer for 15 minutes. Rest for 10.
+* Serve the chicken over the rice with lettuce, tomato and the white sauce.
+
 # buttermilk-biscuits | Buttermilk biscuits | Edna Lewis | Southern | Breakfast | Baking | 15 | 14 | 0 | 1 | 6 | rounds #e8b863 #f9e2ac #c98a3a
 > Tall and tender, with a light hand and a very hot oven.
 - 3 cups all-purpose flour
@@ -663,6 +689,20 @@ const TEXT = `
 * Add the tomatoes, chipotles, oregano and broth. Simmer for 10 minutes until thick.
 * Stir in the chicken, heat through and salt.
 * Pile onto the tostadas and top with avocado and cheese.
+
+# miso-black-cod | Miso black cod | Nobu Matsuhisa | Japanese | Main | Seafood | 15 | 15 | 2880 | 2 | 4 | slab #c98434 #7d4316 #e88fa0
+> Two or three days in sweet miso, then a hot, fast broil.
+- 4 black cod fillets; about ½ lb each
+- 0.75 cup sake
+- 0.75 cup mirin
+- 2 cups white miso
+- 1.25 cups sugar
+- 4 pickled ginger shoots; optional
+* Boil the sake and mirin for 20 seconds to cook off the alcohol. Lower the heat and whisk in the miso until smooth.
+* Raise the heat, add the sugar and stir constantly until dissolved. Cool completely.
+* Pat the fish dry and coat it with the marinade in a covered dish. Refrigerate for 2 to 3 days.
+* Heat the oven to 400°F and the broiler or a grill pan. Wipe off the excess miso, but don’t rinse.
+* Broil until browned on top, then bake for 8 to 10 minutes until it flakes and reaches 145°F.
 
 # yellowtail-jalapeno | Yellowtail with jalapeño | Nobu Matsuhisa | Japanese | Starter | Seafood | 15 | 0 | 0 | 2 | 4 | petals #f3b9a4 #e88f7c #4f9a3c
 > Thin slices of raw fish, a sliver of chile and a citrusy soy pool.

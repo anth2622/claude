@@ -367,6 +367,26 @@ export default `
 * Beat the last egg and toss it with the pasta and ½ cup of the cheese. Spread half in a deep 9 by 13-inch dish. Cover with the beef, then the rest of the pasta.
 * Pour over the white sauce and scatter with the last of the cheese. Bake for 45 minutes, until golden and set. Rest for 20 minutes before cutting.
 
+# keftedes | Keftedes | Traditional | Greek | Starter | Beef | 20 | 20 | 30 | 1 | 6 | meatballs #7d4326 #b5713c #6f9f4c
+> Crisp little meatballs with mint and oregano, good hot or cold.
+- 1.5 cups fresh breadcrumbs
+- 0.33 cup whole milk
+- 1.5 lb ground beef
+- 1 small onion; grated
+- 2 cloves garlic; grated
+- 1 egg
+- 3 tbsp fresh mint; chopped
+- 2 tsp dried oregano
+- 1.5 tsp salt
+- 0.5 tsp black pepper
+- 0.5 cup all-purpose flour
+- 0.5 cup olive oil; for frying
+- 1 lemon; in wedges
+* Soak the breadcrumbs in the milk for 5 minutes. Mix in the beef, onion, garlic, egg, mint, oregano, salt and pepper until it holds together.
+* Cover and chill for 30 minutes. Roll into 30 balls and coat lightly in the flour.
+* Heat the oil in a wide skillet over medium heat. Fry the meatballs in batches for 8 to 10 minutes, turning, until browned and 160°F inside.
+* Drain on paper towels and serve with the lemon.
+
 # beef-stifado | Beef stifado | Traditional | Greek | Main | Beef | 25 | 150 | 0 | 1 | 6 | stew #7c2f1c #a9532e #e3bf8c
 > Beef and whole small onions in a dark tomato sauce with cinnamon and vinegar.
 - 2.5 lb beef chuck; in 1½-inch cubes
@@ -1312,6 +1332,27 @@ export default `
 * Cook for 3 minutes until browned, turn and cook for 2 to 3 minutes more, until the center is firm and 160°F. The sprouts should be steaming hot.
 * Repeat to make 8, adding oil as needed. Pour over the gravy and serve with rice.
 
+# pepper-steak | Chinese pepper steak | Traditional | Chinese | Main | Beef | 15 | 10 | 20 | 1 | 4 | stew #5f3520 #4f9440 #c9402a
+> A takeout regular with tender beef, crisp bell peppers and lots of black pepper.
+- 1.25 lb flank steak; thinly sliced across the grain
+- 3 tbsp soy sauce
+- 4 tsp cornstarch
+- 3 tbsp neutral oil
+- 2 green bell peppers; in 1-inch pieces
+- 1 red bell pepper; in 1-inch pieces
+- 1 onion; in wedges
+- 1 tbsp fresh ginger; chopped
+- 3 cloves garlic; chopped
+- 0.75 cup beef stock
+- 1 tbsp oyster sauce
+- 1 tsp granulated sugar
+- 1.5 tsp black pepper; coarsely ground
+* Mix the beef with 1 tablespoon of the soy sauce, 2 teaspoons of the cornstarch and 1 tablespoon of the oil. Leave for 20 minutes.
+* Whisk the stock, oyster sauce, sugar, pepper and remaining soy sauce and cornstarch.
+* Heat 1 tablespoon of the oil in a wok over high heat. Sear the beef in 2 batches for 1 to 2 minutes each, until no longer pink. Set aside.
+* Stir-fry the bell peppers and onion in the remaining oil for 3 minutes, until crisp-tender. Add the ginger and garlic for 30 seconds.
+* Return the beef, pour in the sauce and boil for 1 minute until thick. Serve with rice.
+
 # moo-goo-gai-pan | Moo goo gai pan | Traditional | Chinese | Main | Chicken | 20 | 12 | 20 | 1 | 4 | stew #efdcb0 #c9a06a #6fae4e
 > Chicken, mushrooms and snow peas in a light, clear garlic sauce.
 - 1.25 lb boneless chicken breasts; thinly sliced
@@ -1701,6 +1742,29 @@ export default `
 * Stir in the ginger, garlic and chile for 1 minute, then the coriander and turmeric. Add the tomatoes and salt and cook for 8 minutes, until thick and the oil shows at the edges.
 * Add the water, peas and drained paneer. Simmer for 8 minutes.
 * Stir in the garam masala and cilantro. Serve with rice or flatbread.
+
+# vegetable-sambar | Vegetable sambar | Traditional | Indian | Main | Beans and lentils | 20 | 50 | 0 | 1 | 6 | soup #c8782a #e8a24a #5f9a3e
+> The tangy lentil and vegetable stew that goes with rice, dosas and idli all over South India.
+- 1 cup split pigeon peas; toor dal, rinsed
+- 7 cups water
+- 0.5 tsp ground turmeric
+- 2 carrots; in ½-inch pieces
+- 8 oz green beans; in 1-inch pieces
+- 1 small eggplant; in 1-inch pieces
+- 2 tomatoes; chopped
+- 2 tbsp sambar powder
+- 1.5 tbsp tamarind concentrate
+- 2 tsp salt
+- 2 tbsp neutral oil
+- 1 tsp black mustard seeds
+- 2 dried red chiles
+- 12 fresh curry leaves
+- 2 tbsp cilantro; chopped
+* Simmer the dal with 4 cups of the water and the turmeric, partly covered, for 35 to 40 minutes, until completely soft. Skim off the foam, then whisk until smooth.
+* Meanwhile, simmer the carrots, green beans, eggplant and tomatoes in the remaining water with the salt for 12 to 15 minutes, until tender.
+* Stir in the sambar powder and tamarind and simmer for 5 minutes. Add the dal and simmer for 5 minutes more, thinning with water if you like.
+* Heat the oil in a small pan. Add the mustard seeds and cover until they pop, then add the chiles and curry leaves for 10 seconds. Stand back, as the leaves spit.
+* Pour over the sambar and stir in the cilantro.
 
 # chicken-karahi | Chicken karahi | Traditional | Pakistani | Main | Chicken | 15 | 45 | 0 | 1 | 4 | stew #c2451f #dd8038 #5f9f3e
 > A roadside favorite cooked fast in a wok-shaped pan with tomatoes, ginger and green chiles.
