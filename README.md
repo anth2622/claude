@@ -368,3 +368,21 @@ Results are on the honor system: the camera counts body movement, not whether th
 
 Tests: `node --test tests/full-court.test.mjs`
 Pages: `https://<your-username>.github.io/claude/full-court/`.
+
+# Frog Gulp: math and reading for kids (`app/frog-gulp/`)
+
+An original 90s-style hop-and-munch game for kindergarten to grade 5. A frog hops across lily pads and gulps the right answers while snapping turtles swim by. Then ten check questions decide whether the child moves up.
+
+- **23 math skills** from counting to decimals, **16 reading skills** from letters to Greek and Latin roots, and 9 short original stories with questions.
+- **Finds the level:** a short quiz picks the starting skill for each subject.
+- **Moving up:** 9 of the last 10 first tries on the check, never the pond game. Learned skills come back after 1, 3, 7, 21 and 60 days. Three good checks make a skill "locked in"; a forgotten one goes back into practice.
+- **Grown-ups page:** minutes, first-try accuracy, recent misses, every skill's status, daily minutes, reading aloud, a calm pond with no turtles, and backup.
+- **Private:** no accounts, ads or tracking. Progress stays in that browser. Copy a backup to move it to another device.
+- Reading aloud and spelling use the device's own voice, and switch off if there isn't one.
+
+It is practice for core skills, not a curriculum, and nobody has measured its effect on learning yet.
+
+- `skills.js` holds every skill and its questions, `engine.js` the learning rules, `stories.js` the stories, `art.js` the drawings. To add a skill, add an entry to `math` or `reading` in teaching order. Keep existing ids, because saved progress uses them.
+- Change the number in `sw.js` with every release.
+
+Tests: `node --test tests/frog-gulp.test.mjs`. Pages: `https://<your-username>.github.io/claude/frog-gulp/`.
