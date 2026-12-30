@@ -119,17 +119,32 @@ def from_text(data):
     return "", passages([("", None, None, text)])
 
 
+ECFR_TEXT = ["P", "FP", "FP-DASH", "PSPACE", "HD1", "HD2", "HD3", "HED", "HED1", "CAPTION", "TR", "XREF", "FTNT"]
+
+
+def ecfr_sections(data):
+    """(heading, url, blocks) for each section, with any notice that it is delayed or being amended."""
+    clean = lambda e: re.sub(r"\s+", " ", e.get_text(" ", strip=True))
+    for div in BeautifulSoup(data, "xml").find_all("DIV8"):
+        number = div.get("N", "").replace("§", "").strip()
+        head = div.find("HEAD")
+        blocks = []
+        for parent in div.find_parents(["DIV6", "DIV7"]):      # a notice on a subpart covers its sections
+            blocks += ["Notice for this whole subpart: " + clean(x) for x in parent.find_all("XREF", recursive=False)]
+        for e in div.find_all(ECFR_TEXT):
+            if e.find_parent(["TR", "FTNT"]) or (e.name != "TR" and e.find(ECFR_TEXT) and e.name != "FTNT"):
+                continue
+            if e.name == "TR":
+                blocks.append(" | ".join(clean(c) for c in e.find_all(["TD", "TH"])))
+            else:
+                blocks.append(("Notice: " if e.name == "XREF" else "") + clean(e))
+        yield (clean(head) if head else number,
+               f"https://www.ecfr.gov/current/title-17/section-{number}", [b for b in blocks if b])
+
+
 def from_ecfr(data, part):
     """One section of the regulation per heading, each linking to its own eCFR page."""
-    soup = BeautifulSoup(data, "xml")
-    sections = []
-    for div in soup.find_all("DIV8"):
-        head = div.find("HEAD")
-        heading = head.get_text(" ", strip=True) if head else div.get("N", "")
-        body = "\n\n".join(p.get_text(" ", strip=True) for p in div.find_all(["P", "FP", "TR"]))
-        number = div.get("N", "").replace("§", "").strip()
-        sections.append((heading, None, f"https://www.ecfr.gov/current/title-17/section-{number}", body))
-    return "", passages(sections)
+    return "", passages([(h, None, url, "\n\n".join(b)) for h, url, b in ecfr_sections(data)])
 
 
 def any_file(name, data):

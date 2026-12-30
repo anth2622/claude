@@ -90,6 +90,12 @@ def test_ecfr_sections_link_to_themselves():
     assert parts[0]["url"].endswith("section-210.4-08") and "4-08" in parts[0]["heading"]
 
 
+def test_ecfr_delay_notices_are_kept():
+    xml = (b'<DIV5><DIV6><XREF>Delayed indefinitely at 89 FR 25804.</XREF><DIV8 N="229.1500"><HEAD>229.1500 Definitions</HEAD>'
+           b'<P>Climate-related risks means the actual or potential impacts.</P></DIV8></DIV6></DIV5>')
+    assert "Delayed indefinitely" in extract.from_ecfr(xml, "229")[1][0]["body"]
+
+
 def test_crawl_stays_inside_pattern_and_reports(con):
     page = b"<body><h1>Law</h1><p>Text of the statute about distributions here.</p>%s</body>"
     web = FakeWeb({"https://s.gov/8/": page % b'<a href="a.html#x">a</a><a href="/9/">no</a><a href="gone.html">g</a>',
