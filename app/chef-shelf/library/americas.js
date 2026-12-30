@@ -1,7 +1,6 @@
 export const chefs = {
   'James Beard': 'Oregon-born dean of American cookery',
   'Alice Waters': 'Founder of Chez Panisse, champion of local, seasonal food',
-  'Thomas Keller': 'Chef of The French Laundry, known for careful technique',
   'Paul Prudhomme': 'Louisiana chef who made blackened fish famous',
   'Emeril Lagasse': 'New Orleans restaurateur and television showman',
   'Diana Kennedy': 'British-born recorder of Mexico’s regional cooking',
@@ -97,35 +96,6 @@ export default `
 * Mix the flour, baking powder and salt. Toss the walnuts and chips with 1 tablespoon of it, then fold everything into the batter.
 * Bake for 25 to 30 minutes, until a toothpick comes out with moist crumbs. Don’t overbake. Cool completely, then chill before cutting.
 
-# parmesan-broccoli | Parmesan-roasted broccoli | Ina Garten | American | Side | Vegetables | 10 | 25 | 0 | 1 | 6 | pieces #4f8a35 #8a6a2c #f2e3b0
-> High heat browns the florets, then lemon, pine nuts, basil and cheese go on while they are hot.
-- 3 lb broccoli; cut into large florets, very dry
-- 4 cloves garlic; thinly sliced
-- 5 tbsp olive oil
-- 1 lemon; zested and juiced
-- 3 tbsp pine nuts; toasted
-- 0.33 cup Parmesan cheese; grated
-- 2 tbsp basil; torn
-- salt and black pepper
-* Heat the oven to 425°F. Toss the broccoli and garlic with 4 tablespoons of oil, salt and pepper on a large baking sheet.
-* Roast for 20 to 25 minutes, until the stems are crisp-tender and the tips are browned.
-* Toss at once with the last tablespoon of oil, the lemon zest and juice, pine nuts, Parmesan and basil.
-
-# lemon-chicken-breasts | Lemon chicken breasts | Ina Garten | American | Main | Chicken | 10 | 40 | 10 | 1 | 4 | pieces #dba650 #b8752e #f1d64a
-> Skin-on breasts roasted over a shallow pool of garlic, white wine and lemon.
-- 0.25 cup olive oil
-- 8 cloves garlic; minced
-- 0.33 cup dry white wine
-- 2 lemons; 1 zested and juiced, 1 cut into wedges
-- 1 tsp dried oregano
-- 1 tsp thyme leaves; minced
-- 4 boneless chicken breasts; skin on, 6 to 8 oz each
-- salt and black pepper
-* Heat the oven to 400°F. Warm the oil and garlic in a small pan over low heat for 1 minute, without browning the garlic.
-* Off the heat, stir in the wine, lemon zest and juice, oregano, thyme and 1 teaspoon of salt. Pour into a 9 by 12-inch baking dish.
-* Set the chicken on top, skin up. Brush with oil, season and tuck in the lemon wedges.
-* Roast for 30 to 38 minutes, until the chicken reaches 165°F. Broil for 1 to 2 minutes if the skin is pale. Cover, rest for 10 minutes and serve with the juices.
-
 # stovetop-mac | Three-ingredient stovetop mac and cheese | J. Kenji López-Alt | American | Main | Pasta and rice | 2 | 10 | 0 | 1 | 2 | grains #f5b83a #fbd777 #d98a24
 > Pasta starch and evaporated milk make the sauce, with no flour and only one pan.
 - 6 oz elbow macaroni
@@ -185,18 +155,6 @@ export default `
 * Heat the oven to 325°F. Set 3-tablespoon balls of dough well apart on lined baking sheets.
 * Bake for 13 to 16 minutes, until the edges are golden and the centers are still soft. Cool on the pan.
 
-# onion-sandwiches | Onion sandwiches | James Beard | American | Starter | Vegetables | 20 | 0 | 30 | 1 | 8 | rounds #f3e2b6 #ffffff #4c8f35
-> Tiny rounds of brioche with thin onion and mayonnaise, their edges rolled in parsley.
-- 16 slices brioche bread; thin
-- 1 cup mayonnaise
-- 2 small sweet onions; sliced paper thin
-- 1 cup flat-leaf parsley; very finely chopped
-- salt
-* Cut two 2-inch rounds from each slice of bread. Spread them all lightly with mayonnaise.
-* Lay a slice of onion on half the rounds and salt it. Close with the other rounds and press gently.
-* Spread the rest of the mayonnaise on one plate and the parsley on another. Roll the edges in mayonnaise, then in parsley.
-* Cover and chill for 30 minutes before serving.
-
 # forty-clove-chicken | Chicken with 40 cloves of garlic | James Beard | American | Main | Chicken | 20 | 90 | 0 | 1 | 6 | stew #d6b070 #c78c45 #6d9a45
 > Sealed in the pot, whole garlic cloves turn mild and soft enough to spread on toast.
 - 0.33 cup olive oil
@@ -244,21 +202,6 @@ export default `
 * Add the carrots and 2 teaspoons of salt, and cook for 5 minutes.
 * Add the stock, bring to a boil, then simmer for 30 minutes, until the carrots are very tender. Remove the thyme.
 * Blend until smooth and season. Top with crème fraîche and chives.
-
-# scored-zucchini | Scored roasted zucchini | Thomas Keller | American | Side | Vegetables | 15 | 30 | 15 | 2 | 4 | slab #a9b552 #d29a3c #d8472c
-> Scoring and salting draw out water, so the cut side browns like a steak.
-- 2 large zucchini; about 1 lb each
-- 2 tbsp vegetable oil
-- 2 tomatoes; seeded and finely diced
-- 1 shallot; minced
-- 1 tbsp red wine vinegar
-- 3 tbsp olive oil
-- 1 tbsp chives; chopped
-- salt
-* Halve the zucchini lengthwise. Score the cut sides in a ¼-inch crosshatch, salt them and leave for 15 minutes. Pat very dry.
-* Heat the oven to 450°F. Heat the vegetable oil in a large ovenproof skillet over medium-high heat. Press in the zucchini, cut side down, and brown for 5 minutes.
-* Move the pan to the oven, still cut side down, and roast for 20 to 25 minutes, until completely tender.
-* Mix the tomatoes, shallot, vinegar, olive oil and chives with a pinch of salt. Serve the zucchini cut side up with the tomatoes spooned over.
 
 # sloppy-joes | Sloppy joes | Traditional | American | Main | Beef | 10 | 20 | 0 | 1 | 4 | burger #9c3d1e #d99a4a #7a9a3a
 > Saucy ground beef on a soft bun, tangy with mustard and vinegar as well as ketchup.
@@ -522,23 +465,6 @@ export default `
 * Line with foil and pie weights and bake for 20 minutes. Remove the foil and bake for 8 minutes. Lower the oven to 350°F.
 * Whisk the eggs, sugar, syrup, melted butter, bourbon, vanilla and remaining salt. Put the pecans in the crust and pour the filling over.
 * Bake for 45 to 50 minutes, until the edge is puffed and the center moves slightly. Cool for 3 hours before cutting.
-
-# busy-day-cake | Busy-day cake | Edna Lewis | Southern | Dessert | Baking | 15 | 32 | 15 | 1 | 8 | cake #e4b765 #f8e6b4 #c23a48
-> A plain one-bowl butter cake with nutmeg, good warm with crushed berries.
-- 0.5 cup butter; softened
-- 1.25 cups sugar
-- 3 eggs; at room temperature
-- 2 tsp vanilla extract
-- 2 cups all-purpose flour
-- 2.5 tsp baking powder
-- 0.5 tsp salt
-- 0.5 tsp grated nutmeg
-- 0.5 cup whole milk; at room temperature
-- 2 cups strawberries; crushed, optional
-* Heat the oven to 375°F. Butter and flour a 9-inch round or square pan.
-* Beat the butter and sugar until light. Beat in the eggs one at a time, then the vanilla.
-* Mix the flour, baking powder, salt and nutmeg. Stir into the batter in three parts, with the milk between.
-* Bake for 28 to 32 minutes, until a toothpick comes out clean. Cool for 15 minutes and serve warm with the berries.
 
 # corn-pudding | Corn pudding | Edna Lewis | Southern | Side | Vegetables | 20 | 45 | 0 | 1 | 6 | round #f2cc55 #fae7a0 #c98f30
 > Fresh corn in a light, nutmeg-scented custard, baked in a water bath so it stays smooth.
@@ -904,22 +830,6 @@ export default `
 * Pile in the cheese and top with the chorizo and the rest of the vegetables. Bake for 5 to 7 minutes, just until melted and bubbling.
 * Scatter with cilantro and serve at once with the tortillas.
 
-# calabacitas | Calabacitas | Traditional | Mexican | Side | Vegetables | 10 | 18 | 0 | 1 | 4 | stew #7f9f45 #f2c840 #d8472f
-> Zucchini, corn and tomato cooked quickly together, with cheese crumbled on at the end.
-- 2 tbsp vegetable oil
-- 0.5 onion; chopped
-- 1 jalapeño; minced
-- 2 cloves garlic; minced
-- 1.5 lb zucchini; in ½-inch dice
-- 1 cup corn kernels
-- 2 tomatoes; chopped
-- 0.5 tsp dried Mexican oregano
-- 0.5 cup queso fresco cheese; crumbled
-- salt
-* Cook the onion and jalapeño in the oil over medium-high heat for 4 minutes. Stir in the garlic for 30 seconds.
-* Add the zucchini and a good pinch of salt. Cook for 5 minutes, until lightly browned.
-* Add the corn, tomatoes and oregano. Simmer for 6 to 8 minutes, until the zucchini is tender but whole. Season and top with the cheese.
-
 # jerk-chicken | Jerk chicken | Traditional | Caribbean | Main | Chicken | 20 | 50 | 720 | 2 | 6 | pieces #5c2f18 #8f4a20 #7fae3c
 > Jamaican allspice, thyme and Scotch bonnet, with the crust taken close to black.
 - 6 scallions; chopped
@@ -1008,39 +918,6 @@ export default `
 * Scrape off and keep the seasonings. Toast the last tablespoon of curry powder in the oil for 1 minute, then brown the goat in batches.
 * Add the seasonings, the whole chile and hot water to barely cover. Cover and simmer for 2 hours, until nearly tender.
 * Add the potatoes and simmer uncovered for 20 to 25 minutes, until the meat is soft and the gravy is thick. Remove the chile and thyme and season.
-
-# channa-aloo | Trinidad curried chickpeas and potato | Traditional | Caribbean | Main | Beans and lentils | 10 | 30 | 0 | 1 | 4 | stew #c9962c #ecd08a #4f8f3a
-> Channa and aloo, the filling for roti and a fast vegan supper with rice.
-- 2 tbsp vegetable oil
-- 1 onion; chopped
-- 4 cloves garlic; minced
-- 2 tbsp Trinidad curry powder
-- 0.5 tsp ground cumin
-- 2 potatoes; peeled, in ¾-inch dice
-- 30 oz canned chickpeas; drained and rinsed
-- 2 cups water
-- 1 Scotch bonnet chile; whole, optional
-- 0.25 cup cilantro; chopped, or culantro
-- salt
-* Soften the onion in the oil over medium heat for 5 minutes. Add the garlic for 30 seconds.
-* Stir the curry powder and cumin with 2 tablespoons of water. Add to the pot and cook for 2 minutes, until thick and fragrant.
-* Stir in the potatoes, chickpeas, water, chile and 1 teaspoon of salt. Simmer partly covered for 18 to 20 minutes, until the potatoes are soft.
-* Crush some of the chickpeas to thicken the sauce. Remove the chile, stir in the cilantro and season.
-
-# cornmeal-porridge | Jamaican cornmeal porridge | Traditional | Caribbean | Breakfast | Pasta and rice | 5 | 20 | 0 | 1 | 4 | soup #f3d678 #fbecb8 #8a5228
-> Coconut milk, nutmeg and cinnamon in a smooth, filling breakfast bowl.
-- 1 cup fine yellow cornmeal
-- 3.5 cups water; divided
-- 13.5 oz canned coconut milk
-- 1 cinnamon stick
-- 0.25 tsp salt
-- 0.33 cup sweetened condensed milk
-- 1 tsp vanilla extract
-- 0.25 tsp grated nutmeg
-* Whisk the cornmeal with 1 cup of the water until smooth.
-* Bring the remaining water, coconut milk, cinnamon stick and salt to a boil. Pour in the cornmeal mixture, whisking all the time so it doesn’t lump.
-* Turn the heat to low and simmer for 12 to 15 minutes, whisking often, until thick and no longer gritty.
-* Remove the cinnamon stick. Stir in the condensed milk, vanilla and nutmeg. Thin with hot water if you like.
 
 # salt-cod-fritters | Salt cod fritters | Traditional | Caribbean | Starter | Seafood | 20 | 35 | 720 | 2 | 6 | pieces #d99438 #f3e4c4 #4f9a48
 > Crisp, scallion-flecked fritters sold across the islands. Soak the fish well first.

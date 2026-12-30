@@ -11,7 +11,7 @@ const all = RECIPES.map(prepare), get = id => all.find(r => r.id === id);
 const diets = (...lines) => dietsOf(lines.map(readIngredient));
 
 test('library is well formed', () => {
-  assert.equal(all.length, 1100);
+  assert.equal(all.length, 1012);
   assert.deepEqual(problems(RECIPES, CHEFS), []);
   for (const c of Object.values(REGIONS).flat()) assert.ok(all.some(r => r.cuisine === c), c);
   for (const c of Object.keys(CHEFS)) assert.ok(all.some(r => r.chef === c), c);
@@ -79,10 +79,11 @@ test('meals and ingredients', () => {
 });
 test('every photo belongs to a recipe, exists and is credited', () => {
   const dir = new URL('../app/chef-shelf/photos/', import.meta.url);
-  for (const [id, [file, author, licence, link]] of Object.entries(PHOTOS)) {
+  for (const [id, [file, author, licence, link, page]] of Object.entries(PHOTOS)) {
     assert.ok(get(id) && existsSync(new URL(id + '.webp', dir)) && file && author, id);
     assert.match(licence, /^(CC0|CC BY(-SA)? \d|Public domain|PD)/i, id);
     assert.ok(link || !/^CC BY/.test(licence), id);
+    assert.ok(!page || page.startsWith('https://'), id);
   }
   assert.equal(readdirSync(dir).length, Object.keys(PHOTOS).length);
 });

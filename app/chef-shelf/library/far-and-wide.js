@@ -241,23 +241,6 @@ export default `
 * Cover and simmer gently for 15 to 18 minutes, until the filling is firm all the way through.
 * Season with black pepper, scatter with the Gruyère, and cover for 2 minutes to melt.
 
-# basler-mehlsuppe | Basel browned flour soup | Traditional | Swiss | Soup | Vegetables | 10 | 55 | 0 | 1 | 4 | soup #7a4a26 #e8c878 #b98a4c
-> Basler Mehlsuppe: the city’s carnival soup, nutty, dark and far better than it sounds.
-- 0.67 cup all-purpose flour
-- 3 tbsp butter
-- 2 onions; thinly sliced
-- 0.5 cup red wine
-- 5 cups beef stock; hot
-- 1 bay leaf
-- 0.13 tsp ground nutmeg
-- 4 oz Gruyère; grated
-- salt and black pepper
-* Toast the flour in a dry heavy pot over medium heat for 10 to 12 minutes, stirring all the time, until it is the color of milk chocolate. Tip it out and let it cool.
-* Cook the onions in the butter in the same pot for 10 minutes, until soft and golden.
-* Stir in the toasted flour, then the wine. Whisk in the hot stock a cup at a time so there are no lumps.
-* Add the bay leaf and nutmeg. Simmer gently for 30 minutes, stirring now and then, until silky.
-* Take out the bay leaf, season with salt and black pepper, and serve with the Gruyère.
-
 # engadiner-nusstorte | Engadine nut tart | Traditional | Swiss | Dessert | Sweets | 45 | 45 | 240 | 3 | 12 | pie #c98e47 #8a5427 #efd39a
 > Chewy caramel and walnuts sealed inside buttery shortcrust. It keeps for a week.
 - 2.5 cups all-purpose flour
@@ -373,26 +356,6 @@ export default `
 * Add the rest of the oil, onion, leek, garlic, ginger and chiles. Cook for 4 minutes. Add the carrots and cabbage and cook for 3 minutes.
 * Push to one side. Pour in the eggs and scramble until set.
 * Return the chicken and add the bread. Chop and toss hard with two spatulas for 3 minutes, until hot and mixed. Season and serve with the lime.
-
-# sri-lankan-black-pork | Sri Lankan black pork curry | Traditional | Sri Lankan | Main | Pork | 20 | 90 | 60 | 2 | 6 | stew #3a2218 #5e3826 #4f7d33
-> Dark roasted spices, black pepper and tamarind make this curry deep, sour and hot.
-- 2.5 lb pork shoulder; in 1½-inch cubes
-- 3 tbsp Sri Lankan roasted curry powder; or toast plain curry powder until dark
-- 2 tsp black pepper; coarsely ground
-- 2 tbsp tamarind concentrate; in place of goraka fruit
-- 2 tbsp coconut oil
-- 2 onions; sliced
-- 6 cloves garlic; sliced
-- 2 tbsp ginger; chopped
-- 12 curry leaves; optional
-- 1 cinnamon stick
-- 3 serrano chiles; split
-- salt
-* Toss the pork with the curry powder, black pepper, tamarind and 2 teaspoons of salt. Chill for 1 hour.
-* Heat the oil in a heavy pot. Cook the onions for 10 minutes, until brown. Add the garlic, ginger, curry leaves, cinnamon and chiles for 2 minutes.
-* Add the pork and cook for 8 minutes, until it loses its raw look. Pour in 1½ cups of water.
-* Cover and simmer on low for 60 minutes, until tender.
-* Uncover and boil for 10 to 15 minutes, stirring, until the sauce is thick and nearly black. Serve with rice.
 
 # watalappan | Watalappan coconut custard | Traditional | Sri Lankan | Dessert | Sweets | 15 | 55 | 180 | 2 | 6 | cake #8a5427 #c08a4c #f0dfc0
 > Steamed coconut custard made with dark jaggery and warm spice, brought by Malay cooks.
@@ -672,25 +635,6 @@ export default `
 * Flatten a ball of dough, wrap it around a ball of jam, and seal. Press into a small square, or into the cup of a muffin pan.
 * Bake for 22 to 25 minutes, until pale gold with browned edges. Cool in the pan for 10 minutes, then on a rack. They are even better the next day.
 
-# lao-duck-laap | Lao duck laap | Traditional | Lao | Main | Chicken | 25 | 12 | 0 | 2 | 4 | pieces #8a5434 #5f9a45 #b0402a
-> Warm chopped duck with lime, herbs and toasted rice powder. Eat it with your hands.
-- 1.5 lb boneless duck breasts; skin removed and saved
-- 3 tbsp glutinous rice; raw
-- 3 tbsp fish sauce
-- 0.25 cup lime juice
-- 1.5 tsp red pepper flakes
-- 2 shallots; thinly sliced
-- 3 scallions; sliced
-- 1 cup mint leaves
-- 0.5 cup cilantro; chopped
-- 1 head butter lettuce; leaves separated
-- 0.5 cucumber; sliced
-* Toast the rice in a dry pan over medium heat for 8 minutes, until deep gold. Grind to a coarse powder.
-* Chop the duck by hand until it is like coarse ground meat. Cut a third of the skin into tiny bits and fry in a wide pan for 5 minutes, until crisp. Lift out and pour off all but 1 tablespoon of the fat.
-* Add the duck and ¼ cup of water to the pan. Cook over medium-high heat for 5 to 6 minutes, stirring, until no pink is left and it reaches 165°F.
-* Take off the heat. Stir in the fish sauce, lime juice, pepper flakes, shallots and 2 tablespoons of the rice powder.
-* Toss in the scallions, mint and cilantro. Top with the crisp skin and the rest of the rice powder. Scoop up with the lettuce and cucumber.
-
 # khao-piak-sen | Khao piak sen | Traditional | Lao | Soup | Chicken | 40 | 65 | 0 | 2 | 4 | noodles #f0dfb4 #fff8e6 #6f9a45
 > Homemade chewy rice noodles that thicken their own chicken broth. Laos in a comfort bowl.
 - 2.5 lb bone-in chicken thighs; skin removed
@@ -748,45 +692,6 @@ export default `
 * Line 4 heatproof bowls or banana leaf cups with the spinach. Fill with the fish mix, then spoon over the last of the coconut milk and the lime leaves.
 * Steam over gently simmering water for 18 to 22 minutes, until the custard is just set, the fish flakes, and the center is at least 160°F. Serve with rice.
 
-# bai-sach-chrouk | Grilled pork and rice breakfast | Traditional | Cambodian | Breakfast | Pork | 20 | 25 | 240 | 1 | 4 | grains #a8572c #f6efdc #5f9a45
-> Bai sach chrouk: sweet garlic pork off the grill with rice and quick pickles.
-- 1.5 lb boneless pork shoulder; sliced ¼ inch thick
-- 5 cloves garlic; crushed
-- 0.33 cup coconut milk
-- 2 tbsp soy sauce
-- 1 tbsp fish sauce
-- 2 tbsp palm sugar; or brown sugar
-- 1.5 cups jasmine rice
-- 1 cucumber; thinly sliced
-- 1 carrot; in fine matchsticks
-- 0.33 cup rice vinegar
-- 1 tbsp sugar
-- 2 scallions; sliced
-- salt
-* Mix the garlic, coconut milk, soy sauce, fish sauce and palm sugar. Add the pork, turn to coat, and chill for 4 hours or overnight.
-* Stir the vinegar, sugar and ½ teaspoon of salt until dissolved. Add the cucumber and carrot and leave while you cook.
-* Rinse the rice. Cook it, covered, in 2¼ cups of water on low for 15 minutes, then rest for 10 minutes.
-* Grill the pork over medium-high heat, or broil it, for 3 to 4 minutes a side, until charred at the edges and 145°F. Rest for 3 minutes, then slice.
-* Serve over the rice with the pickles and scallions.
-
-# sach-ko-ang | Lemongrass beef skewers | Traditional | Cambodian | Starter | Beef | 30 | 8 | 120 | 1 | 6 | pieces #8a4a22 #d9a23c #5f8f3a
-> Sach ko ang: smoky night market skewers rubbed with a golden lemongrass paste.
-- 1.5 lb sirloin steak; in thin strips across the grain
-- 3 lemongrass stalks; tender inner part, sliced
-- 1 inch galangal; chopped, or ginger
-- 4 cloves garlic
-- 4 makrut lime leaves; center ribs removed
-- 1 tsp ground turmeric
-- 2 tbsp fish sauce
-- 2 tbsp palm sugar; or brown sugar
-- 3 tbsp vegetable oil
-- 1 baguette; warmed and sliced
-* Soak 18 wooden skewers in water. Grind the lemongrass, galangal, garlic, lime leaves and turmeric to a fine paste in a blender with the fish sauce, sugar and oil.
-* Rub the paste all over the beef. Chill for 2 hours.
-* Thread the beef onto the skewers, folding it back and forth.
-* Grill over high heat for 2 to 4 minutes a side, until charred and cooked to 145°F.
-* Serve in the baguette or with rice.
-
 # mohinga | Mohinga | Traditional | Burmese | Breakfast | Seafood | 30 | 60 | 0 | 2 | 6 | noodles #c9963f #f4ead0 #5f8f3a
 > Myanmar’s breakfast: thin noodles in a thick, lemony catfish and chickpea broth.
 - 1.5 lb catfish fillets
@@ -826,25 +731,6 @@ export default `
 * Fry the garlic slices in the rest of the oil over medium-low heat for 3 to 4 minutes, until pale gold. Lift out at once and keep the oil.
 * Pile the cabbage and tomatoes on a platter with the tea leaves in the middle. Arrange the peanuts, chickpeas, sesame seeds, jalapeño and garlic around them.
 * At the table, add the lime juice, fish sauce and 1 tablespoon of the garlic oil. Toss well and eat while it is crunchy.
-
-# shan-tofu | Shan chickpea tofu salad | Traditional | Burmese | Starter | Beans and lentils | 20 | 15 | 120 | 1 | 4 | pieces #e8c04a #7a4a22 #5f9a45
-> Silky golden tofu made from chickpea flour, no soybeans needed, in a tamarind dressing.
-- 1.5 cups chickpea flour
-- 0.5 tsp ground turmeric
-- 3 tbsp vegetable oil
-- 5 cloves garlic; thinly sliced
-- 1.5 tbsp tamarind concentrate
-- 1.5 tbsp soy sauce
-- 1 tsp sugar
-- 0.5 tsp red pepper flakes
-- 0.25 cup roasted peanuts; crushed
-- 0.33 cup cilantro; chopped
-- salt
-* Whisk the chickpea flour, turmeric and 1 teaspoon of salt with 1½ cups of cold water until there are no lumps.
-* Bring 3 cups of water to a simmer in a heavy pot. Pour in the batter, whisking. Cook over medium-low heat for 8 to 10 minutes, stirring all the time, until thick, glossy and no longer tasting raw.
-* Pour into an oiled 8-inch dish. Cool, then chill for 2 hours, until firm.
-* Fry the garlic in the oil over medium-low heat until pale gold, about 4 minutes. Lift out the garlic. Stir the tamarind, soy sauce, sugar and pepper flakes into 2 tablespoons of the oil.
-* Slice the tofu, spoon over the dressing, and top with the peanuts, cilantro and garlic.
 
 # shwe-gyi-mont | Golden semolina coconut cake | Traditional | Burmese | Dessert | Sweets | 15 | 60 | 60 | 1 | 12 | cake #c98a3c #f0d9a8 #3a2a22
 > Shwe gyi mont: a dense, custardy cake of toasted semolina with a crisp poppy seed top.
@@ -977,22 +863,6 @@ export default `
 * Stretch or roll each ball into an 8-inch round. Cook in a hot dry skillet for 1 minute a side, until puffed and browned in spots. Keep in a towel.
 * Warm the beans with a splash of water. Scramble the eggs in the last of the oil until fully set. Season with salt.
 * Spread each tortilla with beans. Add the eggs, crema, queso fresco and avocado, and fold in half.
-
-# rellenitos-de-platano | Rellenitos de plátano | Traditional | Central American | Dessert | Sweets | 25 | 40 | 20 | 2 | 6 | pieces #a8622c #3a2019 #f4e4c4
-> Guatemalan sweet plantain dumplings hiding a spoonful of chocolate black beans.
-- 4 ripe plantains; yellow with black spots
-- 1 cinnamon stick
-- 3 tbsp sugar; divided
-- 1 cup refried black beans; plain, without onion or garlic
-- 1.5 oz dark chocolate; chopped
-- 0.5 tsp ground cinnamon
-- 2 cups vegetable oil; for frying
-- salt
-* Cut the plantains in thirds, skin on. Boil with the cinnamon stick for 15 to 20 minutes, until very soft. Drain, peel, and mash smooth with 1 tablespoon of the sugar and a pinch of salt. Cool for 20 minutes.
-* Cook the beans with the chocolate and 1 tablespoon of the sugar over low heat for 5 minutes, until thick enough to hold a shape. Cool.
-* With oiled hands, flatten ¼ cup of the plantain in your palm. Add 2 teaspoons of beans and close it into an egg shape. Repeat.
-* Heat 1 inch of oil to 350°F in a deep skillet. Fry in batches for 4 minutes, turning, until deep golden. Drain.
-* Mix the last of the sugar with the ground cinnamon and sprinkle over the top. Serve warm.
 
 # bandeja-paisa | Bandeja paisa | Traditional | Colombian | Main | Beef | 30 | 60 | 0 | 2 | 4 | eggs #8a3a24 #fff4e0 #6f9a45
 > The big plate from Medellín: beans, rice, beef, crisp pork, plantain, avocado and egg.
@@ -1411,28 +1281,6 @@ export default `
 * Whip the cream to soft peaks and spread it on top.
 * Bake for 15 to 20 minutes, until bubbling and browned. Finish with the rest of the pistachios and serve hot.
 
-# zanzibar-pizza | Zanzibar pizza | Traditional | East African | Main | Beef | 35 | 30 | 45 | 2 | 4 | pizza #d9a04a #7a3f26 #c8452c
-> Night market parcels of thin dough, spiced beef, egg and cheese, crisped on a griddle.
-- 2.5 cups all-purpose flour
-- 0.5 cup vegetable oil; divided
-- 12 oz ground beef
-- 1 tbsp ginger; grated
-- 1 tsp garam masala
-- 1 red onion; finely chopped
-- 1 green bell pepper; finely chopped
-- 1 tomato; seeded and diced
-- 4 eggs
-- 0.25 cup mayonnaise
-- 4 oz cream cheese; or soft cheese triangles
-- 0.25 cup hot sauce; for serving
-- salt
-* Mix the flour, ¾ teaspoon of salt and 1 tablespoon of the oil with about ¾ cup of water. Knead for 8 minutes into a soft dough. Cut into 8 balls, coat well with oil, cover, and rest for 45 minutes.
-* Brown the beef with the ginger, garam masala and ¾ teaspoon of salt for 7 minutes, until 160°F. Cool a little.
-* For each pizza, press one ball with oily hands into a paper-thin 9-inch round. Flatten a second ball into a 4-inch patch and set it in the middle.
-* Mix a quarter of the beef, onion, bell pepper and tomato in a bowl with 1 egg and 1 tablespoon of the mayonnaise. Spoon onto the patch, dot with a quarter of the cheese, and fold the edges over to make a square.
-* Fry in 1 tablespoon of oil over medium-low heat for 3 to 4 minutes a side, until crisp and the egg inside is set, 160°F in the center. Repeat.
-* Cut into squares and serve with the hot sauce.
-
 # nyama-choma | Goat nyama choma with kachumbari | Traditional | East African | Main | Lamb | 25 | 120 | 0 | 2 | 6 | pieces #7a3f22 #c8452c #5f9a45
 > Kenya’s weekend roast: salted goat cooked slowly over coals, with fresh tomato relish.
 - 4 lb bone-in goat meat; shoulder or leg in large pieces, or lamb
@@ -1450,28 +1298,6 @@ export default `
 * Move to the hot side for 5 to 8 minutes, turning, until crusty.
 * Mix the tomatoes, onion, cucumber, jalapeño, cilantro, the rest of the lime juice and 1 teaspoon of salt.
 * Chop the meat into bite-size pieces on a board. Season with salt and black pepper and serve with the kachumbari.
-
-# kuku-paka | Kuku paka | Traditional | East African | Main | Chicken | 20 | 50 | 60 | 1 | 4 | stew #e0a83a #b9672c #5f8f3a
-> Charred chicken in golden coconut sauce, from the Swahili coast.
-- 2.5 lb bone-in chicken thighs; skin removed
-- 3 tbsp lemon juice; divided
-- 5 cloves garlic; crushed, divided
-- 1.5 tbsp ginger; grated, divided
-- 1.5 tsp ground turmeric; divided
-- 2 tbsp vegetable oil
-- 1 onion; finely chopped
-- 2 serrano chiles; chopped
-- 1.5 tsp ground cumin
-- 1 tsp ground coriander
-- 2 tomatoes; grated
-- 1 can coconut milk; 13.5 oz
-- 0.33 cup cilantro; chopped
-- salt
-* Slash the chicken. Rub with 2 tablespoons of the lemon juice, half the garlic, half the ginger, ½ teaspoon of the turmeric and 1½ teaspoons of salt. Chill for 1 hour.
-* Broil or grill the chicken for 8 to 10 minutes a side, until charred in spots. It will finish cooking in the sauce.
-* Meanwhile, cook the onion in the oil for 8 minutes, until golden. Add the chiles, cumin, coriander and the rest of the garlic, ginger and turmeric for 1 minute. Add the tomatoes and cook for 6 minutes, until thick.
-* Pour in the coconut milk with ½ teaspoon of salt. Add the chicken and its juices. Simmer for 12 to 15 minutes, until it reaches 165°F.
-* Stir in the last of the lemon juice and the cilantro. Serve with rice or flatbread.
 
 # mandazi | Coconut mandazi | Traditional | East African | Dessert | Sweets | 25 | 20 | 90 | 1 | 8 | pieces #c98a3c #e8bf80 #f6e3b0
 > Puffy, not-too-sweet triangles scented with cardamom, made for dipping in tea.
@@ -1507,38 +1333,6 @@ export default `
 * Fold in the cucumber, tomato, carrot and onion. Pour over the coconut milk and taste for salt.
 * Top with the scallions and serve at once, very cold.
 
-# palusami | Palusami | Traditional | Polynesian | Side | Vegetables | 20 | 45 | 0 | 1 | 6 | pieces #3f6b34 #f4ead0 #7a9a4a
-> Samoan parcels of greens and onion baked in thick coconut cream until spoon-soft.
-- 12 large collard leaves; center ribs removed, in place of taro leaves
-- 8 oz baby spinach
-- 1 onion; finely chopped
-- 2 cloves garlic; crushed
-- 1 can coconut cream; 13.5 oz, unsweetened
-- 1 tbsp lemon juice
-- salt
-* Heat the oven to 375°F. Boil the collard leaves for 5 minutes, until pliable. Drain and pat dry. Real taro leaves are harmful raw, so if you use them, boil for 45 minutes first and throw out the water.
-* Mix the coconut cream, onion, garlic, lemon juice and 1¼ teaspoons of salt.
-* Tear 6 sheets of foil, 12 inches square. Cross 2 collard leaves on each, add a handful of spinach, and press down to make a cup.
-* Pour in the coconut mix. Fold the leaves over, then gather the foil tightly so nothing leaks.
-* Stand the parcels in a baking dish. Bake for 35 to 40 minutes, until the greens are very soft and the cream is thick. Open carefully and serve with fish, pork or boiled sweet potato.
-
-# panipopo | Panipopo coconut buns | Traditional | Polynesian | Dessert | Sweets | 30 | 30 | 120 | 2 | 12 | rounds #d9a04a #fbf1da #b9793c
-> Samoan sweet rolls baked in coconut milk that turns to sauce underneath.
-- 3.5 cups bread flour
-- 0.75 cup sugar; divided
-- 2.25 tsp instant yeast
-- 1 cup milk; lukewarm
-- 1 egg
-- 3 tbsp butter; soft
-- 1 can coconut milk; 13.5 oz, full fat
-- 1 tbsp cornstarch
-- salt
-* Mix the flour, ¼ cup of the sugar, the yeast and 1 teaspoon of salt. Add the milk and egg and knead for 5 minutes. Work in the butter and knead for 5 minutes more, until smooth and soft.
-* Cover and let rise for about 1¼ hours, until doubled.
-* Shape into 12 balls and set in a greased 9 by 13-inch pan. Cover and let rise for 45 minutes, until puffy and touching.
-* Heat the oven to 350°F. Whisk the coconut milk, cornstarch, the rest of the sugar and a pinch of salt. Pour evenly over the buns.
-* Bake for 28 to 30 minutes, until deep golden and 190°F in the center. The sauce thickens as it cools. Turn the warm buns over in it to serve.
-
 # lamingtons | Lamingtons | Traditional | Australian | Dessert | Sweets | 45 | 30 | 150 | 2 | 16 | pieces #4a2a1c #f6efdc #c98a8a
 > Squares of sponge dipped in thin chocolate icing and rolled in coconut.
 - 1.75 cups all-purpose flour
@@ -1571,22 +1365,6 @@ export default `
 * Pour in the milk and stir with a table knife until it just comes together. Add a spoonful more if there are dry bits. Don’t knead.
 * Pat into a 7-inch round on the sheet. Cut a deep cross in the top and brush with milk.
 * Bake for 28 to 32 minutes, until golden and hollow when tapped on the bottom. Eat warm with butter and syrup or cheese.
-
-# macadamia-barramundi | Macadamia-crusted barramundi | Traditional | Australian | Main | Seafood | 15 | 18 | 0 | 1 | 4 | slab #d9a85a #f6ecd8 #7a9a3a
-> Sweet, meaty white fish under a buttery nut crust with lemon and parsley.
-- 4 barramundi fish fillets; 6 oz each, or snapper or sea bass
-- 0.75 cup macadamia nuts; finely chopped
-- 0.5 cup panko breadcrumbs
-- 3 tbsp parsley; chopped
-- 1 lemon; zest grated, then cut in wedges
-- 4 tbsp butter; melted
-- 1 tbsp Dijon mustard
-- salt and black pepper
-* Heat the oven to 400°F and line a baking sheet with parchment.
-* Mix the macadamias, panko, parsley, lemon zest, 3 tablespoons of the butter and ¼ teaspoon of salt.
-* Pat the fish dry. Brush with the rest of the butter and season with ¾ teaspoon of salt and some black pepper. Set on the sheet, skin side down.
-* Spread the tops with the mustard and press on the crumbs.
-* Bake for 14 to 18 minutes, until the crust is golden and the fish flakes and reaches 145°F. Cover loosely with foil if the nuts brown too fast. Serve with the lemon.
 
 # kangaroo-steaks | Pepperberry kangaroo steaks | Traditional | Australian | Main | Beef | 10 | 20 | 30 | 2 | 4 | slab #6a2424 #8f3a34 #4a2348
 > Lean, deep red meat with a spicy crust and a tart plum and red wine sauce.
@@ -1791,68 +1569,6 @@ export default `
 * Pour in the wine, stock and jam. Cover and simmer very gently for 1½ hours.
 * Layer in this order without stirring: apricots, carrots, potatoes, mushrooms. Sprinkle with 1 teaspoon of salt.
 * Cover and simmer on low for 50 to 60 minutes, until the vegetables are tender and the meat falls apart. Stir only when you serve.
-
-# sichuan-cold-rabbit | Sichuan rabbit in chile oil | Traditional | Sichuan | Starter | Chicken | 25 | 50 | 30 | 2 | 6 | pieces #d9b08a #b0301f #5f9a45
-> Chilled, tender rabbit tossed with peanuts, tingling pepper and plenty of red oil.
-- 1 rabbit; about 3 lb, cut up, or 2.5 lb bone-in chicken thighs
-- 1.5 inch ginger; sliced
-- 4 scallions; divided
-- 2 tbsp Shaoxing wine; or dry sherry
-- 0.33 cup Chinese chile oil; with its flakes
-- 2 tbsp soy sauce
-- 1 tbsp Chinkiang black vinegar
-- 1 tbsp sugar
-- 3 cloves garlic; crushed
-- 1 tsp Sichuan peppercorns; toasted and ground
-- 1 cucumber; in ½-inch cubes
-- 0.5 cup roasted peanuts
-- 1 tbsp sesame seeds; toasted
-- salt
-* Put the rabbit in a pot with the ginger, 2 whole scallions, the wine and 1 tablespoon of salt. Cover with cold water.
-* Bring to a simmer and cook gently for 35 to 45 minutes, until tender and 165°F at the thickest part.
-* Lift into ice water for 5 minutes, then drain. Pull the meat off, checking for small bones, and cut into ½-inch cubes. Chill for 30 minutes.
-* Mix the chile oil, soy sauce, vinegar, sugar, garlic and ground peppercorns.
-* Toss the rabbit with the sauce, cucumber and peanuts. Slice the last 2 scallions and scatter on top with the sesame seeds.
-
-# quail-tagine | Quail tagine with raisins and almonds | Traditional | Moroccan | Main | Chicken | 20 | 55 | 0 | 2 | 4 | stew #b9702c #d99a4c #f0dcae
-> Small birds braised in saffron, honey and soft onions, sweet and savory together.
-- 8 quail; about 5 oz each, or 2.5 lb bone-in chicken thighs
-- 3 tbsp olive oil
-- 2 onions; thinly sliced
-- 3 cloves garlic; crushed
-- 1.5 tsp ground ginger
-- 1 tsp ground cinnamon
-- 0.5 tsp ground turmeric
-- 0.25 tsp saffron threads
-- 1.5 cups chicken stock
-- 0.75 cup golden raisins
-- 2 tbsp honey
-- 0.5 cup blanched almonds; toasted
-- 2 tbsp cilantro; chopped
-- salt and black pepper
-* Season the quail with 1½ teaspoons of salt and some black pepper. Brown in the oil in a wide pot over medium-high heat for 6 minutes, turning. Lift out.
-* Cook the onions in the pot over medium heat for 10 minutes, until soft and golden. Add the garlic, ginger, cinnamon, turmeric and saffron for 1 minute.
-* Pour in the stock and add the raisins and honey. Return the quail. Cover and simmer gently for 25 to 30 minutes, until the thighs are tender and 165°F.
-* Lift out the quail. Boil the sauce for 5 minutes, until syrupy.
-* Pour the sauce over the birds and top with the almonds and cilantro. Serve with bread or couscous.
-
-# mhanncha | M’hanncha almond snake | Traditional | Moroccan | Dessert | Sweets | 40 | 35 | 30 | 2 | 10 | round #d29a4a #f2e2c0 #8a5a2c
-> Crisp phyllo rolled around orange blossom almond paste and coiled like a snake.
-- 3 cups almond flour
-- 0.75 cup powdered sugar; plus more for dusting
-- 1.5 tsp ground cinnamon; divided
-- 0.5 cup butter; melted, divided
-- 1 egg
-- 2.5 tbsp orange blossom water
-- 10 sheets phyllo pastry; thawed
-- 2 tbsp honey; warmed
-- 2 tbsp sliced almonds; toasted
-- salt
-* Mix the almond flour, powdered sugar, 1 teaspoon of the cinnamon, a pinch of salt, 3 tablespoons of the butter, the egg and orange blossom water to a firm paste. Chill for 30 minutes.
-* Heat the oven to 350°F and line a baking sheet with parchment. Divide the paste into 5 and roll each piece into a rope about as long as a phyllo sheet.
-* Keep the phyllo under a towel. Stack 2 sheets, brushing each with butter. Lay a rope along a long edge and roll up loosely.
-* Coil the first roll in the middle of the sheet pan. Join on the others end to end. Patch any cracks with scraps of buttered phyllo and brush all over with butter.
-* Bake for 30 to 35 minutes, until crisp and golden. Brush with the honey. Finish with the sliced almonds, a dusting of powdered sugar and the last of the cinnamon.
 
 # faloodeh | Faloodeh | Traditional | Persian | Dessert | Sweets | 10 | 10 | 240 | 1 | 4 | noodles #fdf6f2 #f0d5dc #8fae5a
 > Shirazi rose water sorbet laced with crunchy frozen noodles and sour lime.

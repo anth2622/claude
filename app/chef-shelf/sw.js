@@ -1,5 +1,5 @@
 // Caches the whole cookbook so it opens offline in the kitchen.
-const CACHE = 'chef-shelf-v5';
+const CACHE = 'chef-shelf-v6';
 const PHOTOS = 'chef-shelf-photos-2'; // kept when the app updates; raise the number if a photo is replaced
 const SHELL = ['./', 'index.html', 'styles.css', 'app.js', 'kitchen.js', 'recipes.js', 'art.js', 'library.js', 'improvise.js', 'cuisines.js', 'photos.js', 'plan.js',
   ...['west-europe', 'north-europe', 'east-asia', 'south-asia', 'americas', 'middle-east-africa', 'italian-home', 'american-home', 'seafood-soups-salads', 'breakfast-sides-sweets', 'world-classics', 'far-and-wide'].map(f => `library/${f}.js`),

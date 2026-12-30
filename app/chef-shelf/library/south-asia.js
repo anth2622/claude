@@ -32,20 +32,6 @@ export default `
 * Cover and cook on low for 70 minutes, until the lamb is tender.
 * Uncover, raise the heat and cook for 10 to 15 minutes, until the sauce is thick. Stir in the garam masala.
 
-# gujarati-green-beans | Gujarati green beans with mustard seeds | Madhur Jaffrey | Indian | Side | Vegetables | 10 | 15 | 0 | 1 | 4 | grains #5d8f36 #3f6f28 #3a2a1c
-> Crisp-tender beans tossed in oil with popped mustard seeds, garlic and dried chile.
-- 1 lb green beans; trimmed, in 1-inch lengths
-- 3 tbsp vegetable oil
-- 1 tbsp black mustard seeds
-- 4 cloves garlic; finely chopped
-- 1 dried red chile; coarsely crushed
-- 0.5 tsp sugar
-- salt and black pepper
-* Boil the beans in salted water for 4 minutes, until just tender. Drain, rinse under cold water and drain again.
-* Heat the oil in a large skillet over medium heat. Add the mustard seeds and cover until the popping slows, about 30 seconds.
-* Add the garlic and stir until pale gold. Add the chile, then the beans, sugar and ¾ tsp salt.
-* Cook on medium-low for 6 minutes, stirring, until the beans are coated and hot. Finish with black pepper.
-
 # kheema-matar | Ground lamb with peas | Madhur Jaffrey | Indian | Main | Lamb | 15 | 40 | 0 | 1 | 4 | grains #7b4526 #5c3019 #6fa03c
 > Kheema matar: spiced ground lamb finished with peas, green chile and lemon.
 - 3 tbsp vegetable oil
@@ -67,35 +53,6 @@ export default `
 * Add the lamb and break it up until no pink remains. Stir in the cumin, coriander, cayenne and 1¼ tsp salt.
 * Add the water, cover and simmer on low for 20 minutes.
 * Add the peas, chile, garam masala, lemon juice and cilantro. Cook uncovered for 6 minutes, until the peas are tender and little liquid is left.
-
-# goan-mussels | Goan mussels in coconut | Madhur Jaffrey | Indian | Main | Seafood | 25 | 15 | 0 | 2 | 4 | stew #d9a94a #2b2a35 #f6ead0
-> Mussels steamed in a thick coconut and turmeric sauce, with plenty of juice for rice or bread.
-- 3 lb mussels; scrubbed and debearded
-- 1 inch ginger; peeled
-- 6 cloves garlic
-- 1.5 cups water
-- 3 tbsp vegetable oil
-- 2 onions; finely chopped
-- 1 green chile; sliced
-- 0.5 tsp ground turmeric
-- 2 tsp ground cumin
-- 1.5 cups unsweetened grated coconut; fresh or frozen
-- salt
-* Discard any mussels with broken shells or that stay open when tapped. Blend the ginger and garlic with ½ cup of the water until smooth.
-* Heat the oil in a large pot over medium heat and soften the onions for 6 minutes. Add the garlic paste, chile, turmeric and cumin and stir for 2 minutes.
-* Stir in the coconut, ½ tsp salt and the remaining 1 cup water. Bring to a boil.
-* Add the mussels, cover tightly and cook over high heat for 5 to 7 minutes, shaking the pot once, until they open. Discard any that stay shut.
-
-# gujarati-carrot-salad | Carrot salad with mustard seeds | Madhur Jaffrey | Indian | Side | Vegetables | 10 | 2 | 0 | 1 | 4 | grains #ea8a2f #c9641c #2f2620
-> Grated raw carrots dressed with hot mustard seed oil and lemon. Good warm or cold.
-- 5 carrots; peeled and coarsely grated
-- 2 tbsp vegetable oil
-- 1 tbsp black mustard seeds
-- 2 tsp lemon juice
-- 0.25 tsp salt
-* Toss the carrots with the salt in a heatproof bowl.
-* Heat the oil in a small pan over medium heat. Add the mustard seeds and cover until they pop, about 20 seconds.
-* Pour the oil and seeds straight over the carrots. Add the lemon juice, toss and serve.
 
 # malaidar-eggs | Hard-boiled eggs in spicy cream sauce | Madhur Jaffrey | Indian | Main | Eggs and cheese | 15 | 25 | 0 | 1 | 4 | eggs #d98a4a #fff3d6 #5a9a40
 > Halved boiled eggs warmed in a tomato-tinged cream sauce with ginger and cumin.
@@ -141,26 +98,6 @@ export default `
 * Blend the ginger and garlic with another splash of water. Brown the pork in the oil in batches and set aside.
 * Fry the ginger and garlic paste for 1 minute, then add the coriander and turmeric. Return the pork with the spice mixture and the remaining water.
 * Cover and simmer gently for 60 minutes, until the pork is tender.
-
-# tangra-shrimp | Tangra chile garlic shrimp | Traditional | Indian | Starter | Seafood | 15 | 8 | 15 | 1 | 4 | shrimp #c8401f #ef8f5c #5fa045
-> Indo-Chinese shrimp in the style of Tangra, Kolkata’s old Chinatown, in a hot and tangy glaze.
-- 1 lb large shrimp; peeled and deveined
-- 1 tbsp soy sauce
-- 1 tbsp cornstarch
-- 3 tbsp vegetable oil
-- 6 cloves garlic; finely chopped
-- 2 dried red chiles; crushed
-- 3 tbsp ketchup
-- 1 tbsp chile sauce
-- 1 tsp malt vinegar
-- 0.5 tsp sugar
-- 2 scallions; sliced
-- salt
-* Toss the shrimp with the soy sauce and cornstarch and chill for 15 minutes.
-* Stir together the ketchup, chile sauce, vinegar, sugar and 3 tbsp water.
-* Heat 2 tbsp of the oil in a wok over high heat. Sear the shrimp for 2 minutes, turning once, and lift them out.
-* Add the last of the oil and the garlic and chiles. Stir for 20 seconds, then pour in the sauce and let it bubble.
-* Return the shrimp and toss for 1 minute, until opaque and glazed. Taste for salt and top with the scallions.
 
 # prawn-malaikari | Bengali shrimp malaikari | Asma Khan | Indian | Main | Seafood | 15 | 25 | 0 | 2 | 4 | shrimp #e6b65c #f0946a #b5452a
 > A celebration dish from Bengal: big shrimp in a mild, slightly sweet coconut sauce.
@@ -263,45 +200,6 @@ export default `
 * Toss the onions with the salt and squeeze them for a minute until they soften and turn wet.
 * Mix in the chickpea flour, cumin, coriander, turmeric, chile powder, cilantro, lemon juice and 2 tbsp of the oil. Add 2 to 4 tbsp water, just enough to make a thick, sticky batter.
 * Drop 16 loose heaps onto the sheets and dab with the last of the oil. Bake for 30 to 35 minutes, turning once, until brown and crisp.
-
-# squash-malai-kari | Butternut squash malai kari | Meera Sodha | Indian | Main | Vegetables | 20 | 50 | 0 | 1 | 4 | stew #e59a34 #f0b451 #7a3d1c
-> A vegan take on the Bengali coconut curry, with roasted squash in place of shrimp.
-- 1 butternut squash; about 2½ lb, peeled and in thick half-moons
-- 0.25 cup vegetable oil
-- 1 cinnamon stick
-- 4 cardamom pods
-- 2 onions; finely chopped
-- 3 cloves garlic; grated
-- 1 tbsp grated ginger
-- 1 green chile; finely chopped
-- 1 tbsp tomato paste
-- 0.5 tsp ground turmeric
-- 1 can coconut milk; 13.5 oz
-- 1 tsp garam masala
-- salt
-* Heat the oven to 400°F. Toss the squash with 2 tbsp of the oil and 1 tsp salt and roast for 35 minutes, until tender and browned.
-* Meanwhile, heat the remaining oil in a wide pan. Add the cinnamon, cardamom and onions and cook for 15 minutes, until soft and golden.
-* Add the garlic, ginger and chile for 2 minutes, then the tomato paste and turmeric for 2 minutes.
-* Stir in the coconut milk and ½ tsp salt and simmer for 8 minutes. Add the squash and garam masala and warm through.
-
-# eggplant-cherry-tomato-curry | Eggplant and cherry tomato curry | Traditional | Indian | Main | Vegetables | 15 | 45 | 0 | 1 | 4 | stew #8a3a2a #4a2540 #e2573a
-> Eggplant cooked until silky, with cherry tomatoes that burst into the sauce.
-- 0.25 cup vegetable oil
-- 1 tsp black mustard seeds
-- 1 onion; finely chopped
-- 5 cloves garlic; sliced
-- 1 green chile; finely chopped
-- 1 lb cherry tomatoes; halved
-- 1 tsp ground coriander
-- 0.5 tsp ground turmeric
-- 0.5 tsp chile powder
-- 2 eggplants; about 1¾ lb, in 1-inch cubes
-- 0.25 cup cilantro; chopped
-- salt
-* Heat the oil in a wide lidded pan. Add the mustard seeds and, when they pop, the onion. Cook for 10 minutes, until golden.
-* Add the garlic and chile for 2 minutes. Stir in the tomatoes, coriander, turmeric, chile powder and 1¼ tsp salt and cook for 5 minutes.
-* Add the eggplant and stir to coat. Cover and cook for 20 minutes, stirring now and then, until completely soft. Add a splash of water if it sticks.
-* Uncover for the last few minutes to thicken. Fold in the cilantro.
 
 # mushroom-upma-polenta | Upma polenta with mushrooms | Floyd Cardoz | Indian | Main | Vegetables | 20 | 40 | 0 | 2 | 4 | grains #ecd592 #7a5230 #5c8a3a
 > The soft semolina dish from Cardoz’s Top Chef Masters win, spooned under browned mushrooms.
@@ -737,23 +635,6 @@ export default `
 * Warm the lime juice, fish sauce, sugar, chiles and garlic in a small pan just until the sugar melts. Take off the heat.
 * Cut each egg into quarters. Toss gently with the warm dressing, onion, lettuce, celery and cilantro and serve right away.
 
-# mushroom-naam-tok | Grilled mushroom salad with toasted rice | Andy Ricker | Thai | Starter | Vegetables | 20 | 15 | 0 | 1 | 4 | petals #8a6440 #c9a070 #5e9a48
-> A northeastern naam tok made with mushrooms, dressed with lime, chile powder and toasted rice.
-- 2 tbsp uncooked sticky rice
-- 1 lb mixed mushrooms; oyster, king oyster or portobello
-- 2 tbsp vegetable oil
-- 3 tbsp lime juice
-- 2.5 tbsp soy sauce; Thai thin soy sauce if you have it
-- 1 tsp sugar
-- 1 tsp Thai chile powder
-- 2 shallots; thinly sliced
-- 0.5 cup mint leaves
-- 0.33 cup cilantro; chopped
-* Toast the rice in a dry pan over medium-low heat for 8 minutes, stirring, until deep gold. Cool and grind to a coarse powder.
-* Toss the mushrooms with the oil and grill or sear over high heat for 6 minutes, until browned and tender. Slice thickly.
-* Warm the lime juice, soy sauce, sugar and chile powder in a pan for a few seconds. Add the mushrooms and any juices.
-* Off the heat, toss with the shallots, mint, cilantro and most of the rice powder. Sprinkle over the rest.
-
 # tom-kha-gai | Tom kha gai | David Thompson | Thai | Soup | Chicken | 15 | 15 | 0 | 1 | 4 | soup #f5ebd0 #e9d3a8 #d0432a
 > Coconut soup scented with galangal and lemongrass. The lime goes in off the heat to stay bright.
 - 2 cans coconut milk; 13.5 oz each
@@ -791,25 +672,6 @@ export default `
 * Fry the paste for 15 seconds over high heat. Add the beef and stir-fry for 3 minutes, breaking it up, until browned.
 * Add the fish sauce, soy sauce, sugar and stock and boil for 1 minute. Off the heat, stir in the basil until it wilts.
 * Spoon over the rice and top each plate with an egg.
-
-# ma-hor | Ma hor | David Thompson | Thai | Starter | Pork | 25 | 20 | 0 | 2 | 6 | rounds #f2c93e #8a4a22 #c8322a
-> “Galloping horses”: sweet, salty pork and peanut caramel in small mounds on fresh pineapple.
-- 3 cloves garlic; peeled
-- 1 tbsp cilantro roots or stems; chopped
-- 0.5 tsp white peppercorns
-- 2 tbsp vegetable oil
-- 2 shallots; finely chopped
-- 0.5 lb ground pork
-- 0.33 cup palm sugar; or brown sugar
-- 2 tbsp fish sauce
-- 0.33 cup roasted peanuts; coarsely ground
-- 1 small pineapple; peeled, cored, in bite-size pieces
-- 1 red chile; in fine slivers
-- 0.25 cup cilantro leaves
-* Pound the garlic, cilantro roots and peppercorns to a paste. Fry in the oil with the shallots over medium heat for 3 minutes, until golden.
-* Add the pork and stir for 5 minutes, breaking it up finely, until cooked through.
-* Add the sugar and fish sauce and simmer for 6 to 8 minutes, until sticky and dark. Stir in the peanuts and cool until thick enough to shape.
-* Roll into small balls and set one on each piece of pineapple. Top with the chile and cilantro leaves.
 
 # pad-see-ew | Pad see ew | Pailin Chongchitnant | Thai | Main | Pasta and rice | 20 | 10 | 0 | 2 | 2 | noodles #6b3f22 #c9a27a #3f7f36
 > Wide rice noodles charred in dark soy sauce with Chinese broccoli and egg.
@@ -969,24 +831,6 @@ export default `
 * Stir in the fish sauce, chile powder and lime juice, then the shallots, scallions, mint, cilantro and rice powder.
 * Taste and adjust. Serve warm with the cabbage for scooping.
 
-# khao-tom-moo | Rice soup with pork meatballs | Traditional | Thai | Breakfast | Pasta and rice | 15 | 15 | 0 | 1 | 4 | soup #f3ecd9 #c79a78 #6fa552
-> Khao tom, a gentle Thai breakfast built on leftover rice, with fried garlic on top.
-- 0.5 lb ground pork
-- 2 tbsp soy sauce
-- 0.5 tsp ground white pepper
-- 1 tbsp cilantro stems; finely chopped
-- 3 tbsp vegetable oil
-- 6 cloves garlic; chopped
-- 6 cups chicken stock
-- 3 cups cooked jasmine rice; cold is fine
-- 1 tbsp fish sauce
-- 1 inch ginger; in fine slivers
-- 2 scallions; sliced
-* Mix the pork with 1 tbsp of the soy sauce, half the pepper and the cilantro stems.
-* Heat the oil in a small pan and fry the garlic on medium-low until light gold. Pour into a bowl with its oil.
-* Bring the stock to a simmer. Drop in teaspoon-size balls of pork and cook for 4 minutes, until no longer pink inside.
-* Add the rice, fish sauce, remaining soy sauce and remaining pepper. Simmer for 3 minutes. Top with the ginger, scallions and garlic oil.
-
 # pineapple-fried-rice | Pineapple fried rice | Traditional | Thai | Main | Pasta and rice | 15 | 10 | 0 | 1 | 3 | grains #eebf4e #f08a5a #a9793a
 > Cold rice stir-fried with curry powder, shrimp, cashews and sweet pineapple.
 - 3 tbsp vegetable oil
@@ -1116,22 +960,6 @@ export default `
 * Uncover and cook for 2 to 3 minutes more, until the edges lift, the bottom is crisp and the pork is cooked through. Fold and slide out. Make 7 more.
 * Tear off pieces, wrap in lettuce with the herbs and dip in the nuoc cham.
 
-# caramel-shrimp | Shrimp in caramel sauce | Andrea Nguyen | Vietnamese | Main | Seafood | 15 | 12 | 0 | 1 | 4 | shrimp #a04a1c #e27a42 #7fb04e
-> Tom rim: shrimp simmered in a peppery bittersweet caramel. A little goes far over rice.
-- 0.25 cup sugar
-- 0.25 cup water; hot
-- 2 tbsp vegetable oil
-- 1 small onion; thinly sliced
-- 2 cloves garlic; chopped
-- 1.5 lb large shrimp; peeled and deveined
-- 2 tbsp fish sauce
-- 0.75 tsp black pepper
-- 2 scallions; sliced
-* Melt the sugar with 1 tbsp of the water in a small heavy pan over medium heat. Swirl until the color of strong tea, then take off the heat and carefully add the remaining water. It will spit. Stir until smooth.
-* Heat the oil in a skillet and cook the onion and garlic for 3 minutes. Add the fish sauce, black pepper and 3 tbsp of the caramel and boil for 1 minute.
-* Add the shrimp and cook over medium-high heat for 4 minutes, turning, until opaque and coated in a thick glaze. Add more caramel if you want it darker.
-* Scatter with the scallions and serve with rice.
-
 # shaking-beef | Shaking beef | Charles Phan | Vietnamese | Main | Beef | 20 | 10 | 60 | 2 | 4 | pieces #5e2c1a #7e4124 #5f9a40
 > Bo luc lac, the Slanted Door favorite: seared beef cubes on watercress with a salt and lime dip.
 - 1.5 lb beef tenderloin or sirloin; in 1-inch cubes
@@ -1151,42 +979,6 @@ export default `
 * Heat half the remaining oil in a wok until smoking. Sear half the beef in one layer for 2 minutes, then shake the pan and cook for 1 minute more. Lift out and repeat with the rest.
 * Return all the beef with the onion, scallions and garlic and toss for 30 seconds. Add the soy mixture and butter and shake until glazed.
 * Pile onto the watercress. Stir ½ tsp salt and ½ tsp black pepper into the lime juice and serve as a dip.
-
-# crab-glass-noodles | Glass noodles with crab | Charles Phan | Vietnamese | Main | Pasta and rice | 25 | 6 | 0 | 1 | 4 | noodles #dcc793 #f3b08a #69a24c
-> Clear noodles stir-fried with sweet crabmeat, a Slanted Door dish that takes minutes at the stove.
-- 6 oz dried glass noodles; mung bean
-- 3 tbsp vegetable oil
-- 3 cloves garlic; finely chopped
-- 0.5 cup chicken stock
-- 1.5 tbsp fish sauce
-- 1 tbsp oyster sauce
-- 0.5 lb cooked crabmeat; picked over for shell
-- 3 scallions; thinly sliced
-- 1 tsp toasted sesame oil
-- 0.25 cup cilantro; chopped
-- black pepper
-* Soak the noodles in warm water for 15 minutes, until pliable. Drain well and snip into shorter lengths.
-* Heat the vegetable oil in a wok over medium-high heat and stir the garlic for 15 seconds. Add the noodles, stock, fish sauce and oyster sauce.
-* Toss for 2 to 3 minutes, until the noodles are clear and have absorbed the liquid.
-* Add the crab and scallions and toss gently for 1 minute, until hot. Finish with the sesame oil, cilantro and black pepper.
-
-# grapefruit-jicama-salad | Grapefruit and jicama salad | Charles Phan | Vietnamese | Side | Vegetables | 30 | 8 | 30 | 1 | 4 | petals #f0806a #f6efe2 #7a2c5a
-> Crunchy jicama, pink grapefruit, pickled red cabbage and candied pecans in a light soy dressing.
-- 2 cups red cabbage; finely shredded
-- 0.25 cup rice vinegar
-- 0.25 cup sugar
-- 0.5 cup pecans
-- 1 tbsp soy sauce
-- 1 tbsp lime juice
-- 2 tbsp vegetable oil
-- 1 small jicama; peeled, in matchsticks
-- 2 pink grapefruits; peeled and cut in segments
-- 0.25 cup mint leaves; torn
-- salt
-* Toss the cabbage with 3 tbsp of the vinegar, 1 tbsp of the sugar and ½ tsp salt. Leave for 30 minutes, then drain.
-* Stir the pecans with 2 tbsp of the sugar and 1 tbsp water in a skillet over medium heat for 5 minutes, until coated and glossy. Cool on parchment.
-* Whisk the soy sauce, lime juice, oil and the remaining vinegar and sugar.
-* Toss the jicama with the dressing, then gently fold in the grapefruit and mint. Top with the cabbage and pecans.
 
 # lemongrass-tofu | Spicy lemongrass tofu | Charles Phan | Vietnamese | Main | Beans and lentils | 20 | 20 | 0 | 1 | 4 | pieces #d9a552 #b5702c #c8351f
 > Tofu fried until crisp, then tossed with minced lemongrass, chile, shiitakes and onion.
@@ -1306,22 +1098,6 @@ export default `
 * Add the water, tamarind, fish sauce, sugar and pineapple and simmer for 5 minutes.
 * Add the catfish and okra and simmer gently for 5 minutes. Add the tomatoes and cook for 2 minutes, until the fish flakes.
 * Stir in the sprouts and take off the heat. Taste for salt, sweet and sour. Top with the chile, cilantro and fried garlic.
-
-# banh-mi-op-la | Fried eggs with baguette and soy | Traditional | Vietnamese | Breakfast | Eggs and cheese | 10 | 8 | 0 | 1 | 2 | eggs #f6b93a #fdf4e2 #a85a2a
-> Banh mi op la, a Saigon breakfast: sizzling eggs and onion with bread to mop the soy and yolk.
-- 1 baguette; short and light, halved
-- 2 tbsp butter
-- 1 small onion; thinly sliced
-- 4 eggs
-- 1 tbsp soy sauce
-- 1 tbsp sriracha
-- 0.5 cucumber; sliced
-- 4 sprigs cilantro
-- black pepper
-* Warm the baguette in a 350°F oven for 5 minutes, until crackly.
-* Meanwhile, melt the butter in a skillet over medium-high heat and cook the onion for 3 minutes, until its edges brown. Spread it out.
-* Crack in the eggs and fry for 2 to 3 minutes, until the whites are set and the yolks are as you like.
-* Splash over the soy sauce and season with black pepper. Serve in the pan with the sriracha, cucumber, cilantro and bread.
 
 # rau-muong-xao-toi | Water spinach with garlic | Traditional | Vietnamese | Side | Vegetables | 10 | 5 | 0 | 1 | 4 | noodles #3f7a2c #5d9a3e #f0e2b4
 > Rau muong xao toi: hollow-stemmed greens, blanched and then tossed fast with plenty of garlic.

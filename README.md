@@ -315,7 +315,7 @@ Tests: `node --test tests/leftovers.test.mjs`
 
 # Chef Shelf: recipes from many chefs (`app/chef-shelf/`)
 
-1,100 recipes from 72 cuisines that you can search, filter and sort. Some are dishes well-known chefs are loved for, from Julia Child to Maangchi; most are traditional dishes, from chicken parmesan to khachapuri.
+1,012 recipes from 72 cuisines that you can search, filter and sort. Some are dishes well-known chefs are loved for, from Julia Child to Maangchi; most are traditional dishes, from chicken parmesan to khachapuri.
 
 - **Filter** by breakfast, lunch, dinner or dessert, by cuisine (or a whole region), by any ingredient you type, and by chef, course, time, diet, main ingredient and difficulty. **Sort** by name, time, prep, difficulty, number of ingredients, chef, cuisine, your rating or how little you need to buy.
 - **Use what I have:** type your ingredients and it comes up with a recipe, in a style you choose, with more ideas a tap away. It works offline from rules in `improvise.js`. Opened as a Claude artifact, it can also ask Claude.

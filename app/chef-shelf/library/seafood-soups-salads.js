@@ -210,27 +210,6 @@ export default `
 * Stir in the corn and cream and bring back to a bare simmer. Add the salmon and cook gently for 4 to 6 minutes, until opaque and flaking.
 * Stir in the dill and season with pepper. Top with the bacon.
 
-# salmon-salad-sandwich | Salmon salad sandwiches | Traditional | American | Main | Seafood | 15 | 12 | 30 | 1 | 4 | burger #d9ab6a #f2a68c #7fae5a
-> Like tuna salad, but richer. A fine use for last night’s leftover salmon too.
-- 1 lb salmon fillet
-- 1 tbsp olive oil
-- 0.5 tsp salt
-- 0.33 cup mayonnaise
-- 1 tbsp lemon juice
-- 1 tsp Dijon mustard
-- 1 stalk celery; finely diced
-- 2 tbsp red onion; finely chopped
-- 1 tbsp capers; drained
-- 1 tbsp fresh dill; chopped
-- 8 slices whole wheat bread; toasted
-- 4 leaves lettuce
-- black pepper
-* Heat the oven to 400°F. Rub the salmon with the oil and salt and bake for 10 to 12 minutes, until it flakes and reads 145°F.
-* Cool, then chill for 30 minutes. Break into chunks, leaving the skin and any bones behind.
-* Stir the mayonnaise, lemon juice, mustard, celery, onion, capers and dill together. Season with pepper.
-* Fold in the salmon gently so some pieces stay large.
-* Layer the salad and lettuce between the slices of toast.
-
 # pan-seared-salmon-butter-sauce | Pan-seared salmon with lemon butter sauce | Traditional | French | Main | Seafood | 10 | 15 | 0 | 2 | 4 | slab #e08a5a #f4dc8a #5f9140
 > Crisp skin and a quick wine and butter sauce made in the same pan.
 - 4 salmon fillets; about 6 oz each, skin on
@@ -319,26 +298,6 @@ export default `
 * Lay the cod in the dish and season with the salt and lemon juice.
 * Mix the crackers with the rest of the butter, the garlic, parsley and paprika. Press onto the fish.
 * Bake for 14 to 17 minutes, until the crumbs are golden and the cod is opaque, flaking and 145°F. Serve with the lemon wedges.
-
-# crab-stuffed-flounder | Crab-stuffed flounder | Traditional | Southern | Main | Seafood | 25 | 27 | 0 | 2 | 4 | rounds #f0dfb8 #e08a5a #6c9a3f
-> Thin fillets rolled around a savory crab filling. It feels special and is easy to do.
-- 4 tbsp butter
-- 1 stalk celery; finely diced
-- 0.25 cup onion; finely chopped
-- 8 oz lump crabmeat; picked over for shell
-- 0.33 cup breadcrumbs
-- 2 tbsp mayonnaise
-- 1 tbsp parsley; chopped
-- 1 tsp seafood seasoning
-- 8 thin flounder fillets; about 3 oz each
-- 0.5 tsp salt
-- 2 tbsp lemon juice
-- 0.25 tsp paprika
-* Heat the oven to 375°F. Melt the butter, put half in a cup, and cook the celery and onion in the rest over medium heat for 5 minutes.
-* Off the heat, fold in the crab, breadcrumbs, mayonnaise, parsley and seafood seasoning.
-* Season the flounder with the salt. Divide the filling between the fillets, roll them up and set them seam side down in a buttered dish.
-* Mix the saved butter with the lemon juice and pour it over. Dust with the paprika.
-* Bake for 18 to 22 minutes, until the fish flakes and the center of the filling reads 145°F.
 
 # lobster-rolls | Lobster rolls | Traditional | American | Main | Seafood | 30 | 15 | 30 | 2 | 4 | burger #e0ad62 #e8674a #a9c76b
 > Cold lobster in just enough mayonnaise, piled into a hot buttered bun.
@@ -793,23 +752,6 @@ export default `
 * Pat the fish dry. Dip each stick in the flour, then the egg, then press into the panko. Set on the rack.
 * Bake for 10 to 12 minutes, until the fish is opaque, flaking and 145°F.
 * Stir the mayonnaise, pickle, capers and lemon juice together and serve with the hot fish.
-
-# halibut-lemon-caper | Pan-roasted halibut with lemon and capers | Traditional | American | Main | Seafood | 10 | 14 | 0 | 2 | 4 | slab #f3e4c0 #d9b04e #5f8f45
-> Thick white fish browned on the stove, finished in the oven and sauced from the pan.
-- 4 halibut fillets; about 6 oz each, 1 inch thick
-- 1 tsp salt
-- 0.25 tsp black pepper
-- 1 tbsp olive oil
-- 4 tbsp butter
-- 2 tbsp capers; drained
-- 1 clove garlic; thinly sliced
-- 3 tbsp lemon juice
-- 2 tbsp parsley; chopped
-* Heat the oven to 400°F. Pat the halibut very dry and season with the salt and pepper.
-* Heat the oil in an ovenproof skillet over medium-high heat. Cook the fish for 4 minutes without moving it, until golden underneath.
-* Turn it over and put the skillet in the oven for 4 to 6 minutes, until the fish just flakes and reads 145°F. Move to a warm plate.
-* Set the skillet over medium heat, minding the hot handle. Add the butter, capers and garlic and cook for 1 to 2 minutes, until the butter foams.
-* Stir in the lemon juice and parsley and spoon over the fish.
 
 # grilled-swordfish-herb-butter | Grilled swordfish with herb butter | Traditional | American | Main | Seafood | 15 | 10 | 20 | 1 | 4 | slab #d9b58a #f0dc8a #5f9140
 > Meaty steaks that hold up to the grill, with a pat of herb butter melting on top.
@@ -1836,24 +1778,6 @@ export default `
 * Fold the shrimp into the sauce. Cover and chill for 1 hour.
 * Divide the lettuce between plates and spoon the shrimp and sauce over the top.
 
-# creamy-pea-salad | Creamy pea salad with cheddar | Traditional | Southern | Side | Vegetables | 15 | 10 | 60 | 1 | 6 | pieces #6fa84a #f0b04a #b0452e
-> Sweet green peas straight from the freezer, tossed with bacon, cheese and red onion.
-- 5 slices bacon; chopped
-- 0.33 cup sour cream
-- 0.25 cup mayonnaise
-- 1 tbsp apple cider vinegar
-- 1 tsp sugar
-- 0.5 tsp salt
-- 0.25 tsp black pepper
-- 20 oz frozen peas
-- 4 oz sharp cheddar cheese; in ¼-inch cubes
-- 0.25 cup red onion; finely chopped
-* Cook the bacon in a skillet over medium heat until crisp. Drain on paper towels.
-* Drop the peas into boiling water for 1 minute, then cool them in ice water. Drain and pat very dry.
-* Stir the sour cream, mayonnaise, vinegar, sugar, salt and pepper together in a large bowl.
-* Fold in the peas, cheddar and onion. Chill for 1 hour.
-* Stir in the bacon just before serving.
-
 # roasted-beet-goat-cheese-salad | Roasted beet salad with goat cheese | Traditional | American | Side | Vegetables | 20 | 60 | 20 | 1 | 4 | pieces #8a2444 #f7f3e6 #5f9140
 > Beets roast in a foil packet until sweet, and their skins slip right off.
 - 2 lb small beets; tops trimmed, scrubbed
@@ -1893,18 +1817,4 @@ export default `
 * Mix the cooled curry base with the mayonnaise, yogurt, raisins and remaining salt.
 * Fold in the chicken and chill for 1 hour. Top with the almonds and cilantro.
 
-# corn-tomato-salad | Fresh corn and tomato salad | Traditional | American | Side | Vegetables | 20 | 4 | 0 | 1 | 6 | pieces #f3cf4a #d9432f #4f8a45
-> High summer in a bowl. The corn is cooked for just a few minutes so it still pops.
-- 6 ears corn; husked
-- 2 cups cherry tomatoes; halved
-- 0.33 cup red onion; finely chopped
-- 3 tbsp olive oil
-- 2 tbsp apple cider vinegar
-- 1 tsp salt
-- 0.25 tsp black pepper
-- 0.5 cup fresh basil leaves; torn
-* Boil the corn in a large pot of water for 3 to 4 minutes, until bright yellow. Cool in ice water and dry.
-* Stand each ear in a wide bowl and slice off the kernels.
-* Add the tomatoes, onion, oil, vinegar, salt and pepper and toss well.
-* Fold in the basil just before serving, cool or at room temperature.
 `;
