@@ -415,3 +415,9 @@ A 3D island game for kids around age 10, part shop-building game and part obstac
 `logic.js` holds the questions and level rules, `world.js` the 3D world and movement, `app.js` the stations, quests and screens. `vendor/` is three.js 0.160.0 (MIT). Change the number in `sw.js` with every release. Open `#test` to get `window.cove` for debugging.
 
 Tests: `node --test tests/coin-cove.test.mjs`. Pages: `https://<your-username>.github.io/claude/coin-cove/`.
+
+# Footnote: accounting research with references (`accounting-research/`)
+
+Answers accounting questions from SEC rules, comment letters, state statutes and your own library of ASC,
+PCAOB and Big 4 guides, with a reference for each point. It runs on your computer and is not part of the
+phone site. See [its README](accounting-research/README.md).

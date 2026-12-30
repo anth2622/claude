@@ -1,0 +1,502 @@
+{
+ "sources": [
+  {
+   "id": "ecfr",
+   "type": "ecfr",
+   "kind": "sec_rule",
+   "name": "SEC regulations (S-X, S-K, G)",
+   "site": "https://www.ecfr.gov/current/title-17",
+   "parts": {
+    "210": "Regulation S-X (17 CFR 210)",
+    "229": "Regulation S-K (17 CFR 229)",
+    "244": "Regulation G (17 CFR 244)"
+   }
+  },
+  {
+   "id": "sab",
+   "type": "crawl",
+   "kind": "sec_staff",
+   "name": "SEC Staff Accounting Bulletins",
+   "site": "https://www.sec.gov/oca/sabcode",
+   "limit": 80,
+   "start": [
+    "https://www.sec.gov/oca/sabcode",
+    "https://www.sec.gov/oca/sab-code-t5"
+   ],
+   "follow": "https://www\\.sec\\.gov/(oca/sab-?code|interps/account/sabcode|rules-regulations/staff-guidance/(selected-)?staff-accounting-bulletins/)"
+  },
+  {
+   "id": "frm",
+   "type": "crawl",
+   "kind": "sec_staff",
+   "name": "SEC Financial Reporting Manual",
+   "site": "https://www.sec.gov/corpfin/cf-manual",
+   "limit": 60,
+   "start": [
+    "https://www.sec.gov/corpfin/cf-manual",
+    "https://www.sec.gov/corpfin/cf-manual/cf-topic-1",
+    "https://www.sec.gov/corpfin/cf-manual/cf-topic-2",
+    "https://www.sec.gov/corpfin/cf-manual/cf-topic-3",
+    "https://www.sec.gov/corpfin/cf-manual/cf-topic-4",
+    "https://www.sec.gov/corpfin/cf-manual/cf-topic-5",
+    "https://www.sec.gov/corpfin/cf-manual/cf-topic-6",
+    "https://www.sec.gov/corpfin/cf-manual/cf-topic-7",
+    "https://www.sec.gov/corpfin/cf-manual/cf-topic-8",
+    "https://www.sec.gov/corpfin/cf-manual/cf-topic-9",
+    "https://www.sec.gov/corpfin/cf-manual/cf-topic-10",
+    "https://www.sec.gov/corpfin/cf-manual/cf-topic-11",
+    "https://www.sec.gov/corpfin/cf-manual/cf-topic-12",
+    "https://www.sec.gov/corpfin/cf-manual/cf-topic-13",
+    "https://www.sec.gov/corpfin/cf-manual/cf-topic-14"
+   ],
+   "follow": "https://www\\.sec\\.gov/(corpfin/cf-manual/|about/divisions-offices/division-corporation-finance/financial-reporting-manual/)"
+  },
+  {
+   "id": "cdi",
+   "type": "crawl",
+   "kind": "sec_staff",
+   "name": "SEC compliance and disclosure interpretations",
+   "site": "https://www.sec.gov/rules-regulations/staff-guidance/compliance-disclosure-interpretations",
+   "limit": 120,
+   "start": [
+    "https://www.sec.gov/rules-regulations/staff-guidance/compliance-disclosure-interpretations"
+   ],
+   "follow": "https://www\\.sec\\.gov/rules-regulations/staff-guidance/compliance-disclosure-interpretations/"
+  },
+  {
+   "id": "pcaob",
+   "type": "manual",
+   "kind": "pcaob",
+   "name": "PCAOB standards, guidance and discussions",
+   "site": "https://pcaobus.org/oversight/standards",
+   "why": "PCAOB lets you reuse its material but bars automated downloading. Save the files listed under Where to get them."
+  }
+ ],
+ "states": {
+  "AL": {
+   "name": "Alabama",
+   "site": "https://alison.legislature.state.al.us/code-of-alabama"
+  },
+  "AK": {
+   "name": "Alaska",
+   "site": "https://www.akleg.gov/basis/statutes.asp"
+  },
+  "AZ": {
+   "name": "Arizona",
+   "site": "https://www.azleg.gov/arstitle/",
+   "start": [
+    "https://www.azleg.gov/arsDetail/?title=10"
+   ],
+   "follow": "https://www\\.azleg\\.gov/(viewdocument/\\?docName=.*|)ars/10/"
+  },
+  "AR": {
+   "name": "Arkansas",
+   "site": "https://arkleg.state.ar.us/ArkansasLaw"
+  },
+  "CA": {
+   "name": "California",
+   "site": "https://leginfo.legislature.ca.gov/faces/codes.xhtml",
+   "why": "The site asks programs to stay out (robots.txt). Open the Corporations Code, print the chapters you need to PDF and add them above."
+  },
+  "CO": {
+   "name": "Colorado",
+   "site": "https://leg.colorado.gov/laws"
+  },
+  "CT": {
+   "name": "Connecticut",
+   "site": "https://www.cga.ct.gov/current/pub/titles.htm",
+   "start": [
+    "https://www.cga.ct.gov/current/pub/chap_601.htm",
+    "https://www.cga.ct.gov/current/pub/chap_613a.htm"
+   ]
+  },
+  "DE": {
+   "name": "Delaware",
+   "site": "https://delcode.delaware.gov/",
+   "start": [
+    "https://delcode.delaware.gov/title8/c001/index.html"
+   ],
+   "follow": "https://delcode\\.delaware\\.gov/title8/c001/"
+  },
+  "FL": {
+   "name": "Florida",
+   "site": "http://www.leg.state.fl.us/statutes/"
+  },
+  "GA": {
+   "name": "Georgia",
+   "site": "https://www.legis.ga.gov/"
+  },
+  "HI": {
+   "name": "Hawaii",
+   "site": "https://www.capitol.hawaii.gov/hrscurrent/",
+   "start": [
+    "https://www.capitol.hawaii.gov/hrscurrent/Vol08_Ch0401-0429/HRS0414/"
+   ],
+   "follow": "https://www\\.capitol\\.hawaii\\.gov/hrscurrent/Vol08_Ch0401-0429/HRS0414/HRS"
+  },
+  "ID": {
+   "name": "Idaho",
+   "site": "https://legislature.idaho.gov/statutesrules/idstat/",
+   "start": [
+    "https://legislature.idaho.gov/statutesrules/idstat/Title30/T30CH29/"
+   ],
+   "follow": "https://legislature\\.idaho\\.gov/statutesrules/idstat/Title30/T30CH29/"
+  },
+  "IL": {
+   "name": "Illinois",
+   "site": "https://www.ilga.gov/legislation/ilcs/ilcs.asp"
+  },
+  "IN": {
+   "name": "Indiana",
+   "site": "https://iga.in.gov/laws/current/ic/titles/23"
+  },
+  "IA": {
+   "name": "Iowa",
+   "site": "https://www.legis.iowa.gov/law/iowaCode",
+   "start": [
+    "https://www.legis.iowa.gov/docs/code/490.pdf"
+   ]
+  },
+  "KS": {
+   "name": "Kansas",
+   "site": "https://www.ksrevisor.gov/ksa.html",
+   "start": [
+    "https://www.ksrevisor.gov/statutes/ksa_ch17.html"
+   ],
+   "follow": "https://www\\.ksrevisor\\.gov/statutes/chapters/ch17/017_06"
+  },
+  "KY": {
+   "name": "Kentucky",
+   "site": "https://apps.legislature.ky.gov/law/statutes/"
+  },
+  "LA": {
+   "name": "Louisiana",
+   "site": "https://legis.la.gov/legis/LawSearch.aspx"
+  },
+  "ME": {
+   "name": "Maine",
+   "site": "https://legislature.maine.gov/statutes/",
+   "start": [
+    "https://legislature.maine.gov/statutes/13-C/title13-Cch0sec0.html"
+   ],
+   "follow": "https://legislature\\.maine\\.gov/statutes/13-C/"
+  },
+  "MD": {
+   "name": "Maryland",
+   "site": "https://mgaleg.maryland.gov/mgawebsite/Laws/Statutes"
+  },
+  "MA": {
+   "name": "Massachusetts",
+   "site": "https://malegislature.gov/Laws/GeneralLaws",
+   "start": [
+    "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXII/Chapter156D"
+   ],
+   "follow": "https://malegislature\\.gov/Laws/GeneralLaws/PartI/TitleXXII/Chapter156D/"
+  },
+  "MI": {
+   "name": "Michigan",
+   "site": "https://www.legislature.mi.gov/Laws"
+  },
+  "MN": {
+   "name": "Minnesota",
+   "site": "https://www.revisor.mn.gov/statutes/",
+   "start": [
+    "https://www.revisor.mn.gov/statutes/cite/302A/full"
+   ]
+  },
+  "MS": {
+   "name": "Mississippi",
+   "site": "https://www.sos.ms.gov/communications-publications/mississippi-law"
+  },
+  "MO": {
+   "name": "Missouri",
+   "site": "https://revisor.mo.gov/main/Home.aspx",
+   "start": [
+    "https://revisor.mo.gov/main/OneChapter.aspx?chapter=351"
+   ],
+   "follow": "https://revisor\\.mo\\.gov/main/OneSection\\.aspx\\?section=351\\."
+  },
+  "MT": {
+   "name": "Montana",
+   "site": "https://leg.mt.gov/statute/"
+  },
+  "NE": {
+   "name": "Nebraska",
+   "site": "https://nebraskalegislature.gov/laws/browse-statutes.php",
+   "start": [
+    "https://nebraskalegislature.gov/laws/browse-chapters.php?chapter=21"
+   ],
+   "follow": "https://nebraskalegislature\\.gov/laws/statutes\\.php\\?statute=21-2"
+  },
+  "NV": {
+   "name": "Nevada",
+   "site": "https://www.leg.state.nv.us/nrs/",
+   "start": [
+    "https://www.leg.state.nv.us/nrs/nrs-078.html",
+    "https://www.leg.state.nv.us/nrs/nrs-086.html"
+   ]
+  },
+  "NH": {
+   "name": "New Hampshire",
+   "site": "https://gc.nh.gov/rsa/html/indexes/",
+   "start": [
+    "https://gc.nh.gov/rsa/html/XXVII/293-A/293-A-mrg.htm"
+   ]
+  },
+  "NJ": {
+   "name": "New Jersey",
+   "site": "https://www.njleg.state.nj.us/statutes"
+  },
+  "NM": {
+   "name": "New Mexico",
+   "site": "https://nmonesource.com/"
+  },
+  "NY": {
+   "name": "New York",
+   "site": "https://www.nysenate.gov/legislation/laws/",
+   "start": [
+    "https://www.nysenate.gov/legislation/laws/BSC"
+   ],
+   "follow": "https://www\\.nysenate\\.gov/legislation/laws/BSC/"
+  },
+  "NC": {
+   "name": "North Carolina",
+   "site": "https://www.ncleg.gov/Laws/GeneralStatutes",
+   "start": [
+    "https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/ByChapter/Chapter_55.html"
+   ]
+  },
+  "ND": {
+   "name": "North Dakota",
+   "site": "https://ndlegis.gov/general-information/north-dakota-century-code",
+   "start": [
+    "https://ndlegis.gov/cencode/t10c19-1.pdf"
+   ]
+  },
+  "OH": {
+   "name": "Ohio",
+   "site": "https://codes.ohio.gov/ohio-revised-code",
+   "start": [
+    "https://codes.ohio.gov/ohio-revised-code/chapter-1701"
+   ],
+   "follow": "https://codes\\.ohio\\.gov/ohio-revised-code/section-1701\\."
+  },
+  "OK": {
+   "name": "Oklahoma",
+   "site": "https://www.oklegislature.gov/osStatuesTitle.aspx"
+  },
+  "OR": {
+   "name": "Oregon",
+   "site": "https://www.oregonlegislature.gov/bills_laws/Pages/ORS.aspx",
+   "start": [
+    "https://www.oregonlegislature.gov/bills_laws/ors/ors060.html",
+    "https://www.oregonlegislature.gov/bills_laws/ors/ors063.html"
+   ]
+  },
+  "PA": {
+   "name": "Pennsylvania",
+   "site": "https://www.palegis.us/statutes/consolidated"
+  },
+  "RI": {
+   "name": "Rhode Island",
+   "site": "https://webserver.rilegislature.gov/Statutes/",
+   "start": [
+    "https://webserver.rilegislature.gov/Statutes/TITLE7/7-1.2/INDEX.htm"
+   ],
+   "follow": "https?://webserver\\.rilegislature\\.gov/Statutes/TITLE7/7-1\\.2/"
+  },
+  "SC": {
+   "name": "South Carolina",
+   "site": "https://www.scstatehouse.gov/code/statmast.php",
+   "start": [
+    "https://www.scstatehouse.gov/code/t33c006.php",
+    "https://www.scstatehouse.gov/code/t33c016.php"
+   ]
+  },
+  "SD": {
+   "name": "South Dakota",
+   "site": "https://sdlegislature.gov/Statutes"
+  },
+  "TN": {
+   "name": "Tennessee",
+   "site": "https://www.tn.gov/lawsandpolicies.html"
+  },
+  "TX": {
+   "name": "Texas",
+   "site": "https://statutes.capitol.texas.gov/",
+   "start": [
+    "https://statutes.capitol.texas.gov/Docs/BO/htm/BO.21.htm",
+    "https://statutes.capitol.texas.gov/Docs/BO/htm/BO.101.htm"
+   ]
+  },
+  "UT": {
+   "name": "Utah",
+   "site": "https://le.utah.gov/xcode/code.html"
+  },
+  "VT": {
+   "name": "Vermont",
+   "site": "https://legislature.vermont.gov/statutes/",
+   "start": [
+    "https://legislature.vermont.gov/statutes/fullchapter/11A/006",
+    "https://legislature.vermont.gov/statutes/fullchapter/11A/016"
+   ]
+  },
+  "VA": {
+   "name": "Virginia",
+   "site": "https://law.lis.virginia.gov/vacode/",
+   "start": [
+    "https://law.lis.virginia.gov/vacodefull/title13.1/chapter9/"
+   ]
+  },
+  "WA": {
+   "name": "Washington",
+   "site": "https://app.leg.wa.gov/rcw/",
+   "start": [
+    "https://app.leg.wa.gov/rcw/default.aspx?cite=23B&full=true"
+   ]
+  },
+  "WV": {
+   "name": "West Virginia",
+   "site": "https://code.wvlegislature.gov/",
+   "start": [
+    "https://code.wvlegislature.gov/31D/"
+   ],
+   "follow": "https://code\\.wvlegislature\\.gov/31D-"
+  },
+  "WI": {
+   "name": "Wisconsin",
+   "site": "https://docs.legis.wisconsin.gov/statutes/prefaces/toc",
+   "start": [
+    "https://docs.legis.wisconsin.gov/document/statutes/ch.%20180"
+   ]
+  },
+  "WY": {
+   "name": "Wyoming",
+   "site": "https://www.wyoleg.gov/StateStatutes/StatutesDownload"
+  },
+  "DC": {
+   "name": "District of Columbia",
+   "site": "https://code.dccouncil.gov/",
+   "start": [
+    "https://code.dccouncil.gov/us/dc/council/code/titles/29/chapters/3"
+   ],
+   "follow": "https://code\\.dccouncil\\.gov/us/dc/council/code/sections/29-3"
+  }
+ },
+ "catalog": [
+  {
+   "who": "FASB",
+   "title": "Accounting Standards Codification (free Basic View)",
+   "url": "https://asc.fasb.org/",
+   "how": "Open a subtopic, print it to PDF, add it here"
+  },
+  {
+   "who": "FASB",
+   "title": "Accounting Standards Updates",
+   "url": "https://www.fasb.org/standards/accounting-standard-updates",
+   "how": "PDF downloads"
+  },
+  {
+   "who": "PCAOB",
+   "title": "All auditing standards, fiscal years beginning on or after Dec. 15, 2026",
+   "url": "https://assets.pcaobus.org/pcaob-dev/docs/default-source/standards/documents/auditing_standards_effective_on_december_15_2026.pdf",
+   "how": "One PDF"
+  },
+  {
+   "who": "PCAOB",
+   "title": "All auditing standards, fiscal years beginning Dec. 15, 2025 to Dec. 14, 2026",
+   "url": "https://assets.pcaobus.org/pcaob-dev/docs/default-source/standards/documents/auditing_standards_audits_fybeginning_on_dec_15_2025_until__dec_14_2026.pdf",
+   "how": "One PDF"
+  },
+  {
+   "who": "PCAOB",
+   "title": "Staff guidance",
+   "url": "https://pcaobus.org/oversight/standards/staff-guidance",
+   "how": "Save the PDFs you need"
+  },
+  {
+   "who": "PCAOB",
+   "title": "Advisory group meetings and discussions",
+   "url": "https://pcaobus.org/about/advisory-groups",
+   "how": "Save the papers you need"
+  },
+  {
+   "who": "PCAOB",
+   "title": "Speeches and statements",
+   "url": "https://pcaobus.org/news-events/speeches",
+   "how": "Print pages to PDF"
+  },
+  {
+   "who": "KPMG",
+   "title": "Handbook: Leases",
+   "url": "https://kpmg.com/kpmg-us/content/dam/kpmg/frv/pdf/2026/handbook-leases.pdf",
+   "how": "PDF"
+  },
+  {
+   "who": "KPMG",
+   "title": "Handbook: Segment reporting",
+   "url": "https://kpmg.com/kpmg-us/content/dam/kpmg/frv/pdf/2026/handbook-segment-reporting.pdf",
+   "how": "PDF"
+  },
+  {
+   "who": "KPMG",
+   "title": "Handbook: Revenue, real estate",
+   "url": "https://kpmg.com/kpmg-us/content/dam/kpmg/frv/pdf/2026/handbook-real-estate-revenue.pdf",
+   "how": "PDF"
+  },
+  {
+   "who": "KPMG",
+   "title": "Handbook: Consolidation",
+   "url": "https://kpmg.com/us/en/frv/reference-library/2026/handbook-consolidation.html",
+   "how": "Page with the PDF"
+  },
+  {
+   "who": "KPMG",
+   "title": "Handbook: Financial statement presentation (2025)",
+   "url": "https://kpmg.com/kpmg-us/content/dam/kpmg/frv/pdf/2025/us-dpp-handbook-fsp.pdf",
+   "how": "PDF"
+  },
+  {
+   "who": "KPMG",
+   "title": "Handbook: Accounting for income taxes (2024)",
+   "url": "https://kpmg.com/kpmg-us/content/dam/kpmg/frv/pdf/2024/accounting-for-income-taxes.pdf",
+   "how": "PDF; look for a newer edition"
+  },
+  {
+   "who": "EY",
+   "title": "Financial reporting developments: Revenue (ASC 606)",
+   "url": "https://www.ey.com/content/dam/ey-unified-site/ey-com/en-us/technical/accountinglink/documents/ey-frdbb3043-09-08-2026.pdf",
+   "how": "PDF"
+  },
+  {
+   "who": "EY",
+   "title": "Financial reporting developments: Derivatives and hedging",
+   "url": "https://www.ey.com/content/dam/ey-unified-site/ey-com/en-us/technical/accountinglink/documents/ey-frd05712-191us-10-22-2026.pdf",
+   "how": "PDF"
+  },
+  {
+   "who": "EY",
+   "title": "Financial reporting developments: Business combinations",
+   "url": "https://www.ey.com/content/dam/ey-unified-site/ey-com/en-us/technical/accountinglink/documents/delete/ey-frdbb1616-09-22-2026-v2.pdf",
+   "how": "PDF"
+  },
+  {
+   "who": "PwC",
+   "title": "Leases guide",
+   "url": "https://viewpoint.pwc.com/dt/us/en/pwc/accounting_guides/leases/assets/pwcleasesguide0726.pdf",
+   "how": "PDF"
+  },
+  {
+   "who": "PwC",
+   "title": "Business combinations and noncontrolling interests guide",
+   "url": "https://viewpoint.pwc.com/dt/us/en/pwc/accounting_guides/business_combination/assets/pwcbuscombguide0626.pdf",
+   "how": "PDF"
+  },
+  {
+   "who": "Deloitte",
+   "title": "Roadmap series",
+   "url": "https://dart.deloitte.com/USDART/home/publications/roadmap",
+   "how": "Free to read online; PDF download needs a DART subscription"
+  }
+ ]
+}
