@@ -6,6 +6,9 @@ import { pose, dark, light, SKINS, HAIRS } from './art.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), clamp = (n, a, b) => Math.max(a, Math.min(b, n));
 let R = null, failed = false, scale = 1, slow = 0, seen = 0, env = null, mats = null;
 const phone = matchMedia('(pointer: coarse)').matches;
+// Gray detail from real photos of wood and grass, blended into the painted floors. Without them the paint still works.
+const photo = async src => { try { const i = new Image(); i.src = src; await i.decode(); return i; } catch { return null; } };
+const [woodPhoto, grassPhoto] = await Promise.all([photo('photos/wood.jpg'), photo('photos/grass.jpg')]);
 export function ready() {
   if (R || failed) return !!R;
   try {
@@ -192,10 +195,15 @@ function finish(w) {
 function arena(home, away) {
   const w = base(['#07060c', '#17131f', '#241c2c']), s = w.scene; w.home = home; w.sport = 'basketball'; s.fog = new T.Fog('#17121e', 30, 80);
   
-  const wood = canvas(2048, 1096, (c, W, H) => {
+  const fine = phone ? 2048 : 4096, wood = canvas(fine, Math.round(fine * 0.535), (c, W, H) => {
     const k = W / 32, X = x => (x + 16.3) * k, Z = z => H / 2 + z * k; let n = 5; const r = () => (n = (n * 16807) % 2147483647) / 2147483647;
     c.fillStyle = '#d9a062'; c.fillRect(0, 0, W, H);
-    for (let y = 0; y < H; y += 9) for (let x = -r() * 160; x < W;) { const l = 90 + r() * 130; c.fillStyle = `hsl(${27 + r() * 6} ${58 + r() * 10}% ${49 + r() * 9}%)`; c.fillRect(x, y, l - 1, 8.3); if (r() < 0.5) { c.fillStyle = 'rgba(110,55,15,.07)'; c.fillRect(x, y + 2 + r() * 4, l, 1); } x += l; }
+    const u = W / 2048, tall = 9 * u;
+    for (let y = 0; y < H; y += tall) for (let x = -r() * 160 * u; x < W;) {
+      const l = (90 + r() * 130) * u; c.fillStyle = `hsl(${28 + r() * 5} ${50 + r() * 9}% ${52 + r() * 9}%)`; c.fillRect(x, y, l - 1, tall - 0.7 * u);
+      if (woodPhoto) { c.globalCompositeOperation = 'overlay'; c.drawImage(woodPhoto, r() * 560, Math.floor(r() * 7) * 128 + 72, 460, 112, x, y, l - 1, tall - 0.7 * u); c.globalCompositeOperation = 'source-over'; } // each plank is a different piece of the photo
+      x += l;
+    }
     const line = '#fdf8ee'; c.lineWidth = 0.07 * k;
     c.fillStyle = home.color; c.fillRect(0, 0, W, Z(-7.6)); c.fillRect(0, Z(7.6), W, H); c.fillRect(X(13.7), 0, W, H); c.fillRect(0, 0, X(-14.5), H); // painted border
     c.save(); c.translate(X(13.7) + 0.95 * k, H / 2); c.rotate(Math.PI / 2); c.fillStyle = home.trim; c.font = `${1.05 * k}px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(home.name.toUpperCase(), 0, 0); c.restore();
@@ -250,12 +258,13 @@ function stadium(home, away) {
     const k = W / 90, X = x => (x + 76) * k, Z = z => H / 2 + z * k; let n = 9; const r = () => (n = (n * 16807) % 2147483647) / 2147483647;
     for (let i = 0; i < 18; i++) { c.fillStyle = i % 2 ? '#2c7a33' : '#378a3b'; c.fillRect(X(-75 + i * 5), 0, 5 * k + 1, H); }
     for (let i = 0; i < 42000; i++) { c.fillStyle = r() < 0.5 ? 'rgba(12,60,20,.16)' : 'rgba(170,225,120,.11)'; c.fillRect(r() * W, r() * H, 1.5, 3 + r() * 4); }
+    const blades = grassPhoto && c.createPattern(grassPhoto, 'repeat'), grow = a => { if (!blades) return; c.save(); c.globalCompositeOperation = 'overlay'; c.globalAlpha = a; c.scale(0.62, 0.62); c.fillStyle = blades; c.fillRect(0, 0, W / 0.62, H / 0.62); c.restore(); }; grow(0.85);
     c.fillStyle = away.color; c.fillRect(X(0), Z(-12.6), 10 * k, 25.2 * k); c.save(); c.translate(X(5.1), H / 2); c.rotate(-Math.PI / 2); c.fillStyle = away.trim; c.textAlign = 'center'; c.textBaseline = 'middle'; let f = 7; c.font = `${f * k}px ${FONT}`; f = Math.min(7, f * 22 * k / c.measureText(away.nick.toUpperCase()).width); c.font = `${f * k}px ${FONT}`; c.fillText(away.nick.toUpperCase(), 0, 0); c.restore();
     c.fillStyle = '#f8faf2'; c.fillRect(0, Z(-13.4), X(10.6), 0.8 * k); c.fillRect(0, Z(12.6), X(10.6), 0.8 * k); c.fillRect(X(10), Z(-13.4), 0.7 * k, 26.8 * k); c.fillRect(X(-0.14), Z(-12.6), 0.32 * k, 25.2 * k);
     c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `${2.5 * k}px ${FONT}`;
     for (let y = 5; y <= 75; y += 5) { c.globalAlpha = 0.92; c.fillRect(X(-y - 0.07), Z(-12.6), 0.15 * k, 25.2 * k); if (y % 10 === 0) { const q = y > 50 ? 100 - y : y; c.fillText(String(q).split('').join(' '), X(-y), Z(9.3)); c.save(); c.translate(X(-y), Z(-9.3)); c.rotate(Math.PI); c.fillText(String(q).split('').join(' '), 0, 0); c.restore(); } }
     for (let y = 1; y < 75; y++) if (y % 5) for (const z of [-12, -3.2, 3.2, 12]) c.fillRect(X(-y - 0.05), Z(z - 0.32), 0.1 * k, 0.64 * k);
-    c.globalAlpha = 1; c.fillStyle = home.color; c.beginPath(); c.arc(X(-50), Z(0), 4.6 * k, 0, 7); c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 0.25 * k; c.stroke(); c.fillStyle = home.trim; c.font = `${5.6 * k}px ${FONT}`; c.fillText(home.nick[0], X(-50), Z(0.2));
+    c.globalAlpha = 1; c.fillStyle = home.color; c.beginPath(); c.arc(X(-50), Z(0), 4.6 * k, 0, 7); c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 0.25 * k; c.stroke(); c.fillStyle = home.trim; c.font = `${5.6 * k}px ${FONT}`; c.fillText(home.nick[0], X(-50), Z(0.2)); grow(0.4); // blades show through the paint
   });
   mesh(s, new T.PlaneGeometry(90, 36), new T.MeshStandardMaterial({ map: turf, roughness: 0.95, envMapIntensity: 0.25 }), -31, 0, 0).rotation.x = -Math.PI / 2; mesh(s, new T.PlaneGeometry(260, 200), plain('#2c5f38', 1), -30, -0.03, 0).rotation.x = -Math.PI / 2;
   const seats = [], step = plain('#262a40', 0.95), led = new T.MeshBasicMaterial({ map: ribbon(home.nick, home.color, home.trim, 8) }); w.led = led.map; led.map.wrapS = T.RepeatWrapping;
