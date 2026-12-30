@@ -15,7 +15,7 @@ export const SKILLS = {
   tower: { name: 'Quick math: times, fractions, percents', where: 'Crown tower' },
 };
 export const CASH = [1000, 500, 100, 25, 10, 5, 1];
-export const MAX_LEVEL = 5;
+export const MAX_LEVEL = 5, START_LEVEL = 2; // level 1 is there for anyone who finds the start too hard
 
 export const money = c => `${c < 0 ? '−' : ''}$${(Math.abs(c) / 100).toFixed(2)}`;
 export const parseMoney = t => {
@@ -28,7 +28,7 @@ export const shuffle = (r, a) => { a = [...a]; for (let i = a.length - 1; i > 0;
 const gcd = (a, b) => (b ? gcd(b, a % b) : a);
 
 // ---- Levels: three clean answers in a row move a skill up, two misses in a row move it down.
-export const newSkill = () => ({ level: 1, up: 0, down: 0, tries: 0, first: 0 });
+export const newSkill = () => ({ level: START_LEVEL, up: 0, down: 0, tries: 0, first: 0 });
 export function record(s, clean) {
   s.tries++;
   if (clean) { s.first++; s.up++; s.down = 0; } else { s.down++; s.up = 0; }

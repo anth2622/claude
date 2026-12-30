@@ -66,7 +66,7 @@ test('tower pads: the right pad is right and the others are not', () => {
 });
 
 test('levels go up after three clean answers and down after two misses', () => {
-  const s = L.newSkill();
+  const s = L.newSkill(); assert.equal(s.level, L.START_LEVEL); s.level = 1;
   assert.deepEqual([1, 1, 1].map(() => L.record(s, true)), [0, 0, 1]); assert.equal(s.level, 2);
   L.record(s, false); assert.equal(L.record(s, false), -1); assert.equal(s.level, 1);
   L.record(s, false); L.record(s, false); assert.equal(s.level, 1);

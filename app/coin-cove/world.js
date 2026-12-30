@@ -88,12 +88,12 @@ export function createWorld(canvas) {
     }
   }
   const G1 = 0x6fd04f, G2 = 0x62c244;
-  island(0, 2, 40, 32, G1, G2); island(48, -4, 24, 32, 0x8ed64c, 0x7fc93f); island(48, -46, 24, 20, 0xffe39a, 0xfad983); island(12, -46, 16, 20, 0xc9b6f2, 0xb9a3ec);
+  island(-12, 2, 64, 32, G1, G2); island(56, -4, 40, 32, 0x8ed64c, 0x7fc93f); island(56, -46, 40, 20, 0xffe39a, 0xfad983); island(-32, 50, 20, 16, 0xffe39a, 0xfad983); island(12, -46, 16, 20, 0xc9b6f2, 0xb9a3ec);
 
   // Bridge ends and invisible walls that stop anyone skipping a bridge.
   const bridges = [
     { x: 28, z: 0, axis: 'x', from: 23, to: 33, cost: 1500, stand: [20.5, 0], wall: [28, 16, 1, 88] },
-    { x: 48, z: -28, axis: 'z', from: -23, to: -33, cost: 4000, stand: [48, -20.5], wall: [58, -28, 60, 1] },
+    { x: 48, z: -28, axis: 'z', from: -23, to: -33, cost: 4000, stand: [48, -20.5], wall: [78, -28, 100, 1] },
     { x: 28, z: -46, axis: 'x', from: 33, to: 23, cost: 8000, stand: [35.5, -46], wall: [28, -59, 1, 62] },
   ];
   for (const b of bridges) {
@@ -129,8 +129,8 @@ export function createWorld(canvas) {
     const m = lam(color), spots = [[.7, 1.95, 3.9], [1.95, -.5, 4.1], [-1.95, .4, 3.8], [-.5, -1.95, 4], [-.9, 1.95, 4.2]], fruit = (palm ? [0, 1, 2] : [0, 1, 2, 3, 4]).map(i => { const a = i * 2.1 + .5, r = .75; const f = new T.Mesh(kind === 'banana' ? CUBE : new T.SphereGeometry(.34, 10, 8), m); if (kind === 'banana') f.scale.set(.26, .75, .26); if (palm) f.position.set(x + .4 + Math.cos(a) * r, h - .35, z + Math.sin(a) * r); else f.position.set(x + spots[i][0], spots[i][2], z + spots[i][1]); f.castShadow = true; scene.add(f); return f; });
     trees.push({ x, z, kind, fruit, wait: 0 });
   }
-  [[-15, -8], [-9, -9], [-16, -1]].forEach(p => tree(...p, 'apple', 0xe5383b)); [[-15, 9], [-9, 13], [-16.5, 14]].forEach(p => tree(...p, 'banana', 0xffd60a));
-  [[40, -9], [40, 3], [55, 6], [44, 8]].forEach(p => tree(...p, 'mango', 0xff8c1a)); [[56, -5], [56, -14], [41, -16]].forEach(p => tree(...p, 'coconut', 0x7f4f24));
+  [[-15, -8], [-9, -9], [-16, -1], [-23, -9], [-41, -10], [-41, 12]].forEach(p => tree(...p, 'apple', 0xe5383b)); [[-15, 9], [-9, 13], [-16.5, 14], [-24, 14]].forEach(p => tree(...p, 'banana', 0xffd60a));
+  [[40, -9], [40, 3], [55, 6], [44, 8], [63, -14], [65, 7], [73, -4]].forEach(p => tree(...p, 'mango', 0xff8c1a)); [[56, -5], [56, -14], [41, -16], [73, -16], [73, 8], [-38, 52], [-26, 53]].forEach(p => tree(...p, 'coconut', 0x7f4f24));
 
   // Fruit stall
   const crateBox = (x, y, z, c) => { box(x, y, z, 1.3, .8, 1, 0xb9763a); box(x, y + .36, z, 1.1, .2, .8, c); };
@@ -152,12 +152,21 @@ export function createWorld(canvas) {
   [[39, -41, 0xff5a4f], [57, -52, 0x35b8e0], [40, -53, 0x8f6bea]].forEach(([x, z, c]) => { block(x, 3, z, .2, 3, .2, 0xffffff); box(x, 3.1, z, 3.4, .2, 3.4, c); box(x, 3.35, z, 2, .3, 2, 0xffffff); box(x + 2.6, .2, z, 1.2, .3, 2.6, c); });
   // Lighthouse on the tower island, and rocks in the sea
   for (let i = 0; i < 6; i++) block(16, 1.8 * (i + 1), -52, 4.2 - i * .4, 1.8, 4.2 - i * .4, i % 2 ? 0xffffff : 0xff4d4d); box(16, 11.6, -52, 1.6, 1.6, 1.6, 0xfff3a0); box(16, 12.6, -52, 2.6, .5, 2.6, 0x3b4a5a);
-  for (let i = 0; i < 26; i++) { const x = (rnd() - .5) * 260, z = 45 + rnd() * 60; box(x, WATER + .4, z, 3 + rnd() * 4, 2 + rnd() * 2, 3 + rnd() * 4, 0x8c99a6, rnd() * 3); }
+  for (let i = 0; i < 26; i++) { const x = (rnd() - .5) * 260, z = 78 + rnd() * 60; box(x, WATER + .4, z, 3 + rnd() * 4, 2 + rnd() * 2, 3 + rnd() * 4, 0x8c99a6, rnd() * 3); }
+
+  // Lookout hill, stepping stones to Palm Islet, a windmill and a sandcastle
+  [[16, 14], [11, 10], [6.5, 6]].forEach(([w, d], i) => { const top = 1.3 * (i + 1); box(-34, top - .18, 1, w + .1, .4, d + .1, i % 2 ? G2 : 0x7fdc5e); block(-34, top, 1, w, 1.3, d, 0xa9794a); });
+  box(-34, 6.2, 1, .2, 4.6, .2, 0xffffff); box(-33, 7.8, 1, 2, 1.2, .12, 0xff4d4d);
+  [24.5, 30.5, 36.5].forEach((z, i) => block(-32 + [0, 1.5, 0][i], .2, z, 3.4, 3, 3.2, 0x9aa7b4));
+  for (let i = 0; i < 4; i++) block(69, 1.8 * (i + 1), -9, 4.4 - i * .5, 1.8, 4.4 - i * .5, i % 2 ? 0xffffff : 0xffe2b0); box(69, 7.6, -9, 3.4, .8, 3.4, 0xff5a4f); box(69, 1.1, -6.7, 1.2, 2.2, .2, 0x8a5a33);
+  const mill = new T.Group(); mill.position.set(69, 6.2, -7); scene.add(mill); for (let i = 0; i < 4; i++) { const a = new T.Group(); a.rotation.z = i * Math.PI / 2; mesh(0, 2.1, 0, .9, 3.6, .12, lam(0xffffff), a); mesh(0, 2, .1, .16, 4, .12, lam(0x8a5a33), a); mill.add(a); } mesh(0, 0, .1, .7, .7, .5, lam(0xffc93c), mill);
+  block(69, 1.2, -47, 9, 1.2, 8, 0xf0cd7e); block(69, 2.4, -47.5, 5, 1.2, 4.5, 0xe8c06a); for (const x of [65.4, 72.6]) for (const z of [-50.2, -43.8]) { block(x, 2.7, z, 1.6, 1.5, 1.6, 0xe8c06a); box(x, 3, z, 1.1, .6, 1.1, 0xff8c1a); } box(69, 3.6, -47.5, .14, 2.4, .14, 0xffffff); box(69.6, 4.4, -47.5, 1.2, .7, .1, 0x35b8e0);
 
   // Coins to grab
   const coins = [], coinGeo = new T.CylinderGeometry(.42, .42, .14, 18).rotateX(Math.PI / 2), coinMat = new T.MeshLambertMaterial({ color: 0xffc300, emissive: 0x7a4f00 });
   const coin = (x, y, z) => { const m = new T.Mesh(coinGeo, coinMat); m.position.set(x, y, z); m.castShadow = true; scene.add(m); coins.push({ m, x, y, z, wait: 0 }); };
-  [[4, 5], [6, 7], [8, 9], [-4, 8], [-5, 11], [-6, 2], [16, 5], [17, 9], [17, -2], [-12, 4], [2, 14], [12, 21], [12, 23], [46, -2], [48, 0], [50, 2], [52, -10], [46, -13], [44, -44], [52, -43], [55, -46], [9, -41], [12, -40], [9, -52]].forEach(([x, z]) => coin(x, 1.1, z));
+  [[4, 5], [6, 7], [8, 9], [-4, 8], [-5, 11], [-6, 2], [16, 5], [17, 9], [17, -2], [-12, 4], [2, 14], [12, 21], [12, 23], [46, -2], [48, 0], [50, 2], [52, -10], [46, -13], [44, -44], [52, -43], [55, -46], [9, -41], [12, -40], [9, -52], [-24, 3], [-27, 12], [-38, -11], [-32, 46], [-29, 49], [-35, 49], [-32, 55], [62, 0], [66, 3], [71, 0], [62, -40], [66, -40], [73, -53]].forEach(([x, z]) => coin(x, 1.1, z));
+  [[-36.5, 5, 1], [-34, 5, 3.2], [-31.5, 5, 1], [-34, 5, -1.2], [-40.5, 2.4, 1], [-28, 2.4, 6], [-32, 1.3, 24.5], [-30.5, 1.3, 30.5], [67.5, 3.5, -46], [70.5, 3.5, -46], [66, 2.3, -46]].forEach(c => coin(...c));
 
   // ---- The crown tower course: heads out over the sea and climbs
   const course = { gates: [], checks: [], movers: [], lava: [] };
@@ -222,7 +231,7 @@ export function createWorld(canvas) {
     for (const m of course.movers) { const nz = m.z + Math.sin(time * .9 + m.t) * 4; m.s.dz = nz - m.s.z; m.s.z = nz; m.m.position.z = nz; }
     for (const c of coins) { c.m.visible = c.wait <= 0; c.wait -= dt; c.m.rotation.y = time * 2.5; c.m.position.y = c.y + Math.sin(time * 2 + c.x) * .12; }
     for (const t of trees) { if (t.wait > 0) t.wait -= dt; const k = t.wait > 0 ? 0 : 1; t.fruit.forEach(f => { f.visible = !!k; }); }
-    course.crown.m.rotation.y = time; clouds.position.x = Math.sin(time * .01) * 40;
+    course.crown.m.rotation.y = time; mill.rotation.z = time * .7; clouds.position.x = Math.sin(time * .01) * 40;
     for (let i = 0; i < wp.count; i++) wp.array[i * 3 + 1] = Math.sin(base[i * 3] * .11 + time) * .16 + Math.cos(base[i * 3 + 2] * .13 + time * .8) * .16; wp.needsUpdate = true;
     pl.root.position.set(pl.x, pl.y, pl.z); pl.root.rotation.y = pl.turn; animate(pl, dt, pl.speed, !pl.ground && pl.late <= 0);
     sky.position.set(pl.x, 0, pl.z); sun.position.set(pl.x + 26, pl.y + 46, pl.z + 22); sun.target.position.set(pl.x, pl.y, pl.z);

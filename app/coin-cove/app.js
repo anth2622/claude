@@ -9,9 +9,10 @@ const UPGRADES = [
   ['cap', 'Blue cap', 'A hat', 1000], ['boots', 'Bouncy boots', 'Jump again in mid-air', 4500], ['pet', 'Parrot', 'Follows you everywhere', 6000], ['wizard', 'Wizard hat', 'A very tall hat', 7500],
 ];
 const HATS = ['cap', 'wizard', 'crown'], SHIRTS = [0xff5a4f, 0x1fb6d9, 0x2ec27e, 0xffc300, 0x8f5bea, 0x2b2f3a], SKINS = [0xffdbb5, 0xf2c18d, 0xc98d5e, 0x9a6238, 0x633d22];
-const fresh = () => ({ money: 0, stock: { apple: 0, banana: 0, mango: 0, coconut: 0 }, skills: Object.fromEntries(Object.keys(SKILLS).map(k => [k, L.newSkill()])), bridges: [false, false, false], own: {}, hat: '', shirt: 0, skin: 1, done: {}, best: 0, week: null, mute: false });
+const fresh = () => ({ money: 0, stock: { apple: 0, banana: 0, mango: 0, coconut: 0 }, skills: Object.fromEntries(Object.keys(SKILLS).map(k => [k, L.newSkill()])), bridges: [false, false, false], own: {}, hat: '', shirt: 0, skin: 1, done: {}, best: 0, week: null, mute: false, v: 2 });
 let S = fresh(), W, busy = false, playing = false, orderNow = null, cratesNow = null, bridgeNow = {}, onClose = null;
-const load = d => { const f = fresh(); return { ...f, ...d, stock: { ...f.stock, ...d.stock }, skills: { ...f.skills, ...d.skills } }; };
+const load = d => { const f = fresh(); if (!d.v) for (const s of Object.values(d.skills || {})) s.level = Math.max(L.START_LEVEL, s.level); // saves from before the harder start
+  return { ...f, ...d, v: 2, stock: { ...f.stock, ...d.stock }, skills: { ...f.skills, ...d.skills } }; };
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* private window */ } };
 
 // ---- Sound
@@ -31,7 +32,7 @@ const fruitCount = () => Object.values(S.stock).reduce((a, b) => a + b, 0);
 function tried(skill, clean) { const m = L.record(S.skills[skill], clean); save(); return m > 0 ? ` Level up! ${SKILLS[skill].name} is now level ${S.skills[skill].level}.` : ''; }
 
 function quest() {
-  const st = id => { const s = stations.find(q => q.id === id); return [s.x, s.z]; }, near = () => { const t = W.trees.filter(t => t.wait <= 0 && (S.bridges[0] || t.x < 25)).sort((a, b) => Math.hypot(a.x - W.pl.x, a.z - W.pl.z) - Math.hypot(b.x - W.pl.x, b.z - W.pl.z))[0]; return t ? [t.x, t.z] : null; };
+  const st = id => { const s = stations.find(q => q.id === id); return [s.x, s.z]; }, near = () => { const t = W.trees.filter(t => t.wait <= 0 && (S.bridges[0] || t.x < 25) && t.z < 30).sort((a, b) => Math.hypot(a.x - W.pl.x, a.z - W.pl.z) - Math.hypot(b.x - W.pl.x, b.z - W.pl.z))[0]; return t ? [t.x, t.z] : null; };
   const b = S.bridges.indexOf(false), cost = b >= 0 && W.bridges[b].cost;
   if (!S.done.shop && fruitCount() < 6) return { text: `Walk into a fruit tree to pick fruit (${fruitCount()} of 6)`, at: near() };
   if (!S.done.shop) return { text: 'Serve your first customer at the fruit stall', at: st('shop') };
@@ -40,7 +41,7 @@ function quest() {
   if (b >= 0 && S.money >= cost) return { text: `Build the bridge to ${['Mango Grove', 'Lemonade Beach', 'Crown Tower'][b]}`, at: st('bridge' + b) };
   if (b >= 0 && b < 2 && fruitCount() < 3) return { text: 'Pick more fruit to sell', at: near() };
   if (b >= 0) return { text: `Earn ${money(cost)} for the next bridge. ${money(cost - S.money)} to go.`, at: b === 2 ? st('lemon') : st('shop') };
-  if (!S.done.crown) return { text: 'Climb the tower course and win the crown', at: W.pl.x < 3 ? null : [2, -46] };
+  if (!S.done.crown) return { text: 'Climb the tower course and win the crown', at: onCourse(W.pl) ? null : [2, -46] };
   return { text: 'You wear the crown! Beat your time, or save up for the workshop.', at: null };
 }
 
@@ -117,7 +118,7 @@ function crates() {
 function bridge(i) {
   const built = S.bridges[i], w = W.bridges[i], reward = 300 + S.skills.bridge.level * 100;
   if (!built && S.money < w.cost) return toast(`The planks cost ${money(w.cost)}. You need ${money(w.cost - S.money)} more.`);
-  const b = bridgeNow[i] ||= { ...L.makeBridge(built ? S.skills.bridge.level : Math.max(i + 1, S.skills.bridge.level)), clean: true }, t = n => L.lengthText(n, b.d);
+  const b = bridgeNow[i] ||= { ...L.makeBridge(built ? S.skills.bridge.level : Math.max(i + 2, S.skills.bridge.level)), clean: true }, t = n => L.lengthText(n, b.d);
   const laid = []; let miss = 0;
   if (!built) W.view.fixed = w.axis === 'x' ? [[28, 9, w.z + 16], [28, -5, w.z]] : [[w.x + 16, 9, -28], [w.x, -5, -28]];
   open(built ? 'Bridge repairs' : 'Build the bridge', `<p>${built ? `Fix a broken bridge nearby for ${money(reward)}.` : `Planks cost ${money(w.cost)}, paid when it fits.`} The gap is <span class="big">${t(b.gap)}</span> meters. Pick planks that add up to it exactly.</p>
@@ -244,7 +245,7 @@ function tower() {
     open(first ? 'You won the crown!' : 'You did it again!', `<p class="say">You climbed the whole tower in ${clock(t)}${rec && !first ? ', a new best' : ''}. Best time: ${clock(S.best)}. You earned $20.00.</p><p>${first ? 'The crown is yours to wear. Change hats in the workshop.' : 'The gates have new questions now.'}</p><div class="row"><button class="go" id="next">Keep playing</button></div>`); $('next').onclick = shut;
   }
 }
-function back() { W.respawn(); if (W.pl.safe[0] < 2) W.view.yaw = Math.PI / 2; for (const g of W.course.gates) if (g.again) { g.again = false; newGate(g); } falling = []; }
+function back() { W.respawn(); if (W.pl.safe[0] < 2 && W.pl.safe[2] < -30) W.view.yaw = Math.PI / 2; for (const g of W.course.gates) if (g.again) { g.again = false; newGate(g); } falling = []; }
 
 // ---- Controls
 const keys = new Set(), input = { f: 0, r: 0, jump: false }, stick = { id: null, x: 0, y: 0, f: 0, r: 0 }; let drag = null;
@@ -269,14 +270,15 @@ $('jump').onpointerdown = e => { e.preventDefault(); input.jump = true; }; $('us
 if (matchMedia('(pointer:coarse)').matches) document.body.classList.add('fingers');
 
 // ---- Main loop
+const onCourse = p => p.x < 3 && p.z < -30;
 let arrow, beam, last = 0, qT = 0;
-const HOMES = [[0, 0, 40, 34, [0, 0, 6]], [48, -4, 24, 32, [38, 0, -2]], [48, -46, 24, 20, [48, 0, -39]], [12, -46, 16, 20, [7, 0, -44]]];
+const HOMES = [[0, 2, 40, 34, [0, 0, 6]], [-32, 2, 24, 34, [-23, 0, 6]], [-32, 50, 20, 16, [-32, 0, 45]], [48, -4, 24, 32, [38, 0, -2]], [68, -4, 16, 32, [62, 0, -4]], [56, -46, 40, 20, [48, 0, -39]], [12, -46, 16, 20, [7, 0, -44]]];
 function step(dt) {
   const p = W.pl;
   if (playing && !busy) {
     const on = (...k) => k.some(q => keys.has(q)) ? 1 : 0; input.f = on('KeyW', 'ArrowUp') - on('KeyS', 'ArrowDown') + stick.f; input.r = on('KeyD', 'ArrowRight') - on('KeyA', 'ArrowLeft') + stick.r; if (!drag) W.view.yaw -= input.r * dt * 1.1;
     const ev = W.movePlayer(dt, input, S.own); if (ev === 'jump') sfx.jump(); if (ev === 'splash') { sfx.splash(); back(); }
-    if (p.ground && p.x > 2) for (const [x, z, w, d, at] of HOMES) if (Math.abs(p.x - x) < w / 2 && Math.abs(p.z - z) < d / 2) p.safe = at;
+    if (p.ground && !onCourse(p)) for (const [x, z, w, d, at] of HOMES) if (Math.abs(p.x - x) < w / 2 && Math.abs(p.z - z) < d / 2) p.safe = at;
     for (const t of W.trees) if (t.wait <= 0 && Math.hypot(p.x - t.x, p.z - t.z) < 2.5) { t.wait = 12; const n = S.own.basket ? 6 : 3; S.stock[t.kind] += n; sfx.pop(); toast(`+${n} ${FRUIT[t.kind].many}`, 1200); hud(); save(); }
     const reach = S.own.magnet ? 5 : 1.5; for (const c of W.coins) if (c.wait <= 0 && Math.hypot(p.x - c.x, p.z - c.z, p.y + 1 - c.y) < reach) { c.wait = 60; pay(25); sfx.coin(); }
     tower();
@@ -286,7 +288,7 @@ function step(dt) {
   moveCrowd(dt);
   if (pet) { const gx = p.x - Math.sin(p.turn - .9) * 1.6, gz = p.z - Math.cos(p.turn - .9) * 1.6, k = 1 - Math.exp(-dt * 5), y = p.y + 2.6 + Math.sin(performance.now() / 300) * .2; pet.position.lerp(new W.T.Vector3(gx, y, gz), k); pet.rotation.y = p.turn; const w = Math.sin(performance.now() / 60) * .6; pet.wings[0].rotation.z = -w; pet.wings[1].rotation.z = w; }
   if ((qT -= dt) < 0 && playing) { qT = .4; hud(); const at = quest().at; arrow.at = at; beam.visible = !!at; if (at) beam.position.set(at[0], 10, at[1]); }
-  const a = arrow.at, far = a && Math.hypot(a[0] - p.x, a[1] - p.z); arrow.visible = playing && !busy && far > 5 && p.x > 2;
+  const a = arrow.at, far = a && Math.hypot(a[0] - p.x, a[1] - p.z); arrow.visible = playing && !busy && far > 5 && !onCourse(p);
   if (arrow.visible) { arrow.rotation.y = Math.atan2(a[0] - p.x, a[1] - p.z); arrow.position.set(p.x + Math.sin(arrow.rotation.y) * 2, p.y + .25, p.z + Math.cos(arrow.rotation.y) * 2); }
   beam.material.opacity = .22 + Math.sin(performance.now() / 300) * .08; W.tick(dt);
 }
