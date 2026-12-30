@@ -394,3 +394,20 @@ It is practice for core skills, not a curriculum, and nobody has measured its ef
 - Change the number in `sw.js` with every release.
 
 Tests: `node --test tests/frog-gulp.test.mjs tests/frog-gulp-games.test.mjs`. Pages: `https://<your-username>.github.io/claude/frog-gulp/`.
+
+# Coin Cove: blocky 3D money and math island (`app/coin-cove/`)
+
+A 3D island game for kids around age 10, part shop-building game and part obstacle course. The math is how you play, not a quiz between levels.
+
+- **Fruit stall:** pick fruit, work out what customers owe, and count out change.
+- **Crate dock:** compare unit prices. You can buy a bad deal, and you see what it cost you.
+- **Bridges:** choose planks whose fractions or decimals add up to the gap. Each bridge opens an island; then there are paid repair jobs.
+- **Lemonade lab:** five days to find the price that earns the most profit.
+- **Crown tower:** a jumping course where only the pad with the right answer holds you.
+- **Workshop:** spend earnings on speed, a double jump, hats and a parrot.
+- **Levels:** each of the five skills has five levels. Players start at level 2. Three clean answers in a row move it up, two misses in a row move it down. The menu shows a grown-up every skill's level and first-try score.
+- Keyboard and mouse, or touch. Progress stays in that browser. No accounts, chat, ads or real money.
+
+`logic.js` holds the questions and level rules, `world.js` the 3D world and movement, `app.js` the stations, quests and screens. `vendor/` is three.js 0.160.0 (MIT). Change the number in `sw.js` with every release. Open `#test` to get `window.cove` for debugging.
+
+Tests: `node --test tests/coin-cove.test.mjs`. Pages: `https://<your-username>.github.io/claude/coin-cove/`.
