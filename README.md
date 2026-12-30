@@ -404,8 +404,12 @@ A 3D island game for kids around age 10, part shop-building game and part obstac
 - **Bridges:** choose planks whose fractions or decimals add up to the gap. Each bridge opens an island; then there are paid repair jobs.
 - **Lemonade lab:** five days to find the price that earns the most profit.
 - **Crown tower:** a jumping course where only the pad with the right answer holds you.
+- **Ice yard (Frosty Peaks):** count the blocks in ice walls and forts to learn volume.
+- **Treasure dig (Sunset Desert):** walk a big coordinate grid and dig where the clue says.
+- **Temple path (Jungle Ruins):** hop only on the stones that fit the rule: multiples, factors, primes or equal fractions.
+- **To explore:** seven islands and an islet, with a hedge maze, a mountain, a pyramid and a temple. A free ferry links every island that is open.
 - **Workshop:** spend earnings on speed, a double jump, hats and a parrot.
-- **Levels:** each of the five skills has five levels. Players start at level 2. Three clean answers in a row move it up, two misses in a row move it down. The menu shows a grown-up every skill's level and first-try score.
+- **Levels:** each of the eight skills has five levels. Players start at level 2. Three clean answers in a row move it up, two misses in a row move it down. The menu shows a grown-up every skill's level and first-try score.
 - Keyboard and mouse, or touch. Progress stays in that browser. No accounts, chat, ads or real money.
 
 `logic.js` holds the questions and level rules, `world.js` the 3D world and movement, `app.js` the stations, quests and screens. `vendor/` is three.js 0.160.0 (MIT). Change the number in `sw.js` with every release. Open `#test` to get `window.cove` for debugging.
