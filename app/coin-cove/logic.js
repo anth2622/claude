@@ -18,6 +18,7 @@ export const SKILLS = {
   ice: { name: 'Volume', where: 'Ice yard' },
   dig: { name: 'Coordinates', where: 'Treasure dig' },
   path: { name: 'Multiples, factors and primes', where: 'Temple path' },
+  boss: { name: 'Number pairs', where: 'King Gloop' },
 };
 export const CASH = [1000, 500, 100, 25, 10, 5, 1];
 export const MAX_LEVEL = 5, START_LEVEL = 2; // level 1 is there for anyone who finds the start too hard
@@ -200,4 +201,19 @@ export function makePath(level, r = Math.random) {
   else { const [a, b] = pick(r, [[1, 2], [2, 3], [3, 4], [2, 5]]); rule = `Fractions equal to ${a}/${b}`; good = range(2, 10).map(k => `${a * k}/${b * k}`); bad = range(2, 10).flatMap(k => [`${a * k + 1}/${b * k}`, `${a * k}/${b * k + 1}`]); }
   good = shuffle(r, good); bad = shuffle(r, bad);
   return { rule, rows: range(0, PATH_ROWS - 1).map(i => { const a = String(good[i % good.length]), options = shuffle(r, [a, String(bad[i * 2]), String(bad[i * 2 + 1])]); return { a, options, right: options.indexOf(a) }; }) };
+}
+
+// ---- King Gloop: six numbers float around him, and exactly one pair makes the number on his shield.
+export function makeBoss(level, r = Math.random) {
+  const add = level === 1 || level === 4 && r() < .5, d = level === 4 && add ? 10 : 1; // level 4 mixes in decimals
+  for (;;) {
+    const one = () => add ? int(r, 2, level === 1 ? 20 : 49) : level === 2 ? int(r, 2, 9) : level === 3 ? int(r, 3, 12) : int(r, 2, 20);
+    const nums = [...new Set(Array.from({ length: 6 }, one))]; if (nums.length < 6) continue;
+    const f = (a, b) => add ? a + b : a * b, target = f(nums[0], nums[1]);
+    if (d === 10 && nums.some(n => n % 10 === 0) || level === 3 && target < 24 || level === 5 && target < 60) continue;
+    let ways = 0; for (let i = 0; i < 6; i++) for (let j = i + 1; j < 6; j++) if (f(nums[i], nums[j]) === target) ways++;
+    if (ways !== 1) continue;
+    const t = n => d === 1 ? String(n) : (n / d).toFixed(1), mix = shuffle(r, nums);
+    return { sign: add ? '+' : '×', verb: add ? 'add up to' : 'multiply to', target: t(target), nums: mix.map(t), isPair: (i, j) => f(mix[i], mix[j]) === target, says: (i, j) => `${t(mix[i])} ${add ? '+' : '×'} ${t(mix[j])} = ${t(f(mix[i], mix[j]))}` };
+  }
 }

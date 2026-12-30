@@ -408,10 +408,13 @@ A 3D island game for kids around age 10, part shop-building game and part obstac
 - **Treasure dig (Sunset Desert):** walk a big coordinate grid and dig where the clue says.
 - **Temple path (Jungle Ruins):** hop only on the stones that fit the rule: multiples, factors, primes or equal fractions.
 - **To explore:** seven islands and an islet, with a hedge maze, a mountain, a pyramid and a temple. A free ferry links every island that is open.
+- **King Gloop (Palm Islet):** a boss fight. Pop the two number bubbles that add or multiply to his shield number, and jump over his shock waves.
+- **Action:** a bubble blaster and bouncing gloops to pop, a glider, bounce pads, sky rings, a hoverboard, and day and night.
+- **Pets:** eight eggs are hidden around the world. Travel 150 meters to hatch each one; every pet has its own power. Nothing is random and nothing costs real money.
 - **Workshop:** spend earnings on speed, a double jump, hats and a parrot.
-- **Levels:** each of the eight skills has five levels. Players start at level 2. Three clean answers in a row move it up, two misses in a row move it down. The menu shows a grown-up every skill's level and first-try score.
+- **Levels:** each of the nine skills has five levels. Players start at level 2. Three clean answers in a row move it up, two misses in a row move it down. The menu shows a grown-up every skill's level and first-try score.
 - Keyboard and mouse, or touch. Progress stays in that browser. No accounts, chat, ads or real money.
 
-`logic.js` holds the questions and level rules, `world.js` the 3D world and movement, `app.js` the stations, quests and screens. `vendor/` is three.js 0.160.0 (MIT). Change the number in `sw.js` with every release. Open `#test` to get `window.cove` for debugging.
+`logic.js` holds the questions and level rules, `world.js` the 3D world and movement, `action.js` the blaster, gloops, rings, pets, boss and day and night, `app.js` the stations, quests and screens. `vendor/` is three.js 0.160.0 (MIT). Change the number in `sw.js` with every release. Open `#test` to get `window.cove` for debugging.
 
 Tests: `node --test tests/coin-cove.test.mjs`. Pages: `https://<your-username>.github.io/claude/coin-cove/`.

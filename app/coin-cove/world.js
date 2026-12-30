@@ -62,13 +62,17 @@ export function createWorld(canvas) {
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
   const scene = new T.Scene(); scene.fog = new T.Fog(0xbdeaff, 75, 290);
   const camera = new T.PerspectiveCamera(60, 1, .1, 500);
-  scene.add(new T.HemisphereLight(0xe3f6ff, 0xc9b48a, 2));
+  const hemi = new T.HemisphereLight(0xe3f6ff, 0xc9b48a, 2); scene.add(hemi);
   const sun = new T.DirectionalLight(0xfff0d0, 2.4); sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -36, right: 36, top: 36, bottom: -36, near: 1, far: 130 }); sun.shadow.bias = -.0006; sun.shadow.normalBias = .04;
   scene.add(sun, sun.target);
   const sky = new T.Mesh(new T.SphereGeometry(380, 24, 12), new T.MeshBasicMaterial({ side: T.BackSide, fog: false, depthWrite: false, map: canvasTexture(4, 256, (g) => {
     const f = g.createLinearGradient(0, 0, 0, 256); f.addColorStop(0, '#1b8fe6'); f.addColorStop(.32, '#5cc0f7'); f.addColorStop(.5, '#d6f4ff'); f.addColorStop(1, '#bdeaff'); g.fillStyle = f; g.fillRect(0, 0, 4, 256);
   }) })); scene.add(sky);
+
+  // night: 0 is day, 1 is midnight
+  const nightSky = new T.Mesh(new T.SphereGeometry(370, 24, 12), new T.MeshBasicMaterial({ side: T.BackSide, fog: false, depthWrite: false, transparent: true, opacity: 0, map: canvasTexture(4, 256, (g) => { const f = g.createLinearGradient(0, 0, 0, 256); f.addColorStop(0, '#050d2b'); f.addColorStop(.4, '#142a63'); f.addColorStop(.5, '#2d4a8c'); f.addColorStop(1, '#1a2f5e'); g.fillStyle = f; g.fillRect(0, 0, 4, 256); }) })); nightSky.renderOrder = -1; sky.renderOrder = -2; scene.add(nightSky);
+  const setSky = (n, fog, dusk) => { nightSky.material.opacity = n; nightSky.visible = n > .01; sky.material.color.setRGB(1, 1 - dusk * .3, 1 - dusk * .42); sun.intensity = 2.4 - n * 1.5; sun.color.setRGB(1 - n * .35, .94 - n * .2 - dusk * .15, .8 + n * .2 - dusk * .3); hemi.intensity = 2 - n * .95; clouds.children.forEach(c => c.children.forEach(m => m.material.color.setScalar(1 - n * .6))); };
 
   // Still boxes are drawn together in one go, which keeps phones fast.
   const still = [], solids = [];
@@ -110,10 +114,11 @@ export function createWorld(canvas) {
       block(x, 0, z, w, 5, d, 0x9aa7b4);
       for (const k of [-1, 1]) { const px = x + (b.axis === 'z' ? k * 2.2 : 0), pz = z + (b.axis === 'x' ? k * 2.2 : 0); block(px, 1.8, pz, .6, 1.8, .6, 0x7b8794); box(px, 2, pz, .8, .4, .8, 0xffc93c); }
     }
-    b.block = solid(b.wall[0], 40, b.wall[1], b.wall[2], 60, b.wall[3]);
+    b.extra = []; b.block = solid(b.wall[0], 40, b.wall[1], b.wall[2], 60, b.wall[3]);
     b.group = new T.Group(); scene.add(b.group);
   }
-  solid(37, 40, 34, 94, 60, 1); // the jungle is reached from the desert, not from the dock
+  // More invisible walls, so nobody can glide past a bridge they have not built
+  bridges[2].extra.push(solid(-36, 40, -28, 128, 60, 1)); bridges[5].extra.push(solid(37, 40, 34, 94, 60, 1), solid(-10, 40, 84, 1, 60, 100));
   // Lays planks across a gap. lengths are in the puzzle's units, gap is the full distance.
   function layPlanks(i, lengths, gap, done) {
     const b = bridges[i], dir = Math.sign(b.to - b.from), k = 10 / gap; b.group.clear(); let at = 0;
@@ -124,7 +129,7 @@ export function createWorld(canvas) {
     });
     if (done) {
       for (const k2 of [-1, 1]) b.axis === 'x' ? mesh(b.x, 1, b.z + k2 * 1.75, 10, .16, .16, lam(0xffffff), b.group) : mesh(b.x + k2 * 1.75, 1, b.z, .16, .16, 10, lam(0xffffff), b.group);
-      if (b.block) { solids.splice(solids.indexOf(b.block), 1); b.block = null; b.axis === 'x' ? solid(b.x, 0, b.z, 10.2, .5, 3.6) : solid(b.x, 0, b.z, 3.6, .5, 10.2); }
+      if (b.block) { for (const w of [b.block, ...b.extra]) solids.splice(solids.indexOf(w), 1); b.block = null; b.axis === 'x' ? solid(b.x, 0, b.z, 10.2, .5, 3.6) : solid(b.x, 0, b.z, 3.6, .5, 10.2); }
     }
   }
 
@@ -212,6 +217,8 @@ export function createWorld(canvas) {
   const chest = (x, y, z) => { const g = new T.Group(); mesh(0, .5, 0, 1.6, 1, 1.1, lam(0x9a5a2b), g); mesh(0, 1.2, 0, 1.7, .5, 1.2, lam(0xb86f38), g); mesh(0, .9, .58, .4, .5, .1, lam(0xffc300), g); g.position.set(x, y, z); scene.add(g); return g; };
   chest(16, 3, 88).rotation.y = Math.PI / 2; const loot = chest(0, 0, 0); loot.visible = false; let ice = null;
   const showIce = b => { if (ice) scene.remove(ice); ice = new T.Group(); const k = .6, m = [lam(0x9fdcff), lam(0xc4ecff)]; for (let i = 0; i < b[0]; i++) for (let j = 0; j < b[1]; j++) for (let h = 0; h < b[2]; h++) if (!i || !j || i === b[0] - 1 || j === b[1] - 1 || h === b[2] - 1) mesh(112 + i * k, .3 + h * k, 19 + j * k, k * .97, k * .97, k * .97, m[(i + j + h) % 2], ice); scene.add(ice); };
+  // Bounce pads
+  for (const [x, y, z] of [[-34, 3.9, 1], [2, 0, 12], [-70, 0, 14.5], [44, 0, 0], [66, 0, -5], [60, 0, -50], [128, 12.6, -14], [104, 0, 6], [146, 9.1, 99], [134, 0, 50], [36, 9.8, 58.6], [64, 0, 53]]) { box(x, y + .14, z, 2.4, .28, 2.4, 0x5b2bd0); box(x, y + .3, z, 1.9, .16, 1.9, 0xff5fd2); solid(x, y + .4, z, 2.4, .4, 2.4, { bounce: 25 }); }
   // Ferry posts
   const ferries = [[-6, 16], [60, 9], [62, -38], [8, -39], [97, 22], [97, 46], [73, 45]]; for (const [x, z] of ferries) { block(x, 2.6, z, .3, 2.6, .3, 0xffffff); box(x, 2.3, z, 1.8, .9, .2, 0x1487e0); box(x, 2.3, z + .12, 1.2, .16, .06, 0xffffff); }
 
@@ -266,21 +273,23 @@ export function createWorld(canvas) {
   }
   function movePlayer(dt, input, perks) { // returns 'splash', 'jump' or nothing
     let ev; const fx = -Math.sin(view.yaw), fz = -Math.cos(view.yaw); let mx = fx * input.f - fz * input.r, mz = fz * input.f + fx * input.r; const l = Math.hypot(mx, mz); if (l > 1) { mx /= l; mz /= l; }
-    const v = perks.shoes ? 11.5 : 8.6; pl.speed = Math.min(1, l) * v;
+    pl.boarding = !!perks.board; const v = (pl.gliding ? 14 : perks.board ? 18 : perks.shoes ? 11.5 : 8.6) * (perks.fast ? 1.15 : 1); if (pl.gliding && l < .1) { mx = Math.sin(pl.turn); mz = Math.cos(pl.turn); } pl.speed = Math.min(1, Math.hypot(mx, mz)) * v;
     if (l > .1) { const want = Math.atan2(mx, mz); pl.turn += Math.atan2(Math.sin(want - pl.turn), Math.cos(want - pl.turn)) * Math.min(1, dt * 14); }
     if (pl.ground?.mover) { pl.x += pl.ground.dx; pl.z += pl.ground.dz; }
     slide('x', mx * v * dt); slide('z', mz * v * dt);
     pl.late = pl.ground ? .1 : pl.late - dt;
-    if (input.jump) { input.jump = false; if (pl.late > 0) { pl.vy = 15; pl.jumps = 1; pl.late = 0; ev = 'jump'; } else if (perks.boots && pl.jumps < 2) { pl.vy = 13.5; pl.jumps = 2; ev = 'jump'; } }
-    pl.vy = Math.max(-34, pl.vy - 40 * dt); const was = pl.y; pl.y += pl.vy * dt; pl.ground = null;
-    for (const s of solids) if (hit(s, pl.x, pl.y, pl.z)) { const top = s.y + s.h / 2; if (pl.vy <= 0 && was >= top - .5) { pl.y = top; pl.vy = 0; pl.ground = s; pl.jumps = 0; } else if (pl.vy > 0) { pl.y = s.y - s.h / 2 - H; pl.vy = 0; } }
+    if (input.jump) { input.jump = false; if (pl.late > 0) { pl.vy = perks.high ? 17.5 : 15; pl.jumps = 1; pl.late = 0; ev = 'jump'; } else if (perks.boots && pl.jumps < 2) { pl.vy = 13.5; pl.jumps = 2; pl.arm = true; ev = 'jump'; } else pl.arm = true; }
+    if (pl.ground) pl.arm = false;
+    pl.vy = Math.max(-34, pl.vy - 40 * dt); pl.gliding = !!(perks.glide && pl.arm && input.hold && !pl.ground && pl.vy < 0); if (pl.gliding) pl.vy = Math.max(pl.vy, perks.far ? -2 : -3.2); const was = pl.y; pl.y += pl.vy * dt; pl.ground = null;
+    for (const s of solids) if (hit(s, pl.x, pl.y, pl.z)) { const top = s.y + s.h / 2; if (pl.vy <= 0 && was >= top - .5) { pl.y = top; pl.vy = 0; if (s.bounce) { pl.vy = s.bounce; pl.jumps = 1; pl.late = 0; pl.arm = false; ev = 'bounce'; } else { pl.ground = s; pl.jumps = 0; pl.gliding = false; } } else if (pl.vy > 0) { pl.y = s.y - s.h / 2 - H; pl.vy = 0; } }
     if (pl.y < WATER - 1.2) ev = 'splash';
     return ev;
   }
+  const shove = (dx, dz) => { slide('x', dx); slide('z', dz); };
   const respawn = () => { [pl.x, pl.y, pl.z] = pl.safe; pl.vy = 0; pl.y += .1; pl.ground = null; };
 
   const near = o => Math.abs(o.x - pl.x) < 85 && Math.abs(o.z - pl.z) < 85; // small things far away are not drawn
-  let time = 0;
+  const hooks = {}; let time = 0;
   function tick(dt) {
     time += dt;
     for (const m of course.movers) { const nz = m.z + Math.sin(time * .9 + m.t) * 4; m.s.dz = nz - m.s.z; m.s.z = nz; m.m.position.z = nz; }
@@ -288,7 +297,7 @@ export function createWorld(canvas) {
     for (const t of trees) { if (t.wait > 0) t.wait -= dt; const k = t.wait <= 0 && near(t); t.fruit.forEach(f => { f.visible = k; }); }
     course.crown.m.rotation.y = time; mill.rotation.z = time * .7; clouds.position.x = Math.sin(time * .01) * 40;
     for (let i = 0; i < wp.count; i++) wp.array[i * 3 + 1] = Math.sin(base[i * 3] * .11 + time) * .16 + Math.cos(base[i * 3 + 2] * .13 + time * .8) * .16; wp.needsUpdate = true;
-    pl.root.position.set(pl.x, pl.y, pl.z); pl.root.rotation.y = pl.turn; animate(pl, dt, pl.speed, !pl.ground && pl.late <= 0);
+    pl.root.position.set(pl.x, pl.y, pl.z); pl.root.rotation.y = pl.turn; animate(pl, dt, pl.boarding ? 0 : pl.speed, !pl.ground && pl.late <= 0); hooks.look?.(dt);
     sky.position.set(pl.x, 0, pl.z); sun.position.set(pl.x + 26, pl.y + 46, pl.z + 22); sun.target.position.set(pl.x, pl.y, pl.z);
     let to, at; if (view.fixed) { [to, at] = view.fixed; } else { const cp = Math.cos(view.pitch); at = [pl.x, pl.y + 2.4, pl.z]; to = [at[0] + Math.sin(view.yaw) * cp * view.dist, Math.max(WATER + 1, at[1] + Math.sin(view.pitch) * view.dist), at[2] + Math.cos(view.yaw) * cp * view.dist]; }
     const k = view.fixed ? 1 - Math.exp(-dt * 4) : 1 - Math.exp(-dt * 14); eye.lerp(new T.Vector3(...to), k); look.lerp(new T.Vector3(...at), k); camera.position.copy(eye); camera.lookAt(look);
@@ -311,5 +320,5 @@ export function createWorld(canvas) {
     g.pads.forEach((p, i) => dressPad(p, puzzle.options[i], g.y));
   }
   const drop = s => { const i = solids.indexOf(s); if (i >= 0) solids.splice(i, 1); };
-  return { T, scene, renderer, camera, view, pl, trees, coins, bridges, course, solids, dig, path, loot, showIce, dressPath, ferries, layPlanks, movePlayer, respawn, tick, dressGate, drop, mesh, lam };
+  return { T, scene, renderer, camera, view, pl, trees, coins, bridges, course, solids, dig, path, loot, showIce, dressPath, ferries, layPlanks, movePlayer, shove, hooks, setSky, respawn, tick, dressGate, drop, mesh, lam };
 }

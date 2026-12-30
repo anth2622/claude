@@ -1,7 +1,7 @@
 // Change the number in CACHE with every release: that is how installed apps notice an update.
 // Caches the app so it plays offline.
-const CACHE = 'coin-cove-v3';
-const SHELL = ['./', 'index.html', 'styles.css', 'app.js', 'world.js', 'logic.js', 'vendor/three.module.min.js',
+const CACHE = 'coin-cove-v4';
+const SHELL = ['./', 'index.html', 'styles.css', 'app.js', 'world.js', 'action.js', 'logic.js', 'vendor/three.module.min.js',
   'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {

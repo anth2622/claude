@@ -97,3 +97,11 @@ test('temple path: one stone in each row fits the rule', () => {
   };
   many((l, r) => { const p = L.makePath(l, r); assert.equal(p.rows.length, L.PATH_ROWS); for (const w of p.rows) { assert.equal(new Set(w.options).size, 3); w.options.forEach((o, i) => assert.equal(fits(p.rule, o), i === w.right, `${p.rule}: ${w.options}`)); } });
 });
+
+test('King Gloop: exactly one pair breaks the shield', () => {
+  many((l, r) => {
+    const q = L.makeBoss(l, r), n = q.nums.map(Number); assert.equal(new Set(n).size, 6); let ways = 0;
+    for (let i = 0; i < 6; i++) for (let j = i + 1; j < 6; j++) { const v = q.sign === '+' ? n[i] + n[j] : n[i] * n[j], hit = Math.abs(v - Number(q.target)) < 1e-9; assert.equal(q.isPair(i, j), hit, q.says(i, j)); ways += hit; }
+    assert.equal(ways, 1);
+  });
+});
