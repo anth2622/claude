@@ -11,7 +11,8 @@ const all = RECIPES.map(prepare), get = id => all.find(r => r.id === id);
 const diets = (...lines) => dietsOf(lines.map(readIngredient));
 
 test('library is well formed', () => {
-  assert.equal(all.length, 1100);
+  assert.equal(all.length, 946);
+  assert.deepEqual(all.filter(r => !PHOTOS[r.id]).map(r => r.id), [], 'every recipe has a photo');
   assert.deepEqual(problems(RECIPES, CHEFS), []);
   for (const c of Object.values(REGIONS).flat()) assert.ok(all.some(r => r.cuisine === c), c);
   for (const c of Object.keys(CHEFS)) assert.ok(all.some(r => r.chef === c), c);

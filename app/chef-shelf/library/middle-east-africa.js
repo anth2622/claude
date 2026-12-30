@@ -170,94 +170,6 @@ export default `
 * Lay the breads on a baking sheet, spread with the onions and their oil, and warm in the oven for 5 minutes.
 * Top with the chicken, its juices, the pine nuts and parsley.
 
-# pomegranate-lamb-shoulder | Pomegranate-braised lamb shoulder with chickpeas | Michael Solomonov | Middle Eastern | Main | Lamb | 30 | 330 | 720 | 3 | 8 | pieces #6b2430 #4a1a1c #e0bd74
-> Salted overnight, roasted for a crust, then braised in pomegranate juice until spoonable.
-- 5 lb bone-in lamb shoulder
-- 2 tbsp salt
-- 1 tbsp ground allspice
-- 1 tbsp ground fennel seeds
-- 1 cup dried chickpeas
-- 4 cups pomegranate juice
-- 6 cloves garlic; crushed
-- 0.25 cup mint; torn
-- black pepper
-* Rub the lamb with the salt, allspice, fennel and plenty of pepper. Chill overnight. Soak the chickpeas overnight in plenty of water.
-* Heat the oven to 475°F. Roast the lamb in a deep pan for 30 minutes until browned. Lower the oven to 300°F.
-* Drain the chickpeas and add them around the lamb with the garlic, pomegranate juice and enough water to come halfway up. Cover tightly and braise for about 5 hours, until the bone pulls out easily.
-* Lift out the lamb and skim the fat. Boil the sauce and chickpeas on the stove until lightly syrupy.
-* Spoon over the lamb and scatter with mint.
-
-# kofta-siniyah | Kofta baked with tahini | Sami Tamimi | Middle Eastern | Main | Lamb | 25 | 20 | 0 | 2 | 4 | meatballs #ead9b4 #7b4527 #58903a
-> Torpedo-shaped lamb and beef kofta, browned and set in a lemony tahini sauce.
-- 0.75 lb ground lamb
-- 0.75 lb ground beef
-- 1 small onion; grated and squeezed dry
-- 2 cloves garlic; crushed
-- 0.5 cup parsley; finely chopped
-- 1.5 tsp ground allspice
-- 1 tsp ground cinnamon
-- 0.67 cup tahini
-- 3 tbsp lemon juice
-- 2 tbsp olive oil
-- 3 tbsp pine nuts; toasted
-- salt and black pepper
-* Heat the oven to 425°F. Mix the meats, onion, half the garlic, most of the parsley, the spices, 1½ teaspoons of salt and some pepper. Shape into 3-inch torpedoes.
-* Whisk the tahini, lemon juice, the rest of the garlic, ½ teaspoon of salt and about ¾ cup of water until it pours like cream.
-* Brown the kofta in the oil on all sides, about 6 minutes. Move to a baking dish.
-* Pour the sauce around and bake for 8 to 10 minutes, until the sauce thickens and the meat reaches 160°F. Top with pine nuts and the last of the parsley.
-
-# cauliflower-hazelnut-salad | Roasted cauliflower and hazelnut salad | Yotam Ottolenghi | Middle Eastern | Side | Vegetables | 15 | 35 | 0 | 1 | 4 | grains #d9b36a #8a5428 #b4203a
-> Cauliflower with celery, pomegranate and warm spice in the dressing.
-- 1 head cauliflower; in small florets
-- 5 tbsp olive oil
-- 0.33 cup hazelnuts
-- 1 stalk celery; sliced on an angle
-- 0.33 cup parsley leaves
-- 0.33 cup pomegranate seeds
-- 0.25 tsp ground cinnamon
-- 0.25 tsp ground allspice
-- 1 tbsp sherry vinegar
-- 1.5 tsp maple syrup
-- salt and black pepper
-* Heat the oven to 425°F. Toss the cauliflower with 3 tablespoons of the oil, salt and pepper. Roast for 25 to 35 minutes until browned.
-* Toast the hazelnuts on a small tray in the same oven for 5 to 7 minutes, watching closely. Cool and chop roughly.
-* Whisk the rest of the oil with the cinnamon, allspice, vinegar and maple syrup.
-* Cool the cauliflower, then toss with the dressing, nuts, celery, parsley and pomegranate. Taste for salt.
-
-# squash-tahini-zaatar | Roasted squash and red onion with tahini | Yotam Ottolenghi | Middle Eastern | Side | Vegetables | 15 | 40 | 0 | 1 | 4 | petals #e08a2e #8f3557 #efe0bd
-> Butternut wedges and charred red onion under tahini sauce, pine nuts and za’atar.
-- 2.5 lb butternut squash; in thick wedges, skin on
-- 2 red onions; in wedges
-- 3 tbsp olive oil
-- 3 tbsp tahini
-- 1.5 tbsp lemon juice
-- 1 small clove garlic; crushed
-- 3 tbsp pine nuts
-- 1 tbsp za’atar
-- 1 tbsp parsley; chopped
-- salt and black pepper
-* Heat the oven to 450°F. Toss the squash and onions with the oil, 1 teaspoon of salt and some pepper. Roast skin-side down for 30 to 40 minutes, taking the onions out early if they darken.
-* Whisk the tahini with the lemon juice, garlic, a pinch of salt and 2 to 3 tablespoons of water until it is like honey.
-* Toast the pine nuts in a dry pan, stirring, until golden.
-* Arrange the vegetables on a platter. Drizzle with the sauce and scatter with the nuts, za’atar and parsley.
-
-# charred-tomatoes-yogurt | Hot charred tomatoes with cold yogurt | Yotam Ottolenghi | Middle Eastern | Starter | Vegetables | 10 | 20 | 0 | 1 | 4 | meatballs #f7f1e2 #d63a28 #6b8f3a
-> Blistered cherry tomatoes straight from the oven onto fridge-cold yogurt.
-- 12 oz cherry tomatoes
-- 3 tbsp olive oil
-- 0.75 tsp cumin seeds
-- 0.5 tsp brown sugar
-- 3 cloves garlic; thinly sliced
-- 3 sprigs thyme
-- 1 lemon; zest only
-- 1.5 cups Greek yogurt; very cold
-- 1 tsp Aleppo pepper flakes
-- salt and black pepper
-* Heat the oven to 425°F. Mix the tomatoes with the oil, cumin, sugar, garlic, thyme, half the lemon zest, ½ teaspoon of salt and some pepper in a snug baking dish.
-* Roast for about 15 minutes, then broil for 4 to 5 minutes until the skins blacken in places.
-* Meanwhile, stir the rest of the zest and a pinch of salt into the yogurt. Keep it in the fridge.
-* Spread the cold yogurt on a plate. Spoon over the hot tomatoes and their juices, sprinkle with the pepper flakes and serve at once with bread if you like.
-
 # orange-almond-cake | Orange and almond cake | Claudia Roden | Middle Eastern | Dessert | Sweets | 20 | 180 | 60 | 1 | 10 | cake #e39a34 #c97a22 #fbf0d8
 > A Sephardic cake made with whole boiled oranges, peel and all. No flour, butter or oil.
 - 2 large oranges; washed
@@ -292,23 +204,6 @@ export default `
 * Boil the macaroni in salted water until tender and drain.
 * Layer the lentil rice, macaroni, sauce and chickpeas in bowls. Pile the onions on top.
 
-# samke-harra | Baked fish with spicy tahini | Traditional | Middle Eastern | Main | Seafood | 15 | 20 | 0 | 1 | 4 | slab #ead8ae #f3ead6 #c9432b
-> A dish from the Lebanese coast: white fish under tahini, cilantro and chile.
-- 1.5 lb skinless cod fillets; or another firm white fish
-- 3 tbsp olive oil
-- 0.5 cup tahini
-- 0.25 cup lemon juice
-- 4 cloves garlic; crushed
-- 1 bunch cilantro; chopped
-- 1 red chile; finely chopped
-- 0.5 tsp ground coriander
-- 0.33 cup walnuts; chopped
-- salt
-* Heat the oven to 400°F. Rub the fish with 1 tablespoon of the oil and ½ teaspoon of salt and bake for 6 minutes.
-* Whisk the tahini, lemon juice, ½ teaspoon of salt and about ½ cup of water until it pours.
-* Cook the garlic, chile and ground coriander in the rest of the oil for 1 minute. Add most of the cilantro and stir until wilted, then mix into the tahini.
-* Pour off any liquid from the fish. Spoon over the sauce, scatter with walnuts and bake for 8 to 10 minutes, until the fish flakes and reaches 145°F. Top with the last of the cilantro.
-
 # zaatar-manakish | Za’atar manakish | Traditional | Middle Eastern | Breakfast | Baking | 25 | 16 | 75 | 2 | 6 | pizza #6d7a2e #d9ad66 #efe3bc
 > Lebanese breakfast flatbread, dimpled so the za’atar oil stays put.
 - 3 cups bread flour
@@ -340,39 +235,6 @@ export default `
 * Press a little more than half into a buttered 12-inch ovenproof pan. Mix the cheeses and spread on top, leaving a small border. Cover with the rest of the pastry and press down.
 * Bake for 35 to 40 minutes, until deep golden at the edges.
 * Loosen the sides and flip onto a platter. Pour over most of the syrup, scatter with pistachios and serve hot, with more syrup on the side.
-
-# freekeh-soup | Chicken and freekeh soup | Traditional | Middle Eastern | Soup | Chicken | 15 | 65 | 0 | 1 | 6 | soup #b8a05a #e6cf9c #6a8f38
-> Smoky green wheat simmered in chicken broth until thick and nubbly.
-- 2 lb bone-in chicken thighs; skin removed
-- 1 onion; halved
-- 1 stick cinnamon
-- 4 allspice berries
-- 1 bay leaf
-- 1 cup freekeh cracked wheat; rinsed well
-- 2 tbsp olive oil
-- 0.25 cup parsley; chopped
-- 1 lemon; in wedges
-- salt and black pepper
-* Cover the chicken, onion, cinnamon, allspice, bay leaf and 2 teaspoons of salt with 9 cups of water. Simmer for 35 minutes, skimming, until the chicken reaches 175°F.
-* Strain the broth. Shred the meat and throw away the bones and spices.
-* Toast the freekeh in the oil for 2 minutes. Add 8 cups of the broth and simmer for 25 minutes, until tender and lightly thickened.
-* Return the chicken, warm through and season with salt and pepper. Serve with parsley and lemon.
-
-# kuku-sabzi | Kuku sabzi | Samin Nosrat | Persian | Main | Eggs and cheese | 30 | 40 | 0 | 2 | 6 | round #3f6b2c #6f9440 #d9b24a
-> An Iranian frittata that is mostly greens and herbs, with just enough egg to bind it.
-- 1.5 lb Swiss chard; about 2 bunches
-- 6 tbsp olive oil
-- 1 leek; white and pale green part, finely sliced
-- 2 cups cilantro; finely chopped
-- 1 cup dill; finely chopped
-- 0.5 tsp ground turmeric
-- 7 eggs
-- salt and black pepper
-* Strip the chard leaves and wash them. Wilt in 1 tablespoon of the oil, cool, squeeze very dry and chop.
-* Soften the leek in 2 tablespoons of the oil with a pinch of salt for about 12 minutes. Cool slightly.
-* Mix the chard, leek, herbs, turmeric, 1¼ teaspoons of salt and some pepper. Stir in the eggs one at a time until the greens are just bound.
-* Heat the remaining oil in a 10-inch nonstick pan over medium heat. Add the mixture, press it flat and cook for 8 to 10 minutes until the underside is dark golden.
-* Slide onto a plate, flip back into the pan and cook for another 6 to 8 minutes, until set in the middle. Serve warm or cool.
 
 # mast-o-khiar | Cucumber and herb yogurt | Samin Nosrat | Persian | Side | Vegetables | 15 | 0 | 15 | 1 | 6 | soup #f3f1e2 #8fb765 #a83450
 > Mast-o-khiar: thick yogurt with cucumber, raisins, walnuts and dried mint, served beside rice.
@@ -579,23 +441,6 @@ export default `
 * Meanwhile, prick the eggplants and char under the broiler for 35 to 40 minutes, turning, until soft. Peel, drain in a colander and mash.
 * Melt the butter, stir in the flour for 2 minutes, then whisk in the milk until thick. Beat in the eggplant and cook for 5 minutes. Stir in the cheese and season.
 * Spread the eggplant on plates, spoon the lamb on top and finish with parsley.
-
-# circassian-chicken | Circassian chicken | Claudia Roden | Turkish | Starter | Chicken | 25 | 35 | 60 | 2 | 6 | slab #e4d2ac #cbb083 #c4471f
-> Cold shredded chicken in a pale walnut and bread sauce, streaked with paprika oil.
-- 1.5 lb boneless chicken breasts
-- 1 onion; quartered
-- 1 bay leaf
-- 2 slices white bread; crusts removed
-- 1.75 cups walnuts
-- 1 clove garlic; crushed
-- 2 tbsp walnut oil; or olive oil
-- 1 tsp paprika
-- 2 tbsp parsley; chopped
-- salt and black pepper
-* Cover the chicken, onion, bay leaf and 1½ teaspoons of salt with water. Simmer gently for 15 to 20 minutes, until the chicken reaches 165°F. Cool a little, shred, and strain the broth.
-* Soak the bread in some of the broth and squeeze it. Grind the walnuts finely, then blend with the bread, garlic and about 1¼ cups of broth to a sauce like thick cream. Season.
-* Mix two thirds of the sauce with the chicken. Spread on a platter and cover with the rest. Chill for 1 hour.
-* Warm the oil with the paprika for a few seconds. Drizzle over and scatter with parsley.
 
 # lahmacun | Lahmacun | Musa Dağdeviren | Turkish | Main | Lamb | 35 | 20 | 60 | 2 | 4 | pizza #a8361f #dca767 #5f9a3c
 > Thin, crackly flatbread with a scraping of spiced lamb. Add lemon and parsley, then roll it up.
@@ -812,39 +657,6 @@ export default `
 * Uncover, crush with a potato masher and cook for 10 to 15 minutes, until thick and the oil separates.
 * Stir in the lemon juice and cilantro. Serve warm or cold.
 
-# moroccan-carrot-salad | Moroccan carrot salad with cumin | Traditional | Moroccan | Side | Vegetables | 10 | 10 | 0 | 1 | 4 | rounds #ee7d22 #f29a3f #4c9038
-> Just-tender carrot coins dressed while hot, so they take in the garlic and lemon.
-- 1.5 lb carrots; in ¼-inch coins
-- 2 cloves garlic; peeled
-- 3 tbsp olive oil
-- 2 tbsp lemon juice
-- 1 tsp ground cumin
-- 1 tsp paprika
-- 0.25 tsp cayenne pepper
-- 0.25 cup cilantro; chopped
-- salt
-* Simmer the carrots and garlic in salted water for 7 to 9 minutes, until just tender. Drain.
-* Mash the garlic cloves in a bowl and stir in the oil, lemon juice, cumin, paprika, cayenne and ½ teaspoon of salt.
-* Toss the hot carrots in the dressing. Add the cilantro and serve warm or cool.
-
-# kefta-tagine | Kefta tagine with eggs | Traditional | Moroccan | Main | Beef | 20 | 35 | 0 | 1 | 4 | eggs #b83a1e #fdf3dc #5f8f3a
-> Small spiced meatballs in tomato sauce, with eggs cracked in at the end.
-- 1 lb ground beef
-- 1 onion; grated, divided
-- 4 cloves garlic; crushed, divided
-- 2 tsp ground cumin
-- 1 tbsp paprika
-- 0.25 tsp cayenne pepper
-- 0.5 cup parsley; chopped
-- 2 tbsp olive oil
-- 28 oz canned crushed tomatoes
-- 4 eggs
-- salt and black pepper
-* Mix the beef with half the onion, half the garlic, half the cumin and paprika, the cayenne, half the parsley, 1 teaspoon of salt and some pepper. Roll into 1-inch balls.
-* Cook the rest of the onion and garlic in the oil for 5 minutes. Add the rest of the cumin and paprika, the tomatoes and ½ teaspoon of salt. Simmer for 12 minutes.
-* Add the meatballs, cover and simmer for 10 to 12 minutes, turning once, until they reach 160°F.
-* Crack in the eggs, cover and cook for 4 to 6 minutes, until the whites are set. Scatter with the rest of the parsley.
-
 # bissara | Bissara | Traditional | Moroccan | Soup | Beans and lentils | 10 | 50 | 0 | 1 | 4 | soup #b9b356 #d9cf7e #b5401f
 > A thick winter soup of split fava beans, eaten early in the morning with bread and oil.
 - 2 cups dried split fava beans; skinless, rinsed
@@ -857,36 +669,6 @@ export default `
 * Put the beans and garlic in a pot with 7 cups of water. Boil, skim the foam, then simmer for 40 to 45 minutes until the beans fall apart.
 * Blend until smooth with 1 teaspoon of the cumin, 1½ teaspoons of salt, half the oil and the lemon juice. Add hot water if it is too thick.
 * Simmer for 5 minutes more. Serve with the rest of the oil, cumin and the paprika on top.
-
-# chermoula-fish | Baked fish with chermoula | Traditional | Moroccan | Main | Seafood | 15 | 35 | 0 | 1 | 4 | slab #6f8f34 #f2e7cf #dd4a2c
-> White fish on sliced potatoes and tomatoes, under a loose cilantro and cumin marinade.
-- 1 cup cilantro; packed
-- 0.5 cup parsley; packed
-- 4 cloves garlic
-- 2 tsp ground cumin
-- 2 tsp paprika
-- 0.25 cup lemon juice
-- 0.5 cup olive oil
-- 1 lb Yukon Gold potatoes; very thinly sliced
-- 3 tomatoes; sliced
-- 1.5 lb halibut fillets; or another firm white fish
-- salt
-* Heat the oven to 425°F. Blend the herbs, garlic, spices, lemon juice, oil and 1 teaspoon of salt to a loose sauce.
-* Toss the potatoes with a third of the sauce and ½ teaspoon of salt. Spread in a baking dish, top with the tomatoes and bake for 20 to 22 minutes, until nearly tender.
-* Coat the fish with half the remaining sauce and lay it on top. Bake for 10 to 13 minutes, until it flakes and reaches 145°F.
-* Spoon over the last of the sauce, kept separate from the raw fish, and serve.
-
-# moroccan-orange-salad | Oranges with cinnamon and orange blossom | Traditional | Moroccan | Dessert | Sweets | 15 | 0 | 0 | 1 | 4 | petals #f08c1e #f7ac45 #7a3d1a
-> The usual end to a big Moroccan meal, ready in minutes.
-- 5 navel oranges
-- 1 tbsp orange blossom water
-- 1 tbsp powdered sugar
-- 0.5 tsp ground cinnamon
-- 2 tbsp almonds; toasted and sliced
-- 6 mint leaves; torn
-* Cut the peel and white pith off the oranges with a sharp knife. Slice them into thin rounds and lay them on a plate, with any juice.
-* Sprinkle with the orange blossom water and sugar.
-* Dust with the cinnamon and scatter with the almonds and mint. Serve cool.
 
 # baghrir | Baghrir | Traditional | Moroccan | Breakfast | Baking | 10 | 35 | 30 | 1 | 4 | round #edc36c #d79a3a #a85c1c
 > Semolina pancakes cooked on one side only, with hundreds of holes to catch honey butter.
@@ -904,22 +686,6 @@ export default `
 * Cook for 2 to 3 minutes, until the top is full of holes and no longer wet. Cool the pan base briefly under water between pancakes if they brown too fast. Do not stack them while hot.
 * Melt the butter with the honey and pour over the pancakes.
 
-# misir-wat | Misir wat | Traditional | Ethiopian | Main | Beans and lentils | 15 | 50 | 0 | 1 | 4 | stew #a02f16 #c9572a #e6b15a
-> Red lentils simmered in berbere and slow-cooked onion until thick enough to scoop with injera.
-- 2 red onions; very finely chopped
-- 0.33 cup vegetable oil
-- 2 tbsp berbere spice
-- 4 cloves garlic; crushed
-- 1 tbsp ginger; grated
-- 2 tbsp tomato paste
-- 1.5 cups red lentils; rinsed
-- 0.25 tsp ground cardamom
-- salt
-* Cook the onions in a dry heavy pot over medium-low heat for 10 minutes, stirring and adding a splash of water if they stick. Add the oil and cook for 5 minutes.
-* Stir in the berbere, garlic, ginger and tomato paste. Cook gently for 5 minutes, adding water by the spoonful so the spice doesn’t burn.
-* Add the lentils and 4 cups of water. Simmer for 25 to 30 minutes, stirring often, until soft and thick.
-* Stir in the cardamom and 1¼ teaspoons of salt. Serve with injera or rice.
-
 # shiro-wat | Shiro wat | Traditional | Ethiopian | Main | Beans and lentils | 10 | 20 | 0 | 1 | 4 | stew #c4702a #dd9444 #5a8c34
 > A smooth, spicy chickpea flour stew that comes together in half an hour.
 - 1 red onion; very finely chopped
@@ -934,38 +700,6 @@ export default `
 * Whisk the chickpea flour with 1 cup of cold water until smooth. Pour 2 cups of hot water into the pot, then whisk in the paste.
 * Simmer on low for 10 minutes, whisking often, until thick and no longer tasting raw. Add water if it gets stiff. Season with about 1 teaspoon of salt.
 * Top with the jalapeño and serve bubbling, with injera.
-
-# gomen | Gomen | Traditional | Ethiopian | Side | Vegetables | 15 | 35 | 0 | 1 | 4 | pieces #2f5f2a #4a7f38 #cfe0a0
-> Collard greens cooked soft with ginger, garlic and green chile.
-- 1.5 lb collard greens; stems removed
-- 3 tbsp olive oil
-- 1 onion; finely chopped
-- 4 cloves garlic; chopped
-- 1 tbsp ginger; grated
-- 0.25 tsp ground cardamom
-- 1 jalapeño; seeded and sliced
-- 1 tbsp lemon juice
-- salt
-* Boil the greens in salted water for 8 to 10 minutes. Drain, keeping 1 cup of the water. Squeeze and chop.
-* Soften the onion in the oil for 6 minutes. Add the garlic, ginger and cardamom for 1 minute.
-* Add the greens, the saved water and ½ teaspoon of salt. Cover and cook on low for 15 minutes, until tender and nearly dry.
-* Stir in the jalapeño and lemon juice and cook for 2 minutes more.
-
-# atakilt-wat | Atakilt wat | Traditional | Ethiopian | Side | Vegetables | 15 | 35 | 0 | 1 | 6 | stew #dfbd45 #ee8a2c #c5d584
-> Mild turmeric cabbage, potatoes and carrots, a cool foil for hot stews.
-- 0.25 cup olive oil
-- 1 onion; sliced
-- 3 cloves garlic; chopped
-- 1 tbsp ginger; grated
-- 1 tsp ground turmeric
-- 0.5 tsp ground cumin
-- 4 carrots; in thick sticks
-- 1 lb Yukon Gold potatoes; in wedges
-- 1 small cabbage; about 1.5 lb, in strips
-- salt and black pepper
-* Soften the onion in the oil for 5 minutes. Stir in the garlic, ginger, turmeric and cumin for 1 minute.
-* Add the carrots, potatoes, 1¼ teaspoons of salt and ½ cup of water. Cover and cook for 10 minutes.
-* Pile in the cabbage and cover again. Cook on medium-low for 18 to 20 minutes, stirring now and then, until everything is tender. Finish with pepper.
 
 # beef-tibs | Beef tibs | Traditional | Ethiopian | Main | Beef | 15 | 12 | 0 | 1 | 4 | pieces #7a341f #9c4a2a #4f9038
 > Cubes of beef seared fast with onion, rosemary and jalapeño in spiced butter.

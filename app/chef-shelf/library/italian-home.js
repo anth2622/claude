@@ -102,29 +102,6 @@ export default `
 * Add the tomatoes and basil, season, and simmer for 15 minutes.
 * Slip in the meatballs. Simmer on low, partly covered, for 45 minutes, stirring gently. They are done at 160°F. Serve over spaghetti or with bread.
 
-# sunday-gravy | Sunday gravy with sausage and ribs | Traditional | Italian American | Main | Pork | 30 | 210 | 0 | 2 | 8 | stew #a82a18 #6e2f1e #4a8a3a
-> The pot that simmers all Sunday. Toss the sauce with pasta first, then serve the meat as its own course.
-- 2 lb pork spareribs; cut into single ribs
-- 1.5 lb sweet Italian pork sausage links
-- 1 lb beef chuck; in 3-inch pieces
-- 3 tbsp olive oil
-- 1 onion; finely chopped
-- 6 cloves garlic; minced
-- 6 oz canned tomato paste
-- 1 cup dry red wine
-- 84 oz canned whole tomatoes; crushed by hand
-- 2 cups water
-- 2 bay leaves
-- 1 bunch basil; divided
-- 1.5 lb rigatoni
-- 1 cup Pecorino Romano cheese; grated
-- salt and black pepper
-* Season the ribs and beef. Brown the ribs, beef and sausages in the oil in a very large pot, in batches, about 10 minutes each. Set aside.
-* Cook the onion in the fat for 8 minutes. Add the garlic and tomato paste and stir for 3 minutes, until the paste darkens. Boil the wine in the pot for 2 minutes.
-* Add the tomatoes, water, bay leaves and half the basil. Return the ribs and beef and simmer on low, partly covered, for 2 hours, stirring now and then.
-* Add the sausages and simmer for 45 minutes more, until they reach 160°F and the ribs are falling from the bone. Skim the fat and season.
-* Boil the rigatoni until al dente. Toss with plenty of sauce and half the Pecorino. Serve the meat on a platter with more sauce, cheese and the rest of the basil.
-
 # eggplant-rollatini | Eggplant rollatini | Traditional | Italian American | Main | Vegetables | 35 | 60 | 0 | 2 | 6 | rounds #b8371f #f6ead0 #4a8c3a
 > Roasted eggplant rolled around ricotta, then baked in tomato sauce. No frying needed.
 - 2 lb eggplants; cut lengthwise into ¼-inch slices
@@ -183,23 +160,6 @@ export default `
 * Spread 1 cup of sauce in a deep 9-by-13-inch dish. Add 4 noodles, half the ricotta, a third of the mozzarella and a quarter of the remaining sauce. Repeat.
 * Finish with the last 4 noodles, all the remaining sauce, and the rest of the mozzarella and Parmesan.
 * Cover with oiled foil and bake for 30 minutes. Uncover and bake for 25 minutes more, until browned and bubbling. Rest for 20 minutes before cutting.
-
-# stuffed-shells | Spinach and ricotta stuffed shells | Traditional | Italian American | Main | Pasta and rice | 30 | 55 | 0 | 1 | 6 | petals #c23c22 #f7ead0 #3f7d38
-> Big shells hold a good spoonful of filling. They freeze well before baking, too.
-- 12 oz jumbo pasta shells
-- 10 oz frozen chopped spinach; thawed and squeezed dry
-- 24 oz ricotta cheese; whole milk
-- 1 egg; beaten
-- 0.75 cup Parmesan cheese; grated, divided
-- 10 oz mozzarella cheese; shredded, divided
-- 0.25 tsp grated nutmeg
-- 4 cups marinara sauce
-- salt and black pepper
-* Heat the oven to 375°F. Boil the shells for 2 minutes less than the package says. Drain, rinse with cool water and spread out.
-* Mix the spinach, ricotta, egg, half the Parmesan, half the mozzarella and the nutmeg. Season well.
-* Spread 2 cups of the sauce in a 9-by-13-inch dish. Spoon about 2 tablespoons of filling into each shell and set them open side up in the sauce.
-* Spoon over the remaining sauce and scatter with the rest of the cheeses. Cover with foil and bake for 25 minutes.
-* Uncover and bake for 15 minutes more, until bubbling and hot in the center.
 
 # manicotti | Cheese manicotti with homemade crepes | Traditional | Italian American | Main | Pasta and rice | 40 | 60 | 30 | 2 | 6 | rounds #c23c22 #fbf0d6 #4a8c3a
 > Many Italian American grandmothers use thin crepes, not pasta tubes. They are softer and easier to fill.
@@ -271,26 +231,6 @@ export default `
 * Add the garlic and oregano for 1 minute. Add the wine and boil for 2 minutes, scraping the pan.
 * Stir in the tomatoes and nestle in the sausages. Cover and simmer for 12 to 15 minutes, until they reach 160°F inside.
 * Stir in the vinegar and season with salt and pepper.
-
-# beef-braciole | Beef braciole | Traditional | Italian American | Main | Beef | 35 | 150 | 0 | 3 | 6 | rounds #a83420 #6b3520 #4a8c3a
-> Thin beef rolled around garlicky crumbs and cheese, then simmered in sauce until you can cut it with a fork.
-- 2 lb beef top round; in 8 thin slices, pounded ¼ inch thick
-- 0.75 cup dried breadcrumbs
-- 0.75 cup Pecorino Romano cheese; grated
-- 0.25 cup parsley; chopped
-- 0.25 cup pine nuts; optional
-- 5 cloves garlic; minced, divided
-- 5 tbsp olive oil; divided
-- 4 oz prosciutto; thinly sliced
-- 1 onion; chopped
-- 0.5 cup dry red wine
-- 42 oz canned crushed tomatoes
-- salt and black pepper
-* Mix the breadcrumbs, Pecorino, parsley, pine nuts if using, half the garlic and 3 tablespoons of the oil.
-* Season the beef lightly. Lay prosciutto on each slice and press on the crumbs, leaving a small border. Roll up tightly, tuck in the sides and tie with kitchen string.
-* Brown the rolls on all sides in the rest of the oil in a wide pot, about 8 minutes. Set aside.
-* Cook the onion in the pot for 6 minutes, then add the remaining garlic for 1 minute. Add the wine and boil for 2 minutes. Stir in the tomatoes and season.
-* Return the rolls, cover and simmer on low for 1.5 to 2 hours, turning now and then, until a fork slides in easily. Remove the string before serving in the sauce.
 
 # shrimp-fra-diavolo | Shrimp fra diavolo | Traditional | Italian American | Main | Seafood | 15 | 30 | 0 | 1 | 4 | noodles #d23c1e #f39a6a #4a8c3a
 > Shrimp in a tomato sauce with a real kick. Add more pepper flakes if you dare.
@@ -404,23 +344,6 @@ export default `
 * Add the pasta and vegetables, lemon zest, 1 tablespoon of lemon juice and the Parmesan. Toss, loosening with pasta water until glossy.
 * Season with salt, pepper and more lemon. Top with the basil.
 
-# linguine-red-clam-sauce | Linguine with red clam sauce | Traditional | Italian American | Main | Seafood | 15 | 30 | 30 | 1 | 4 | noodles #d04a2a #efd9b0 #4a8c3a
-> The tomato one. Fresh clams open right in the sauce and season it with their juice.
-- 3 lb littleneck clams
-- 1 lb linguine
-- 0.25 cup olive oil
-- 5 cloves garlic; sliced
-- 0.5 tsp red pepper flakes
-- 0.5 cup dry white wine
-- 28 oz canned whole tomatoes; crushed by hand
-- 0.25 cup parsley; chopped
-- salt
-* Soak the clams in cold salted water for 30 minutes, then scrub them. Throw out any with broken shells, or open ones that don't close when tapped.
-* Cook the garlic and pepper flakes in the oil in a wide pot for 1 minute. Add the wine for 2 minutes, then the tomatoes. Simmer for 15 minutes.
-* Add the clams, cover and cook over medium-high for 6 to 9 minutes, until they open. Throw out any that stay shut.
-* Meanwhile, boil the linguine in lightly salted water until just short of al dente. Save 1 cup of the water and drain.
-* Toss the linguine with the clams and sauce for 1 minute, adding pasta water if tight. Taste for salt and add the parsley.
-
 # clams-oreganata | Baked clams oreganata | Traditional | Italian American | Starter | Seafood | 30 | 15 | 30 | 2 | 4 | petals #cda25c #e9d09a #4f8a3c
 > Garlicky, lemony crumbs over juicy clams. Ask the fish market to open them if you like.
 - 24 littleneck clams
@@ -494,26 +417,6 @@ export default `
 * Add the garlic and oregano for 1 minute. Pour in the wine and boil for 2 minutes, then add the stock. Set the chicken on top, skin up.
 * Roast for 35 to 40 minutes, until the potatoes are tender and the chicken is at least 175°F.
 * Lift the chicken and potatoes to a platter. Simmer the peas in the pan juices for 3 minutes, swirl in the butter and pour over. Add the parsley.
-
-# chicken-sorrentino | Chicken Sorrentino | Traditional | Italian American | Main | Chicken | 25 | 45 | 0 | 2 | 4 | slab #b8452a #f8e8be #5b3357
-> A cutlet stacked with prosciutto, eggplant and mozzarella, in a quick Marsala tomato sauce.
-- 1 lb eggplant; in 8 rounds, ⅓ inch thick
-- 5 tbsp olive oil; divided
-- 1.5 lb chicken breasts; halved flat into 4 to 8 cutlets
-- 0.33 cup all-purpose flour
-- 3 cloves garlic; minced
-- 0.5 cup dry Marsala wine
-- 0.5 cup chicken stock
-- 1 cup marinara sauce
-- 4 oz prosciutto; thinly sliced
-- 8 oz fresh mozzarella cheese; sliced and patted dry
-- 6 basil leaves; torn
-- salt and black pepper
-* Heat the oven to 425°F. Brush the eggplant with 3 tablespoons of the oil, salt it lightly and roast for 20 minutes, turning once, until soft.
-* Season the chicken lightly and dredge it in the flour. Brown in the rest of the oil in a large ovenproof skillet for 3 minutes a side. Set aside.
-* Cook the garlic in the pan for 30 seconds. Add the Marsala and boil for 2 minutes, then add the stock and marinara and simmer for 5 minutes.
-* Return the chicken to the pan. Top with the prosciutto, eggplant and mozzarella.
-* Bake for 10 to 12 minutes, until the cheese has melted and the chicken reaches 165°F. Scatter with the basil.
 
 # stuffed-artichokes | Stuffed artichokes | Traditional | Italian American | Starter | Vegetables | 35 | 60 | 0 | 2 | 4 | petals #7d8f4a #d9b46a #4f7a38
 > Garlicky crumbs tucked between every leaf. Pull, scrape with your teeth, and repeat.
@@ -643,28 +546,6 @@ export default `
 * Simmer for 15 to 20 minutes, until the greens are silky and the broth is lightly thick.
 * Remove the rind. Season and serve with the Pecorino.
 
-# antipasto-salad | Chopped antipasto salad | Traditional | Italian American | Main | Vegetables | 25 | 0 | 0 | 1 | 4 | bibimbap #7fae4c #c8432e #f3dfa0
-> The deli counter in a bowl, with a sharp oregano dressing.
-- 1 head romaine lettuce; chopped
-- 0.5 small radicchio; shredded
-- 15 oz canned chickpeas; drained and rinsed
-- 1 cup cherry tomatoes; halved
-- 4 oz salami; cut into strips
-- 4 oz provolone cheese; cubed
-- 0.5 cup roasted red peppers; sliced
-- 0.33 cup pickled pepperoncini; sliced
-- 0.33 cup black olives; pitted
-- 0.25 small red onion; thinly sliced
-- 3 tbsp red wine vinegar
-- 1 tsp dried oregano
-- 1 clove garlic; finely grated
-- 0.33 cup olive oil
-- salt and black pepper
-* Whisk the vinegar, oregano, garlic, ½ teaspoon of salt and some pepper. Slowly whisk in the oil.
-* Toss the red onion and chickpeas in the dressing in a large bowl and leave for 10 minutes while you chop the rest.
-* Add the romaine, radicchio, tomatoes, salami, provolone, red peppers, pepperoncini and olives.
-* Toss well, taste for salt and serve right away.
-
 # spaghetti-meat-sauce | Weeknight spaghetti with meat sauce | Traditional | Italian American | Main | Beef | 10 | 45 | 0 | 1 | 6 | noodles #c03a22 #8a3a22 #4a8c3a
 > The red sauce most of us grew up on, made from a pound of beef and two cans of tomatoes.
 - 1 lb ground beef
@@ -705,25 +586,6 @@ export default `
 * Turn the green layer onto a parchment-lined board. Spread with half the jam. Add the plain layer, the rest of the jam and then the red. Wrap, weigh down with a pan and a few cans, and chill for 3 hours.
 * Melt the chocolate with the oil. Spread half over the top and chill for 20 minutes until set. Flip, coat the other side and chill for 30 minutes.
 * Trim the edges and cut into 48 small bars with a warm knife, 2 for each person.
-
-# ricotta-cookies | Glazed ricotta cookies | Traditional | Italian American | Dessert | Baking | 25 | 30 | 90 | 1 | 20 | rounds #f3e0b4 #fffaf0 #e85a8a
-> Soft, cakey and a little lemony, with a thin glaze and bright sprinkles.
-- 2 cups all-purpose flour
-- 1 tsp baking powder
-- 0.5 tsp salt
-- 0.5 cup butter; softened
-- 1 cup sugar
-- 1 egg
-- 1 cup ricotta cheese; whole milk
-- 1 tsp vanilla extract
-- 1 lemon; zest and juice
-- 1.5 cups powdered sugar
-- 2 tbsp rainbow sprinkles
-* Beat the butter and sugar for 3 minutes until fluffy. Beat in the egg, ricotta, vanilla and lemon zest. Stir in the flour, baking powder and salt until just combined. Chill for 30 minutes.
-* Heat the oven to 350°F and line two baking sheets. Drop heaped tablespoons of dough 2 inches apart, to make about 40.
-* Bake one sheet at a time for 12 to 14 minutes, until set and barely gold underneath. Cool completely, about 1 hour.
-* Whisk the powdered sugar with about 2 tablespoons of lemon juice until thick but pourable.
-* Dip the tops in the glaze and add the sprinkles before it sets.
 
 # zeppole | Zeppole | Traditional | Italian American | Dessert | Baking | 15 | 25 | 75 | 2 | 6 | meatballs #dfa857 #fff6e6 #f7ecd6
 > Street fair fried dough, puffy and light, buried in powdered sugar.
@@ -773,24 +635,6 @@ export default `
 * Bake for 16 to 19 minutes, until lightly golden.
 * Cool completely on the sheets, about 30 minutes. They firm up outside and stay chewy within.
 
-# anginetti | Lemon knot cookies | Traditional | Italian American | Dessert | Baking | 35 | 30 | 45 | 1 | 15 | petals #f0d9a2 #fffbea #f3e06a
-> Anginetti, the tender iced knots on every wedding cookie tray.
-- 3.25 cups all-purpose flour; plus more for rolling
-- 1 tbsp baking powder
-- 0.25 tsp salt
-- 0.5 cup butter; softened
-- 0.5 cup sugar
-- 3 eggs
-- 0.25 cup milk
-- 1 lemon; zest and juice
-- 1 tsp vanilla extract
-- 2 cups powdered sugar
-* Heat the oven to 350°F and line two baking sheets. Beat the butter and sugar until fluffy. Beat in the eggs, milk, lemon zest and vanilla. It may look curdled.
-* Stir in the flour, baking powder and salt to make a soft dough. Rest it for 15 minutes.
-* On a lightly floured surface, roll tablespoons of dough into 6-inch ropes and tie each in a loose knot. You should get about 30.
-* Bake one sheet at a time for 12 to 14 minutes, until set and pale gold underneath. Cool for 30 minutes.
-* Mix the powdered sugar with about 3 tablespoons of lemon juice until thick and smooth. Dip the tops and leave to set.
-
 # italian-ice-lemon | Lemon Italian ice | Traditional | Italian American | Dessert | Sweets | 15 | 5 | 270 | 1 | 6 | soup #f8ec9a #fdf8d8 #a8c95a
 > The paper cup kind from the corner stand. It should be smooth, so give it a turn in the blender.
 - 3 cups water; divided
@@ -802,64 +646,6 @@ export default `
 * Off the heat, add the rest of the water and the lemon juice. Strain and cool for 30 minutes.
 * Pour into a metal pan and freeze for 3 to 4 hours, scraping with a fork every hour, until icy and firm.
 * Break into chunks and blend briefly until smooth and scoopable. Serve at once, or freeze for 30 minutes to firm it up.
-
-# chicken-cutlet-broccoli-rabe-hero | Chicken cutlet and broccoli rabe hero | Traditional | Italian American | Main | Chicken | 25 | 30 | 0 | 2 | 4 | burger #dba850 #c98a3a #4a7f35
-> Crisp cutlets, bitter greens and sharp provolone on a seeded roll.
-- 1.25 lb chicken breasts; halved flat and pounded ⅓ inch thick
-- 0.33 cup all-purpose flour
-- 2 eggs; beaten
-- 1.25 cups dried breadcrumbs
-- 0.33 cup Parmesan cheese; grated
-- 0.75 cup vegetable oil; for frying
-- 1 bunch broccoli rabe; tough ends trimmed
-- 2 tbsp olive oil
-- 4 cloves garlic; sliced
-- 0.25 tsp red pepper flakes
-- 4 seeded hero bread rolls; split
-- 6 oz sharp provolone cheese; thinly sliced
-- salt and black pepper
-* Boil the broccoli rabe in salted water for 2 minutes, then drain and squeeze dry. Chop it and cook with the olive oil, garlic, pepper flakes and some salt for 5 minutes.
-* Mix the breadcrumbs with the Parmesan. Season the chicken and coat it in flour, egg and crumbs.
-* Heat the vegetable oil in a wide skillet over medium-high until a crumb sizzles. Fry the cutlets in batches for 3 to 4 minutes a side, until golden and 165°F inside. Drain on a rack.
-* Line the rolls with provolone. Warm them in a 400°F oven for 4 minutes, until the cheese softens.
-* Fill with the hot cutlets and broccoli rabe.
-
-# ziti-chicken-broccoli | Ziti with chicken and broccoli | Traditional | Italian American | Main | Pasta and rice | 15 | 25 | 0 | 1 | 4 | grains #f3e3b4 #ead09a #4f9440
-> Boston’s red sauce restaurant order, with garlic, white wine and a little cream.
-- 0.75 lb ziti pasta
-- 1 lb broccoli; in small florets
-- 1 lb chicken breasts; in 1-inch pieces
-- 3 tbsp olive oil
-- 5 cloves garlic; sliced
-- 0.5 cup dry white wine
-- 0.75 cup chicken stock
-- 0.5 cup heavy cream
-- 2 tbsp butter
-- 0.75 cup Parmesan cheese; grated
-- salt and black pepper
-* Boil the ziti in salted water, adding the broccoli for the last 3 minutes. Save 1 cup of the water and drain.
-* Meanwhile, season the chicken. Brown it in the oil in a large skillet over medium-high for 6 to 7 minutes, until 165°F inside. Set aside.
-* Cook the garlic in the pan for 1 minute over medium. Add the wine and boil for 2 minutes. Add the stock and cream and simmer for 4 minutes.
-* Toss in the ziti, broccoli, chicken, butter and Parmesan. Loosen with pasta water until the sauce clings. Season with pepper.
-
-# pork-chops-vinegar-peppers | Pork chops with vinegar peppers | Traditional | Italian American | Main | Pork | 15 | 35 | 45 | 1 | 4 | slab #b97a45 #c93a28 #d9b43a
-> Hot, tangy and rich. The pickling liquid from the peppers makes the sauce.
-- 4 bone-in pork chops; about 1 inch thick
-- 1 tsp salt
-- 2 tbsp olive oil
-- 1 onion; sliced
-- 5 cloves garlic; sliced
-- 6 hot pickled cherry peppers; quartered, seeds removed
-- 0.25 cup pickled cherry pepper brine; from the jar
-- 0.75 cup chicken stock
-- 1 sprig rosemary
-- 2 tbsp butter
-- black pepper
-* Season the chops with the salt and some pepper. Leave at room temperature for 40 minutes, then pat dry.
-* Sear in the oil in a large heavy skillet over medium-high for 4 minutes a side, until browned. Set aside.
-* Cook the onion in the pan over medium for 7 minutes. Add the garlic and peppers for 2 minutes.
-* Add the brine, stock and rosemary and boil for 4 minutes until reduced by a third. Return the chops and simmer for 4 to 6 minutes, until they reach 145°F.
-* Rest the chops for 5 minutes on a platter. Swirl the butter into the sauce and spoon it over.
 
 # toasted-ravioli | Toasted ravioli | Traditional | Italian American | Starter | Pasta and rice | 20 | 20 | 15 | 1 | 6 | petals #d99e4c #f0cc85 #c23c22
 > A St. Louis bar snack: ravioli breaded and fried until crunchy, with sauce for dipping.
@@ -891,28 +677,6 @@ export default `
 * Beat the eggs with the Pecorino, a little salt and plenty of pepper.
 * Pour the eggs over the peppers. Fold gently for 2 to 3 minutes, until softly set with no liquid egg left.
 * Split the bread, cut it in 4 and pile on the eggs.
-
-# chicken-murphy | Chicken Murphy | Traditional | Italian American | Main | Chicken | 20 | 50 | 0 | 2 | 6 | stew #b5562c #e3bd62 #cf3a28
-> North Jersey’s skillet of chicken, sausage, potatoes and hot cherry peppers.
-- 1.5 lb boneless chicken thighs; in 2-inch pieces
-- 0.75 lb hot Italian pork sausage links; in 1-inch pieces
-- 1.5 lb Yukon Gold potatoes; in 1-inch chunks
-- 5 tbsp olive oil; divided
-- 1 onion; sliced
-- 1 red bell pepper; sliced
-- 8 oz cremini mushrooms; quartered
-- 5 cloves garlic; sliced
-- 5 hot pickled cherry peppers; quartered
-- 0.25 cup pickled cherry pepper brine; from the jar
-- 0.5 cup dry white wine
-- 1 cup chicken stock
-- 2 tbsp parsley; chopped
-- salt and black pepper
-* Heat the oven to 425°F. Toss the potatoes with 2 tablespoons of the oil and some salt. Roast for 30 to 35 minutes, turning once, until crisp.
-* Meanwhile, season the chicken. Brown it with the sausage in 2 tablespoons of the oil in a wide pot, in batches, for 8 minutes. Set aside.
-* Cook the onion, bell pepper and mushrooms in the last of the oil for 10 minutes. Add the garlic and cherry peppers for 1 minute.
-* Pour in the brine and wine and boil for 3 minutes. Add the stock and return the meat. Simmer for 12 to 15 minutes, until the chicken is tender and 175°F and the sausage is at least 160°F.
-* Fold in the potatoes, season and scatter with the parsley.
 
 # sausage-tortellini-soup | Sausage and tortellini soup | Traditional | Italian American | Soup | Pasta and rice | 15 | 35 | 0 | 1 | 6 | soup #cc5a34 #f1dca2 #3f7d38
 > A whole dinner from one pot, with cheese tortellini and spinach.
@@ -953,24 +717,6 @@ export default `
 * Divide the dough in 4. Roll each piece into a 9-inch round on a floured surface.
 * Spoon the filling on one half of each, leaving a 1-inch border. Wet the edge, fold over, and press and crimp to seal. Cut a small slit in the top.
 * Brush with the rest of the oil, slide onto parchment and then onto the hot sheet. Bake for 18 to 22 minutes until well browned. Cool for 5 minutes and serve with the marinara.
-
-# steak-pizzaiola | Steak pizzaiola | Traditional | Italian | Main | Beef | 10 | 40 | 0 | 1 | 4 | slab #b8371f #6b3322 #4f8f3e
-> Beef in the pizza maker’s style, with tomatoes, garlic and oregano.
-- 2 lb boneless beef ribeye steaks; about 1 inch thick
-- 3 tbsp olive oil; divided
-- 5 cloves garlic; sliced
-- 0.25 tsp red pepper flakes
-- 0.5 cup dry white wine
-- 28 oz canned whole tomatoes; crushed by hand
-- 1.5 tsp dried oregano
-- 1 tbsp capers; optional
-- 2 tbsp parsley; chopped
-- salt and black pepper
-* Pat the steaks dry and season well. Sear in 1 tablespoon of the oil in a large heavy skillet over high heat for 2 to 3 minutes a side, until browned. Set aside.
-* Lower the heat to medium. Cook the garlic and pepper flakes in the rest of the oil for 1 minute. Add the wine and boil for 2 minutes.
-* Add the tomatoes, oregano, capers if using, and some salt. Simmer for 20 minutes until thick.
-* Return the steaks and their juices. Simmer for 3 to 5 minutes, turning once, until 135°F for medium-rare or 145°F for medium.
-* Rest the steaks for 5 minutes, slice, and serve with the sauce and parsley.
 
 # veal-milanese | Veal Milanese with arugula | Traditional | Italian | Main | Beef | 20 | 15 | 0 | 2 | 4 | slab #d9a24a #e8c06a #4f8f3e
 > A golden cutlet fried in butter, with a sharp little salad on top.
@@ -1103,24 +849,6 @@ export default `
 * Boil the spaghetti in salted water until just short of al dente. Save 1 cup of the water and drain.
 * Toss the spaghetti in the sauce for 2 minutes with a splash of the water. Off the heat, stir in the Parmesan and torn basil leaves.
 
-# spinach-ricotta-ravioli | Spinach and ricotta ravioli | Traditional | Italian | Main | Pasta and rice | 75 | 15 | 30 | 3 | 4 | petals #f0d58a #fbf3dc #4a8038
-> Fresh egg pasta with a light filling and a simple butter sauce. Good for a slow afternoon.
-- 2.25 cups all-purpose flour; plus more for rolling
-- 4 eggs; divided
-- 1 tbsp olive oil
-- 8 oz baby spinach
-- 1 cup ricotta cheese; drained
-- 1 cup Parmesan cheese; grated, divided
-- 0.25 tsp grated nutmeg
-- 6 tbsp butter
-- 1 lemon; zest only
-- salt and black pepper
-* Mix the flour with 3 of the eggs, the oil and a pinch of salt. If dry, add water a teaspoon at a time. Knead for 10 minutes until smooth. Wrap and rest for 30 minutes.
-* Wilt the spinach in a pan for 2 minutes. Cool, squeeze very dry and chop finely. Mix with the ricotta, half the Parmesan, the nutmeg, the last egg, salt and pepper.
-* Roll the dough into thin sheets, thin enough to see your hand through. Set teaspoons of filling 2 inches apart on half the sheets. Brush around them with water, lay the other sheets on top, press out the air and cut into squares.
-* Boil in salted water in batches for 3 to 4 minutes, until the edges are tender and the filling is hot. Save some of the water.
-* Melt the butter in a skillet with ¼ cup of the water, swirling until creamy. Turn the ravioli in it with the lemon zest and serve with the rest of the Parmesan.
-
 # tortellini-alla-panna | Tortellini with cream, ham and peas | Traditional | Italian | Main | Pasta and rice | 5 | 20 | 0 | 1 | 4 | petals #f3e2b6 #e8a0a0 #6cab48
 > Tortellini alla panna: rich, quick and popular with children.
 - 18 oz fresh cheese tortellini pasta
@@ -1225,40 +953,6 @@ export default `
 * Shape about 3 tablespoons of potato around each stick of mozzarella to make 18 small logs. Chill for 45 minutes.
 * Beat the last 2 eggs. Roll the logs in flour, egg and breadcrumbs.
 * Heat 2 inches of oil in a deep pot to 350°F. Fry 5 at a time for 3 to 4 minutes, until deep golden and hot through. Drain, salt lightly and serve hot.
-
-# sausage-and-lentils | Sausages with braised lentils | Traditional | Italian | Main | Beans and lentils | 15 | 60 | 0 | 1 | 4 | stew #7a5232 #a8553a #4f8a3c
-> Eaten at New Year for luck, since the lentils look like little coins.
-- 1.5 lb Italian pork sausage links
-- 3 tbsp olive oil; divided
-- 1 onion; finely chopped
-- 1 carrot; finely diced
-- 1 stalk celery; finely diced
-- 3 cloves garlic; minced
-- 2 tbsp tomato paste
-- 0.5 cup dry red wine
-- 1.5 cups dried small brown lentils; rinsed
-- 4 cups chicken stock
-- 1 bay leaf
-- 2 tbsp parsley; chopped
-- salt and black pepper
-* Brown the sausages in 1 tablespoon of the oil in a wide pot for 8 minutes. Set aside.
-* Cook the onion, carrot and celery in the rest of the oil for 8 minutes. Add the garlic and tomato paste for 2 minutes. Add the wine and boil until almost gone.
-* Stir in the lentils, stock and bay leaf. Cover partly and simmer for 20 minutes.
-* Nestle in the sausages. Simmer for 15 to 20 minutes more, until the lentils are tender and the sausages reach 160°F. Add a little water if dry.
-* Remove the bay leaf, season and scatter with the parsley.
-
-# broccoli-rabe-garlic | Broccoli rabe with garlic and chili | Traditional | Italian | Side | Vegetables | 10 | 10 | 0 | 1 | 4 | noodles #4f7f38 #e8d59a #c9402a
-> A quick boil tames the bitterness, then garlic and olive oil do the rest.
-- 2 bunches broccoli rabe; tough ends trimmed
-- 0.25 cup olive oil
-- 5 cloves garlic; sliced
-- 0.5 tsp red pepper flakes
-- 1 tbsp lemon juice
-- salt
-* Boil the broccoli rabe in well salted water for 2 minutes, until bright green. Drain and press out the water.
-* Warm the garlic and pepper flakes in the oil in a large skillet over medium heat for 2 minutes, until just golden.
-* Add the greens and a pinch of salt. Cook for 4 to 5 minutes, turning often, until the thick stems are tender.
-* Finish with the lemon juice.
 
 # mozzarella-in-carrozza | Mozzarella in carrozza | Traditional | Italian | Starter | Eggs and cheese | 15 | 15 | 15 | 1 | 4 | pieces #dfa648 #fff3da #c23c22
 > Mozzarella in a carriage: a fried cheese sandwich with crisp, sealed edges.
@@ -1491,22 +1185,6 @@ export default `
 * Raise the oven to 475°F and roast for 20 to 30 minutes, turning the pan, until the skin is blistered and crisp. Pour off fat if it gets deep.
 * Rest for 30 minutes. Remove the string and slice with a serrated knife.
 
-# pollo-al-mattone | Chicken under a brick | Traditional | Italian | Main | Chicken | 20 | 45 | 70 | 2 | 4 | slab #c8883a #e6b45a #5f8a42
-> Pollo al mattone. The weight presses the skin flat, so all of it turns crisp.
-- 1 whole chicken; about 3.5 lb, backbone cut out
-- 2 tsp kosher salt
-- 3 cloves garlic; finely grated
-- 1 tbsp rosemary; chopped
-- 0.5 tsp red pepper flakes
-- 1 lemon; zest, then cut in wedges
-- 3 tbsp olive oil; divided
-- black pepper
-* Press the chicken flat, breast up, until the breastbone cracks. Pat dry. Rub with the salt, garlic, rosemary, pepper flakes, lemon zest, some pepper and 2 tablespoons of the oil. Chill for 1 hour.
-* Heat the oven to 425°F. Wrap a clean brick or a heavy pan in foil. Wipe the garlic off the skin so it doesn't burn.
-* Heat the rest of the oil in a large ovenproof skillet over medium. Lay in the chicken skin side down and set the weight on top. Cook for 15 to 18 minutes, until the skin is deep golden.
-* Take off the weight with mitts and turn the chicken. Roast for 20 to 25 minutes, until the thickest part of the breast is 165°F and the thigh 175°F.
-* Rest for 10 minutes. Cut into pieces and serve with the lemon wedges. Wash the board and the weight well if raw chicken touched them.
-
 # pollo-coi-peperoni | Roman chicken with peppers | Traditional | Italian | Main | Chicken | 15 | 60 | 0 | 1 | 4 | stew #cc5a2a #e3b03c #4f8a3c
 > A Roman summer holiday dish. Make it in the morning and eat it warm at lunch.
 - 2.5 lb bone-in chicken thighs and drumsticks
@@ -1537,50 +1215,6 @@ export default `
 * Stand it on its bone for 5 minutes, moving it to the cooler side if it flares. Tuscans serve it at about 120°F to 125°F in the center. For the safest result, cook to 145°F.
 * Brush the steak with the oil, using the rosemary as a brush. Rest for 10 minutes.
 * Cut the meat off the bone and slice it thickly. Finish with pepper, the board juices and the lemon.
-
-# brasato-al-barolo | Beef braised in Barolo | Traditional | Italian | Main | Beef | 25 | 225 | 0 | 2 | 6 | stew #4f1f22 #7a3a2a #c98a4a
-> Piedmont’s Sunday roast, cooked slowly in a whole bottle of red wine.
-- 3.5 lb boneless beef chuck roast; tied
-- 3 tbsp olive oil
-- 2 onions; chopped
-- 2 carrots; chopped
-- 2 stalks celery; chopped
-- 4 cloves garlic; crushed
-- 2 tbsp tomato paste
-- 3 cups Barolo wine; or another dry Nebbiolo
-- 1 cup beef stock
-- 2 bay leaves
-- 2 sprigs rosemary
-- 1 cinnamon stick
-- 2 tbsp butter
-- salt and black pepper
-* Heat the oven to 300°F. Season the beef well and brown it on all sides in the oil in a heavy ovenproof pot, about 12 minutes. Set aside.
-* Cook the onions, carrots and celery in the pot for 10 minutes. Add the garlic and tomato paste for 2 minutes.
-* Pour in the wine and boil for 5 minutes. Add the stock, bay leaves, rosemary and cinnamon, and return the beef.
-* Cover and braise in the oven for 2.5 to 3 hours, turning once, until a fork slides in with no effort.
-* Lift out the beef and cover it. Discard the herbs and cinnamon, blend the sauce and boil for 8 to 10 minutes until it coats a spoon. Whisk in the butter and season. Slice the beef and spoon the sauce over.
-
-# polpettone | Polpettone, Italian meatloaf | Traditional | Italian | Main | Beef | 25 | 65 | 10 | 1 | 6 | slab #a8603a #f3dc9c #4a8038
-> Meatloaf with a surprise down the middle: ham, spinach and melted provolone.
-- 3 slices white sandwich bread; crusts off, torn
-- 0.5 cup milk
-- 1 lb ground beef
-- 0.5 lb ground pork
-- 1 egg; beaten
-- 0.75 cup Parmesan cheese; grated
-- 2 cloves garlic; minced
-- 3 tbsp parsley; chopped
-- 1 cup baby spinach
-- 4 oz cooked ham; thinly sliced
-- 4 oz provolone cheese; thinly sliced
-- 1 tbsp olive oil
-- 0.5 cup dry white wine
-- salt and black pepper
-* Heat the oven to 375°F. Soak the bread in the milk for 5 minutes and mash. Mix in the egg, Parmesan, garlic, parsley, 1.5 teaspoons of salt and some pepper, then the beef and pork.
-* On a sheet of parchment, pat the meat into a 9-by-12-inch rectangle. Cover with the spinach, ham and provolone, leaving a 1-inch border.
-* Use the parchment to roll it up from a short side. Pinch the seam and ends closed and set seam down in an oiled baking dish. Brush with the oil.
-* Bake for 25 minutes. Pour the wine around it and bake for 30 to 40 minutes more, until the meat reaches 160°F.
-* Rest for 10 minutes. Slice thickly and spoon over the pan juices.
 
 # vitello-tonnato | Vitello tonnato | Traditional | Italian | Main | Beef | 25 | 60 | 300 | 2 | 6 | petals #e6c9a8 #f3e6c6 #6a8a3a
 > Cold sliced veal under a creamy tuna sauce. Odd on paper, wonderful on a hot day.
@@ -1773,18 +1407,6 @@ export default `
 * Heat the oven to 350°F. Roll out a bit more than half the dough on a floured surface and line a 9-inch tart pan. Whisk the custard smooth and spread it in.
 * Roll out the rest of the dough, lay it on top and seal the edge. Brush with a little water, press on the pine nuts and prick with a fork.
 * Bake for 40 to 45 minutes, until golden. Cool for 2.5 hours and dust with the powdered sugar. Keep leftovers in the fridge.
-
-# coffee-granita | Coffee granita with whipped cream | Traditional | Italian | Dessert | Sweets | 15 | 0 | 210 | 1 | 6 | soup #3a2018 #7a4a30 #fff6e6
-> Icy coffee crystals under soft cream. In Sicily this counts as breakfast.
-- 3 cups strong hot coffee
-- 0.67 cup sugar
-- 1 tsp vanilla extract
-- 1 cup heavy cream
-- 1 tbsp powdered sugar
-* Stir the sugar into the hot coffee until it dissolves. Add the vanilla and cool for 30 minutes.
-* Pour into a wide metal pan and freeze for 45 minutes, until icy at the edges.
-* Scrape with a fork, pushing the ice to the middle. Freeze and scrape every 30 minutes for about 2 hours more, until it is all loose crystals.
-* Whip the cream with the powdered sugar to soft peaks. Layer with the granita in cold glasses.
 
 # piadina | Piadina with prosciutto and arugula | Traditional | Italian | Main | Baking | 25 | 15 | 30 | 1 | 4 | tacos #ecd3a2 #c8574a #4f8a3c
 > Romagna’s quick griddle bread, folded around soft cheese and ham.

@@ -100,20 +100,6 @@ export default `
 * Meanwhile, brown the onions slowly in the last of the oil for 20 minutes. Stir in the tablespoon of flour, then the stock, Worcestershire sauce and mustard. Simmer until glossy and season.
 * Serve the pudding straight away with the gravy.
 
-# watercress-soup | Watercress soup | Traditional | British | Soup | Vegetables | 10 | 20 | 0 | 1 | 4 | soup #5f8a3a #dfe8bd #f7f3df
-> Peppery and bright green, because the leaves go in at the very end.
-- 2 tbsp butter
-- 1 onion; chopped
-- 0.75 lb potatoes; peeled and thinly sliced
-- 4 cups vegetable stock
-- 8 oz watercress; thick stalks removed
-- 0.25 cup heavy cream
-- salt and black pepper
-* Soften the onion in the butter over low heat for 6 minutes.
-* Add the potatoes and stock and simmer for 12 minutes, until the potatoes fall apart.
-* Stir in the watercress for 1 minute, just until it wilts. Blend at once until smooth.
-* Stir in the cream, season and serve straight away, before the color dulls.
-
 # bone-marrow-parsley-salad | Roast bone marrow and parsley salad | Fergus Henderson | British | Starter | Beef | 15 | 20 | 0 | 1 | 4 | pieces #e9d9bd #b98a5c #3f8a34
 > The dish that made St. John famous. Scoop the marrow onto toast, then add salt and salad.
 - 12 beef marrow bones; center cut, 3 inches long
@@ -209,23 +195,6 @@ export default `
 * Soften the onion and carrot in half the oil for 8 minutes. Add the cream and bring just to a boil. Off the heat, stir in the cheese, lemon juice, mustard and parsley and season.
 * Put the fish, spinach and eggs in a deep baking dish and pour over the sauce. Mash the potatoes with the rest of the oil, season and spread on top.
 * Bake for 30 to 35 minutes, until golden and bubbling and the fish flakes.
-
-# chicken-in-milk | Chicken in milk | Jamie Oliver | British | Main | Chicken | 15 | 95 | 0 | 1 | 4 | pieces #cf8b3d #e8c37c #6f8f4a
-> The milk splits into soft, lemony curds around the chicken. It is meant to look that way.
-- 1 whole chicken; about 3.5 lb
-- 3 tbsp butter
-- 1 tbsp olive oil
-- 1 cinnamon stick
-- 15 sage leaves
-- 2 lemons; zest only, in wide strips
-- 10 cloves garlic; unpeeled
-- 2.25 cups whole milk
-- salt and black pepper
-* Heat the oven to 375°F. Season the chicken well.
-* Brown it all over in the butter and oil in a snug ovenproof pot, about 10 minutes. Lift out the chicken and pour off the fat.
-* Return the chicken and add the cinnamon, sage, lemon zest, garlic and milk. Cover and bake for 45 minutes.
-* Uncover, baste and bake for about 40 minutes more, until the thickest part of the thigh reaches 165°F.
-* Pull the meat off the bones and spoon over the curds, juices and soft garlic.
 
 # fish-and-chips | Fish and chips | Traditional | British | Main | Seafood | 25 | 30 | 0 | 3 | 4 | pieces #d99b3a #f0cf74 #8fb24a
 > Cod in crisp beer batter with chips fried twice, once to cook and once to color.
@@ -940,24 +909,6 @@ export default `
 * Rain in the cornmeal, whisking all the time. Cook on low for 15 to 20 minutes, stirring often, until thick and glossy and pulling away from the sides. Add a splash of water if it stiffens too soon.
 * Spoon into bowls and top with the mushrooms, cheese, dill and pepper.
 
-# ikarian-longevity-stew | Ikarian black-eyed pea stew | Diane Kochilas | Greek | Main | Beans and lentils | 15 | 60 | 0 | 1 | 4 | stew #b8632e #d9b98a #5f9a3e
-> A one-pot stew from an island known for long lives, with fennel, dill and a lot of olive oil.
-- 0.5 cup olive oil; divided
-- 1 red onion; finely chopped
-- 1 fennel bulb; chopped
-- 3 cloves garlic; chopped
-- 8 oz dried black-eyed peas; rinsed
-- 1 cup canned crushed tomatoes
-- 1 tbsp tomato paste
-- 3 cups water
-- 2 bay leaves
-- 0.5 cup dill; chopped
-- salt and black pepper
-* Soften the onion, fennel and garlic in half the oil for 12 minutes.
-* Add the peas and stir to coat. Add the tomatoes, tomato paste, water and bay, bring to a boil and cover.
-* Simmer for 40 to 45 minutes, until the peas are tender but whole. Add water if needed to keep them just covered.
-* Stir in the dill, season well and cook for 3 minutes. Pour over the rest of the oil to serve.
-
 # gigantes-honey-dill | Giant beans baked with honey and dill | Diane Kochilas | Greek | Main | Beans and lentils | 20 | 160 | 720 | 1 | 6 | stew #c9502b #f0d9ae #4f9238
 > Creamy white beans in a sweet and sour tomato sauce, from the north of Greece.
 - 1 lb dried gigantes beans; or large lima beans
@@ -1117,37 +1068,6 @@ export default `
 * Mix the cucumber with half the salt, leave for a few minutes and squeeze out as much water as you can.
 * Stir the yogurt with the garlic, oil, vinegar, dill and the rest of the salt.
 * Fold in the cucumber. Chill for an hour so the garlic mellows.
-
-# shrimp-saganaki | Shrimp saganaki | Traditional | Greek | Main | Seafood | 10 | 20 | 0 | 1 | 4 | shrimp #cc4326 #f08a62 #fbf5e6
-> Shrimp in a quick tomato and ouzo sauce, with feta softening on top.
-- 3 tbsp olive oil
-- 1 onion; finely chopped
-- 3 cloves garlic; sliced
-- 0.5 tsp red pepper flakes
-- 0.25 cup ouzo; or dry white wine
-- 14 oz canned chopped tomatoes
-- 1.5 lb large shrimp; peeled and deveined
-- 5 oz feta cheese; in chunks
-- 2 tbsp parsley; chopped
-- salt and black pepper
-* Soften the onion in the oil in a wide skillet for 6 minutes. Add the garlic and pepper flakes for 1 minute.
-* Take the pan off the heat, add the ouzo, then return it and boil until nearly gone. Add the tomatoes and simmer for 6 minutes until thick.
-* Season lightly and nestle in the shrimp. Cook for 2 minutes and turn them.
-* Dot with the feta, cover and cook for 2 to 3 minutes, until the shrimp are pink and firm. Finish with parsley.
-
-# greek-lemon-potatoes | Greek lemon potatoes | Traditional | Greek | Side | Vegetables | 10 | 80 | 0 | 1 | 6 | pieces #e6b840 #f3d674 #7d9a4a
-> They braise in lemony broth first, then roast in what is left until the edges crisp.
-- 3 lb Yukon Gold potatoes; peeled, in thick wedges
-- 0.5 cup olive oil
-- 0.33 cup lemon juice
-- 1.25 cups vegetable stock
-- 5 cloves garlic; crushed
-- 1 tbsp dried oregano
-- 1.5 tsp salt
-- black pepper
-* Heat the oven to 400°F. Toss everything together in a large metal roasting pan and spread the potatoes in one layer.
-* Roast for 40 minutes, then turn the potatoes and baste them.
-* Roast for 35 to 40 minutes more, turning once, until the liquid is gone and the potatoes are golden and crusty. Add a splash of water if the pan dries before they are tender.
 
 # strapatsada | Eggs scrambled with tomato and feta | Traditional | Greek | Breakfast | Eggs and cheese | 5 | 15 | 0 | 1 | 3 | grains #ec9a4c #f9d978 #fff6ea
 > Strapatsada, or kagianas. Cook the tomatoes nearly dry before the eggs go in.

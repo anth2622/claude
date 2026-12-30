@@ -16,7 +16,7 @@ const S = {
   pantry: load('pantry', []), saved: load('saved', []), stars: load('stars', {}), notes: load('notes', {}),
   mine: load('mine', []), shop: load('shop', []), draft: load('draft', {}),
   plan: load('plan', {}), people: load('people', 4),
-  hidden: load('hidden', []), // built-in recipes you deleted
+  hidden: load('hidden', []).filter(id => RECIPES.some(r => r.id === id)), // built-in recipes you deleted
   made: load('made', null), style: load('style', ''),
 };
 const embedded = window.self !== window.top;

@@ -233,22 +233,6 @@ export default `
 * Discard the garlic and thyme. Crack the eggs into the buttery pan over medium-low heat and cook for 3 to 4 minutes, until the whites are firm.
 * Slice the steak and serve with the eggs and toast.
 
-# maple-sage-sausage-patties | Maple sage sausage patties | Traditional | American | Breakfast | Pork | 15 | 12 | 30 | 1 | 6 | rounds #9a5a34 #6b3a20 #7f9a55
-> Homemade breakfast sausage with sage, black pepper and a little maple syrup.
-- 1.5 lb ground pork; not extra lean
-- 1.5 tsp salt
-- 1 tsp black pepper
-- 1 tbsp fresh sage; finely chopped
-- 0.5 tsp dried thyme
-- 0.25 tsp red pepper flakes
-- 0.13 tsp ground nutmeg
-- 1.5 tbsp maple syrup
-- 1 tbsp vegetable oil
-* Mix the pork with everything except the oil, using cold hands, until just sticky.
-* Shape into 12 patties about ½ inch thick, a little thinner in the middle. Chill for 30 minutes so the flavors settle.
-* Heat the oil in a skillet over medium heat. Cook the patties in batches for 3 to 4 minutes a side, until browned and 160°F in the center. Turn the heat down if the syrup darkens too fast.
-* Drain on paper towels and serve hot.
-
 # butter-croissants | Butter croissants | Traditional | French | Breakfast | Baking | 90 | 20 | 960 | 3 | 10 | pieces #d4913c #f0cf8a #9a5a22
 > A weekend project: dough and butter folded into layers that shatter when you bite.
 - 4 cups all-purpose flour
@@ -319,26 +303,6 @@ export default `
 * Oil a heavy skillet and four 3½-inch metal rings, and heat over medium-low heat. Fill each ring about ½ inch deep.
 * Cook for 8 to 10 minutes, until the top is covered with open holes and looks dry. Lift off the rings, flip and cook for 1 minute. If no holes form, thin the batter a little. Repeat with the rest.
 * Serve right away, or cool and toast later, with plenty of butter.
-
-# sour-cream-coffee-cake | Sour cream coffee cake | Traditional | American | Breakfast | Baking | 25 | 50 | 30 | 1 | 12 | cake #d9a860 #8a4f24 #f3dfb4
-> A tender cake with a cinnamon ribbon in the middle and thick crumbs on top.
-- 2.75 cups all-purpose flour
-- 0.75 cup brown sugar
-- 1 tbsp ground cinnamon
-- 1 cup butter; soft, divided
-- 1 cup sugar
-- 3 eggs
-- 2 tsp vanilla extract
-- 1.25 cups sour cream
-- 1.5 tsp baking powder
-- 0.5 tsp baking soda
-- 0.75 tsp salt
-* Heat the oven to 350°F. Grease and line a 9-inch square pan at least 2 inches deep.
-* For the crumbs, rub ¾ cup of the flour, the brown sugar, cinnamon and 6 tablespoons of the butter together until clumpy.
-* Beat the rest of the butter with the sugar for 3 minutes until fluffy. Beat in the eggs one at a time, then the vanilla and sour cream.
-* Add the remaining 2 cups of flour, the baking powder, baking soda and salt. Mix on low until just smooth.
-* Spread half the batter in the pan. Scatter with a third of the crumbs, cover with the rest of the batter and finish with the remaining crumbs.
-* Bake for 45 to 55 minutes, until a toothpick in the center comes out clean. Cool for 30 minutes.
 
 # dutch-baby | Dutch baby pancake | Traditional | American | Breakfast | Eggs and cheese | 10 | 20 | 10 | 1 | 4 | round #e6a945 #f6dc92 #fbf6ea
 > One big oven pancake that climbs the sides of a hot skillet, finished with lemon and sugar.
@@ -437,26 +401,6 @@ export default `
 * Lower in the eggs with a spoon. Simmer for 6½ minutes for runny yolks and set whites, or 10 minutes for firm yolks.
 * Meanwhile, toast the bread, spread it with the butter and cut it into strips.
 * Stand the eggs in egg cups and slice off the tops. Season with the salt and pepper and dip in the toast. For young children, pregnancy or anyone unwell, use pasteurized eggs or cook until firm.
-
-# zucchini-bread | Cinnamon zucchini bread | Traditional | American | Breakfast | Baking | 15 | 60 | 20 | 1 | 10 | slab #a87038 #7f9a45 #5e3a1c
-> A soft spiced loaf that hides a whole zucchini and stays moist for days.
-- 1.5 cups zucchini; grated, lightly packed
-- 2 eggs
-- 0.5 cup vegetable oil; plus a little for the pan
-- 0.5 cup sugar
-- 0.5 cup brown sugar
-- 1 tsp vanilla extract
-- 1.75 cups all-purpose flour
-- 1.5 tsp ground cinnamon
-- 0.25 tsp ground nutmeg
-- 0.75 tsp baking soda
-- 0.5 tsp baking powder
-- 0.5 tsp salt
-* Heat the oven to 350°F. Oil an 8½ by 4½ inch loaf pan and line it with parchment.
-* Squeeze the zucchini gently in a towel. It should be damp, not dripping and not bone dry.
-* Whisk the eggs, oil, both sugars and vanilla until smooth. Stir in the zucchini.
-* Fold in the flour, cinnamon, nutmeg, baking soda, baking powder and salt until just combined.
-* Bake for 55 to 65 minutes, until a toothpick in the center comes out clean. Cool in the pan for 20 minutes, then turn out.
 
 # deviled-eggs | Deviled eggs | Traditional | American | Starter | Eggs and cheese | 20 | 12 | 15 | 1 | 6 | eggs #f5d568 #fbf6ea #b5402a
 > Creamy, mustardy yolks piped back into the whites. The first plate to empty at any party.
@@ -633,22 +577,6 @@ export default `
 * Beat in 1 cup of the cheese, the mustard and the pepper. Drop tablespoons of dough 2 inches apart on the sheets and top with the rest of the cheese.
 * Bake for 25 to 30 minutes, without opening the oven for the first 20, until deep golden, firm and light. Poke each with a knife tip to let out steam.
 
-# loaded-potato-skins | Loaded potato skins | Traditional | American | Starter | Vegetables | 20 | 85 | 15 | 1 | 6 | pieces #c98a3a #f2c245 #6f9a45
-> Crisp shells with cheddar, bacon and scallions. Save the insides for mashed potatoes.
-- 6 russet potatoes; small, about 6 oz each, scrubbed
-- 6 slices bacon
-- 3 tbsp butter; melted
-- 0.5 tsp salt
-- 0.25 tsp garlic powder
-- 1.5 cups sharp cheddar cheese; grated
-- 0.5 cup sour cream
-- 3 scallions; thinly sliced
-* Heat the oven to 400°F. Prick the potatoes and bake for 50 to 60 minutes, until tender. Cool for 15 minutes.
-* Meanwhile, cook the bacon in a skillet over medium heat until crisp. Drain and crumble.
-* Halve the potatoes lengthwise and scoop out the middles, leaving a ¼-inch shell.
-* Mix the butter, salt and garlic powder and brush all over the skins. Raise the oven to 450°F and bake them for 8 minutes a side, until crisp.
-* Fill with the cheese and bacon and bake for 5 minutes until bubbling. Top with the sour cream and scallions.
-
 # cheddar-pecan-cheese-ball | Cheddar pecan cheese ball | Traditional | American | Starter | Eggs and cheese | 20 | 8 | 120 | 1 | 10 | round #a8683a #f2c245 #6f9a4a
 > A retro party centerpiece: sharp cheddar and cream cheese rolled in toasted pecans.
 - 1 cup pecans; chopped
@@ -731,22 +659,6 @@ export default `
 * Fold in the beans and ½ cup of the onions. Spread in a 2-quart baking dish.
 * Bake for 20 minutes until bubbling. Top with the rest of the onions and bake for 5 minutes more.
 
-# scalloped-potatoes | Old-fashioned scalloped potatoes | Traditional | American | Side | Vegetables | 25 | 85 | 15 | 1 | 8 | slab #edd58c #d99a45 #f6ecc4
-> Thin potatoes and onion baked in a light white sauce. No cheese, just as it used to be made.
-- 4 tbsp butter; plus a little for the dish
-- 0.25 cup all-purpose flour
-- 3 cups whole milk
-- 1.5 tsp salt
-- 0.5 tsp black pepper
-- 0.13 tsp ground nutmeg
-- 3 lb Yukon Gold potatoes; peeled, sliced ⅛ inch thick
-- 1 onion; very thinly sliced
-* Heat the oven to 375°F and butter a 9 by 13 inch baking dish.
-* Melt the butter in a pan over medium heat. Whisk in the flour for 1 minute, then slowly add the milk. Simmer for 3 minutes, whisking, until it lightly coats a spoon. Add the salt, pepper and nutmeg.
-* Layer half the potatoes and onion in the dish and pour over half the sauce. Repeat.
-* Cover with foil and bake for 45 minutes. Uncover and bake for 30 to 35 minutes, until browned and a knife goes through easily.
-* Rest for 15 minutes so the sauce thickens.
-
 # sage-onion-stuffing | Sage and onion bread stuffing | Traditional | American | Side | Baking | 25 | 80 | 0 | 1 | 10 | pieces #c48f4e #e6c78c #6f8f4a
 > Thanksgiving stuffing with a crisp top and a soft, buttery middle.
 - 1.25 lb rustic white bread; in ¾-inch cubes
@@ -786,38 +698,6 @@ export default `
 * Cook the onions and celery in the rest of the butter over medium heat for 12 minutes, until very soft. Stir in the sage, thyme, pepper and the rest of the salt.
 * Add the vegetables to the cornbread. Beat the last 2 eggs into the cool stock and stir in. It should be as loose as thick oatmeal, so add a splash of water if it looks dry.
 * Spread in the greased pan. Bake for 40 to 45 minutes, until browned at the edges and 165°F in the center.
-
-# candied-yams | Candied yams | Traditional | Southern | Side | Vegetables | 15 | 65 | 0 | 1 | 8 | rounds #d9702a #f09a3a #8a4418
-> Sweet potatoes baked in butter, brown sugar and spice until the syrup turns glossy.
-- 3 lb sweet potatoes; peeled, in ½-inch rounds
-- 0.5 cup butter
-- 0.75 cup brown sugar
-- 0.25 cup orange juice
-- 1 tsp ground cinnamon
-- 0.25 tsp ground nutmeg
-- 0.5 tsp salt
-- 1 tsp vanilla extract
-* Heat the oven to 375°F. Overlap the sweet potatoes in a 9 by 13 inch baking dish.
-* Melt the butter in a small pan with the brown sugar, orange juice, cinnamon, nutmeg and salt. Simmer for 2 minutes, then stir in the vanilla. Pour over the potatoes.
-* Cover with foil and bake for 30 minutes.
-* Uncover and spoon the syrup over the top. Bake for 25 to 30 minutes more, basting twice, until tender and glazed. The syrup thickens as it cools.
-
-# sweet-potato-casserole | Sweet potato casserole with pecan topping | Traditional | Southern | Side | Vegetables | 25 | 90 | 0 | 1 | 8 | slab #d97a34 #8a5228 #f0b060
-> Whipped sweet potatoes under a crunchy brown sugar and pecan crust.
-- 3 lb sweet potatoes; scrubbed
-- 0.5 cup butter; melted, divided
-- 0.33 cup whole milk
-- 2 eggs
-- 0.25 cup sugar
-- 1 tsp vanilla extract
-- 0.75 tsp salt; divided
-- 0.75 cup brown sugar
-- 0.5 cup all-purpose flour
-- 1 cup pecans; chopped
-* Heat the oven to 400°F. Prick the sweet potatoes and bake on a foil-lined sheet for 50 to 60 minutes, until very soft. Lower the oven to 350°F.
-* Scoop out the flesh and mash until smooth. Beat in ¼ cup of the butter, the milk, eggs, sugar, vanilla and ½ teaspoon of the salt. Spread in a greased 2-quart baking dish.
-* Mix the brown sugar, flour, pecans and the rest of the butter and salt until clumpy. Scatter over the top.
-* Bake for 30 to 35 minutes, until the topping is crisp and the center is set and at least 160°F.
 
 # creamed-spinach | Steakhouse creamed spinach | Traditional | American | Side | Vegetables | 15 | 20 | 0 | 1 | 6 | stew #4f7f3a #dfe0b4 #7f9a45
 > Spinach in a thick, garlicky cream sauce with Parmesan and nutmeg.
@@ -910,37 +790,6 @@ export default `
 * Roast for 8 to 12 minutes, shaking once, until the tips are crisp and a knife goes in easily. Thick spears take a few minutes longer.
 * Scatter with the lemon zest and squeeze over some juice.
 
-# honey-glazed-carrots | Honey butter glazed carrots | Traditional | American | Side | Vegetables | 10 | 18 | 0 | 1 | 6 | rounds #e8812c #f2a748 #6f9a4a
-> Carrots cooked in one pan until the water is gone and a shiny glaze is left.
-- 2 lb carrots; peeled, in ½-inch slices on the diagonal
-- 0.75 cup water
-- 3 tbsp butter
-- 2 tbsp honey
-- 0.75 tsp salt
-- 0.25 tsp black pepper
-- 1 tbsp lemon juice
-- 1 tbsp parsley; chopped
-* Put the carrots, water, butter, honey and salt in a wide skillet. Bring to a boil.
-* Cover and simmer for 6 to 8 minutes, until the carrots are almost tender.
-* Uncover, raise the heat and boil for 6 to 8 minutes, shaking the pan often, until the liquid turns to a glaze.
-* Take off the heat. Stir in the pepper and lemon juice and scatter with the parsley.
-
-# southern-green-beans | Slow-cooked green beans with bacon | Traditional | Southern | Side | Vegetables | 15 | 70 | 0 | 1 | 6 | stew #6f7f3a #a8503a #e0c98a
-> Green beans simmered until silky with smoky bacon and onion, the way Sunday dinner likes them.
-- 6 slices thick-cut bacon; chopped
-- 1 onion; chopped
-- 3 cloves garlic; sliced
-- 2 lb green beans; trimmed and halved
-- 3 cups chicken stock
-- 0.5 tsp salt
-- 0.5 tsp black pepper
-- 0.25 tsp red pepper flakes
-- 1 tbsp cider vinegar
-* Cook the bacon in a heavy pot over medium heat for 8 minutes, until browned. Keep the fat in the pot.
-* Add the onion and cook for 5 minutes until soft, then the garlic for 1 minute.
-* Add the beans, stock, salt, pepper and pepper flakes. Bring to a boil, partly cover and simmer on low for 50 to 60 minutes, stirring now and then, until very tender.
-* Stir in the vinegar. Taste for salt and serve with some of the broth.
-
 # hush-puppies | Hush puppies | Traditional | Southern | Side | Baking | 15 | 15 | 10 | 1 | 6 | meatballs #b8702a #e6b04a #6f9a4a
 > Crunchy cornmeal fritters with onion and scallion, made to go with fried fish.
 - 1.25 cups yellow cornmeal
@@ -1020,34 +869,6 @@ export default `
 * Lower the heat to medium. Add the butter, garlic and thyme and stir for 1 minute.
 * Off the heat, add the lemon juice, pepper and parsley.
 
-# skillet-creamed-corn | Skillet creamed corn | Traditional | Southern | Side | Vegetables | 15 | 15 | 0 | 1 | 6 | grains #f3d568 #f7e69a #6f9a4a
-> Fresh corn thickened mostly by its own milky juice, with a little cream and butter.
-- 8 ears corn; husked
-- 4 tbsp butter
-- 1 tbsp all-purpose flour
-- 0.75 cup half-and-half
-- 1 tsp sugar
-- 0.75 tsp salt
-- 0.25 tsp black pepper
-* Cut the kernels off the cobs into a wide bowl. Scrape the cobs hard with the back of the knife to get all the milk.
-* Melt the butter in a large skillet over medium heat. Add the corn and its milk and cook for 5 minutes, stirring often.
-* Sprinkle in the flour and stir for 1 minute. Add the half-and-half, sugar and salt.
-* Simmer on low for 6 to 8 minutes, stirring, until thick and tender. Mash a few spoonfuls against the pan for extra creaminess, then add the pepper.
-
-# haricots-verts-amandine | Haricots verts amandine | Traditional | French | Side | Vegetables | 10 | 10 | 0 | 1 | 6 | noodles #5f8f3a #c99250 #f3e0a0
-> Slim green beans with browned butter, toasted almonds and lemon.
-- 1.5 lb haricots verts; or thin green beans, trimmed
-- 1 tbsp salt; for the water
-- 4 tbsp butter
-- 0.5 cup sliced almonds
-- 1 shallot; finely chopped
-- 1 tbsp lemon juice
-- salt and black pepper
-* Boil the beans in a large pot of water with the salt for 3 to 5 minutes, until just tender. Drain, cool in ice water and dry well.
-* Melt the butter in a large skillet over medium heat. Add the almonds and stir for 2 to 3 minutes, until the butter smells nutty and the almonds are golden.
-* Add the shallot and stir for 1 minute.
-* Toss in the beans for 2 minutes until hot. Add the lemon juice and season.
-
 # succotash | Summer succotash | Traditional | Southern | Side | Beans and lentils | 20 | 25 | 0 | 1 | 6 | pieces #f0cf55 #8fae5a #c9402e
 > Corn and lima beans cooked in butter with sweet pepper, okra and tomato.
 - 2 cups frozen baby lima beans; or fresh
@@ -1064,24 +885,6 @@ export default `
 * Melt 2 tablespoons of the butter in a large skillet over medium heat. Cook the onion and bell pepper for 6 minutes until soft.
 * Add the okra for 4 minutes, then the corn for 3 minutes.
 * Stir in the beans, tomatoes, salt and pepper and cook for 3 minutes, until the tomatoes start to soften. Finish with the rest of the butter and the basil.
-
-# squash-casserole | Yellow squash casserole | Traditional | Southern | Side | Vegetables | 20 | 50 | 10 | 1 | 8 | slab #edc650 #d99a45 #f6e6a8
-> Tender summer squash and cheddar under a buttery cracker crust.
-- 2.5 lb yellow squash; in ¼-inch slices
-- 1 onion; chopped
-- 5 tbsp butter; divided
-- 1 tsp salt
-- 1.5 cups sharp cheddar cheese; grated
-- 0.5 cup sour cream
-- 0.25 cup mayonnaise
-- 2 eggs
-- 0.5 tsp black pepper
-- 1.5 cups butter crackers; crushed, about 35
-* Heat the oven to 350°F and grease a 9 by 13 inch or other 3-quart dish.
-* Cook the squash and onion with 2 tablespoons of the butter and the salt in a large skillet over medium heat for 15 minutes, until soft. Drain in a colander for 10 minutes and press gently to get rid of the liquid.
-* Mix the cheese, sour cream, mayonnaise, eggs and pepper. Fold in the squash and spread in the dish.
-* Melt the rest of the butter, toss with the crackers and scatter on top.
-* Bake for 30 to 35 minutes, until browned, bubbling and at least 160°F in the center.
 
 # white-sandwich-bread | White sandwich bread | Traditional | American | Side | Baking | 25 | 35 | 210 | 2 | 12 | slab #d9a055 #f6ead0 #a8682c
 > A soft, tall everyday loaf that slices cleanly and makes excellent toast.

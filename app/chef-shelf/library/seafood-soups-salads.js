@@ -210,27 +210,6 @@ export default `
 * Stir in the corn and cream and bring back to a bare simmer. Add the salmon and cook gently for 4 to 6 minutes, until opaque and flaking.
 * Stir in the dill and season with pepper. Top with the bacon.
 
-# salmon-salad-sandwich | Salmon salad sandwiches | Traditional | American | Main | Seafood | 15 | 12 | 30 | 1 | 4 | burger #d9ab6a #f2a68c #7fae5a
-> Like tuna salad, but richer. A fine use for last night’s leftover salmon too.
-- 1 lb salmon fillet
-- 1 tbsp olive oil
-- 0.5 tsp salt
-- 0.33 cup mayonnaise
-- 1 tbsp lemon juice
-- 1 tsp Dijon mustard
-- 1 stalk celery; finely diced
-- 2 tbsp red onion; finely chopped
-- 1 tbsp capers; drained
-- 1 tbsp fresh dill; chopped
-- 8 slices whole wheat bread; toasted
-- 4 leaves lettuce
-- black pepper
-* Heat the oven to 400°F. Rub the salmon with the oil and salt and bake for 10 to 12 minutes, until it flakes and reads 145°F.
-* Cool, then chill for 30 minutes. Break into chunks, leaving the skin and any bones behind.
-* Stir the mayonnaise, lemon juice, mustard, celery, onion, capers and dill together. Season with pepper.
-* Fold in the salmon gently so some pieces stay large.
-* Layer the salad and lettuce between the slices of toast.
-
 # pan-seared-salmon-butter-sauce | Pan-seared salmon with lemon butter sauce | Traditional | French | Main | Seafood | 10 | 15 | 0 | 2 | 4 | slab #e08a5a #f4dc8a #5f9140
 > Crisp skin and a quick wine and butter sauce made in the same pan.
 - 4 salmon fillets; about 6 oz each, skin on
@@ -269,24 +248,6 @@ export default `
 * Heat the oil in a nonstick skillet over medium heat. Cook the patties for 4 to 5 minutes a side, until browned and 145°F in the middle.
 * Serve on the buns with the sauce, lettuce and tomato.
 
-# salmon-en-papillote | Salmon en papillote | Traditional | French | Main | Seafood | 20 | 15 | 0 | 2 | 4 | slab #ef9a78 #f0ead6 #6f9f45
-> Fish and vegetables steam in their own paper parcels, opened at the table.
-- 1 zucchini; cut into thin matchsticks
-- 1 carrot; cut into thin matchsticks
-- 1 leek; white part, washed and cut into thin strips
-- 1.25 tsp salt
-- 4 salmon fillets; about 6 oz each, skinned
-- 4 tbsp dry white wine
-- 2 tbsp butter; in 4 pieces
-- 4 sprigs thyme
-- 1 lemon; thinly sliced
-- black pepper
-* Heat the oven to 400°F. Cut 4 sheets of parchment about 15 inches long and fold each in half to make a crease.
-* Toss the zucchini, carrot and leek with ½ teaspoon of the salt. Pile them beside the creases.
-* Lay the salmon on top and season with the rest of the salt and some pepper. Add a spoonful of wine, a piece of butter, a thyme sprig and lemon slices to each.
-* Fold the paper over and crimp the edges tightly all the way around. Set the parcels on a baking sheet.
-* Bake for 13 to 15 minutes, until puffed. Check through the paper with a thermometer for 145°F. Open carefully, as the steam is hot.
-
 # sheet-pan-salmon-asparagus | Sheet-pan salmon with asparagus and potatoes | Traditional | American | Main | Seafood | 15 | 40 | 0 | 1 | 4 | pieces #ef8f6b #e6c878 #5f9140
 > The whole dinner roasts on one pan, with each part added at the right moment.
 - 1.5 lb baby potatoes; halved
@@ -320,26 +281,6 @@ export default `
 * Mix the crackers with the rest of the butter, the garlic, parsley and paprika. Press onto the fish.
 * Bake for 14 to 17 minutes, until the crumbs are golden and the cod is opaque, flaking and 145°F. Serve with the lemon wedges.
 
-# crab-stuffed-flounder | Crab-stuffed flounder | Traditional | Southern | Main | Seafood | 25 | 27 | 0 | 2 | 4 | rounds #f0dfb8 #e08a5a #6c9a3f
-> Thin fillets rolled around a savory crab filling. It feels special and is easy to do.
-- 4 tbsp butter
-- 1 stalk celery; finely diced
-- 0.25 cup onion; finely chopped
-- 8 oz lump crabmeat; picked over for shell
-- 0.33 cup breadcrumbs
-- 2 tbsp mayonnaise
-- 1 tbsp parsley; chopped
-- 1 tsp seafood seasoning
-- 8 thin flounder fillets; about 3 oz each
-- 0.5 tsp salt
-- 2 tbsp lemon juice
-- 0.25 tsp paprika
-* Heat the oven to 375°F. Melt the butter, put half in a cup, and cook the celery and onion in the rest over medium heat for 5 minutes.
-* Off the heat, fold in the crab, breadcrumbs, mayonnaise, parsley and seafood seasoning.
-* Season the flounder with the salt. Divide the filling between the fillets, roll them up and set them seam side down in a buttered dish.
-* Mix the saved butter with the lemon juice and pour it over. Dust with the paprika.
-* Bake for 18 to 22 minutes, until the fish flakes and the center of the filling reads 145°F.
-
 # lobster-rolls | Lobster rolls | Traditional | American | Main | Seafood | 30 | 15 | 30 | 2 | 4 | burger #e0ad62 #e8674a #a9c76b
 > Cold lobster in just enough mayonnaise, piled into a hot buttered bun.
 - 3 lb live lobsters; 2 lobsters
@@ -356,26 +297,6 @@ export default `
 * Crack the shells and pull out the tail, claw and knuckle meat. Remove the dark vein from the tails. Cut into bite-size chunks and chill for 30 minutes.
 * Stir the mayonnaise, lemon juice, celery and chives together with some pepper. Fold in the cold lobster.
 * Butter the outsides of the buns and toast them in a skillet until golden. Fill and serve right away.
-
-# tuna-noodle-casserole | Tuna noodle casserole | Traditional | American | Main | Seafood | 20 | 45 | 0 | 1 | 6 | noodles #ecd9a0 #d9a08a #7fae5a
-> The old family standby, with a real mushroom sauce in place of canned soup.
-- 10 oz egg noodles
-- 5 tbsp butter
-- 8 oz mushrooms; sliced
-- 1 onion; finely chopped
-- 0.25 cup all-purpose flour
-- 3 cups whole milk
-- 1 tsp salt
-- 0.25 tsp black pepper
-- 1.5 cups sharp cheddar cheese; grated
-- 12 oz canned tuna; drained and flaked
-- 1 cup frozen peas
-- 0.75 cup panko breadcrumbs
-* Heat the oven to 375°F and butter a 9 by 13 inch baking dish with 1 tablespoon of the butter. Boil the noodles for 2 minutes less than the package says, then drain.
-* Melt 3 tablespoons of the butter in a large pot over medium heat. Cook the mushrooms and onion for 8 minutes, until lightly browned.
-* Stir in the flour for 1 minute. Slowly whisk in the milk, salt and pepper and simmer for 4 minutes, until thick. Off the heat, melt in the cheddar.
-* Fold in the noodles, tuna and peas, and spread in the dish. Melt the last of the butter, toss with the panko and scatter on top.
-* Bake for 22 to 25 minutes, until bubbling and golden. Let it stand for 5 minutes.
 
 # tuna-salad-sandwiches | Classic tuna salad sandwiches | Traditional | American | Main | Seafood | 15 | 0 | 0 | 1 | 4 | burger #e6c48c #e8d3b8 #8fb85a
 > Crisp celery, a little pickle and a squeeze of lemon keep it fresh.
@@ -540,27 +461,6 @@ export default `
 * Keep them warm and repeat with the remaining oil, another tablespoon of the butter and the rest of the fish.
 * Wipe out the skillet and melt the remaining butter over medium heat. Add the almonds and stir for 2 to 3 minutes, until the nuts are golden and the butter smells toasty.
 * Take off the heat, add the lemon juice and parsley, and pour over the trout.
-
-# coquilles-saint-jacques | Coquilles Saint-Jacques | Traditional | French | Starter | Seafood | 25 | 30 | 0 | 3 | 4 | rounds #f0d9a0 #f8eedb #c98a3a
-> Scallops and mushrooms in a wine cream sauce, browned under Gruyère in little dishes.
-- 4 tbsp butter
-- 8 oz mushrooms; thinly sliced
-- 1 shallot; finely chopped
-- 1 cup dry white wine
-- 0.5 cup water
-- 1 bay leaf
-- 1 lb sea scallops; side muscles removed, quartered
-- 3 tbsp all-purpose flour
-- 0.5 cup heavy cream
-- 0.75 tsp salt
-- 0.75 cup Gruyère cheese; grated
-- 0.25 cup breadcrumbs
-- white pepper
-* Melt 1 tablespoon of the butter in a wide pan over medium heat. Cook the mushrooms and shallot for 6 minutes, then set them aside.
-* Simmer the wine, water and bay leaf in the same pan for 3 minutes. Add the scallops and poach gently for 2 minutes, until barely firm. Lift them out. Boil the liquid down to 1 cup and discard the bay leaf.
-* Melt the remaining butter in a saucepan, stir in the flour and cook for 1 minute. Whisk in the poaching liquid and cream and simmer for 3 minutes, until thick. Season with the salt and some white pepper.
-* Fold in the mushrooms and scallops with half the cheese. Divide between 4 buttered shells or small gratin dishes and top with the breadcrumbs and remaining cheese.
-* Broil 6 inches from the heat for 4 to 6 minutes, until browned and bubbling, with the scallops opaque through.
 
 # skate-brown-butter-capers | Skate with brown butter and capers | Traditional | French | Main | Seafood | 10 | 18 | 0 | 2 | 4 | slab #e0b872 #8f5a2a #5f8f45
 > A French bistro standard. The tender fish pulls away in long, soft ribbons.
@@ -794,23 +694,6 @@ export default `
 * Bake for 10 to 12 minutes, until the fish is opaque, flaking and 145°F.
 * Stir the mayonnaise, pickle, capers and lemon juice together and serve with the hot fish.
 
-# halibut-lemon-caper | Pan-roasted halibut with lemon and capers | Traditional | American | Main | Seafood | 10 | 14 | 0 | 2 | 4 | slab #f3e4c0 #d9b04e #5f8f45
-> Thick white fish browned on the stove, finished in the oven and sauced from the pan.
-- 4 halibut fillets; about 6 oz each, 1 inch thick
-- 1 tsp salt
-- 0.25 tsp black pepper
-- 1 tbsp olive oil
-- 4 tbsp butter
-- 2 tbsp capers; drained
-- 1 clove garlic; thinly sliced
-- 3 tbsp lemon juice
-- 2 tbsp parsley; chopped
-* Heat the oven to 400°F. Pat the halibut very dry and season with the salt and pepper.
-* Heat the oil in an ovenproof skillet over medium-high heat. Cook the fish for 4 minutes without moving it, until golden underneath.
-* Turn it over and put the skillet in the oven for 4 to 6 minutes, until the fish just flakes and reads 145°F. Move to a warm plate.
-* Set the skillet over medium heat, minding the hot handle. Add the butter, capers and garlic and cook for 1 to 2 minutes, until the butter foams.
-* Stir in the lemon juice and parsley and spoon over the fish.
-
 # grilled-swordfish-herb-butter | Grilled swordfish with herb butter | Traditional | American | Main | Seafood | 15 | 10 | 20 | 1 | 4 | slab #d9b58a #f0dc8a #5f9140
 > Meaty steaks that hold up to the grill, with a pat of herb butter melting on top.
 - 4 swordfish steaks; about 6 oz each, 1 inch thick
@@ -1000,26 +883,6 @@ export default `
 * Take off the heat. Stir in the mustard and nutmeg, then the cheddar a handful at a time until melted. Do not boil it again.
 * Season with pepper and serve.
 
-# loaded-baked-potato-soup | Loaded baked potato soup | Traditional | American | Soup | Vegetables | 20 | 40 | 0 | 1 | 6 | soup #f0dfae #b0452e #6c9a3f
-> Everything good about a stuffed potato, in a bowl.
-- 6 slices bacon; chopped
-- 1 onion; chopped
-- 2 cloves garlic; minced
-- 3 tbsp all-purpose flour
-- 4 cups chicken stock
-- 2.5 lb russet potatoes; peeled, in ¾-inch cubes
-- 1 tsp salt
-- 1 cup whole milk
-- 0.5 cup sour cream
-- 1.5 cups sharp cheddar cheese; grated
-- 3 scallions; sliced
-- black pepper
-* Cook the bacon in a large pot over medium heat until crisp. Lift it out and leave about 2 tablespoons of the fat.
-* Soften the onion in the fat for 5 minutes. Stir in the garlic and flour for 1 minute, then slowly stir in the stock.
-* Add the potatoes and salt. Simmer for 15 to 18 minutes, until very tender. Mash about half of them in the pot.
-* Stir in the milk and heat until steaming. Off the heat, stir in the sour cream and 1 cup of the cheddar. Season with pepper.
-* Top the bowls with the bacon, scallions and remaining cheese.
-
 # roasted-tomato-basil-soup | Roasted tomato basil soup | Traditional | American | Soup | Vegetables | 15 | 60 | 0 | 1 | 4 | soup #c8432c #e9a08a #4f8a45
 > An hour’s cooking turns even plain supermarket tomatoes sweet and rich.
 - 3 lb plum tomatoes; halved lengthwise
@@ -1057,28 +920,6 @@ export default `
 * Pour in the tomatoes and stock and add the beans. Bring to a boil.
 * Simmer partly covered for 30 minutes, stirring now and then, until thick. The meat should be well past 165°F.
 * Stir in the lime juice, taste for salt and serve.
-
-# white-chicken-chili | White chicken chili | Traditional | American | Soup | Chicken | 15 | 45 | 0 | 1 | 6 | stew #f0e2bd #e6c48c #6c9a3f
-> Green chiles, creamy white beans and shredded chicken with a squeeze of lime.
-- 1 tbsp olive oil
-- 1 onion; chopped
-- 1 jalapeño; seeded and minced
-- 4 cloves garlic; minced
-- 2 tsp ground cumin
-- 1 tsp dried oregano
-- 1.5 lb boneless chicken breasts
-- 8 oz canned diced green chiles
-- 4 cups chicken stock
-- 1 tsp salt
-- 30 oz canned white beans; drained and rinsed
-- 0.5 cup sour cream
-- 2 tbsp lime juice
-- 0.33 cup cilantro; chopped
-* Heat the oil in a large pot over medium heat. Soften the onion and jalapeño for 6 minutes. Stir in the garlic, cumin and oregano for 1 minute.
-* Add the chicken, green chiles, stock and salt. Simmer gently, covered, for 18 to 22 minutes, until the chicken reads 165°F.
-* Lift out the chicken and shred it with two forks.
-* Mash a third of the beans. Stir all of them into the pot and simmer for 10 minutes to thicken.
-* Return the chicken. Take off the heat and stir in the sour cream, lime juice and cilantro.
 
 # hearty-lentil-vegetable-soup | Hearty lentil and vegetable soup | Traditional | American | Soup | Beans and lentils | 15 | 55 | 0 | 1 | 6 | stew #8a6a3a #e8863a #5f8f45
 > Cheap, filling and better the next day. A little vinegar at the end wakes it up.
@@ -1121,27 +962,6 @@ export default `
 * Meanwhile, melt the butter in a skillet over medium heat. Cook the onion, carrots, celery, mushrooms and thyme for 10 minutes, until soft. Stir in the flour for 2 minutes.
 * Ladle some hot broth into the skillet and stir until smooth, then scrape it all into the pot. Simmer for 10 minutes, until thick and the rice is tender.
 * Stir in the half-and-half and chicken and heat gently. Season with pepper.
-
-# stuffed-pepper-soup | Stuffed pepper soup | Traditional | American | Soup | Beef | 15 | 50 | 0 | 1 | 6 | stew #b5422a #5f9140 #f3ecd8
-> All the flavor of stuffed peppers with none of the stuffing.
-- 1.5 lb lean ground beef
-- 1 onion; chopped
-- 2 green bell peppers; in ½-inch pieces
-- 1 red bell pepper; in ½-inch pieces
-- 3 cloves garlic; minced
-- 4 cups beef stock
-- 28 oz canned diced tomatoes
-- 15 oz canned tomato sauce
-- 1 tbsp brown sugar
-- 1 tsp dried oregano
-- 1.25 tsp salt
-- 0.25 tsp black pepper
-- 0.75 cup long-grain white rice
-* Brown the beef in a large pot over medium-high heat for 7 minutes, breaking it up, until no pink is left and it reads 160°F. Spoon off the extra fat.
-* Add the onion and all the bell peppers and cook for 6 minutes. Stir in the garlic for 1 minute.
-* Add the stock, tomatoes with their juice, tomato sauce, sugar, oregano, salt and pepper. Simmer partly covered for 15 minutes.
-* Meanwhile, boil the rice in a separate pan of salted water until tender, about 15 minutes, and drain. Cooked apart, it does not soak up all the broth.
-* Simmer the soup for 5 minutes more, until the peppers are soft. Spoon some rice into each bowl and ladle the soup over.
 
 # butternut-squash-soup | Butternut squash soup | Traditional | American | Soup | Vegetables | 20 | 65 | 0 | 1 | 6 | soup #e08a2e #f3e2b4 #6c9a3f
 > Roasting the squash does the work. An apple in the pot keeps it from being too sweet.
@@ -1501,25 +1321,6 @@ export default `
 * Fold in the crab, and the roe if you have it. Heat gently for 5 minutes, until it reaches 145°F, without letting it boil.
 * Season with white pepper. Serve with a tablespoon of sherry in each bowl.
 
-# oyster-stew | Oyster stew | Traditional | American | Soup | Seafood | 10 | 15 | 0 | 1 | 4 | soup #f5ecd2 #b8b3a4 #6c9a3f
-> A Christmas Eve tradition in many homes, just oysters, butter, milk and a little spice.
-- 1 quart shucked oysters; with their liquor
-- 5 tbsp butter
-- 1 stalk celery; finely diced
-- 1 shallot; finely chopped
-- 3 cups whole milk
-- 1 cup heavy cream
-- 1 tsp salt
-- 0.13 tsp cayenne pepper
-- 1 tbsp parsley; chopped
-- 24 oyster crackers; to serve
-- black pepper
-* Drain the oysters over a bowl. Strain the liquor through a fine sieve and check the oysters for bits of shell.
-* Warm the milk and cream in a saucepan until steaming but not boiling.
-* Melt the butter in a large pot over medium heat and soften the celery and shallot for 5 minutes. Add the strained liquor and bring to a simmer.
-* Add the oysters and simmer for 3 to 4 minutes, until plump with curled edges and 145°F inside.
-* Stir in the hot milk, salt and cayenne. Do not let it boil. Season with pepper and serve with the parsley and crackers.
-
 # caesar-salad | Caesar salad | Traditional | American | Side | Vegetables | 20 | 12 | 0 | 1 | 4 | petals #8fb85a #d9a95a #f3e6c4
 > Born in Tijuana and loved everywhere. Mayonnaise stands in for the raw egg here.
 - 3 cups day-old bread; in ¾-inch cubes
@@ -1836,24 +1637,6 @@ export default `
 * Fold the shrimp into the sauce. Cover and chill for 1 hour.
 * Divide the lettuce between plates and spoon the shrimp and sauce over the top.
 
-# creamy-pea-salad | Creamy pea salad with cheddar | Traditional | Southern | Side | Vegetables | 15 | 10 | 60 | 1 | 6 | pieces #6fa84a #f0b04a #b0452e
-> Sweet green peas straight from the freezer, tossed with bacon, cheese and red onion.
-- 5 slices bacon; chopped
-- 0.33 cup sour cream
-- 0.25 cup mayonnaise
-- 1 tbsp apple cider vinegar
-- 1 tsp sugar
-- 0.5 tsp salt
-- 0.25 tsp black pepper
-- 20 oz frozen peas
-- 4 oz sharp cheddar cheese; in ¼-inch cubes
-- 0.25 cup red onion; finely chopped
-* Cook the bacon in a skillet over medium heat until crisp. Drain on paper towels.
-* Drop the peas into boiling water for 1 minute, then cool them in ice water. Drain and pat very dry.
-* Stir the sour cream, mayonnaise, vinegar, sugar, salt and pepper together in a large bowl.
-* Fold in the peas, cheddar and onion. Chill for 1 hour.
-* Stir in the bacon just before serving.
-
 # roasted-beet-goat-cheese-salad | Roasted beet salad with goat cheese | Traditional | American | Side | Vegetables | 20 | 60 | 20 | 1 | 4 | pieces #8a2444 #f7f3e6 #5f9140
 > Beets roast in a foil packet until sweet, and their skins slip right off.
 - 2 lb small beets; tops trimmed, scrubbed
@@ -1893,18 +1676,4 @@ export default `
 * Mix the cooled curry base with the mayonnaise, yogurt, raisins and remaining salt.
 * Fold in the chicken and chill for 1 hour. Top with the almonds and cilantro.
 
-# corn-tomato-salad | Fresh corn and tomato salad | Traditional | American | Side | Vegetables | 20 | 4 | 0 | 1 | 6 | pieces #f3cf4a #d9432f #4f8a45
-> High summer in a bowl. The corn is cooked for just a few minutes so it still pops.
-- 6 ears corn; husked
-- 2 cups cherry tomatoes; halved
-- 0.33 cup red onion; finely chopped
-- 3 tbsp olive oil
-- 2 tbsp apple cider vinegar
-- 1 tsp salt
-- 0.25 tsp black pepper
-- 0.5 cup fresh basil leaves; torn
-* Boil the corn in a large pot of water for 3 to 4 minutes, until bright yellow. Cool in ice water and dry.
-* Stand each ear in a wide bowl and slice off the kernels.
-* Add the tomatoes, onion, oil, vinegar, salt and pepper and toss well.
-* Fold in the basil just before serving, cool or at room temperature.
 `;

@@ -242,18 +242,6 @@ const TEXT = `
 * Cover and cook at a slow simmer for 2½ hours. Add water if it gets too thick.
 * Add the beans for the last 15 minutes. Stir in the Parmesan and season.
 
-# buttermilk-chicken | Buttermilk roast chicken | Samin Nosrat | American | Main | Chicken | 15 | 60 | 1440 | 1 | 4 | pieces #b8682c #8e451b #f6efe0
-> A day in salted buttermilk makes the meat tender and the skin dark brown.
-- 1 whole chicken; about 4 lb
-- 2 cups buttermilk
-- 2 tbsp kosher salt; Diamond Crystal, or half as much fine salt
-* The day before, season the chicken with a little salt and let it sit for 30 minutes.
-* Dissolve the 2 tablespoons of salt in the buttermilk. Seal it in a bag with the chicken and refrigerate for 24 hours, turning once or twice.
-* Take the chicken out an hour before cooking. Heat the oven to 425°F.
-* Scrape off the excess buttermilk, tie the legs and set the bird in a skillet.
-* Roast at the back of the oven for 20 minutes. Lower to 400°F and roast 40 minutes more, turning the pan once, until the thigh reaches 165°F.
-* Rest for 10 minutes and carve.
-
 # cacio-e-pepe | Cacio e pepe | Samin Nosrat | Italian | Main | Pasta and rice | 5 | 15 | 0 | 2 | 4 | noodles #f3dc9a #e6c56f #3b332b
 > Pecorino, black pepper and starchy water shaken into a glossy sauce.
 - 1 lb spaghetti
@@ -403,23 +391,6 @@ const TEXT = `
 * Make 8 gaps, break in the eggs and season them.
 * Cover and cook on low for 10 to 12 minutes, until the whites are set. Scatter with cilantro.
 
-# eggplant-pomegranate | Roasted eggplant with yogurt and pomegranate | Yotam Ottolenghi | Middle Eastern | Starter | Vegetables | 20 | 40 | 0 | 1 | 4 | pieces #7b4a2a #4c2440 #c4213c
-> Scored, roasted until custardy and served under a cool, garlicky sauce.
-- 2 large eggplants; halved lengthwise, stalks on
-- 0.33 cup olive oil
-- 1.5 tsp thyme leaves
-- 1 pomegranate; seeds only
-- 1 tsp za’atar
-- 0.5 cup buttermilk
-- 0.5 cup Greek yogurt
-- 1 clove garlic; crushed
-- salt and black pepper
-* Heat the oven to 400°F. Score the cut faces in a deep diamond pattern without piercing the skin.
-* Brush with the oil until it is all absorbed. Season and sprinkle with thyme.
-* Roast cut-side up for 35 to 40 minutes until soft and browned. Let them cool.
-* Whisk the buttermilk, yogurt, garlic, a little oil and a pinch of salt.
-* Spoon the sauce over the eggplant and finish with za’atar and pomegranate seeds.
-
 # mejadra | Mejadra | Yotam Ottolenghi | Middle Eastern | Main | Beans and lentils | 20 | 60 | 0 | 2 | 4 | grains #b98a4a #7a4420 #4c3018
 > Lentils and spiced rice under a heap of crisp fried onions.
 - 1.25 cups green or brown lentils
@@ -440,28 +411,6 @@ const TEXT = `
 * Wipe out the pan and toast the cumin and coriander seeds for 1 minute. Add the rice, olive oil, turmeric, allspice, cinnamon, sugar and seasoning and stir to coat.
 * Add the lentils and 1½ cups of water. Boil, cover and simmer on very low for 15 minutes.
 * Rest off the heat for 10 minutes with a towel under the lid. Fold in half the onions and pile on the rest.
-
-# zaatar-chicken | Roast chicken with sumac, za’atar and lemon | Yotam Ottolenghi | Middle Eastern | Main | Chicken | 15 | 45 | 240 | 1 | 4 | pieces #c98a3e #a0482c #f4d742
-> Marinated with sliced onions and lemon, then finished with buttery pine nuts.
-- 3 lb bone-in chicken pieces
-- 2 red onions; thinly sliced
-- 2 cloves garlic; crushed
-- 4 tbsp olive oil
-- 1.5 tsp ground allspice
-- 1 tsp ground cinnamon
-- 1 tbsp sumac
-- 1 lemon; thinly sliced
-- 0.75 cup chicken stock
-- 1.5 tsp salt
-- 2 tbsp za’atar
-- 1.5 tbsp butter
-- 0.33 cup pine nuts
-- 0.25 cup parsley; chopped
-* Mix the chicken with the onions, garlic, oil, allspice, cinnamon, sumac, lemon, stock and salt. Refrigerate for 4 hours or overnight.
-* Heat the oven to 400°F. Spread everything on a large rimmed sheet, skin up, and sprinkle with za’atar.
-* Roast for 35 to 45 minutes, until browned and at least 165°F in the thickest part.
-* Fry the pine nuts in the butter until golden.
-* Scatter the nuts and parsley over the chicken.
 
 # smash-burgers | Smashed burgers | J. Kenji López-Alt | American | Main | Beef | 10 | 5 | 0 | 1 | 2 | burger #6d3a1f #f5b72e #6aa343
 > Pressed hard onto a very hot pan for a lacy brown crust.
@@ -510,32 +459,6 @@ const TEXT = `
 * Heat the oven to 550°F, or as hot as it goes. Press the dough to the edges and pop the big bubbles.
 * Spread on the sauce and take the cheese right to the edge.
 * Bake for 12 to 15 minutes until browned and bubbling. If the base is pale, crisp it on the stove for a minute or two.
-
-# halal-cart-chicken | Halal cart-style chicken and rice | J. Kenji López-Alt | American | Main | Chicken | 25 | 35 | 60 | 2 | 6 | grains #edb63a #a8602c #ffffff
-> The New York street plate: lemony chicken, yellow rice, white sauce.
-- 2 lb boneless chicken thighs; skinless
-- 3 tbsp lemon juice
-- 1 tbsp oregano; chopped
-- 0.5 tsp ground coriander
-- 3 cloves garlic; chopped
-- 0.25 cup olive oil
-- 2 tbsp butter
-- 0.5 tsp ground turmeric
-- 0.25 tsp ground cumin
-- 1.5 cups basmati rice
-- 2.5 cups chicken stock
-- 0.5 cup mayonnaise
-- 0.5 cup Greek yogurt
-- 1 tbsp sugar
-- 2 tbsp white vinegar
-- 1 head iceberg lettuce; shredded
-- 1 tomato; in wedges
-- salt and black pepper
-* Blend 2 tablespoons of the lemon juice with the oregano, coriander, garlic, oil, salt and pepper. Coat the chicken in half of it and refrigerate for 1 hour.
-* Whisk the mayonnaise, yogurt, sugar, vinegar and the last of the lemon juice with plenty of pepper for the white sauce.
-* Sear the chicken for about 6 minutes a side until it reaches 165°F. Chop it and toss with the rest of the marinade, simmering for 1 minute.
-* Melt the butter with the turmeric and cumin, toast the rice in it for 4 minutes, then add the stock. Cover and simmer for 15 minutes. Rest for 10.
-* Serve the chicken over the rice with lettuce, tomato and the white sauce.
 
 # buttermilk-biscuits | Buttermilk biscuits | Edna Lewis | Southern | Breakfast | Baking | 15 | 14 | 0 | 1 | 6 | rounds #e8b863 #f9e2ac #c98a3a
 > Tall and tender, with a light hand and a very hot oven.
@@ -602,32 +525,6 @@ const TEXT = `
 * Toss the peaches with the sugar and nutmeg, pile them in and lay the sliced butter on top.
 * Roll out the rest, cut into strips and weave a lattice over the fruit.
 * Bake for 10 minutes, lower to 375°F and bake for 40 minutes more, until brown and bubbling.
-
-# gumbo-zherbes | Gumbo z’herbes | Leah Chase | Creole | Main | Vegetables | 45 | 120 | 0 | 3 | 10 | stew #3c5a26 #8a3f24 #f1e7cf
-> The Holy Thursday green gumbo, with an odd number of greens for luck.
-- 1 bunch collard greens; washed
-- 1 bunch mustard greens; washed
-- 1 bunch turnip greens; washed
-- 1 bunch spinach; washed
-- 0.5 green cabbage; chopped
-- 2 onions; chopped
-- 4 cloves garlic; chopped
-- 1 lb smoked sausage; sliced
-- 1 lb smoked ham; diced
-- 1 lb beef stew meat; in small cubes
-- 0.5 lb hot sausage; such as chaurice, crumbled
-- 0.33 cup all-purpose flour
-- 1 tsp dried thyme
-- 0.5 tsp cayenne pepper
-- 1 tbsp filé powder
-- 6 cups cooked white rice
-- salt
-* Put all the greens, the cabbage, onions and garlic in a very large pot. Cover with water, boil and simmer for 30 minutes. Strain, saving the liquid, and purée the greens.
-* Simmer the smoked sausage, ham and beef in 2 cups of the liquid for 15 minutes.
-* Cook the hot sausage in a skillet until done. Set it aside and keep the fat.
-* Stir the flour into the fat over medium heat for 5 minutes to make a light roux. Stir it into the meats.
-* Add the greens, thyme, cayenne, hot sausage and enough of the liquid to make a thick soup. Simmer for about 1 hour, until the beef is tender.
-* Take it off the heat, stir in the filé and serve over rice.
 
 # creole-gumbo | Creole gumbo | Leah Chase | Creole | Main | Seafood | 40 | 90 | 0 | 3 | 8 | stew #5b3218 #d9713f #5b8f3c
 > Crab, shrimp, sausage and chicken in one dark, generous pot.
@@ -767,20 +664,6 @@ const TEXT = `
 * Stir in the chicken, heat through and salt.
 * Pile onto the tostadas and top with avocado and cheese.
 
-# miso-black-cod | Miso black cod | Nobu Matsuhisa | Japanese | Main | Seafood | 15 | 15 | 2880 | 2 | 4 | slab #c98434 #7d4316 #e88fa0
-> Two or three days in sweet miso, then a hot, fast broil.
-- 4 black cod fillets; about ½ lb each
-- 0.75 cup sake
-- 0.75 cup mirin
-- 2 cups white miso
-- 1.25 cups sugar
-- 4 pickled ginger shoots; optional
-* Boil the sake and mirin for 20 seconds to cook off the alcohol. Lower the heat and whisk in the miso until smooth.
-* Raise the heat, add the sugar and stir constantly until dissolved. Cool completely.
-* Pat the fish dry and coat it with the marinade in a covered dish. Refrigerate for 2 to 3 days.
-* Heat the oven to 400°F and the broiler or a grill pan. Wipe off the excess miso, but don’t rinse.
-* Broil until browned on top, then bake for 8 to 10 minutes until it flakes and reaches 145°F.
-
 # yellowtail-jalapeno | Yellowtail with jalapeño | Nobu Matsuhisa | Japanese | Starter | Seafood | 15 | 0 | 0 | 2 | 4 | petals #f3b9a4 #e88f7c #4f9a3c
 > Thin slices of raw fish, a sliver of chile and a citrusy soy pool.
 - 0.5 lb sushi-grade yellowtail; very cold
@@ -813,23 +696,6 @@ const TEXT = `
 * Beat the yolk with the ice water, then stir in the rest of the flour and the cornstarch briefly, leaving lumps.
 * Dip the shrimp and fry in batches for 2 to 3 minutes until crisp and pale gold. Drain.
 * Toss gently in the sauce and top with chives.
-
-# new-style-salmon | New-style salmon sashimi | Nobu Matsuhisa | Japanese | Starter | Seafood | 15 | 3 | 0 | 2 | 4 | petals #f4935f #f9b48c #4f9a3c
-> Smoking hot oil sears the slices on the plate.
-- 0.5 lb sushi-grade salmon; very cold
-- 1 clove garlic; finely grated
-- 1 inch ginger; in fine matchsticks
-- 1 tbsp chives; in 1-inch lengths
-- 1 tsp toasted sesame seeds
-- 2 tbsp soy sauce
-- 1 tbsp yuzu juice; or lemon juice
-- 0.25 cup olive oil
-- 2 tsp toasted sesame oil
-* Buy fish sold for eating raw and keep it cold. The oil only warms the surface, so treat this as raw fish.
-* Slice the salmon thinly and lay it flat on a heatproof plate.
-* Rub each slice with a trace of garlic and top with ginger, chives and sesame seeds.
-* Mix the soy sauce and yuzu juice and spoon it over.
-* Heat both oils in a small pan until just smoking. Drizzle carefully over the fish and serve.
 
 # kimchi-jjigae | Kimchi stew | Maangchi | Korean | Main | Pork | 15 | 35 | 0 | 1 | 4 | stew #c9381f #f4e8d2 #5aa03e
 > Kimchi jjigae: best with old, sour kimchi and fatty pork.

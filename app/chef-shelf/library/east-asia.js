@@ -88,22 +88,6 @@ export default `
 * Return the chicken with the stock. Simmer for 5 minutes, until the sauce clings and the chicken reaches 165°F.
 * Stir in the scallions and serve with rice.
 
-# beef-oyster-sauce | Beef in oyster sauce | Ken Hom | Chinese | Main | Beef | 10 | 6 | 20 | 1 | 4 | stew #5e3019 #8a4c2c #74a84d
-> A Cantonese standby: thinly sliced beef, a hot wok and a glossy brown sauce.
-- 1 lb flank steak; thinly sliced across the grain
-- 1 tbsp soy sauce
-- 1 tbsp Shaoxing wine
-- 2 tsp toasted sesame oil
-- 2 tsp cornstarch
-- 3 tbsp vegetable oil
-- 3 tbsp oyster sauce
-- 2 tbsp water
-- 4 scallions; in 1-inch pieces
-* Mix the beef with the soy sauce, wine, sesame oil and cornstarch. Leave for 20 minutes.
-* Heat a wok until it smokes. Add the oil and spread in the beef.
-* Sear without moving for 1 minute, then stir-fry for 1 to 2 minutes until browned at the edges. Lift out and pour off the excess oil.
-* Bring the oyster sauce and water to a bubble in the wok. Return the beef with the scallions, toss until coated and serve with rice.
-
 # chicken-with-cashews | Chicken with cashews | Traditional | Chinese | Main | Chicken | 10 | 8 | 20 | 1 | 4 | stew #c08a4a #efd7a4 #69a24a
 > Egg white and cornstarch keep the chicken soft against the crunch of the nuts.
 - 1 lb boneless chicken breast; in ½-inch cubes
@@ -121,22 +105,6 @@ export default `
 * Heat the vegetable oil in a nonstick skillet or well-seasoned wok over medium-high heat. Stir-fry the chicken for 4 to 5 minutes, until it turns white and reaches 165°F.
 * Pour off all but 1 tablespoon of oil. Add the cashews and ginger for 30 seconds.
 * Add the wine, soy sauce and sesame oil and toss for 1 minute. Finish with the scallions.
-
-# cantonese-steamed-fish | Cantonese steamed fish | Ken Hom | Chinese | Main | Seafood | 10 | 10 | 0 | 1 | 4 | slab #f1e6d2 #d9c6a0 #4f9b45
-> Hot oil poured over at the table makes the ginger and scallion hiss.
-- 1.5 lb cod or sea bass fillets; about 1 inch thick
-- 0.5 tsp salt
-- 2 inches ginger; in fine matchsticks
-- 4 scallions; in fine shreds
-- 2 tbsp soy sauce
-- 1 tsp sugar
-- 2 tbsp peanut oil
-- 2 tsp toasted sesame oil
-- 6 sprigs cilantro
-* Pat the fish dry and rub it with the salt. Set it on a heatproof plate and scatter with half the ginger.
-* Steam over boiling water for 8 to 10 minutes, until the fish flakes and reaches 145°F. Pour off the liquid on the plate.
-* Stir the soy sauce and sugar together and spoon over the fish. Cover with the scallions and the rest of the ginger.
-* Heat both oils in a small pan until just smoking and pour over the top. Add the cilantro and serve at once.
 
 # broccoli-beef | Broccoli beef | Traditional | Chinese | Main | Beef | 15 | 10 | 10 | 1 | 4 | stew #54301b #8b4f30 #3f8c3a
 > The Chinese American classic, with the broccoli steamed crisp in the wok first.
@@ -207,28 +175,6 @@ export default `
 * Heat a wok over high heat until very hot. Add half the oil, then the garlic, ginger and jalapeño for 10 seconds.
 * Push them aside, spread in the shrimp and leave for 1 minute to sear. Add the rest of the oil and toss for 1 minute.
 * Sprinkle over the salt mixture and toss for 1 to 2 minutes, until the shrimp are pink and opaque. Top with scallions.
-
-# trinidadian-shrimp-rum | Chinese Trinidadian shrimp with rum | Grace Young | Chinese | Main | Seafood | 20 | 7 | 0 | 1 | 4 | shrimp #e0643a #f2a878 #3f9040
-> A stir-fry from the Chinese kitchens of Trinidad, with ketchup, lime and dark rum.
-- 1 lb large shrimp; peeled and deveined
-- 1 tbsp lime juice
-- 2 tbsp ketchup
-- 2 tbsp dark rum
-- 1 tbsp soy sauce
-- 0.25 tsp ground white pepper
-- 2 tbsp vegetable oil
-- 1 tbsp ginger; minced
-- 3 cloves garlic; minced
-- 1 onion; in thin wedges
-- 1 green bell pepper; in thin strips
-- 1 tomato; in thin wedges
-- 0.25 cup cilantro; chopped
-- salt
-* Toss the shrimp with the lime juice and dry them well. Mix the ketchup, rum, soy sauce and white pepper.
-* Heat a wok over high heat. Add half the oil, the ginger and garlic for 10 seconds, then spread in the shrimp and sear for 1 minute.
-* Toss for 30 seconds and tip the shrimp out, still partly raw.
-* Add the rest of the oil, the onion, bell pepper and a pinch of salt. Stir-fry for 2 minutes, then add the tomato for 30 seconds.
-* Take the wok off the flame to pour in the sauce, since rum can flare. Return the shrimp and toss over the heat for 1 to 2 minutes until opaque. Finish with cilantro.
 
 # red-braised-pork | Chairman Mao’s red-braised pork | Fuchsia Dunlop | Chinese | Main | Pork | 15 | 90 | 0 | 2 | 4 | stew #7a2a14 #a64a26 #c23a20
 > Pork belly in the Hunan style, colored with caramelized sugar and warmed with star anise.
@@ -435,23 +381,6 @@ export default `
 * Pour the custard into the shells. Bake on a low rack for 10 minutes, then at 350°F for 12 to 15 minutes, until the centers barely wobble.
 * Cool for 10 minutes before lifting out.
 
-# chinese-almond-cookies | Chinese almond cookies | Traditional | Chinese | Dessert | Baking | 20 | 15 | 30 | 1 | 12 | rounds #e8bd6c #f6dfa8 #a8652c
-> Crumbly, golden cookies with a single almond pressed into each one.
-- 1.25 cups all-purpose flour
-- 1 cup almond flour
-- 0.5 tsp baking soda
-- 0.25 tsp salt
-- 0.5 cup butter; softened
-- 0.67 cup sugar
-- 1 egg
-- 1 tsp almond extract
-- 1 egg yolk; beaten with 1 tsp water
-- 24 whole almonds
-* Whisk both flours with the baking soda and salt. Beat the butter and sugar until pale, then beat in the egg and almond extract.
-* Stir in the flour mixture to make a soft dough. Chill for 30 minutes.
-* Heat the oven to 350°F. Roll into 24 balls, set on two lined baking sheets and flatten to ½ inch. Press an almond into each and brush with the yolk.
-* Bake for 13 to 15 minutes, until golden at the edges. Cool on the sheets, where they will crisp.
-
 # yangzhou-fried-rice | Yangzhou fried rice | Traditional | Chinese | Main | Pasta and rice | 15 | 8 | 0 | 1 | 4 | grains #f0d9a0 #ee8f78 #63a548
 > Cold cooked rice fries into separate grains, with shrimp, ham and egg in every spoonful.
 - 4 cups cooked jasmine rice; cold, clumps broken up
@@ -469,22 +398,6 @@ export default `
 * Add another third of the oil and stir-fry the shrimp for 2 minutes until pink and opaque. Add the ham and peas for 1 minute, then set with the eggs.
 * Add the rest of the oil and the rice. Stir-fry for 3 minutes, pressing out lumps, until the grains are hot and jumping.
 * Pour the wine and soy sauce around the edge. Return everything with the scallions and white pepper, toss and salt to taste.
-
-# dry-fried-green-beans | Dry-fried green beans | Fuchsia Dunlop | Sichuan | Side | Vegetables | 10 | 12 | 0 | 1 | 4 | pieces #5f8a2e #7a5a26 #b8321c
-> Beans cooked until wrinkled and sweet, with chiles and preserved greens.
-- 1 lb green beans; trimmed and halved, very dry
-- 3 tbsp vegetable oil
-- 6 dried red chiles; snipped and seeded
-- 0.5 tsp whole Sichuan peppercorns
-- 3 cloves garlic; sliced
-- 3 scallions; white parts, sliced
-- 3 tbsp ya cai preserved mustard greens
-- 1 tsp toasted sesame oil
-- salt
-* Stir-fry the beans in 2 tablespoons of the oil over medium-high heat for 6 to 8 minutes, until tender, wrinkled and spotted with brown. Tip out.
-* Add the rest of the oil with the chiles and Sichuan pepper. Sizzle until the chiles just darken.
-* Add the garlic, scallions and preserved greens and stir until fragrant.
-* Return the beans and toss for 1 minute. Salt to taste and finish with the sesame oil.
 
 # smacked-cucumber | Smacked cucumbers | Fuchsia Dunlop | Sichuan | Starter | Vegetables | 10 | 0 | 10 | 1 | 4 | pieces #8fbf5a #cfe3a0 #c4381c
 > Hitting the cucumber makes rough edges that hold the dressing better than neat slices.
@@ -558,22 +471,6 @@ export default `
 * Stir the saved broth with the soy sauce, vinegar, sugar, garlic, chile oil and Sichuan pepper until the sugar dissolves.
 * Take the chicken off the bone and slice it. Pour over the sauce and scatter with peanuts and cilantro.
 
-# hot-sour-potato-slivers | Hot and sour potato slivers | Traditional | Sichuan | Side | Vegetables | 15 | 5 | 10 | 1 | 4 | noodles #ecd894 #f7ecc2 #bf3520
-> Tu dou si: potatoes stir-fried so briefly that they stay crisp.
-- 1 lb waxy potatoes; peeled, in fine matchsticks
-- 2 tbsp vegetable oil
-- 6 dried red chiles; snipped and seeded
-- 0.5 tsp whole Sichuan peppercorns
-- 2 cloves garlic; sliced
-- 1.5 tbsp rice vinegar
-- 0.5 tsp sugar
-- 2 scallions; sliced
-- salt
-* Rinse the potatoes until the water is clear, then soak in cold water for 10 minutes. Drain and dry well.
-* Heat the oil in a wok over medium-high heat. Sizzle the chiles and Sichuan pepper until the chiles just darken, then add the garlic.
-* Add the potatoes over high heat and stir-fry for 2 to 3 minutes, until no longer raw but still crunchy.
-* Add the vinegar, sugar and ½ teaspoon of salt. Toss for 30 seconds and finish with scallions.
-
 # sashimi-salad-onion-dressing | Sashimi salad with soy onion dressing | Nobu Matsuhisa | Japanese | Starter | Seafood | 20 | 2 | 30 | 2 | 4 | petals #a8283a #e07a74 #7fb04a
 > Tuna seared for seconds and served over greens with the dressing Nobu made famous.
 - 0.5 cup onion; very finely chopped
@@ -592,22 +489,6 @@ export default `
 * Cool the tuna at once in ice water, pat dry and slice ¼ inch thick.
 * Pile the greens on plates, lay the tuna around them and spoon over the dressing.
 
-# squid-pasta | Squid “pasta” with garlic sauce | Nobu Matsuhisa | Japanese | Main | Seafood | 25 | 6 | 0 | 2 | 2 | noodles #f5ead6 #c98d4a #6fa544
-> There is no pasta: scored squid curls in the pan like short, ridged noodles.
-- 0.75 lb squid bodies; cleaned
-- 3 tbsp clarified butter
-- 2 cloves garlic; thinly sliced
-- 4 shiitake mushrooms; sliced
-- 6 asparagus spears; in 1-inch pieces
-- 2 tbsp sake
-- 1 tbsp soy sauce
-- 0.25 tsp shichimi togarashi
-- salt and black pepper
-* Open the squid bodies flat and score the inside with close, shallow lines. Cut into strips about ¾ inch wide and dry well.
-* Heat the clarified butter in a large skillet over medium-high heat. Add the garlic, mushrooms and asparagus and cook for 2 minutes.
-* Season the squid, add it over high heat and toss for about 1 minute, until opaque and curled. Longer makes it tough.
-* Add the sake and soy sauce and bubble for 30 seconds. Dust with shichimi and serve at once.
-
 # oyakodon | Oyakodon | Traditional | Japanese | Main | Chicken | 10 | 12 | 0 | 1 | 2 | eggs #e9b64a #c98a4a #5f9f45
 > Parent and child bowl: chicken and egg simmered together and slid over rice.
 - 0.75 cup dashi
@@ -623,19 +504,6 @@ export default `
 * Add the chicken and simmer for 5 to 6 minutes, turning once, until it reaches 165°F.
 * Pour in two thirds of the egg, cover and cook for 1 minute. Add the rest and the scallions, cover and cook until the egg is set.
 * Slide over bowls of hot rice with the juices. Traditional bowls leave the egg runny, which isn’t safe for everyone.
-
-# green-beans-sesame | Green beans with sesame dressing | Traditional | Japanese | Side | Vegetables | 10 | 4 | 0 | 1 | 4 | pieces #5b9a3c #b99a63 #ead9b0
-> Ingen no goma-ae: freshly ground sesame seeds make a sweet, nutty paste.
-- 0.75 lb green beans; trimmed
-- 0.25 cup toasted sesame seeds
-- 1 tbsp sugar
-- 1.5 tbsp soy sauce
-- 1 tsp mirin
-- salt
-* Boil the beans in well-salted water for 3 to 4 minutes until just tender. Cool in ice water, dry well and cut into 2-inch lengths.
-* Grind the sesame seeds in a mortar until mostly powdery, with a few left whole.
-* Stir in the sugar, soy sauce and mirin to make a rough paste.
-* Toss the beans with the dressing just before serving, so they don’t turn watery.
 
 # gyudon | Gyudon | Namiko Hirasawa Chen | Japanese | Main | Beef | 10 | 12 | 0 | 1 | 2 | grains #8a5230 #f5ecd8 #d8455a
 > The beef bowl of Japan’s fast-food counters, ready before the rice has cooled.
