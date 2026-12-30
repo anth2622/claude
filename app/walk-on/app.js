@@ -1,6 +1,7 @@
 // Screens, saves, controls and sound. The rules live in logic.js; the playing in court.js and field.js.
 import * as L from './logic.js';
 import { Stage, SKINS, HAIRS, STYLES, figure, pose, shadow, basketball, football, crowd, dark } from './art.js';
+import * as G from './gl.js';
 import { Court } from './court.js';
 import { Field } from './field.js';
 
@@ -13,7 +14,7 @@ let career = null, stages = [], canSave = true;
 // ---------- Saves: one career per sport, in this browser
 const KEY = 'walk-on-';
 const load = sport => { try { const s = JSON.parse(localStorage.getItem(KEY + sport)); return L.valid(s) ? s : null; } catch { return null; } };
-const save = () => { try { localStorage.setItem(KEY + career.sport, JSON.stringify(career)); } catch { canSave = false; } };
+const save = () => { if (career.guest) { pref('guest-' + career.sport, JSON.stringify({ camp: career.camp, scen: career.scen, pos: career.who.pos, seen: career.seen })); return; } try { localStorage.setItem(KEY + career.sport, JSON.stringify(career)); } catch { canSave = false; } };
 const pref = (k, v) => { try { if (v === undefined) return localStorage.getItem(KEY + k); localStorage.setItem(KEY + k, v); } catch { return null; } };
 
 // ---------- Sound
@@ -48,6 +49,16 @@ class Scenery {
   constructor(sport, look, team, o = {}) { Object.assign(this, { sport, look, team, t: 0, at: 0.76, ...o }); this.still = matchMedia('(prefers-reduced-motion: reduce)').matches; }
   step(dt) { if (!this.still) this.t += dt; }
   draw(c, w, h) {
+    if (!G.ready()) return this.flat(c, w, h);
+    const hoop = this.sport === 'basketball', T = this.team, foe = this.foe || L.LEAGUES[this.sport].college.teams.find(t => t.id !== T.id), t = this.t, k = this.tall || 1;
+    G.begin(this.sport, T, foe); const x = hoop ? 7.6 : -14, z = hoop ? 1.2 : 1, turn = Math.sin(t * 0.35) * 0.22, out = w < 560 ? 1.18 : 1;
+    const o = G.put('me', { band: hoop, ...this.look }, x, 0, z, -Math.PI / 2 + (this.face === 1 ? 0.35 : -0.45) + turn, this.pose || 'hold', t * 2.2, { size: k });
+    if (hoop) G.putBall((this.pose ? o.r.x : o.r.x + 0.02), o.r.y + 0.13, o.r.z + 0.07, t); else G.putBall(o.r.x, o.r.y + 0.03, o.r.z + 0.1, 0.4, 0.25, 0.85);
+    if (this.party) G.cheer(2);
+    const D = (this.near || 5.4) * out; G.camera([x - 0.25 * D, 1.15, z + D * 0.97], [x, 1.18 + (this.up || 0), z], 30, 0.5 - this.at); G.show(c, w, h);
+    const v = c.createLinearGradient(0, h * 0.7, 0, h); v.addColorStop(0, 'rgba(20,8,16,0)'); v.addColorStop(1, 'rgba(20,8,16,.45)'); c.fillStyle = v; c.fillRect(0, 0, w, h);
+  }
+  flat(c, w, h) {
     const hoop = this.sport === 'basketball', wall = h * 0.66, T = this.team, narrow = w < 560;
     crowd(c, w, wall, T.color, T.trim, 0, Math.max(13, Math.min(26, w / 40)));
     const L1 = c.createRadialGradient(w * this.at, h * 0.3, 10, w * this.at, h * 0.4, h * 0.8); L1.addColorStop(0, 'rgba(255,244,214,.5)'); L1.addColorStop(1, 'rgba(255,244,214,0)'); c.fillStyle = L1; c.fillRect(0, 0, w, h);
@@ -66,6 +77,18 @@ class Action {
   constructor(g, s, us, them, home) { Object.assign(this, { g, s, us, them, home, t: 0 }); this.men = Array.from({ length: 8 }, (_, i) => ({ mine: i % 2, off: Math.random() * 6, y: 0.1 + (i / 8) * 0.8, n: 3 + i * 7 })); }
   step(dt) { this.t += dt; }
   draw(c, w, h) {
+    if (!G.ready()) return this.flat(c, w, h);
+    const foot = this.g.foot, t = this.t, on = this.g.on.has(this.g.minute), sw = Math.sin(t * 0.4), dir = Math.cos(t * 0.4) > 0 ? 1 : -1; G.begin(foot ? 'football' : 'basketball', this.home, this.home === this.us ? this.them : this.us);
+    const mid = foot ? -32 + sw * 14 : 0.5 + sw * 6.5, n = foot ? 14 : 10; let ball = null;
+    for (let i = 0; i < n; i++) {
+      const mine = i % 2, you = on && i === 7, x = mid + (((i * 3) % n) - n / 2) * (foot ? 1.7 : 0.95) + Math.sin(t * 0.9 + i * 2) * (foot ? 1.2 : 0.7), z = Math.sin(i * 12.9 + 1) * (foot ? 9.5 : 5.2) + Math.cos(t * 0.7 + i) * 0.5, kit = mine ? this.us : this.them;
+      const h2 = G.put('m' + i, you ? lookOf(this.s) : { kit: kit.color, trim: kit.trim, number: 3 + i * 6, helmet: foot, skin: SKINS[(i * 2) % 5], style: i % 5, band: i % 3 === 0, hair: '#1d1512' }, x, 0, z, (dir > 0 ? 0 : Math.PI) - 0.3 * dir, i === 4 && !foot ? 'dribble' : i === 4 ? 'carry' : 'run', t * 9 + i * 1.7, { size: foot ? 1.4 : 1 });
+      if (you) G.ring(x, z, foot ? 1.05 : 0.62, '#ffd83a'); if (i === 4) ball = h2;
+    }
+    foot ? G.putBall(ball.r.x, ball.r.y + 0.06, ball.r.z, 0, -0.4) : G.putBall(ball.r.x, 0.13 + Math.abs(Math.cos(t * 7)) * (ball.r.y - 0.25), ball.r.z, t * 5);
+    const a = w / h, D = foot ? Math.max(26 / (0.536 * a), 25) : Math.max(9 / (0.536 * a), 10); G.camera([mid - D * 0.2, D * 0.36, D * 0.9], [mid, 1.4, -0.5]); G.show(c, w, h);
+  }
+  flat(c, w, h) {
     const hoop = !this.g.foot, wall = h * 0.5, sw = Math.sin(this.t * 0.55); crowd(c, w, wall, this.home.color, this.home.trim, sw * 40, Math.max(12, Math.min(22, w / 45)));
     c.fillStyle = this.home.color; c.fillRect(0, wall - 16, w, 16); c.fillStyle = hoop ? '#eab26b' : '#3c9a4b'; c.fillRect(0, wall, w, h - wall);
     c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineWidth = 3; for (let i = -2; i < 14; i += hoop ? 6 : 1) { const x = i * w / 11 - sw * w * 0.12; c.beginPath(); c.moveTo(x + 20, wall); c.lineTo(x - 30, h); c.stroke(); }
@@ -93,16 +116,65 @@ box.addEventListener('cancel', e => { if (!$('#no', box)) e.preventDefault(); el
 const muteLabel = () => mute ? 'Sound off' : 'Sound on';
 const flipMute = b => { mute = !mute; pref('mute', mute ? '1' : '0'); b.textContent = muteLabel(); };
 
-// ---------- Title
+// ---------- Start: pick a sport, then what to play
 function title() {
-  career = null;
-  const kinds = [['basketball', 'Shoot, cross over, block shots', { skin: SKINS[3], style: 1, number: 11 }, L.COLLEGES[0]], ['football', 'Throw, run and catch your way in', { skin: SKINS[1], number: 22, helmet: true }, L.COLLEGES[1]]];
-  show(`<div class="title"><header><h1>Walk-On</h1><p>Start as a college nobody. Earn tokens, level up, win it all.</p></header><div class="sports">${kinds.map(([k, text]) => {
-    const s = load(k);
-    return `<section class="sport"><canvas aria-hidden="true"></canvas><div><h2>${L.SPORTS[k].name}</h2><p class="save">${s ? `${esc(s.who.name)}, level ${s.level}, ${s.retired ? 'retired' : L.teamOf(s, s.team).name}` : text}</p><div class="row"><button class="go" id="play-${k}">${s ? 'Continue career' : `Start ${k} career`}</button></div></div></section>`;
-  }).join('')}</div></div>`);
-  app.querySelectorAll('canvas').forEach((cv, i) => { const [k, , look, team] = kinds[i], s = load(k); stage(cv, new Scenery(k, s ? lookOf(s) : { ...look, kit: team.color, trim: team.trim }, s ? L.teamOf(s, s.team) : team, { at: 0.5, face: i ? -1 : 1, size: innerWidth > 700 ? 0.33 : 0.37 })); if (innerWidth > 700) cv.style.height = 'calc(100% - 130px)'; });
-  for (const [k] of kinds) $('#play-' + k).onclick = () => { const s = load(k); if (s) { career = s; home(); } else create(k); };
+  career = null; const sport = pref('sport') === 'football' ? 'football' : 'basketball', s = load(sport), team = s ? L.teamOf(s, s.team) : L.COLLEGES[sport === 'football' ? 1 : 0];
+  const kinds = Object.entries(L.SPORTS), modes = [
+    ['career', s ? 'Continue career' : 'Start a career', s ? `${esc(s.who.name)}, level ${s.level}, ${s.retired ? 'retired' : team.name}` : 'Go from college benchwarmer to pro champion'],
+    ['camp', 'Training camp', sport === 'basketball' ? 'Shooting, passing, one on one and defense drills' : 'Throwing, catching, juking and red zone drills'],
+    ['scenarios', 'Game scenarios', sport === 'basketball' ? 'Buzzer beaters, comebacks and overtime' : 'Last drives, shootouts and comebacks']];
+  show(`<div class="title"><canvas aria-hidden="true"></canvas><div class="front"><h1>Walk-On</h1><div class="switch" role="group" aria-label="Sport">${kinds.map(([k, x]) => `<button id="sport-${k}" aria-pressed="${k === sport}">${x.name}</button>`).join('')}</div>${modes.map(([id, name, text], i) => `<button class="mode ${i ? '' : 'go'}" id="mode-${id}"><b>${name}</b><span>${text}</span></button>`).join('')}</div></div>`, sport, team);
+  stage($('canvas'), new Scenery(sport, s ? lookOf(s) : sport === 'football' ? { skin: SKINS[1], number: 22, helmet: true, kit: team.color, trim: team.trim } : { skin: SKINS[3], style: 1, number: 11, kit: team.color, trim: team.trim }, team, innerWidth > 700 ? { at: 0.71, tall: s ? L.posOf(s).height : 1 } : { at: 0.5, near: 8.4, up: -0.82, tall: s ? L.posOf(s).height : 1 }));
+  for (const [k] of kinds) $('#sport-' + k).onclick = () => { pref('sport', k); title(); $('#sport-' + k).focus(); };
+  $('#mode-career').onclick = () => { if (s) { career = s; home(); } else create(sport); };
+  $('#mode-camp').onclick = () => { pickPlayer(sport); drills(); }; $('#mode-scenarios').onclick = () => { pickPlayer(sport); scenarios(); };
+}
+
+// ---------- Training camp and game scenarios. You play as your career player, or as a ready-made all-star.
+function allStar(sport, pos) { let g = {}; try { g = JSON.parse(pref('guest-' + sport)) || {}; } catch { /* first visit */ } const P = L.SPORTS[sport].positions; return L.guest(sport, P[pos] ? pos : P[g.pos] ? g.pos : Object.keys(P)[0], { camp: g.camp || {}, scen: g.scen || {}, seen: g.seen }); }
+function pickPlayer(sport) { const s = load(sport); career = s && !s.retired && pref('play-as') !== 'star' ? s : allStar(sport); }
+const star = on => `<svg viewBox="0 0 24 24" class="star ${on ? 'on' : ''}" aria-hidden="true"><path d="M12 1.8l3.1 6.6 7.2.9-5.3 5 1.4 7.1L12 17.9l-6.4 3.5L7 14.3l-5.3-5 7.2-.9z"/></svg>`;
+function modePage(name, intro, again, rows) {
+  const s = career, own = s.guest ? load(s.sport) : s, has = own && !own.retired, team = L.teamOf(s, s.team), ovr = L.overall(s), P = Object.entries(L.SPORTS[s.sport].positions);
+  show(`<div class="hero short"><canvas aria-hidden="true"></canvas><div class="who"><button id="back">${s.guest ? 'Back to start' : 'Back to career'}</button><span>${s.guest ? 'All-star guest' : esc(s.who.name)}, rated ${ovr}</span></div><div class="card"><h1>${name}</h1><p>${intro}</p>
+    ${has ? `<div class="switch" role="group" aria-label="Play as"><button id="as-mine" aria-pressed="${!s.guest}">${esc(own.who.name)} (${L.overall(own)})</button><button id="as-star" aria-pressed="${!!s.guest}">All-star (66)</button></div>` : ''}
+    ${s.guest && s.sport === 'football' ? `<div class="switch" role="group" aria-label="Position">${P.map(([k, p]) => `<button data-pos="${k}" aria-pressed="${k === s.who.pos}">${p.name}</button>`).join('')}</div>` : ''}</div></div><div class="list">${rows}</div>`, s.sport, team);
+  stage($('canvas'), new Scenery(s.sport, lookOf(s), team, { at: innerWidth > 700 ? 0.78 : 0.84, tall: L.posOf(s).height, near: 5.8, pose: s.sport === 'basketball' ? undefined : 'ready' }));
+  $('#back').onclick = () => (s.guest ? title() : home());
+  if (has) { $('#as-mine').onclick = () => { pref('play-as', 'mine'); career = own; again(); }; $('#as-star').onclick = () => { pref('play-as', 'star'); career = allStar(s.sport); again(); }; }
+  app.querySelectorAll('[data-pos]').forEach(b => b.onclick = () => { career = allStar(s.sport, b.dataset.pos); save(); again(); });
+}
+function drills() {
+  const s = career; s.camp ??= {};
+  modePage('Training camp', s.guest ? 'Earn up to three stars in every drill.' : 'Every new star pays one token.', drills, L.DRILLS[s.sport].map(d => `<article><h2>${d.name}</h2><p>${d.text}</p><p class="stars">${[1, 2, 3].map(n => star((s.camp[d.id] || 0) >= n)).join('')}<span>${d.goals.join(', ')} ${d.unit}</span></p><button class="go" data-drill="${d.id}">Start drill</button></article>`).join('') + `<article><h2>Free practice</h2><p>Play as long as you like. Nothing is scored.</p><p class="stars"><span>No stars, no pressure</span></p><button id="free">Practice</button></article>`);
+  const first = fn => () => s.seen ? fn() : lesson(fn);
+  app.querySelectorAll('[data-drill]').forEach(b => b.onclick = first(() => drill(L.DRILLS[s.sport].find(d => d.id === b.dataset.drill)))); $('#free').onclick = first(practice);
+}
+function scenarios() {
+  const s = career; s.scen ??= {};
+  modePage('Game scenarios', s.guest ? 'Drop into the end of a close game.' : `Drop into the end of a close game. Each new win pays ${L.SCENARIO_PAY} tokens.`, scenarios, L.SCENARIOS[s.sport].map(d => `<article><h2>${d.name}</h2><p>${d.text}</p><div class="levels" role="group" aria-label="${d.name} level">${L.LEVELS.map((l, i) => `<button data-sc="${d.id}" data-level="${i + 1}">${(s.scen[d.id] || []).includes(i + 1) ? star(true) : ''}${l.name}</button>`).join('')}</div></article>`).join(''));
+  app.querySelectorAll('[data-sc]').forEach(b => { const go = () => scenario(L.SCENARIOS[s.sport].find(d => d.id === b.dataset.sc), +b.dataset.level); b.onclick = () => s.seen ? go() : lesson(go); });
+}
+async function drill(d) {
+  const s = career, us = L.teamOf(s, s.team), st = gameScreen(us, us), root = $('.game'); let score = 0;
+  const line = i => { $('.score').innerHTML = `<div class="side" style="--c:${us.color}"><span>${d.name}</span><span class="big">${score}</span></div><div class="clock"><span>${Math.min(i + 1, d.reps)} of ${d.reps}</span><small>Stars at ${d.goals.join(', ')}</small></div><button id="stop">Quit</button>`; $('#stop').onclick = drills; };
+  for (let i = 0; i < d.reps; i++) { line(i); const o = d.rep(i); const x = await run(st, o.type || 'drive', null, false, { ...o, single: true, quick: true, title: i ? `${i + 1} of ${d.reps}` : d.name, guard: s.guest ? 50 : L.leagueOf(s).guard }); if (!root.isConnected) return; score += d.score(x); line(i + 1); }
+  sound('horn'); const n = L.starsFor(d, score), pay = L.payDrill(s, d.id, n); save(); await sleep(500); if (!root.isConnected) return;
+  const all = L.DRILLS[s.sport], next = all[(all.indexOf(d) + 1) % all.length], need = d.goals[n]; drills(); if (pay) sound('token');
+  ask(`<div class="${n ? 'won' : 'lost'}"><h2>${d.name}</h2><p class="big final">${score} ${d.unit}</p><p class="stars big3">${[1, 2, 3].map(k => star(n >= k)).join('')}</p></div><p>${n === 3 ? 'Perfect. Nothing left to prove here.' : `${need} ${d.unit} gets you ${n ? 'the next star' : 'your first star'}.`}${pay && !s.guest ? ` <b>You earned ${many(pay, 'token')}.</b>` : ''}</p><div class="row"><button class="go" id="again">Try again</button><button id="next">Next: ${next.name}</button><button class="text" id="no">All drills</button></div>`, { again: () => drill(d), next: () => drill(next), no() {} });
+}
+async function scenario(d, level) {
+  const s = career, lv = L.LEVELS[level - 1], us = L.teamOf(s, s.team), them = L.leagueOf(s).teams.find(t => t.id !== s.team && t.color !== us.color), st = gameScreen(us, them), root = $('.game'), t = L.startScenario(d), foot = s.sport === 'football';
+  const board = () => { const left = t.steps.length - t.i; $('#us').textContent = t.us; $('#them').textContent = t.them; $('#clock').textContent = t.ot ? 'Overtime' : foot ? `${many(Math.max(1, left), 'drive')} left` : d.clock && !t.i ? '0:05 left' : left > 1 ? `${Math.floor(left * 14 / 60)}:${String(left * 14 % 60).padStart(2, '0')} left` : '0:09 left'; $('#line').textContent = `${d.name}, ${lv.name}`; };
+  board(); sound('horn');
+  while (!t.over) {
+    const step = t.steps[t.i], final = t.i === t.steps.length - 1, gap = t.us - t.them, title = t.i ? undefined : gap ? `${gap < 0 ? 'Down' : 'Up'} ${Math.abs(gap)}` : 'Tie game';
+    const x = await run(st, foot ? 'drive' : step, null, final && gap <= 0, { ...(foot ? { goal: step } : { clock: t.i ? 0 : d.clock }), title: title && !foot ? title : undefined, guard: lv.guard, foeTeam: them, energy: 0.85 }); if (!root.isConnected) return;
+    const lines = L.stepScenario(t, x); board(); lines.forEach(say); if (lines.length && !t.over) { await sleep(1300); if (!root.isConnected) return; }
+  }
+  sound('horn'); if (t.won) sound('cheer'); const pay = t.won ? L.payScenario(s, d.id, level) : 0; save(); await sleep(600); if (!root.isConnected) return;
+  scenarios(); if (pay && !s.guest) sound('token'); if (t.won) stages[0].scene.party = true;
+  ask(`<div class="${t.won ? 'won' : 'lost'}"><h2>${t.won ? (d.big ? 'Champions!' : 'You pulled it off') : 'Not this time'}</h2><p class="big final">${t.us}–${t.them}</p></div><p>${d.name} on ${lv.name}.${pay && !s.guest ? ` <b>You earned ${many(pay, 'token')}.</b>` : ''}</p><div class="row"><button class="go" id="again">${t.won ? 'Play again' : 'Try again'}</button>${t.won && level < 3 ? `<button id="up">Try ${L.LEVELS[level].name}</button>` : ''}<button class="text" id="no">All scenarios</button></div>`, { again: () => scenario(d, level), up: () => scenario(d, level + 1), no() {} });
 }
 
 // ---------- Create a player
@@ -122,7 +194,7 @@ function create(sport) {
   const sc = new Scenery(sport, look(), team(), { at: 0.5, face: 1, tall: S.positions[who.pos].height, size: innerWidth > 700 ? 0.3 : 0.36 }); stage($('canvas'), sc);
   const form = $('#form');
   form.oninput = () => { const f = new FormData(form); who = { ...who, ...Object.fromEntries(f), style: +(f.get('style') || 0), number: Math.max(0, Math.min(99, Math.floor(+f.get('number')) || 0)) }; sc.look = look(); sc.team = team(); sc.tall = S.positions[who.pos].height; pref('draft-' + sport, JSON.stringify(who)); };
-  form.onsubmit = e => { e.preventDefault(); form.oninput(); who.name = who.name.trim() || 'Rookie'; career = L.newCareer(sport, who); save(); home(); };
+  form.onsubmit = e => { e.preventDefault(); form.oninput(); who.name = who.name.trim() || 'Rookie'; career = L.newCareer(sport, who); save(); home(); ask(`<div class="won"><h2>Welcome to ${esc(L.teamOf(career, career.team).name)}</h2><p class="big final">Training camp is open</p></div><p>Drills teach you the controls, and every star you earn pays a token. Ten tokens buy your first level.</p><div class="row"><button class="go" id="yes">Go to training camp</button><button id="no">Skip to game 1</button></div>`, { yes: drills, no() {} }); };
   $('#back').onclick = title;
 }
 
@@ -134,7 +206,7 @@ function home() {
   if (s.retired) return legacy();
   const opp = next && L.teamOf(s, next.opp), champ = z.champ && L.teamOf(s, z.champ);
   let card;
-  if (next) card = `<p>${next.label}, ${next.home ? 'home' : 'away'}</p><h1>${next.home ? 'vs' : 'at'} ${opp.name} ${opp.nick}</h1><p>You should play about ${many(L.minutesFor(s), 'minute')}. Coach's challenge, +${L.CHALLENGE_PAY}: ${L.challengeOf(s).text.toLowerCase()}.</p><div class="row"><button class="go large" id="play">Play game</button><button class="text" id="practice">Practice</button></div>`;
+  if (next) card = `<p>${next.label}, ${next.home ? 'home' : 'away'}</p><h1>${next.home ? 'vs' : 'at'} ${opp.name} ${opp.nick}</h1><p>You should play about ${many(L.minutesFor(s), 'minute')}. Coach's challenge, +${L.CHALLENGE_PAY}: ${L.challengeOf(s).text.toLowerCase()}.</p><div class="row"><button class="go large" id="play">Play game</button><button class="text" id="practice">Training camp</button><button class="text" id="scen">Scenarios</button></div>`;
   else {
     const last = s.league === 'college' && s.year >= 4, end = s.league === 'pro' && s.year >= L.MAX_PRO_YEARS;
     card = `<p>${yearName(s)} is over: ${mine.w} wins, ${mine.l} losses</p><h1>${z.champ === s.team ? 'You won the championship!' : `${champ.name} won the title`}</h1><div class="row">${last || end ? '' : `<button class="go large" id="again">Play next season</button>`}${s.league === 'college' ? `<button class="${last ? 'go large' : ''}" id="draft">Enter the pro draft</button>` : `<button class="${end ? 'go large' : ''}" id="retire">Retire</button>`}</div>`;
@@ -159,7 +231,7 @@ function home() {
   $('#menu').onclick = menu;
   $('#level').onclick = () => { if (L.levelUp(s)) { save(); sound('level'); keepScroll(home); $('[data-up]')?.focus({ preventScroll: true }); $('.home').scrollIntoView({ block: 'start' }); } };
   app.querySelectorAll('[data-up]').forEach(b => b.onclick = () => { const id = b.dataset.up; if (L.upgrade(s, id)) { save(); sound('token'); keepScroll(home); ($(`[data-up=${id}]`) || $('#play'))?.focus({ preventScroll: true }); } });
-  if (next) { $('#play').onclick = () => s.seen ? game() : lesson(game); $('#practice').onclick = () => s.seen ? practice() : lesson(practice); return; }
+  if (next) { $('#play').onclick = () => s.seen ? game() : lesson(game); $('#practice').onclick = drills; $('#scen').onclick = scenarios; return; }
   if ($('#again')) $('#again').onclick = () => { L.nextSeason(s); save(); home(); };
   if ($('#draft')) $('#draft').onclick = () => s.year >= 4 ? draft() : ask(`<h2>Leave college for the draft?</h2><p>You can't come back to college. ${L.draftPick(s) > 60 ? 'Right now you would go undrafted and have to earn a spot from the end of the bench.' : 'Pro defenders are much tougher.'}</p><div class="row"><button class="go" id="yes">Enter the draft</button><button id="no">Stay in school</button></div>`, { yes: draft, no() {} });
   if ($('#retire')) $('#retire').onclick = () => ask(`<h2>Retire now?</h2><p>This ends ${esc(s.who.name)}'s career for good.</p><div class="row"><button class="go" id="yes">Retire</button><button id="no">Keep playing</button></div>`, { yes() { L.retire(s); save(); legacy(); }, no() {} });
@@ -167,7 +239,7 @@ function home() {
 const keepScroll = fn => { const y = scrollY; fn(); scrollTo(0, y); };
 const historyList = s => `<ul>${[...s.history].reverse().map(h => `<li class="done"><span>${h.league === 'college' ? 'College' : 'Pro'} year ${h.year}, ${L.LEAGUES[s.sport][h.league].teams.find(t => t.id === h.team).name}<br><span class="small">${statNames(s).slice(0, 2).map(([k, n]) => `${L.per(h.stats, k)} ${n}`).join(', ')} a game</span></span><b>${h.champ ? 'Champions' : `${h.w}–${h.l}`}</b></li>`).join('')}</ul>`;
 function menu() {
-  ask(`<h2>Menu</h2><div class="row"><button id="how">How to play</button><button id="snd">${muteLabel()}</button><button id="sports">Switch sport</button></div><p class="small">${canSave ? 'Your career is saved in this browser, on this device.' : 'This browser is not letting the game save, so your career will be lost when you close it.'}</p><div class="row"><button class="go" id="no">Back to career</button><button class="text" id="wipe">Start this career over</button></div>`, { how: () => lesson(() => {}), snd() {}, sports: title, no() {}, wipe: () => ask(`<h2>Start over?</h2><p>This deletes ${esc(career.who.name)} and every token, skill and trophy.</p><div class="row"><button id="yes">Delete and start over</button><button class="go" id="no">Keep my career</button></div>`, { yes() { const k = career.sport; try { localStorage.removeItem(KEY + k); } catch { /* nothing saved */ } create(k); }, no() {} }) });
+  ask(`<h2>Menu</h2><div class="row"><button id="camp">Training camp</button><button id="scenes">Game scenarios</button><button id="how">How to play</button><button id="snd">${muteLabel()}</button><button id="sports">Start screen</button></div><p class="small">${canSave ? 'Your career is saved in this browser, on this device.' : 'This browser is not letting the game save, so your career will be lost when you close it.'}</p><div class="row"><button class="go" id="no">Back to career</button><button class="text" id="wipe">Start this career over</button></div>`, { camp: drills, scenes: scenarios, how: () => lesson(() => {}), snd() {}, sports: title, no() {}, wipe: () => ask(`<h2>Start over?</h2><p>This deletes ${esc(career.who.name)} and every token, skill and trophy.</p><div class="row"><button id="yes">Delete and start over</button><button class="go" id="no">Keep my career</button></div>`, { yes() { const k = career.sport; try { localStorage.removeItem(KEY + k); } catch { /* nothing saved */ } create(k); }, no() {} }) });
   $('#snd', box).onclick = e => flipMute(e.target);
 }
 function draft() {
@@ -190,16 +262,16 @@ function lesson(then) {
 }
 
 // ---------- Playing
-function sceneFor(type, g, done, last) {
-  const s = career, us = L.teamOf(s, s.team), them = g ? L.teamOf(s, g.next.opp) : L.leagueOf(s).teams.find(t => t.id !== s.team), house = g && !g.next.home ? them : us, foot = s.sport === 'football';
+function sceneFor(type, g, done, last, extra = {}) {
+  const s = career, us = L.teamOf(s, s.team), them = g ? L.teamOf(s, g.next.opp) : extra.foeTeam || L.leagueOf(s).teams.find(t => t.id !== s.team), house = g && !g.next.home ? them : us, foot = s.sport === 'football';
   const any = n => ({ skin: SKINS[Math.floor(Math.random() * 5)], hair: HAIRS[Math.floor(Math.random() * 3)], style: Math.floor(Math.random() * 5), number: n, helmet: foot });
-  const o = { type, role: s.who.pos, skills: s.skills, guard: g ? g.guard : L.leagueOf(s).guard - 6, energy: g ? g.energy : 1, height: L.posOf(s).height, home: house, away: them, last, done, sound, me: lookOf(s), foe: { ...any(24), kit: them.color, trim: them.trim }, mate: { ...any(5), kit: us.color, trim: us.trim } };
+  const o = { type, role: s.who.pos, skills: s.skills, guard: g ? g.guard : L.leagueOf(s).guard - 6, energy: g ? g.energy : 1, height: L.posOf(s).height, home: house, away: them, last, done, sound, me: lookOf(s), foe: { ...any(24), kit: them.color, trim: them.trim }, mate: { ...any(5), kit: us.color, trim: us.trim }, ...extra };
   return foot ? new Field(o) : new Court(o);
 }
 function padFor(scene) {
   const B = (k, name, key, main) => `<button data-k="${k}" class="${main ? 'main' : ''}">${name}<small>${key}</small></button>`, touch = matchMedia('(pointer: coarse)').matches, t = x => touch ? '' : x;
   let set;
-  if (scene instanceof Court) set = scene.x.type === 'defense' && !scene.fast ? B('b', 'Steal', t('C')) + B('a', 'Jump', t('Space'), 1) : (scene.x.type === 'offense' ? B('p', 'Pass', t('V')) : '') + B('b', 'Move', t('C')) + B('a', 'Shoot', touch ? 'hold' : 'hold Space', 1);
+  if (scene instanceof Court) set = scene.x.type === 'defense' && !scene.fast ? B('b', 'Steal', t('C')) + B('a', 'Jump', t('Space'), 1) : (scene.x.type === 'offense' && !scene.solo && !scene.open && !(scene.fast) ? B('p', 'Pass', t('V')) : '') + B('b', 'Move', t('C')) + B('a', 'Shoot', touch ? 'hold' : 'hold Space', 1);
   else set = scene.has === 'qb' ? [1, 2, 3].map(n => B(n, n, t('key ' + n))).join('') : B('a', scene.has === 'me' || scene.role === 'quarterback' ? 'Juke' : 'Catch', t('Space'), 1);
   const acts = $('.acts'); if (acts && acts.dataset.set !== set) { acts.dataset.set = set; acts.innerHTML = set; }
 }
@@ -224,7 +296,7 @@ const boxLine = (s, b) => s.sport === 'basketball' ? `${b.pts} pts, ${b.reb} reb
 const say = t => { const f = $('.feed'); if (!f) return; const p = document.createElement('p'); p.textContent = t; f.append(p); while (f.children.length > 3) f.firstChild.remove(); setTimeout(() => p.remove(), 2600); };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 // Runs one scene to its end, keeping the buttons right for what you can do now
-const run = (st, type, g, last) => new Promise(done => { wirePad(); $('.feed').textContent = ''; input.hits.clear(); let over = false; const sc = sceneFor(type, g, x => { if (!over) { over = true; done(x); } }, last), step = sc.step.bind(sc); sc.step = (dt, inp) => { step(dt, inp); padFor(sc); }; padFor(sc); st.set(sc); });
+const run = (st, type, g, last, extra) => new Promise(done => { wirePad(); $('.feed').textContent = ''; input.hits.clear(); let over = false; const sc = sceneFor(type, g, x => { if (!over) { over = true; done(x); } }, last, extra), step = sc.step.bind(sc); sc.step = (dt, inp) => { step(dt, inp); padFor(sc); }; padFor(sc); st.set(sc); });
 
 async function game() {
   const s = career, g = L.startGame(s), us = L.teamOf(s, s.team), them = L.teamOf(s, g.next.opp), st = gameScreen(us, them), root = $('.game');
@@ -261,14 +333,15 @@ function results(x) {
 async function practice() {
   const s = career, us = L.teamOf(s, s.team), st = gameScreen(us, us), root = $('.game'); let n = 0, made = 0;
   $('.score').innerHTML = `<div class="side" style="--c:${us.color}"><span>Practice</span></div><div class="clock"><span id="line">No tokens, no pressure</span></div><button id="stop">Done</button>`;
-  $('#stop').onclick = home;
+  $('#stop').onclick = drills;
   while (root.isConnected) {
     const x = await run(st, s.sport === 'football' ? 'drive' : n % 3 === 2 ? 'defense' : 'offense', null, false); if (!root.isConnected) return;
     n++; if (x.pts || x.assist || x.stl || x.blk || x.td || (x.type === 'defense' && !x.allowed)) made++; $('#line').textContent = `${made} good out of ${n}`;
   }
 }
 
-if (location.hash === '#test') window.walkOn = { L, input, get career() { return career; }, get scene() { return stages[0]?.scene; }, home, save };
+if (location.hash === '#test') window.walkOn = { L, input, get career() { return career; }, get scene() { return stages[0]?.scene; }, home, save, title };
 document.fonts?.ready.then(() => stages.forEach(x => x.paint()));
+document.fonts?.ready.then(() => { if ($('.title')) title(); }); // redraw the painted floors in the right lettering
 title();
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});

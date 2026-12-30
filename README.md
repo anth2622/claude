@@ -423,12 +423,15 @@ Tests: `node --test tests/coin-cove.test.mjs`. Pages: `https://<your-username>.g
 
 Create a college basketball or football player who starts out bad and barely plays. Play your own minutes, finish tasks for tokens, level up, get drafted and go pro. You can keep one career going in each sport.
 
+- **Start screen:** pick a sport, then a career, training camp or game scenarios. No career is needed for the last two: a ready-made all-star steps in.
+- **Training camp:** five drills a sport, three stars each. Each new star pays a career player one token.
+- **Game scenarios:** five late-game situations a sport at three levels. Each first win at a level pays two tokens.
 - **Tokens:** tasks pay them. For example: first college win 5, more than 5 minutes in a game 3, every 5 wins 10, a championship 25. Ten tokens buy a level, and a level gives three skill upgrades.
 - **Basketball:** one possession at a time. Time your shot, cross over, pass to an open teammate, and steal or block on defense.
 - **Football:** three plays to score, as a quarterback, running back or receiver.
 - **Career:** 10-game seasons and a four-team playoff, up to four college years, a draft, then up to 15 pro years. Playing well earns more minutes.
 - Keyboard or touch. Careers are saved in that browser. All teams are made up.
 
-`logic.js` holds the rules, `court.js` and `field.js` the two sports, `art.js` the players and crowd, `app.js` the screens, controls and sound. Change the number in `sw.js` with every release. Open `#test` to get `window.walkOn` for debugging.
+`logic.js` holds the rules, `court.js` and `field.js` the two sports, `gl.js` the 3D arenas and players, `art.js` the poses and the flat drawing used when a browser has no 3D, `app.js` the screens, controls and sound. `vendor/` is three.js 0.160.0 (MIT). Change the number in `sw.js` with every release. Open `#test` to get `window.walkOn` for debugging.
 
 Tests: `node --test tests/walk-on.test.mjs`. Pages: `https://<your-username>.github.io/claude/walk-on/`.

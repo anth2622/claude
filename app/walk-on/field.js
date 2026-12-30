@@ -1,4 +1,5 @@
 // Football you play with your own hands: three plays to reach the end zone, seen from the sideline.
+import * as G from './gl.js';
 import { figure, pose, shadow, football, crowd, banner, dark, light, TAU } from './art.js';
 const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
 const WIDE = 24; // yards across the strip of field you play on
@@ -7,14 +8,15 @@ const rnd = (a, b) => a + Math.random() * (b - a);
 
 export class Field {
   // o: { role, me, foe, mate (looks), skills, guard, energy, home, away, done(result), sound(name), last }
+  // For drills and scenarios: { goal: yards to the end zone, single: one play, crew: 'one' | 'none' | 'cover', catchEnds, title, quick }
   constructor(o) {
-    Object.assign(this, o); this.goal = 22 + Math.floor(Math.random() * 20); this.start = this.goal; this.down = 1;
+    Object.assign(this, o); this.goal = o.goal || 22 + Math.floor(Math.random() * 20); this.k = {}; this.start = this.goal; this.down = 1;
     this.x = { type: 'drive', plays: 0, good: 0, yds: 0, long: 0, td: false, to: false, fg: false };
     this.tired = 0.86 + 0.14 * o.energy; this.setup();
   }
   setup() { // x is yards past the line of scrimmage, y is yards from the far sideline
     const mid = 12, qb = this.role === 'quarterback', wr = this.role === 'receiver';
-    this.t = 0; this.wait = this.down === 1 ? 1.2 : 0.8; this.ending = 0; this.msg = ''; this.ph = 0; this.air = null; this.juke = 0; this.cool = 0; this.caught = false; this.passT = rnd(1.1, 1.9);
+    this.t = 0; this.wait = this.quick ? 0.6 : this.down === 1 ? 1.2 : 0.8; this.ending = 0; this.msg = ''; this.ph = 0; this.air = null; this.juke = 0; this.cool = 0; this.caught = false; this.passT = rnd(1.1, 1.9);
     const man = (x, y, k = {}) => ({ x, y, face: 1, stun: 0, down: 0, ...k });
     this.line = [8.5, 11, 13.5, 16].map(y => man(-0.8, y));
     this.foes = this.line.map((b, i) => man(0.8, b.y, { face: -1, held: b, shed: rnd(1.6, 4) - this.guard * 0.007 + (qb ? 0.7 : 0) }));
@@ -28,17 +30,22 @@ export class Field {
     } else if (wr) {
       this.p = man(-0.3, 3.5); this.foes.push(man(4.2, 3.8, { face: -1, cover: this.p, soft: rnd(0, 0.7) }), man(13, 9, { face: -1, lag: 0.8 }));
     } else { this.p = man(-6.5, mid + rnd(-1.5, 1.5)); this.foes.push(man(12, rnd(7, 17), { face: -1, lag: 1.2 })); this.line.push(man(-3.5, this.p.y - 1, { lead: true }), man(-1, this.p.y + (this.p.y > 12 ? 3 : -3), { lead: true })); }
+    if (this.crew === 'none') this.foes = [];
+    if (this.crew === 'cover') { this.foes = this.foes.filter(f => f.cover); }
+    if (this.crew === 'one') { this.foes = [man(rnd(6, 8), 12 + rnd(-3, 3), { face: -1, lag: 0.1 })]; this.p.x = -2; }
+    if (this.crew) this.line = [];
     this.has = qb ? 'qb' : wr ? 'other' : 'me'; this.cam = this.p.x;
   }
   call(msg, gain, o = {}) {
     if (this.ending) return;
     gain = Math.round(Math.min(gain, this.goal)); const x = this.x;
     x.plays++; if (o.good) { x.good++; x.yds += gain; x.long = Math.max(x.long, gain); }
-    this.gain = gain; this.msg = msg; this.win = o.td || (o.good && gain >= 10) || false; this.ending = o.td ? 1.7 : 1.25; if (o.td) x.td = true; if (o.to) x.to = true;
+    this.gain = gain; this.msg = msg; this.win = o.td || (o.good && gain >= 10) || false; this.ending = this.quick ? 0.95 : o.td ? 1.7 : 1.25; if (o.td) x.td = true; if (o.to) x.to = true;
     this.over = o.td || o.to || this.down >= 3 || this.goal - gain < 1;
     this.sound(this.win ? 'cheer' : o.to ? 'groan' : 'thud');
   }
   after() {
+    if (this.single) { this.ending = 99; return this.done(this.x); }
     this.goal = Math.min(60, this.goal - this.gain);
     if (!this.over) { this.down++; return this.setup(); }
     if (!this.x.td && !this.x.to && !this.kicked) {
@@ -121,7 +128,7 @@ export class Field {
     this.has = 'air'; this.air = { x: this.qb.x, y: this.qb.y, sx: this.qb.x, sy: this.qb.y, t: 0, T, z: 0, me: true, to: { x: Math.min(lead + rnd(-1.5, 1), this.goal + 5), y: clamp(p.y + rnd(-3, 4), 1.5, WIDE - 1.5) } }; this.sound('shot');
   }
   flying(dt, inp) {
-    const a = this.air; a.t += dt / a.T; const t = Math.min(1, a.t); a.x = a.sx + (a.to.x - a.sx) * t; a.y = a.sy + (a.to.y - a.sy) * t; a.z = 4 * t * (1 - t) * (2 + a.T * 2) + 1.4;
+    const a = this.air, { x, p } = this; a.t += dt / a.T; const t = Math.min(1, a.t); a.x = a.sx + (a.to.x - a.sx) * t; a.y = a.sy + (a.to.y - a.sy) * t; a.z = 4 * t * (1 - t) * (2 + a.T * 2) + 1.4;
     const k = this.skills, g = this.guard;
     if (a.r) { const r = a.r, d = Math.hypot(a.to.x - r.x, a.to.y - r.y), s = Math.min(d, r.v * 1.12 * dt); if (d > 0.05) { r.x += (a.to.x - r.x) / d * s; r.y += (a.to.y - r.y) / d * s; } }
     if (a.me) {
@@ -129,6 +136,7 @@ export class Field {
       if (inp.hit('a') && !a.tried) { a.tried = true; if (Math.abs(left) < win && d < 2.2) a.grab = true; else a.why = d >= 2.2 ? 'Too far from the ball' : 'Reached too early'; }
       if (a.t < 1) return; if (!a.tried && a.t < 1 + win * 0.6 / a.T && d < 2.2) return;
       const press = this.room(this.p) < 1.1, ok = a.grab && Math.random() < 0.62 + k.ball * 0.0038 - (press ? 0.4 - k.ball * 0.0028 : 0);
+      if (ok && this.catchEnds) { x.caught = true; return this.call('Caught it!', p.x, { good: true }); }
       if (ok) { this.has = 'me'; this.pop = ['Caught it!', this.t]; for (const f of this.foes) if (f.cover) { f.cover = null; f.stun = 0; f.lag = 0; } this.sound('swish'); return; }
       if (a.grab && press && Math.random() < 0.1 + g * 0.0008) return this.call('Intercepted!', 0, { to: true });
       return this.call(a.why || (a.grab ? 'Broken up' : 'Dropped. Press Catch when it lands'), 0);
@@ -137,6 +145,7 @@ export class Field {
     const r = a.r, near = Math.min(...this.foes.filter(f => f.stun <= 0).map(f => hyp(f, a.to))), d = hyp(r, a.to);
     const catchIt = clamp(0.62 + k.ball * 0.0035 + (near - 1.6) * 0.16 - d * 0.22, 0.04, 0.97);
     if (Math.random() < catchIt) {
+      if (this.catchEnds) { x.caught = true; return this.call('Complete!', r.x, { good: true }); }
       this.has = 'me'; this.p = r; r.gone = false; r.route = false; this.pop = ['Caught! Now run', this.t]; this.sound('swish');
       for (const f of this.foes) { if (f.cover) { f.stun = f.cover === r ? 0.4 : 0; f.cover = null; } if (f.lag) f.lag = 0; } this.qb.idle = true; return;
     }
@@ -144,7 +153,39 @@ export class Field {
     this.call(near < 1.6 ? 'Broken up' : 'Incomplete', 0);
   }
 
-  draw(c, w, h) {
+  draw(c, w, h) { if (G.ready()) this.solid(c, w, h); else this.flat(c, w, h); }
+  solid(c, w, h) {
+    G.begin('football', this.home, this.away);
+    const { p, k: K } = this, g = this.goal, wx = x => x - g, wz = y => y - 12, view = clamp(w / 26, 19, 33), size = 1.5, qbRole = this.role === 'quarterback';
+    const all = [...this.line.map(q => ({ q, k: 'line' })), ...this.foes.map(q => ({ q, k: 'foe' })), ...this.mates.map(q => ({ q, k: 'mate' }))]; if (!this.crew || qbRole || this.role === 'receiver') all.push({ q: this.qb, k: 'mate' }); if (!all.some(a => a.q === p)) all.push({ q: p, k: 'me' });
+    let held = null; const labels = [];
+    all.forEach(({ q, k }, i) => {
+      const mine = q === p, isMe = qbRole ? q === this.qb : k === 'me', has = mine && (this.has === 'me' || this.has === 'qb'), qbHold = q === this.qb && this.has === 'other', blocking = (k === 'line' && !q.lead) || (k === 'foe' && q.held) || (q.lead && this.foes.some(f => f.held === q));
+      let ps = 'run'; if (this.wait > 0) ps = k === 'line' && !q.lead ? 'stance' : k === 'foe' && q.held ? 'stance' : 'ready'; else if (blocking) ps = 'block'; else if (has) ps = this.has === 'qb' ? (q.moving ? 'carry' : 'throw') : 'carry'; else if (q === this.qb) ps = 'throw'; else if (!q.moving) ps = 'ready'; else if (mine && this.has === 'air' && this.air.t > 0.72) ps = 'jump';
+      if (this.ending && !q.hit) ps = this.x.td && k !== 'foe' ? 'cheer' : 'idle';
+      const look = k === 'foe' ? { ...this.foe, skin: ['#8a5533', '#e0ac7e', '#5b3620', '#bd8052'][i % 4], number: 40 + (this.foes.indexOf(q) * 7) % 50 } : isMe ? this.me : { ...this.mate, skin: ['#5b3620', '#f6d3b3', '#8a5533'][i % 3], number: q === this.qb ? 12 : q.id ? 80 + q.id : 60 + this.line.indexOf(q) };
+      const face = q.face > 0 ? (mine && this.ending && this.x.td ? -1 : -0.3) : Math.PI + 0.3, dy = q.py === undefined ? 0 : clamp((q.y - q.py) * 9, -0.9, 0.9); q.py = q.y;
+      const hand = G.put(isMe ? 'me' : k + (k === 'foe' ? this.foes.indexOf(q) : k === 'line' ? this.line.indexOf(q) : q.id || 'qb'), look, wx(q.x), 0, wz(q.y), face - dy * (q.face > 0 ? 1 : -1), ps, this.ph + q.y, { size, down: Math.max(q.down, q.stun > 0.2 && k === 'foe' ? 0.55 : 0) });
+      if (mine) G.ring(wx(q.x), wz(q.y), 1.05, '#ffd83a'); if ((has || qbHold) && !(this.ending && this.x.to)) held = hand;
+      if (q.id && this.has === 'qb' && this.wait <= 0 && !this.ending) { const r = this.room(q), col = r > 2.6 ? '#3ddc74' : r > 1.5 ? '#ffe27a' : '#ff8c78'; G.ring(wx(q.x), wz(q.y), 1.1, col); labels.push([q, col]); }
+    });
+    if (this.has === 'air' && !this.ending) { const a = this.air, left = Math.max(0, 1 - a.t); G.ring(wx(a.to.x), wz(a.to.y), 1.5, '#ffffff'); G.ring(wx(a.to.x), wz(a.to.y), 1.5 + left * 4.5, '#ffd83a'); G.putBall(wx(a.x), a.z * 1.05, wz(a.y), this.t * 16, -Math.atan2(a.to.y - a.sy, a.to.x - a.sx)); }
+    else if (held) G.putBall(held.r.x, held.r.y + 0.06, held.r.z, 0, -0.4);
+    G.lineAt(-this.goal); if (this.ending && this.win) G.cheer(this.x.td || this.x.fg ? 2 : 1);
+    const focus = this.has === 'air' ? (p.x + this.air.x) / 2 : p.x, want = wx(focus + view * (qbRole && this.has !== 'me' ? 0.24 : 0.17)), wantZ = wz(p.y) * (w < h ? 0.45 : 0.3); if (K.x === undefined || (this.wait > 0 && this.t === 0)) { K.x = want; K.z = wantZ; } K.x += (want - K.x) * 0.09; K.z += (wantZ - K.z) * 0.06;
+    const td = this.ending && this.x.td; K.d = (K.d ?? 1) + ((td ? 0.62 : 1) - (K.d ?? 1)) * 0.05; const D = Math.max(view / (0.536 * w / h), 27) * K.d;
+    G.camera([K.x - D * 0.12, D * 0.5, K.z + D * 0.86], [K.x, 1, K.z - (w < h ? 0 : 0.8)]); G.show(c, w, h);
+    for (const [q, col] of labels) { const u = G.spot(wx(q.x), 2.05 * size + 0.9, wz(q.y), w, h), b = G.spot(wx(q.x), 1, wz(q.y), w, h), r = clamp(w * 0.022, 15, 21); q.sx = u.x; q.sy = (u.y + b.y) / 2; c.fillStyle = '#1c0c16'; c.beginPath(); c.arc(u.x, u.y, r + 2.5, 0, TAU); c.fill(); c.fillStyle = col; c.beginPath(); c.arc(u.x, u.y, r, 0, TAU); c.fill(); c.fillStyle = '#1c0c16'; c.font = `${r * 1.2}px Graduate, Georgia, serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(q.id, u.x, u.y + 1); }
+    this.hud(c, w, h);
+  }
+  hud(c, w, h) {
+    const size = clamp(w * 0.043, 17, 36), y = Math.max(h * 0.12, 34);
+    if (this.wait > 0) banner(c, this.title || (this.last && this.down === 1 ? 'Last drive!' : `Play ${this.down} of 3, ${Math.round(this.goal)} yards to go`), w / 2, y, size);
+    else if (this.ending && this.msg) banner(c, this.msg, w / 2, y, size, this.win ? '#1c0c16' : '#fff', this.win ? '#ffe27a' : undefined);
+    else if (this.pop && this.t - this.pop[1] < 0.9 && this.t >= this.pop[1]) banner(c, this.pop[0], w / 2, y, size * 0.85);
+    else if (this.has === 'air' && this.air.me) banner(c, 'Get to the circle and press Catch', w / 2, y, size * 0.8);
+  }
+  flat(c, w, h) { // for browsers without 3D
     const view = clamp(w / 26, 23, 34), m = w / view, wall = h * 0.3, low = h * 0.95, dy = (low - wall) / (WIDE + 2);
     const focus = this.has === 'air' ? (this.p.x + this.air.x) / 2 : this.p.x, want = focus + view * (this.role === 'quarterback' && this.has !== 'me' ? 0.27 : 0.2);
     this.cam += (want - this.cam) * 0.09; if (this.wait > 0) this.cam = want;
@@ -188,10 +229,6 @@ export class Field {
       }
     }
     if (this.has === 'air' && !this.ending) football(c, X(this.air.x, this.air.y), Y(this.air.y) - this.air.z * m * 0.8, clamp(m * 0.26, 5, 10), this.t * 5);
-    const size = clamp(w * 0.043, 17, 36);
-    if (this.wait > 0) banner(c, this.last && this.down === 1 ? 'Last drive!' : `Play ${this.down} of 3, ${Math.round(this.goal)} yards to go`, w / 2, h * 0.13, size);
-    else if (this.ending && this.msg) banner(c, this.msg, w / 2, h * 0.13, size, this.win ? '#1c0c16' : '#fff', this.win ? '#ffe27a' : undefined);
-    else if (this.pop && this.t - this.pop[1] < 0.9 && this.t >= this.pop[1]) banner(c, this.pop[0], w / 2, h * 0.13, size * 0.85);
-    else if (this.has === 'air' && this.air.me) banner(c, 'Get to the circle and press Catch', w / 2, h * 0.13, size * 0.8);
+    this.hud(c, w, h);
   }
 }

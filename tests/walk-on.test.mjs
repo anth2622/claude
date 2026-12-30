@@ -86,3 +86,18 @@ for (const sport of ['basketball', 'football']) test(`whole ${sport} careers run
   console.log(sport, a);
   assert.ok(a.wins > 4 && a.wins < 8); assert.ok(a.senior > 50); assert.ok(a.end > 85);
 });
+
+test('camp stars pay a token each, once; guests earn stars only', () => {
+  const s = make(); assert.equal(L.payDrill(s, 'shoot', 2), 2); assert.equal(L.payDrill(s, 'shoot', 1), 0); assert.equal(L.payDrill(s, 'shoot', 3), 1); assert.equal(s.tokens, 3);
+  assert.equal(L.payScenario(s, 'buzzer', 1), 2); assert.equal(L.payScenario(s, 'buzzer', 1), 0); assert.equal(L.payScenario(s, 'buzzer', 3), 2); assert.equal(s.tokens, 7);
+  const g = L.guest('football', 'receiver'); L.payDrill(g, 'catch', 3); assert.equal(g.tokens, 0); assert.equal(g.camp.catch, 3);
+  for (const list of Object.values(L.DRILLS)) for (const d of list) { assert.equal(L.starsFor(d, d.goals[0] - 1), 0); assert.equal(L.starsFor(d, d.goals[2]), 3); }
+});
+
+test('scenarios are won, lost, or go to overtime', () => {
+  const B = L.SCENARIOS.basketball[0], win = L.startScenario(B); L.stepScenario(win, { type: 'offense', pts: 2 }); assert.ok(win.over && win.won);
+  const miss = L.startScenario(B); L.stepScenario(miss, { type: 'offense', pts: 0 }); assert.ok(miss.over && !miss.won);
+  const F = L.SCENARIOS.football.find(d => d.id === 'range'), kick = L.startScenario(F); L.stepScenario(kick, { type: 'drive', fg: true }); assert.ok(kick.won);
+  const tie = L.startScenario({ us: 10, them: 12, steps: ['offense'], answer: 0 }); L.stepScenario(tie, { type: 'offense', pts: 2 }); assert.ok(!tie.over && tie.ot);
+  L.stepScenario(tie, { type: 'offense', pts: 3 }); L.stepScenario(tie, { type: 'defense', allowed: 2 }); assert.ok(tie.over && tie.won);
+});

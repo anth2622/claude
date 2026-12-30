@@ -457,3 +457,68 @@ export function simGame(s, r = Math.random) {
 export function valid(s) {
   return !!(s && s.v === 1 && SPORTS[s.sport] && s.who && posOf(s) && LEAGUES[s.sport][s.league] && s.season?.teams?.[s.team] && s.skills && s.count && s.best && s.paid);
 }
+
+// ---------- Training camp: each drill is a set of reps scored out of three stars
+export const DRILLS = {
+  basketball: [
+    { id: 'shoot', name: 'Shootaround', text: 'Ten open shots from five spots.', reps: 10, goals: [4, 7, 9], unit: 'makes', rep: i => ({ type: 'offense', open: true, spot: [9.4, 8, 6.4, 5, 3.4][Math.floor(i / 2)] }), score: r => (r.pts ? 1 : 0) },
+    { id: 'layup', name: 'Fast break', text: 'Beat the chaser and finish at the rim.', reps: 8, goals: [4, 6, 8], unit: 'makes', rep: () => ({ type: 'offense', fast: true }), score: r => (r.pts ? 1 : 0) },
+    { id: 'pass', name: 'Find the open man', text: 'Wait for a teammate to get open, then pass.', reps: 8, goals: [5, 7, 8], unit: 'good passes', rep: () => ({ type: 'offense' }), score: r => (r.passed ? 1 : 0) },
+    { id: 'duel', name: 'One on one', text: 'Six possessions against a real defender.', reps: 6, goals: [5, 9, 13], unit: 'points', rep: () => ({ type: 'offense', solo: true }), score: r => r.pts || 0 },
+    { id: 'stops', name: 'Lockdown', text: 'Eight possessions on defense. Get stops.', reps: 8, goals: [4, 6, 8], unit: 'stops', rep: () => ({ type: 'defense', solo: true }), score: r => (r.allowed ? 0 : 1) },
+  ],
+  football: [
+    { id: 'juke', name: 'Open field', text: 'One tackler, 12 yards. Make him miss.', reps: 8, goals: [3, 5, 7], unit: 'escapes', rep: () => ({ role: 'runner', crew: 'one', goal: 12 }), score: r => (r.td ? 1 : 0) },
+    { id: 'throw', name: 'Throwing lanes', text: 'Eight throws with no pass rush. Hit the green man.', reps: 8, goals: [3, 5, 7], unit: 'completions', rep: () => ({ role: 'quarterback', crew: 'cover', goal: 40, catchEnds: true }), score: r => (r.caught ? 1 : 0) },
+    { id: 'catch', name: 'Hands', text: 'Run under the ball and time the catch.', reps: 8, goals: [3, 5, 7], unit: 'catches', rep: () => ({ role: 'receiver', crew: 'none', goal: 45, catchEnds: true }), score: r => (r.caught ? 1 : 0) },
+    { id: 'gauntlet', name: 'Gauntlet', text: 'Five runs against the full defense.', reps: 5, goals: [20, 35, 60], unit: 'yards', rep: () => ({ role: 'runner', goal: 40 }), score: r => Math.max(0, r.yds) },
+    { id: 'redzone', name: 'Red zone', text: 'Six tries from the 7-yard line, at your own position.', reps: 6, goals: [1, 3, 5], unit: 'touchdowns', rep: () => ({ goal: 7 }), score: r => (r.td ? 1 : 0) },
+  ],
+};
+export const starsFor = (d, score) => d.goals.filter(g => score >= g).length;
+
+// ---------- Game scenarios: the end of a close game, at three levels
+export const LEVELS = [{ name: 'Rookie', guard: 32 }, { name: 'Starter', guard: 60 }, { name: 'Star', guard: 88 }];
+const O = 'offense', D = 'defense';
+export const SCENARIOS = {
+  basketball: [
+    { id: 'buzzer', name: 'Buzzer beater', text: 'Down 1, five seconds left, your ball.', us: 70, them: 71, steps: [O], clock: 5 },
+    { id: 'lead', name: 'Protect the lead', text: 'Up 2 in the last minute. Get your stops.', us: 68, them: 66, steps: [D, O, D] },
+    { id: 'minute', name: 'One-minute comeback', text: 'Down 4 with a minute to go.', us: 61, them: 65, steps: [O, D, O, D, O] },
+    { id: 'extra', name: 'Overtime', text: 'All tied up. Six possessions decide it.', us: 80, them: 80, steps: [D, O, D, O, D, O] },
+    { id: 'finals', name: 'Championship game', text: 'Down 7 with two minutes left in the final.', us: 74, them: 81, steps: [O, D, O, D, O, D, O, D, O], big: true },
+  ],
+  football: [
+    { id: 'range', name: 'Get in range', text: 'Down 2. A field goal wins it, but you are 48 yards out.', us: 21, them: 23, steps: [48], answer: 0 },
+    { id: 'goal', name: 'Goal to go', text: 'Down 4 at the 8-yard line. Three plays.', us: 17, them: 21, steps: [8], answer: 0 },
+    { id: 'last', name: 'Last drive', text: 'Down 5 from the 32. Only a touchdown wins.', us: 20, them: 25, steps: [32], answer: 0 },
+    { id: 'shootout', name: 'Shootout', text: 'Tied at 28. Three drives, and they will answer.', us: 28, them: 28, steps: [30, 30, 30], answer: 0.4 },
+    { id: 'finals', name: 'Championship game', text: 'Down 13 with three drives left in the final.', us: 14, them: 27, steps: [35, 30, 25], answer: 0.12, big: true },
+  ],
+};
+export function startScenario(def) { return { def, us: def.us, them: def.them, steps: [...def.steps], i: 0, ot: false, over: false, won: false }; }
+export function stepScenario(t, x, r = Math.random) {
+  const foot = x.type === 'drive', lines = [];
+  t.us += foot ? (x.td ? 7 : x.fg ? 3 : 0) : (x.pts || 0) + (x.assist || 0);
+  t.them += x.allowed || 0; t.i++;
+  if (foot && (t.i < t.steps.length || t.ot)) {
+    const o = r(), p = t.ot ? 0.4 : t.def.answer;
+    if (o < p) { t.them += 7; lines.push('They answer with a touchdown.'); } else if (o < p + (p ? 0.15 : 0)) { t.them += 3; lines.push('They kick a field goal.'); }
+  }
+  if (t.i < t.steps.length) return lines;
+  if (t.us === t.them) { t.ot = true; t.steps.push(...(foot ? [25] : [O, D])); lines.push('Tied! It goes to overtime.'); return lines; }
+  t.over = true; t.won = t.us > t.them;
+  return lines;
+}
+// Career players earn a token for each new star, and two for each scenario level they beat for the first time.
+export function payDrill(s, id, stars) { const was = (s.camp ??= {})[id] || 0, n = Math.max(0, stars - was); if (n) { s.camp[id] = stars; if (!s.guest) addTokens(s, n); } return n; }
+export const SCENARIO_PAY = 2;
+export function payScenario(s, id, level) { // level counts from 1
+  const was = (s.scen ??= {})[id] || []; if (was.includes(level)) return 0;
+  s.scen[id] = [...was, level]; if (!s.guest) addTokens(s, SCENARIO_PAY); return SCENARIO_PAY;
+}
+export function guest(sport, pos, extra = {}) {
+  const s = newCareer(sport, { name: 'All-star', number: 23, pos, team: 'harbor', skin: '#8a5533', hair: '#1d1512', style: 0 });
+  for (const k of Object.keys(s.skills)) s.skills[k] = 66;
+  return Object.assign(s, { guest: true, seen: 0 }, extra);
+}

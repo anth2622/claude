@@ -1,12 +1,14 @@
 // Basketball you play with your own hands: one possession at a time, side on, one against one with a teammate to pass to.
+import * as G from './gl.js';
 import { figure, pose, shadow, basketball, crowd, banner, dark, light, TAU } from './art.js';
 const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
 const RIM = 12.1, RIMY = 3.05, LINE = 5.6, W = 13.4; // meters: rim, three-point line, width of the view
 
 export class Court {
-  // o: { type, me, foe, mate (looks), skills, guard, energy, height, home, done(result), say(text), sound(name), practice, hint }
+  // o: { type, me, foe, mate (looks), skills, guard, energy, height, home, away, done(result), sound(name) }
+  // For drills and scenarios: { open: no defender, spot: where you start, fast, solo: no teammate, clock, title, quick }
   constructor(o) {
-    Object.assign(this, o); this.t = 0; this.wait = 0.9; this.ending = 0; this.msg = ''; this.clock = 9; this.ph = 0; this.trail = []; this.netT = 0; this.shake = 0;
+    Object.assign(this, o); this.t = 0; this.wait = o.quick ? 0.55 : 0.9; this.k = {}; this.ending = 0; this.msg = ''; this.clock = o.clock || 9; this.ph = 0; this.trail = []; this.netT = 0; this.shake = 0;
     this.x = { type: o.type, pts: 0 };
     this.mateX = 6.4 + Math.random() * 3; this.mateOpen = false; this.mateT = 0.6 + Math.random();
     const you = o.type === 'offense';
@@ -14,17 +16,21 @@ export class Court {
     this.d = { x: you ? 5.2 : 2.2, y: 0, vy: 0, face: you ? -1 : 1, frozen: 0, mode: 'move' };
     this.ball = { mode: you ? 'me' : 'foe', x: 0, y: 1 };
     this.meter = null; this.cool = 0; this.dash = 0; this.stuck = 0; this.lag = [];
+    if (o.spot) this.p.x = o.spot;
+    if (o.fast) { this.p.x = 3.6; this.d.x = 1.8; this.d.frozen = 0.35; this.clock = 6; }
+    if (o.open) this.d.x = -60;
     this.tired = 0.78 + 0.22 * o.energy;
     if (!you) this.plan();
   }
   plan() { this.goal = [4.4 + Math.random() * 1.2, 7.5 + Math.random() * 1.2, 10.9][Math.floor(Math.random() * 3)]; this.foeT = 1 + Math.random() * 1.6; this.foeDir = 1; this.foeBeat = 0.5; }
   finish(msg, extra = {}, good = null) {
     if (this.ending) return;
-    Object.assign(this.x, extra); this.msg = msg; this.ending = 1.35; this.good = good;
+    Object.assign(this.x, extra); this.msg = msg; this.ending = this.quick ? 0.95 : 1.35; this.good = good;
     if (good !== null) this.sound(good ? 'cheer' : 'groan');
   }
   step(dt, inp) {
     if (this.wait > 0) { this.wait -= dt; this.ph += dt * 3; return; }
+    if (this.p.mode === 'dunk' && this.ball.kind === 'shot') dt *= 0.6; // slow motion
     this.t += dt; this.netT = Math.max(0, this.netT - dt); this.cool -= dt; this.dash -= dt; this.stuck -= dt;
     if (this.ball.mode === 'fly') this.fly(dt);
     if (this.ending) {
@@ -47,7 +53,7 @@ export class Court {
     // Defender follows where you were a moment ago
     this.lag.push([this.t, p.x]); const late = 0.34 - g * 0.0022; while (this.lag.length > 2 && this.lag[1][0] < this.t - late) this.lag.shift();
     d.frozen -= dt; d.face = p.x > d.x ? 1 : -1;
-    if (d.frozen <= 0 && d.y === 0) {
+    if (d.frozen <= 0 && d.y === 0 && !this.open) {
       const want = Math.min(RIM - 0.4, this.lag[0][1] + (this.fast ? 0.1 : 0.95)), v = (2.7 + g * 0.021) * (this.fast ? 1.02 : 1);
       d.x += clamp(want - d.x, -v * dt, v * dt); d.moving = Math.abs(want - d.x) > 0.05;
     }
@@ -66,7 +72,7 @@ export class Court {
       else if (Math.random() < 0.2) { this.ball.mode = 'gone'; return this.finish('Stolen!', { to: true }, false); }
       else this.pop = ['Defender stayed with you', this.t];
     }
-    if (inp.hit('p')) return this.pass();
+    if (inp.hit('p') && !this.solo && !this.open && !this.fast) return this.pass();
     if (inp.hit('a')) this.jump();
   }
   dist() { return RIM - this.p.x; }
@@ -103,17 +109,17 @@ export class Court {
   }
   shoot(who, made, pts, m, green, after) {
     const h = (who === this.p ? this.height : 1), sx = who.x + 0.25, sy = who.y + 2.25 * h, dunk = m.dunk;
-    const T = dunk ? 0.14 : 0.55 + (RIM - sx) * 0.062, ex = made ? RIM : RIM + (Math.random() < 0.5 ? -0.24 : 0.26), ey = made ? RIMY : RIMY + 0.14;
-    this.ball = { mode: 'fly', kind: 'shot', x: sx, y: sy, sx, sy, ex, ey, t: 0, T, lift: dunk ? 0.1 : 1.1 + (RIM - sx) * 0.13, made, green, after }; this.sound('shot');
+    const T = dunk ? 0.2 : 0.55 + (RIM - sx) * 0.062, ex = made ? RIM : RIM + (Math.random() < 0.5 ? -0.24 : 0.26), ey = made ? RIMY : RIMY + 0.14;
+    this.ball = { mode: 'fly', kind: 'shot', x: sx, y: sy, z0: who.z || 0, z1: 0, sx, sy, ex, ey, t: 0, T, lift: dunk ? 0.1 : 1.1 + (RIM - sx) * 0.13, made, green, after }; this.sound('shot');
   }
   pass() {
     const k = this.skills, open = this.mateOpen, sx = this.p.x, tx = this.mateX; this.sound('shot');
     const ok = Math.random() < (open ? 0.93 : 0.35 + k.handle * 0.004);
-    this.ball = { mode: 'fly', kind: 'pass', x: sx, y: 1.3, sx, sy: 1.3, ex: tx, ey: 1.35, t: 0, T: 0.16 + Math.abs(tx - sx) * 0.035, lift: 0.25, after: () => {
+    this.ball = { mode: 'fly', kind: 'pass', x: sx, y: 1.3, z0: 0, z1: -4.2, sx, sy: 1.3, ex: tx, ey: 1.35, t: 0, T: 0.16 + Math.abs(tx - sx) * 0.035, lift: 0.25, after: () => {
       if (!ok) { this.ball.mode = 'gone'; return this.finish('Pass picked off', { to: true }, false); }
-      const three = this.mateX < LINE + 0.8, hit = Math.random() < (open ? 0.5 : 0.28) + k.handle * 0.0028;
+      this.x.passed = true; const three = this.mateX < LINE + 1.5, hit = Math.random() < (open ? 0.5 : 0.28) + k.handle * 0.0028;
       this.mateShot = 0.7;
-      this.shoot({ x: this.mateX, y: 0.3 }, hit, 2, {}, false, v => v ? this.finish(`Assist! +${three ? 3 : 2}`, { assist: three ? 3 : 2 }, true) : this.finish('Good pass, teammate missed', {}, null));
+      this.shoot({ x: this.mateX, y: 0.3, z: -4.2 }, hit, 2, {}, false, v => v ? this.finish(`Assist! +${three ? 3 : 2}`, { assist: three ? 3 : 2 }, true) : this.finish('Good pass, teammate missed', {}, null));
     } };
   }
   fly(dt) {
@@ -176,7 +182,75 @@ export class Court {
   }
 
   // ----- Picture
-  draw(c, w, h) {
+  draw(c, w, h) { if (G.ready()) this.solid(c, w, h); else this.flat(c, w, h); }
+  solid(c, w, h) {
+    const { p, d, k: K } = this, you = this.x.type === 'offense' || this.fast, has = this.ball.mode === 'me', B = this.ball;
+    G.begin('basketball', this.home, this.away);
+    const yaw = (face, turn) => (face > 0 ? -turn : Math.PI + turn), rimward = clamp((p.x - 9.5) / 2, 0, 1), dunking = p.mode === 'dunk' || this.meter?.dunk;
+    // You
+    let ps = 'guard', turn = 0.55;
+    if (has) { ps = p.y > 0 ? (this.meter?.dunk ? 'dunk' : 'shoot') : 'dribble'; if (p.y > 0) turn = 0.2; }
+    else if (this.ending && this.good) ps = p.y > 0 ? (p.mode === 'dunk' ? 'dunk' : 'follow') : 'cheer';
+    else if (p.y > 0) ps = p.mode === 'follow' || p.mode === 'dunk' ? p.mode : 'jump';
+    else if (this.ending || you) ps = 'idle';
+    if (this.reach && this.t - this.reach < 0.22) ps = 'block';
+    const pz = has || you ? 0.25 * (1 - rimward) : 0.2, me = G.put('me', this.me, p.x, p.y, pz, yaw(p.face, turn), ps, p.moving || !has ? this.ph : 0, { size: this.height });
+    G.ring(p.x, pz, 0.62, '#ffd83a');
+    // Whoever is guarding, or being guarded
+    let foe = null;
+    if (!this.open) {
+      const hold = B.mode === 'foe', q = hold ? (d.y > 0 ? 'shoot' : 'dribble') : d.y > 0 ? (you ? 'jump' : 'follow') : this.ending ? (this.good === false ? 'cheer' : 'idle') : this.fast ? 'run' : you ? 'guard' : 'idle';
+      foe = G.put('foe', this.foe, d.x, d.y, you ? -0.28 : -0.1, yaw(d.face, 0.4), q, this.ph, { size: 1.03, down: d.frozen > 0.15 && !this.fast ? Math.min(0.32, d.frozen * 0.5) : 0 });
+    }
+    // Everyone else on the floor
+    const crew = !this.open && !this.solo && !this.quick, A = you || this.x.type === 'offense' ? this.mate : { ...this.foe, number: 8 }, Z = you || this.x.type === 'offense' ? this.foe : this.mate, on = this.mateOpen && has && !this.fast;
+    let mate = null;
+    if (!this.open && !this.solo && !(this.fast && this.x.type === 'offense')) {
+      const shot = this.mateShot && B.kind === 'shot'; mate = G.put('mate', A, this.mateX, shot ? 0.25 : 0, -4.2, shot ? -0.6 : this.mateX > p.x ? Math.PI + 0.8 : -0.8, shot ? 'follow' : on ? 'open' : 'set', this.ph);
+      K.gap = (K.gap ?? 0.8) + ((on ? 2.4 : 0.75) - (K.gap ?? 0.8)) * 0.12; G.put('cover', { ...Z, number: 31, skin: '#e0ac7e', style: 0 }, this.mateX + K.gap, 0, -3.5, Math.PI + 0.3, 'guard', this.ph + 2);
+      if (on) G.ring(this.mateX, -4.2, 0.75, '#ffffff');
+    }
+    if (crew) {
+      const s = Math.sin(this.t * 0.8 + this.mateX) * 0.5;
+      G.put('a1', { ...A, number: 14, skin: '#5b3620', style: 4, band: true }, 11.6 + s * 0.3, 0, -5.9, Math.PI + 0.9, 'set', this.ph); G.put('z1', { ...Z, number: 42, skin: '#8a5533', style: 2 }, 10.9 + s * 0.4, 0, -4.9, Math.PI * 1.1, 'guard', this.ph + 1);
+      G.put('a2', { ...A, number: 33, skin: '#f6d3b3', style: 0, hair: '#a8642a' }, 2.6 + s, 0, -5.8, -0.6, 'set', this.ph); G.put('z2', { ...Z, number: 3, skin: '#bd8052', style: 1, band: true }, 3.6 + s, 0, -4.8, Math.PI + 0.2, 'guard', this.ph + 4);
+      G.put('ref', { shirt: 'ref', kit: '#17141c', trim: '#17141c', skin: '#bd8052', number: '' }, 0.4 + s, 0, -7.2, -0.9, 'idle', this.ph * 0.3);
+    }
+    G.put('coach', { shirt: 'suit', kit: '#2c2738', trim: this.home.color, skin: '#e0ac7e', hair: '#8b8494', number: '' }, 5.6, 0, -8.6, -Math.PI / 2, this.ending && this.good ? 'cheer' : 'hold', this.ph * 0.4);
+    // Ball
+    const inHand = (o, q, z, bounce) => {
+      if (q.y > 0) return G.putBall((o.r.x + o.l.x * (this.meter?.dunk ? 0 : 1)) / (this.meter?.dunk ? 1 : 2) + 0.06, (this.meter?.dunk ? o.r.y : (o.r.y + o.l.y) / 2) + 0.1, (o.r.z + (this.meter?.dunk ? 0 : o.l.z)) / (this.meter?.dunk ? 1 : 2), 0.4);
+      const b = Math.abs(Math.cos(bounce)); G.putBall(o.r.x + q.face * 0.05, 0.13 + b * (o.r.y - 0.26), o.r.z + 0.04, this.ph * 0.5);
+    };
+    if (has) inHand(me, p, pz, this.ph * 0.85); else if (B.mode === 'foe') inHand(foe, d, 0, this.ph * 0.85);
+    else if (B.mode === 'fly') G.putBall(B.x, Math.max(0.13, B.y), (B.z0 || 0) + ((B.z1 || 0) - (B.z0 || 0)) * Math.min(1, B.t || 0), this.t * 9);
+    G.trail(!!B.green && B.kind === 'shot'); G.net(this.netT);
+    if (this.ending && this.good) G.cheer(this.x.dunk || (this.last && this.x.pts) ? 2 : 1);
+    // Television camera: follows the play, and moves in for a dunk
+    const wide = clamp(w / h * 7.4, 6.3, W), far = Math.max(wide / (0.536 * w / h), 10.2), flying = B.mode === 'fly' && B.kind === 'shot', aim = flying ? Math.max(B.x, p.x) + 0.6 : (p.x + (this.open || this.fast ? Math.min(RIM, p.x + 2) : d.x)) / 2 + wide * 0.14;
+    const to = wide > 12.5 ? 7 : clamp(aim, wide / 2 - 0.4, 14 - wide / 2); K.x = K.x === undefined ? to : K.x + (to - K.x) * 0.08; K.z = (K.z ?? 1) + ((dunking ? 0.6 : 1) - (K.z ?? 1)) * 0.09;
+    const cx = K.x + (RIM - 0.8 - K.x) * (1 - K.z) * 2, D = far * K.z; G.camera([cx - D * 0.13, 1.9 + D * 0.24, D * 0.95], [cx, 1.75 + (w < h ? 0.6 : 0) + (1 - K.z), -0.7]);
+    G.show(c, w, h);
+    const head = G.spot(p.x, me.top + 0.12, pz, w, h), mid = G.spot(p.x, p.y + 1.1, pz, w, h), unit = Math.abs(G.spot(p.x, 1, pz, w, h).y - G.spot(p.x, 0, pz, w, h).y);
+    if (on && mate) { const q = G.spot(this.mateX, 2.45, -4.2, w, h); banner(c, 'Open', Math.min(w - 38, q.x), q.y, clamp(unit * 0.26, 13, 22), '#1c0c16', '#fff'); }
+    const clock = G.spot(12.5, 4.5, 0, w, h); this.hud(c, w, h, unit, head, mid, { x: Math.min(w - 26, clock.x), y: Math.max(18, clock.y) });
+  }
+  hud(c, w, h, m, head, mid, clock) {
+    const you = this.x.type === 'offense' || this.ball.mode === 'me' || this.fast;
+    c.fillStyle = '#ffd83a'; c.beginPath(); c.moveTo(head.x - 8, head.y - 11); c.lineTo(head.x + 8, head.y - 11); c.lineTo(head.x, head.y); c.fill();
+    if (this.meter) {
+      const q = this.meter, bw = clamp(m * 0.28, 16, 26), bh = clamp(m * 2.1, 116, 190), bx = Math.max(8, mid.x - m * 0.85 - bw), by = Math.max(8, mid.y - bh / 2);
+      c.fillStyle = 'rgba(28,12,22,.88)'; c.beginPath(); c.roundRect(bx - 5, by - 5, bw + 10, bh + 10, 9); c.fill();
+      c.fillStyle = '#4a3040'; c.fillRect(bx, by, bw, bh); c.fillStyle = '#ffcf3a'; c.fillRect(bx, by + bh * (1 - Math.min(1, q.v)), bw, bh * Math.min(1, q.v));
+      c.fillStyle = '#3ddc74'; c.fillRect(bx, by + bh * (1 - q.best - q.zone), bw, Math.max(5, bh * q.zone * 2)); c.fillStyle = '#fff'; c.fillRect(bx - 5, by + bh * (1 - Math.min(1, q.v)) - 2, bw + 10, 4);
+    }
+    const size = clamp(w * 0.045, 18, 38), top = Math.max(h * 0.13, 34);
+    if (this.wait > 0) banner(c, this.title || (this.last ? 'Last shot!' : you ? 'Your ball' : 'Get a stop'), w / 2, top, size);
+    else if (this.ending && this.msg) banner(c, this.msg, w / 2, top, size, this.good ? '#1c0c16' : '#fff', this.good ? '#ffe27a' : undefined);
+    else if (this.pop && this.t - this.pop[1] < 0.9) banner(c, this.pop[0], w / 2, top, size * 0.8);
+    if (you && !this.ending && this.wait <= 0 && this.ball.mode === 'me') banner(c, String(Math.max(0, Math.ceil(this.clock))), clock.x, clock.y, clamp(m * 0.34, 15, 26), this.clock < 3 ? '#ffb3a1' : '#fff');
+  }
+  flat(c, w, h) { // for browsers without 3D
     // Narrow screens zoom in and follow the play; wide ones show the whole half court
     const wide = clamp(w / h * 8.6, 8.2, W), m = Math.min(w / wide, h / 5.4), seen = w / m, fy = h * 0.84;
     const flying = this.ball.mode === 'fly' && this.ball.kind !== 'pass', aim = flying ? Math.max(this.ball.x, this.p.x) + 1 : (this.p.x + this.d.x) / 2 + seen * 0.2;
@@ -207,7 +281,7 @@ export class Court {
     net(false);
     const you = this.x.type === 'offense' || this.ball.mode === 'me' || this.fast, { p, d } = this, bench = fy - (h - wall) * 0.36;
     // Teammate
-    if (this.x.type === 'offense') {
+    if (this.x.type === 'offense' && !this.solo && !this.open && !this.fast) {
       const mx = X(this.mateX), ms = s * 0.86; shadow(c, mx, bench, ms);
       const on = this.mateOpen && this.ball.mode === 'me';
       if (on) { c.strokeStyle = '#fff'; c.lineWidth = 3; c.beginPath(); c.ellipse(mx, bench, ms * 0.62, ms * 0.19, 0, 0, TAU); c.stroke(); }
@@ -217,7 +291,6 @@ export class Court {
     // The two of you
     const drawOne = (q, look, hasBall, tall, mine) => {
       shadow(c, X(q.x), fy, s * (1 - q.y * 0.3));
-      if (mine) { c.fillStyle = '#fff'; const ay = Y(q.y) - s * 2.5 * tall; c.beginPath(); c.moveTo(X(q.x) - 7, ay - 9); c.lineTo(X(q.x) + 7, ay - 9); c.lineTo(X(q.x), ay); c.fill(); }
       let ps = 'guard';
       if (hasBall) ps = q.y > 0 ? (mine && this.meter?.dunk ? 'dunk' : 'shoot') : 'dribble';
       else if (this.good && mine && this.ending) ps = 'cheer';
@@ -229,22 +302,11 @@ export class Court {
         else { const b = Math.abs(Math.cos(this.ph * 0.85)); basketball(c, hand.x + q.face * m * 0.06, fy - m * 0.14 - b * (fy - hand.y - m * 0.2), m * 0.15, this.ph * 0.4); }
       }
     };
-    drawOne(d, this.foe, this.ball.mode === 'foe', 1.02, false);
+    if (!this.open) drawOne(d, this.foe, this.ball.mode === 'foe', 1.02, false);
     drawOne(p, this.me, this.ball.mode === 'me', this.height, true);
     this.trail.forEach(([x, y], i) => { c.fillStyle = `rgba(255,240,180,${i / 24})`; c.beginPath(); c.arc(X(x), Y(y), m * 0.13, 0, TAU); c.fill(); });
     if (this.ball.mode === 'fly') basketball(c, X(this.ball.x), Math.max(m * 0.2, Y(this.ball.y)), m * 0.15, this.t * 9);
     net(true);
-    // Shot meter beside you
-    if (this.meter) {
-      const q = this.meter, bw = clamp(m * 0.3, 15, 26), bh = clamp(m * 2.1, 110, 190), bx = Math.max(8, X(p.x) - s * 0.8 - bw), by = Math.max(8, Y(p.y) - s * 1 - bh / 2);
-      c.fillStyle = 'rgba(28,12,22,.88)'; c.beginPath(); c.roundRect(bx - 4, by - 4, bw + 8, bh + 8, 8); c.fill();
-      c.fillStyle = '#3ddc74'; c.fillRect(bx, by + bh * (1 - q.best - q.zone), bw, Math.max(4, bh * q.zone * 2));
-      c.fillStyle = '#fff'; c.fillRect(bx - 4, by + bh * (1 - Math.min(1, q.v)) - 2, bw + 8, 4);
-    }
-    const size = clamp(w * 0.045, 18, 38);
-    if (this.wait > 0) banner(c, this.last ? 'Last shot!' : you ? 'Your ball' : 'Get a stop', w / 2, h * 0.17, size);
-    else if (this.ending && this.msg) banner(c, this.msg, w / 2, h * 0.17, size, this.good ? '#1c0c16' : '#fff', this.good ? '#ffe27a' : undefined);
-    else if (this.pop && this.t - this.pop[1] < 0.9) banner(c, this.pop[0], w / 2, h * 0.17, size * 0.8);
-    if (you && !this.ending && this.wait <= 0 && this.ball.mode === 'me') banner(c, String(Math.max(0, Math.ceil(this.clock))), Math.min(w - 24, X(12.5)), Math.max(16, Y(4.45)), clamp(m * 0.36, 14, 26), this.clock < 3 ? '#ffb3a1' : '#fff');
+    this.hud(c, w, h, m, { x: X(p.x), y: Y(p.y) - s * 2.5 * this.height }, { x: X(p.x), y: Y(p.y) - s }, { x: Math.min(w - 24, X(12.5)), y: Math.max(16, Y(4.45)) });
   }
 }

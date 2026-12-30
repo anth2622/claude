@@ -35,6 +35,8 @@ export function pose(name, ph = 0) {
     case 'open': return { legs: [0.25, -0.1, -0.2, -0.3], arms: [2.9, 3.0 + s * 0.2, 0.4, 0.9], lean: 0, bob: 0 };
     case 'block': return { legs: [0.6, -0.2, -0.55, -0.6], arms: [1.1, 1.8, 1.3, 2.0], lean: 0.22, bob: -0.1 };
     case 'throw': return { legs: [0.4, 0.05, -0.4, -0.5], arms: [2.6 + s * 0.4, 1.9, 1.2, 0.6], lean: 0.05, bob: 0 };
+    case 'stance': return { legs: [1.25, -0.75, 0.15, -1.15], arms: [0.55, 0.35, -0.5, 0.6], lean: 0.95, bob: 0 };
+    case 'ready': return { legs: [0.6, -0.35, 0.05, -0.75], arms: [0.5, 1.2, 0.2, 1.1], lean: 0.35, bob: 0 };
     case 'set': return { legs: [0.3, -0.15, -0.3, -0.5], arms: [1.0, 2.2, 0.8, 2.1], lean: 0.03, bob: Math.abs(s) * 0.03 };
     case 'hold': return { legs: [0.14, -0.04, -0.14, -0.06], arms: [0.5, 1.9, -0.35, 0.5], lean: 0, bob: s * 0.012 };
     default: return { legs: [0.14, -0.04, -0.14, -0.06], arms: [0.15, 0.4, -0.15, 0.2], lean: 0, bob: s * 0.012 };
