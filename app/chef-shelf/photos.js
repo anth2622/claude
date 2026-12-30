@@ -914,6 +914,7 @@ export const PHOTOS = {
   "tzatziki": ["Cacik-1.jpg", "Rainer Zenz", "CC BY-SA 3.0", "http://creativecommons.org/licenses/by-sa/3.0/"],
   "ukrainian-kotlety": ["Kotlety mielone - 2023.08.03.jpg", "Aw58", "CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0"],
   "utica-greens": ["Utica greens.jpg", "Buffaboy", "CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0"],
+  "uzbek-plov": ["Pilaf of Uzbekistan, Yerevan.jpg", "GeoO", "CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0"],
   "vanilla-custard-ice-cream": ["Vanilla ice cream.jpg", "MichalPL", "CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0"],
   "vanilla-pound-cake": ["Pound cake 2.jpg", "Douglas Paul Perkins", "CC BY 3.0", "https://creativecommons.org/licenses/by/3.0"],
   "veal-milanese": ["Milanesa.jpg", "mteson Marcelo Teson Los Angeles, CA, USA", "CC BY 2.0", "https://creativecommons.org/licenses/by/2.0"],
