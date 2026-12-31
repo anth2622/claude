@@ -16,7 +16,7 @@ export class Field {
   }
   setup() { // x is yards past the line of scrimmage, y is yards from the far sideline
     const mid = 12, qb = this.role === 'quarterback', wr = this.role === 'receiver';
-    this.t = 0; this.wait = this.quick ? 0.6 : this.down === 1 ? 1.2 : 0.8; this.ending = 0; this.msg = ''; this.ph = 0; this.air = null; this.juke = 0; this.cool = 0; this.caught = false; this.passT = rnd(1.1, 1.9);
+    this.t = 0; this.wait = this.down === 1 ? 0.8 : 0.6; this.ending = 0; this.msg = ''; this.ph = 0; this.air = null; this.juke = 0; this.cool = 0; this.caught = false; this.passT = rnd(1.1, 1.9);
     const man = (x, y, k = {}) => ({ x, y, face: 1, stun: 0, down: 0, ...k });
     this.line = [8.5, 11, 13.5, 16].map(y => man(-0.8, y));
     this.foes = this.line.map((b, i) => man(0.8, b.y, { face: -1, held: b, shed: rnd(1.6, 4) - this.guard * 0.007 + (qb ? 0.7 : 0) }));
@@ -40,7 +40,7 @@ export class Field {
     if (this.ending) return;
     gain = Math.round(Math.min(gain, this.goal)); const x = this.x;
     x.plays++; if (o.good) { x.good++; x.yds += gain; x.long = Math.max(x.long, gain); }
-    this.gain = gain; this.msg = msg; this.win = o.td || (o.good && gain >= 10) || false; this.ending = this.quick ? 0.95 : o.td ? 1.7 : 1.25; if (o.td) x.td = true; if (o.to) x.to = true;
+    this.gain = gain; this.msg = msg; this.win = o.td || (o.good && gain >= 10) || false; this.ending = this.quick ? 0.9 : o.td ? 1.6 : 1; if (o.td) x.td = true; if (o.to) x.to = true;
     this.over = o.td || o.to || this.down >= 3 || this.goal - gain < 1;
     this.sound(this.win ? 'cheer' : o.to ? 'groan' : 'thud');
   }
@@ -49,7 +49,7 @@ export class Field {
     this.goal = Math.min(60, this.goal - this.gain);
     if (!this.over) { this.down++; return this.setup(); }
     if (!this.x.td && !this.x.to && !this.kicked) {
-      const p = clamp(1.02 - this.goal * 0.016, 0, 0.97); this.kicked = true; this.ending = 1.5;
+      const p = clamp(1.02 - this.goal * 0.016, 0, 0.97); this.kicked = true; this.ending = 1.2;
       if (this.goal <= 42) { this.x.fg = Math.random() < p; this.msg = this.x.fg ? `${Math.round(this.goal + 17)}-yard field goal is good! +3` : 'Field goal is no good'; this.win = this.x.fg; this.sound(this.x.fg ? 'cheer' : 'groan'); return; }
       this.msg = 'Too far for a field goal';
       return;
@@ -58,8 +58,8 @@ export class Field {
   }
   step(dt, inp) {
     this.ph += dt * 11;
-    if (this.wait > 0) { this.wait -= dt; return; }
-    if (this.ending) { this.ending -= dt; for (const f of [...this.foes, this.p, ...this.mates]) if (f.hit) f.down = Math.min(1, f.down + dt * 5); if (this.ending <= 0) this.after(); return; }
+    if (this.wait > 0) { this.wait -= inp.x || inp.y ? dt * 4 : dt; return; } // move and the ball is snapped
+    if (this.ending) { this.ending -= dt; if (this.ending < 0.7 && ['a', '1', '2', '3'].some(k => inp.hit(k))) this.ending = 0; for (const f of [...this.foes, this.p, ...this.mates]) if (f.hit) f.down = Math.min(1, f.down + dt * 5); if (this.ending <= 0) this.after(); return; }
     this.t += dt; this.cool -= dt; this.juke -= dt;
     const { p } = this, k = this.skills;
     const v = (6 + k.speed * 0.032) * this.tired * (this.has === 'me' ? 1 : this.has === 'qb' ? 0.78 : 1.02) * (this.juke > 0 ? 1.35 : 1);
@@ -120,6 +120,7 @@ export class Field {
   toss(from, r) {
     const T = clamp(hyp(from, r) / 21, 0.45, 1.35), miss = this.role === 'quarterback' ? Math.max(0, 2.4 - this.skills.ball * 0.026) : 0.6;
     const to = { x: r.x + (r.x < r.deep ? r.v * T : r.v * 0.3 * T) + rnd(-miss, miss), y: clamp(r.y + (r.x + r.v * T * 0.5 < r.deep ? 0 : r.cut * r.v * 0.6 * T) + rnd(-miss, miss), 0.8, WIDE - 0.8) };
+    if (this.role === 'quarterback') { this.p = r; this.pop = ['You are the receiver now', this.t]; } // you play the catch too
     r.gone = true; this.has = 'air'; this.air = { x: from.x, y: from.y, sx: from.x, sy: from.y, to, t: 0, T, r, z: 0 }; this.sound('shot');
   }
   waiting() { // you are the receiver, running your route
@@ -130,7 +131,7 @@ export class Field {
   flying(dt, inp) {
     const a = this.air, { x, p } = this; a.t += dt / a.T; const t = Math.min(1, a.t); a.x = a.sx + (a.to.x - a.sx) * t; a.y = a.sy + (a.to.y - a.sy) * t; a.z = 4 * t * (1 - t) * (2 + a.T * 2) + 1.4;
     const k = this.skills, g = this.guard;
-    if (a.r) { const r = a.r, d = Math.hypot(a.to.x - r.x, a.to.y - r.y), s = Math.min(d, r.v * 1.12 * dt); if (d > 0.05) { r.x += (a.to.x - r.x) / d * s; r.y += (a.to.y - r.y) / d * s; } }
+    if (a.r && !inp.x && !inp.y) { const r = a.r, d = Math.hypot(a.to.x - r.x, a.to.y - r.y), s = Math.min(d, r.v * 1.12 * dt); if (d > 0.05) { r.x += (a.to.x - r.x) / d * s; r.y += (a.to.y - r.y) / d * s; } }
     if (a.me) {
       const d = hyp(this.p, a.to), left = (1 - a.t) * a.T, win = 0.1 + k.ball * 0.0022;
       if (inp.hit('a') && !a.tried) { a.tried = true; if (Math.abs(left) < win && d < 2.2) a.grab = true; else a.why = d >= 2.2 ? 'Too far from the ball' : 'Reached too early'; }

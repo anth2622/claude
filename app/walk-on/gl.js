@@ -11,6 +11,7 @@ const photo = async src => { try { const i = new Image(); i.src = src; await i.d
 const [woodPhoto, grassPhoto] = await Promise.all([photo('photos/wood.jpg'), photo('photos/grass.jpg')]);
 export function ready() {
   if (R || failed) return !!R;
+  if (!BODY) { failed = true; return false; }
   try {
     R = new T.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
     R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 0.86;
@@ -70,87 +71,117 @@ function jersey(look) {
   });
 }
 
-// ---------- Players. Local +x is forward, +z is their right hand side; about two units tall.
-const THIGH = 0.46, SHIN = 0.45, UP = 0.31, FORE = 0.29, SOLE = 0.075;
+// ---------- Players: one real body with 22 joints, dressed for each sport. Local +x is forward, +z is their right.
+// models/body.js holds the body and a recorded dribble; rest positions are in meters, arms straight out to the sides.
+const TALL = 1.1, FLOOR = 0.087; // game units per meter, height of the ankle
+const BODY = await (async () => {
+  try {
+    const b = Uint8Array.from(atob((await import('./models/body.js')).default), c => c.charCodeAt(0)).buffer, n = new DataView(b).getUint32(0, true), h = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))); let at = 4 + n;
+    const take = (A, k) => { const a = new A(b, at, k); at += Math.ceil(a.byteLength / 4) * 4; return a; };
+    const P = take(Int16Array, h.n * 3), N = take(Int8Array, h.n * 3), I = take(Uint8Array, h.n * 4), S = take(Uint8Array, h.n * 4), X = take(Uint16Array, h.tris * 3), Q = take(Int16Array, h.frames * h.bones.length * 4);
+    const swap = (a, k) => { const o = new Float32Array(a.length); for (let i = 0; i < a.length; i += 3) { o[i] = a[i + 2] * k; o[i + 1] = a[i + 1] * k; o[i + 2] = -a[i] * k; } return o; }; // turn to face +x
+    const clip = Array.from({ length: h.frames }, (_, f) => h.bones.map((_, i) => { const o = (f * h.bones.length + i) * 4; return new T.Quaternion(Q[o + 2], Q[o + 1], -Q[o], Q[o + 3]).normalize(); }));
+    return { ...h, pos: swap(P, 1 / 16000), nor: swap(N, 1 / 127), si: I, sw: S, idx: X, clip, at: h.rest.map(r => V(r[2], r[1], -r[0])), id: Object.fromEntries(h.bones.map((k, i) => [k, i])) };
+  } catch { return null; }
+})();
+const Rx = a => new T.Quaternion().setFromAxisAngle(V(1, 0, 0), a), Rz = a => new T.Quaternion().setFromAxisAngle(V(0, 0, 1), a), Ry = a => new T.Quaternion().setFromAxisAngle(V(0, 1, 0), a);
+const SIDES = ['Right', 'Left'];
+// Joins colored shapes, each following one joint (or a mix of joints chosen by `w`)
+function wear(parts, skinFn, hidden) {
+  const g = join(parts.map(p => p.slice(0, 3))), n = g.attributes.position.count, extra = skinFn ? BODY.n : 0, P = g.attributes.position, si = new Uint16Array(n * 4), sw = new Float32Array(n * 4); let v = 0;
+  for (const [q, , , bone, w] of parts) for (let e = v + q.attributes.position.count; v < e; v++) { const m = w ? w(P.getX(v), P.getY(v), P.getZ(v)) : [[bone, 1]]; m.forEach(([b, k], c) => { si[v * 4 + c] = BODY.id[b]; sw[v * 4 + c] = k; }); }
+  if (!skinFn) { g.setAttribute('skinIndex', new T.BufferAttribute(si, 4)); g.setAttribute('skinWeight', new T.BufferAttribute(sw, 4)); return g; }
+  // the body itself, painted and padded by skinFn
+  const cat = (a, b) => { const o = new a.constructor(a.length + b.length); o.set(a); o.set(b, a.length); return o; }, pos = BODY.pos.slice(), col = new Float32Array(extra * 3), k = new T.Color();
+  for (let i = 0; i < extra; i++) { const [c, fat = 0] = skinFn(pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2], BODY.si[i * 4]); k.set(c); col.set([k.r, k.g, k.b], i * 3); if (fat) for (let j = 0; j < 3; j++) pos[i * 3 + j] += BODY.nor[i * 3 + j] * fat; }
+  const o = new T.BufferGeometry(), set = (name, a, s) => o.setAttribute(name, new T.BufferAttribute(a, s));
+  set('position', cat(P.array, pos), 3); set('normal', cat(g.attributes.normal.array, BODY.nor), 3); set('color', cat(g.attributes.color.array, col), 3); set('skinIndex', cat(si, new Uint16Array(BODY.si)), 4); set('skinWeight', cat(sw, Float32Array.from(BODY.sw, x => x / 255)), 4);
+  const X = [...g.index.array], B = BODY.pos; for (let i = 0; i < BODY.idx.length; i += 3) { const [a, b, c] = BODY.idx.subarray(i, i + 3); if (!hidden((B[a * 3 + 1] + B[b * 3 + 1] + B[c * 3 + 1]) / 3, Math.abs(B[a * 3 + 2] + B[b * 3 + 2] + B[c * 3 + 2]) / 3)) X.push(a + n, b + n, c + n); } // skin under clothes is left out
+  o.setIndex(X); g.dispose(); return o;
+}
+// Cloth on the trunk bends with the spine
+const trunk = (x, y) => { const s = [['Hips', 1.02], ['Spine', 1.13], ['Spine1', 1.24], ['Spine2', 1.35]]; for (let i = 0; i < 3; i++) if (y < s[i + 1][1]) { const k = clamp((y - s[i][1]) / (s[i + 1][1] - s[i][1]), 0, 1); return [[s[i][0], 1 - k], [s[i + 1][0], k]]; } return [['Spine2', 1]]; };
 class Player {
   constructor(look) {
-    this.g = new T.Group(); this.body = new T.Group(); this.torso = new T.Group(); this.g.add(this.body); this.body.add(this.torso); this.a = null; this.own = [];
-    const { skin = SKINS[2], hair = HAIRS[0], style = 0, kit = '#1257a8', trim = '#fff', helmet: hm = false, shirt } = look, suit = !!shirt;
-    const add = (to, g, m = mats.body) => { const k = new T.Mesh(g, m); k.castShadow = true; k.receiveShadow = true; to.add(k); this.own.push(g); return k; };
-    const shoe = hm ? '#1b1920' : suit ? '#16131a' : '#f7f5f0', legs = suit ? '#1d1a24' : hm ? light(trim, 0.15) : skin, skinD = dark(skin, 0.12);
-    // Torso with the number wrapped round it
-    const prof = hm ? [[0.001, -0.04], [0.15, -0.03], [0.165, 0.08], [0.19, 0.24], [0.225, 0.4], [0.2, 0.5], [0.09, 0.57], [0.001, 0.58]] : [[0.001, -0.05], [0.15, -0.04], [0.15, 0.08], [0.17, 0.22], [0.192, 0.36], [0.178, 0.46], [0.1, 0.53], [0.001, 0.545]];
-    const curve = new T.CatmullRomCurve3(prof.map(p => V(p[0], p[1], 0)), false, 'catmullrom', 0.4), tg = new T.LatheGeometry(curve.getPoints(26).map(p => new T.Vector2(Math.max(0.0001, p.x), p.y)), 30); tg.scale(0.74, 1, 1.14);
-    { const P = tg.attributes.position, U = tg.attributes.uv; for (let i = 0; i < P.count; i++) U.setY(i, clamp((P.getY(i) + 0.05) / 0.6, 0, 1)); }
-    this.tex = jersey(look); this.mat = new T.MeshStandardMaterial({ map: this.tex, bumpMap: creases(), bumpScale: 2.2, roughness: 0.78, envMapIntensity: 0.4 }); add(this.torso, tg, this.mat);
-    const neck = [[limb(0.12, [0.062, 0.06]), skinD, M(0.005, 0.64, 0)]];
-    if (hm) for (const z of [-1, 1]) neck.push([ball, kit, M(0, 0.47, z * 0.2, 0.15, 0.1, 0.13)], [ball, trim, M(0, 0.485, z * 0.235, 0.1, 0.08, 0.075)]);
-    else if (!suit) neck.push([new T.TorusGeometry(0.085, 0.013, 8, 22), trim, M(0.005, 0.525, 0, 0.85, 1, 1.1, Math.PI / 2)]);
-    add(this.torso, join(neck));
-    // Head
-    const H = [], y = 0.775, head = new T.Group(); this.torso.add(head); this.head = head; head.scale.setScalar(hm ? 0.9 : 0.84); head.position.y = hm ? 0.055 : 0.098; // real proportions: about seven and a half heads tall
-    H.push([ball, skin, M(0, y, 0, 0.135, 0.165, 0.128)], [ball, skin, M(0.03, y - 0.075, 0, 0.1, 0.085, 0.095)], [small, skinD, M(0.14, y - 0.015, 0, 0.026, 0.03, 0.022)]);
-    for (const z of [-1, 1]) H.push([small, skinD, M(-0.005, y - 0.01, z * 0.128, 0.026, 0.04, 0.016)], [small, '#fbfaf7', M(0.108, y + 0.02, z * 0.05, 0.026, 0.026, 0.029)], [small, '#1a1210', M(0.127, y + 0.02, z * 0.051, 0.011, 0.015, 0.014)], [small, hair, M(0.116, y + 0.066, z * 0.052, 0.016, 0.0065, 0.03, z * 0.12)]);
-    H.push([small, dark(skin, 0.45), M(0.118, y - 0.08, 0, 0.014, 0.007, 0.038)], [small, dark(skin, 0.45), M(0.116, y - 0.068, 0.036, 0.013, 0.007, 0.012, 0.5)], [small, dark(skin, 0.45), M(0.116, y - 0.068, -0.036, 0.013, 0.007, 0.012, -0.5)]);
+    this.g = new T.Group(); this.body = new T.Group(); this.g.add(this.body); this.own = []; this.q = null; this.clock = Math.random() * BODY.time;
+    this.bones = BODY.bones.map((name, i) => { const b = new T.Bone(), p = BODY.parents[i]; b.position.copy(BODY.at[i]); if (p >= 0) b.position.sub(BODY.at[p]); return b; });
+    this.bones.forEach((b, i) => { const p = BODY.parents[i]; if (p >= 0) this.bones[p].add(b); }); this.rig = new T.Group(); this.rig.scale.setScalar(TALL); this.rig.add(this.bones[0]); this.body.add(this.rig);
+    this.skel = new T.Skeleton(this.bones, BODY.at.map(p => new T.Matrix4().makeTranslation(-p.x, -p.y, -p.z)));
+    const add = (g, m) => { const k = new T.SkinnedMesh(g, m); k.bind(this.skel, new T.Matrix4()); k.castShadow = k.receiveShadow = true; k.frustumCulled = false; this.rig.add(k); this.own.push(g); };
+    const { skin = SKINS[2], hair = HAIRS[0], style = 0, kit = '#1257a8', trim = '#fff', helmet: hm = false, shirt } = look, suit = !!shirt, hoop = !hm && !suit;
+    const shoe = hm ? '#1b1920' : suit ? '#16131a' : '#f7f5f0', legs = suit ? '#1d1a24' : hm ? light(trim, 0.15) : skin, skinD = dark(skin, 0.12), sock = hm ? kit : '#fbfaf5';
+    // Shirt: a cloth tube with the number wrapped round it
+    const prof = hm ? [[0.155, 0.95], [0.16, 1.05], [0.185, 1.2], [0.215, 1.34], [0.205, 1.44], [0.12, 1.52], [0.05, 1.535]] : [[0.165, 0.93], [0.158, 1.03], [0.158, 1.12], [0.172, 1.25], [0.176, 1.36], [0.15, 1.44], [0.085, 1.495], [0.055, 1.5]];
+    const curve = new T.CatmullRomCurve3(prof.map(p => V(p[0], p[1], 0)), false, 'catmullrom', 0.4), tg = new T.LatheGeometry(curve.getPoints(30).map(p => new T.Vector2(p.x, p.y)), 40); tg.scale(0.7, 1, hm ? 1.08 : 1);
+    { const P = tg.attributes.position, U = tg.attributes.uv, si = new Uint16Array(P.count * 4), sw = new Float32Array(P.count * 4);
+      for (let i = 0; i < P.count; i++) { const y = P.getY(i), a = Math.atan2(P.getZ(i), P.getX(i)), f = hm ? 0 : 0.028 * clamp((1.3 - y) / 0.35, 0, 1) * Math.sin(a * 7 + y * 9); P.setX(i, P.getX(i) * (1 + f) - 0.012); P.setZ(i, P.getZ(i) * (1 + f)); U.setY(i, clamp((y - 0.93) / 0.57, 0, 1)); trunk(0, y).forEach(([b, k], c) => { si[i * 4 + c] = BODY.id[b]; sw[i * 4 + c] = k; }); }
+      tg.computeVertexNormals(); { const N = tg.attributes.normal, rows = 31; for (let j = 0; j < rows; j++) for (const a of ['X', 'Y', 'Z']) { const v = (N['get' + a](j) + N['get' + a](40 * rows + j)) / 2; N['set' + a](j, v); N['set' + a](40 * rows + j, v); } } // hide the seam
+      tg.setAttribute('skinIndex', new T.BufferAttribute(si, 4)); tg.setAttribute('skinWeight', new T.BufferAttribute(sw, 4)); }
+    this.tex = jersey(look); this.mat = new T.MeshStandardMaterial({ map: this.tex, bumpMap: creases(), bumpScale: 2.2, roughness: 0.78, envMapIntensity: 0.4, side: T.DoubleSide }); add(tg, this.mat);
+    // Head, built round y 0.775 and then moved onto the neck
+    const p = [], y = 0.775, at = m => M(0.004, 1.695, 0, hm ? 0.8 : 0.755).multiply(M(0, -y, 0)).multiply(m);
+    for (const z of [-1, 1]) { const E = (r, c, x, q, s) => p.push([small, c, M(x, q, z * r, ...s), 'Head']); // the skull and face are part of the body model; these are the eyes and brows
+      E(0.031, '#efe9e2', 0.0745, 1.708, [0.0125, 0.0105, 0.0135]); E(0.0305, '#3b2416', 0.0835, 1.708, [0.0045, 0.0058, 0.0058]); E(0.0305, '#0c0808', 0.0868, 1.708, [0.002, 0.003, 0.003]); E(0.031, skinD, 0.0775, 1.7155, [0.0125, 0.006, 0.0165]); p.push([small, hair, M(0.0895, 1.7345, z * 0.03, 0.006, 0.0042, 0.018, z * 0.14, z * 0.25, 0), 'Head']); }
     if (!hm) {
-      const cap = (sx, sy, sz, dy = 0.035, dx = -0.018) => H.push([new T.SphereGeometry(1, 22, 12, 0, 6.2832, 0, 1.62), hair, M(dx, y + dy, 0, sx, sy, sz, 0, 0, 0.32)]);
-      if (style === 0) cap(0.143, 0.148, 0.138);
-      if (style === 1) { H.push([ball, hair, M(-0.062, y + 0.085, 0, 0.195, 0.2, 0.21)]); }
-      if (style === 2) { cap(0.14, 0.13, 0.135); for (let i = 0; i < 26; i++) { const a = i * 2.4, r = 0.022 * Math.sqrt(i); H.push([small, i % 3 ? hair : light(hair, 0.12), M(-0.01 + Math.cos(a) * r, y + 0.165 - r * r * 3, Math.sin(a) * r, 0.036)]); } }
-      if (style === 3) { cap(0.147, 0.152, 0.144); H.push([ball, hair, M(-0.085, y - 0.08, 0, 0.075, 0.19, 0.125)]); }
-      if (!suit && look.band) H.push([new T.TorusGeometry(0.137, 0.018, 8, 26), trim, M(-0.002, y + 0.062, 0, 1, 0.95, 1.6, Math.PI / 2)]);
-      add(head, join(H));
+      const hairy = (g, c, m) => p.push([g, c, m, 'Head']), cap = (sx, sy, sz, dy = 0, dx = 0) => hairy(new T.SphereGeometry(1, 24, 14, 0, 6.2832, 0, 1.5), hair, M(-0.014 + dx, 1.725 + dy, 0, sx, sy, sz, 0, 0, 0.4));
+      if (style === 0) cap(0.104, 0.106, 0.083);
+      if (style === 1) hairy(ball, hair, M(-0.042, 1.768, 0, 0.13, 0.128, 0.136));
+      if (style === 2) { cap(0.103, 0.104, 0.082); for (let i = 0; i < 34; i++) { const a = i * 2.4, q = 0.0145 * Math.sqrt(i); hairy(small, i % 3 ? hair : light(hair, 0.1), M(-0.016 + Math.cos(a) * q * 1.1, 1.827 - q * q * 4, Math.sin(a) * q * 0.9, 0.022)); } }
+      if (style === 3) { cap(0.108, 0.112, 0.09); hairy(ball, hair, M(-0.068, 1.66, 0, 0.05, 0.13, 0.085)); }
+      if (hoop && look.band) hairy(new T.TorusGeometry(0.093, 0.0095, 8, 30), trim, M(-0.008, 1.757, 0, 1.06, 0.86, 1.7, Math.PI / 2, 0.1));
+      if (hoop) p.push([new T.TorusGeometry(0.072, 0.009, 8, 24), trim, M(-0.02, 1.498, 0, 0.85, 1, 1, Math.PI / 2), 'Spine2']);
     } else {
-      add(head, join(H));
-      const S = [[new T.SphereGeometry(0.193, 28, 18, Math.PI * 0.27 + Math.PI, Math.PI * 1.46, 0, 2.25), kit, M(-0.012, y + 0.025, 0, 1.05, 1.02, 0.95)], [new T.SphereGeometry(0.193, 28, 10, 0, Math.PI * 2, 0, 1.12), kit, M(-0.012, y + 0.025, 0, 1.05, 1.02, 0.95)], [new T.TorusGeometry(0.197, 0.024, 6, 22, 2.5), trim, M(-0.012, y + 0.023, 0, 1.05, 1.02, 0.5, 0, 0, 0.45)]];
-      const bar = pts => S.push([new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(p => V(...p))), 12, 0.0095, 6), '#e6e3ea']);
+      const S = [], bar = pts => S.push([new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(p => V(...p))), 12, 0.0095, 6), '#e6e3ea', at(M()), 'Head']);
+      S.push([new T.SphereGeometry(0.193, 28, 18, Math.PI * 0.27 + Math.PI, Math.PI * 1.46, 0, 2.25), kit, at(M(-0.012, y + 0.025, 0, 1.05, 1.02, 0.95)), 'Head'], [new T.SphereGeometry(0.193, 28, 10, 0, Math.PI * 2, 0, 1.12), kit, at(M(-0.012, y + 0.025, 0, 1.05, 1.02, 0.95)), 'Head'], [new T.TorusGeometry(0.197, 0.024, 6, 22, 2.5), trim, at(M(-0.012, y + 0.023, 0, 1.05, 1.02, 0.5, 0, 0, 0.45)), 'Head']);
       for (const dy of [-0.045, -0.105]) bar([[0.03, y + dy, -0.175], [0.17, y + dy, -0.115], [0.225, y + dy, 0], [0.17, y + dy, 0.115], [0.03, y + dy, 0.175]]);
       for (const z of [-0.06, 0.06]) bar([[0.185, y + 0.06, z * 1.5], [0.215, y - 0.03, z], [0.205, y - 0.12, z]]);
-      add(head, join(S), mats.shell);
+      add(wear(S), mats.shell);
     }
-    // Hips and legs
-    const cloth = suit ? legs : hm ? legs : kit;
-    add(this.body, join([[ball, cloth, M(0, -0.02, 0, 0.125, 0.115, 0.175)], ...(hm || suit ? [] : [[new T.TorusGeometry(0.146, 0.018, 8, 24), trim, M(0, 0.065, 0, 0.78, 1.1, 1, Math.PI / 2)]])]));
-    const leg = z => {
-      const hip = new T.Group(), knee = new T.Group(); hip.position.set(0, -0.03, z * 0.09); knee.position.y = -THIGH; hip.add(knee); this.body.add(hip);
-      const th = [[limb(THIGH, hm || suit ? [0.105, 0.102, 0.078, 0.068] : [0.095, 0.092, 0.07, 0.06]), legs]];
-      if (!hm && !suit) th.push([folds(new T.CylinderGeometry(0.112, 0.15, 0.4, 36, 8, true), 0.075, 9), kit, M(0.004, -0.17, 0, 1.02, 1, 0.94)], [folds(new T.CylinderGeometry(0.149, 0.1505, 0.022, 36, 1, true), 0.1, 9), trim, M(0.004, -0.365, 0, 1.03, 1, 0.95)], [new T.BoxGeometry(0.075, 0.27, 0.012), trim, M(0, -0.18, z * 0.138, 1, 1, 1, z * -0.05)], [ball, skin, M(0.014, -0.17, 0, 0.09, 0.17, 0.088)], [ball, skin, M(0.022, -THIGH, 0, 0.056, 0.062, 0.056)]);
-      if (hm) th.push([new T.BoxGeometry(0.035, 0.36, 0.012), kit, M(0, -0.2, z * 0.094, 1, 1, 1, z * -0.09)], [ball, dark(legs, 0.07), M(0.03, -THIGH, 0, 0.066, 0.078, 0.066)]);
-      add(hip, join(th));
-      const sh = [[limb(SHIN, suit ? [0.08, 0.075, 0.07] : [0.06, 0.07, 0.052, 0.04]), legs === skin ? skin : suit ? legs : kit]];
-      if (!hm && !suit) sh.push([limb(0.15, [0.052, 0.049]), '#fbfaf5', M(0, -0.28, 0)], [new T.CylinderGeometry(0.056, 0.055, 0.018, 16), trim, M(0, -0.268, 0)]);
-      if (!suit) sh.push([ball, hm ? kit : skin, M(-0.026, -0.13, z * 0.006, 0.052, 0.115, 0.056)]); // calf
-      const f = -SHIN; // shoe
-      sh.push([ball, shoe, M(0.03, f + 0.005, 0, 0.082, 0.075, 0.062)], [ball, shoe, M(0.1, f - 0.022, 0, 0.115, 0.05, 0.062)], [new T.CapsuleGeometry(0.056, 0.15, 4, 12), hm ? '#dcd8e0' : suit ? shoe : '#ffffff', M(0.066, f - 0.058, 0, 1, 1, 0.3, Math.PI / 2, 0, Math.PI / 2)], [new T.BoxGeometry(0.1, 0.026, 0.13), kit, M(0.055, f + 0.005, 0, 1, 1, 0.92, 0, 0, -0.5)]);
-      add(knee, join(sh)); return [hip, knee];
-    };
-    // Arms: 0 is the right (near) arm
-    const arm = z => {
-      const s = new T.Group(), e = new T.Group(); s.position.set(0, hm ? 0.45 : 0.445, z * (hm ? 0.262 : 0.215)); e.position.y = -UP; s.add(e); this.torso.add(s);
-      const u = [[limb(UP, [0.062, 0.062, 0.05, 0.044]), skin], [ball, suit || hm ? kit : skin, M(0, -0.005, 0, 0.07, 0.07, 0.066)]];
-      if (!suit) u.push([ball, hm ? skin : skin, M(0.014, -0.155, 0, 0.05, 0.095, 0.049)], [ball, skin, M(-0.018, -0.145, 0, 0.046, 0.1, 0.047)]); // biceps and triceps
-      if (!hm && !suit) u.push([ball, skin, M(0, -0.03, z * 0.012, 0.073, 0.085, 0.068)]);
-      if (hm || suit) u.push([limb(suit ? UP : 0.17, [0.078, 0.082, suit ? 0.06 : 0.08]), shirt === 'ref' ? '#f3f1ec' : kit]);
-      add(s, join(u));
-      const w = [[limb(FORE, [0.045, 0.053, 0.043, 0.03]), suit && shirt !== 'ref' ? kit : skin]], glove = hm ? trim : skin; // hand with fingers
-      w.push([ball, glove, M(0.004, -FORE - 0.05, 0, 0.026, 0.052, 0.044)]); for (let i = 0; i < 4; i++) w.push([small, glove, M(0.006, -FORE - 0.105, -0.032 + i * 0.021, 0.012, 0.034, 0.011)]); w.push([small, glove, M(0.022, -FORE - 0.055, z * -0.044, 0.013, 0.034, 0.013, 0, 0, 0.5)]);
-      if (look.band && !hm) w.push([new T.CylinderGeometry(0.041, 0.039, 0.05, 14), trim, M(0, -FORE + 0.035, 0)]);
-      add(e, join(w)); const tip = new T.Object3D(); tip.position.y = -FORE - 0.09; e.add(tip); return [s, e, tip];
-    };
-    this.legs = [leg(1), leg(-1)]; this.arms = [arm(1), arm(-1)];
+    // Shorts, pads, socks and shoes
+    p.push([ball, hoop ? kit : legs, M(-0.01, 0.945, 0, 0.106, 0.095, 0.152), 'Hips']); p.push([new T.CylinderGeometry(0.172, 0.176, hoop ? 0.032 : 0.05, 36, 1, true), hoop ? trim : suit ? '#17141c' : kit, M(-0.012, hoop ? 0.99 : 0.965, 0, 0.76, 1, 1.02), 'Hips']);
+    SIDES.forEach((S, i) => {
+      const z = i ? -1 : 1, hip = (x, y) => { const k = clamp((1.0 - y) / 0.14, 0.25, 1); return [['Hips', 1 - k], [S + 'UpLeg', k]]; };
+      if (hoop) p.push([folds(new T.CylinderGeometry(0.098, 0.128, 0.4, 36, 10, true), 0.075, 9), kit, M(0, 0.79, z * 0.082, 1.02, 1, 0.94), '', hip], [folds(new T.CylinderGeometry(0.127, 0.1285, 0.02, 36, 1, true), 0.1, 9), trim, M(0, 0.592, z * 0.082, 1.03, 1, 0.95), S + 'UpLeg']);
+      if (hm) p.push([ball, kit, M(-0.03, 1.455, z * 0.185, 0.115, 0.075, 0.1), '', () => [['Spine2', 0.5], [S + 'Arm', 0.5]]], [ball, trim, M(-0.03, 1.47, z * 0.21, 0.08, 0.063, 0.062), '', () => [['Spine2', 0.45], [S + 'Arm', 0.55]]], [new T.CylinderGeometry(0.062, 0.062, 0.02, 20, 1, true), trim, M(-0.055, 1.44, z * 0.345, 1, 1, 1, Math.PI / 2), S + 'Arm'], [new T.CylinderGeometry(0.063, 0.06, 0.03, 20), trim, M(0.002, 0.475, z * 0.082), S + 'Leg'], [new T.CylinderGeometry(0.033, 0.034, 0.03, 16), kit, M(-0.055, 1.441, z * 0.692, 1, 1, 1, Math.PI / 2), S + 'ForeArm'], [ball, dark(legs, 0.07), M(0.035, 0.545, z * 0.082, 0.05, 0.07, 0.056), S + 'Leg']);
+      if (hoop) p.push([new T.CylinderGeometry(0.049, 0.045, 0.02, 18), trim, M(-0.02, 0.235, z * 0.082), S + 'Leg']);
+      if (!suit) p.push([limb(0.15, hm ? [0.052, 0.046] : [0.048, 0.043]), sock, M(-0.022, 0.225, z * 0.082), S + 'Leg']);
+      if (hoop && look.band && !i) p.push([new T.CylinderGeometry(0.036, 0.034, 0.045, 16), trim, M(-0.055, 1.441, z * 0.665, 1, 1, 1, Math.PI / 2), S + 'ForeArm']);
+      const f = (x, y, w, m, c, b = 'Foot') => p.push([b === 'box' ? new T.BoxGeometry(1, 1, 1) : ball, c, M(x, y, z * 0.082, ...m, 0, 0, w), S + 'Foot']);
+      f(-0.02, 0.085, 0, [0.058, 0.066, 0.045], shoe); f(0.045, 0.05, -0.18, [0.105, 0.042, 0.046], shoe); f(0.11, 0.036, 0, [0.062, 0.031, 0.044], shoe); p.push([new T.CapsuleGeometry(0.044, 0.165, 4, 14), hm ? '#dcd8e0' : suit ? shoe : '#ffffff', M(0.045, 0.014, z * 0.082, 1, 1, 0.34, Math.PI / 2, 0, Math.PI / 2), S + 'Foot']); if (!suit) f(0.035, 0.066, -0.5, [0.075, 0.02, 0.094], kit, 'box');
+    });
+    const sleeve = suit ? 0.69 : 0.34, paint = (x, y, z) => { const a = Math.abs(z);
+      if (y > 1.478 && a < 0.12) return Math.abs(y - 1.656) < 0.0115 && a < 0.023 && x > 0.082 ? [dark(skin, 0.22)] : [skin];
+      if (hoop && y > 1.1 && a < (y < 1.32 ? 0.165 : 0.165 - (y - 1.32) * 0.36)) return [kit, 0.009]; // the straps of the jersey
+      if (y > 1.3 && a > 0.12) return hoop ? [skin] : a < sleeve ? [shirt === 'ref' ? (Math.floor(a * 26) % 2 ? '#17141c' : '#f3f1ec') : kit, hm ? 0.014 : 0.008] : hm && a > 0.7 ? [trim, 0.002] : [skin];
+      if (y > 1.05) return [skin]; if (hoop) return [y < 0.23 ? sock : skin]; return suit ? [legs, 0.014] : y < 0.47 ? [kit, 0.003] : [legs, 0.006]; };
+    add(wear(p, paint, (y, a) => a < 0.6 && ((y > 1 && y < 1.33 && a < 0.16) || (y >= 1.33 && y < 1.478 && a < (hoop ? 0.09 : 0.15)) || (hoop && y > 0.68 && y < 1.2))), mats.body);
   }
-  // Moves the joints toward a pose, smoothly
-  set(name, ph, dt, spread) {
-    const p = pose(name, ph), t = [...p.legs, ...p.arms, p.lean, spread];
-    const k = this.a ? 1 - Math.exp(-dt * (name === 'run' || name === 'carry' ? 26 : 15)) : 1; this.a = this.a ? this.a.map((v, i) => v + (t[i] - v) * k) : t;
-    const a = this.a, lean = a[8]; let low = 0;
-    for (let i = 0; i < 2; i++) {
-      const [h, n] = this.legs[i], th = a[i * 2], s = a[i * 2 + 1]; h.rotation.set(i ? a[9] * -0.22 : a[9] * 0.22, 0, th); n.rotation.z = s - th; low = Math.max(low, THIGH * Math.cos(th) + SHIN * Math.cos(s));
-      const [u, e] = this.arms[i]; u.rotation.set((i ? 1 : -1) * (0.1 + a[9]), 0, a[4 + i * 2] + lean); e.rotation.z = a[5 + i * 2] - a[4 + i * 2];
-    }
-    this.torso.rotation.z = -lean; this.head.rotation.z = lean * 0.6; this.body.position.y = low + SOLE + 0.03; this.torso.position.y = 0.06;
+  // Where every joint should point, from one of the drawn poses
+  aim(name, ph, spread) {
+    const p = pose(name, ph), run = name === 'run' || name === 'carry', W = [], id = BODY.id, set = (k, q) => { W[id[k]] = q; }, twist = run ? Math.sin(ph) * 0.16 : 0, air = run || name === 'jump' || name === 'dunk' || name === 'shoot' || name === 'follow';
+    set('Hips', Ry(-twist * 0.6).multiply(Rz(-p.lean * 0.25))); [['Spine', 0.5], ['Spine1', 0.75], ['Spine2', 1]].forEach(([k, f]) => set(k, Ry(twist * f).multiply(Rz(-p.lean * f)))); set('Neck', Rz(-p.lean * 0.7)); set('Head', Rz(-p.lean * 0.35));
+    SIDES.forEach((S, i) => {
+      const o = i ? 1 : -1, th = p.legs[i * 2], sh = p.legs[i * 2 + 1], hip = Rx(-o * spread * 0.22).multiply(Rz(th)), rest = Rx(-o * Math.PI / 2); set(S + 'UpLeg', hip); set(S + 'Leg', hip.clone().multiply(Rz(sh - th))); set(S + 'Foot', Rz(air ? sh * 0.75 : Math.min(0, sh + 0.45) * 0.6)); set(S + 'ToeBase', W[id[S + 'Foot']]);
+      const up = p.arms[i * 2], lift = clamp((up - 1.6) / 1.2, 0, 1), arm = Ry(twist).multiply(Rx(o * (0.1 + spread))).multiply(Rz(up)); set(S + 'Shoulder', W[id.Spine2].clone().multiply(Rx(o * lift * 0.35))); set(S + 'Arm', arm.clone().multiply(rest)); const fore = arm.multiply(Rz(p.arms[i * 2 + 1] - up)); set(S + 'ForeArm', fore.clone().multiply(rest)); set(S + 'Hand', fore.multiply(Rz(name === 'follow' && !i ? 1 : name === 'shoot' ? -0.5 : 0.12)).multiply(rest));
+    });
+    return W;
   }
-  free() { this.g.removeFromParent(); this.own.forEach(g => g.dispose()); this.tex.dispose(); this.mat.dispose(); }
+  set(name, ph, dt, spread, moving = false) {
+    let W, quick = name === 'run' || name === 'carry'; this.off = null;
+    if (name === 'dribble') { // the recorded one; on the move the legs run underneath it
+      this.clock = (this.clock + dt * (moving ? 1.3 : 1)) % BODY.time; const f = this.clock / BODY.time * BODY.frames, a = Math.floor(f) % BODY.frames, A = BODY.clip[a], B = BODY.clip[(a + 1) % BODY.frames]; W = A.map((q, i) => q.clone().slerp(B[i], f - Math.floor(f))); quick = true;
+      if (moving) { const L = this.aim('run', ph, 0.08), low = [BODY.id.Hips, ...BODY.bones.map((k, i) => /Leg|Foot|Toe/.test(k) ? i : -1).filter(i => i >= 0)]; low.forEach(i => { W[i] = L[i]; }); W[BODY.id.Spine].slerp(L[BODY.id.Spine], 0.5); }
+      for (const [s, e] of BODY.bounce) for (const c of [this.clock, this.clock + BODY.time]) if (c >= s && c <= e) this.off = Math.abs(1 - 2 * (c - s) / (e - s));
+    } else W = this.aim(name, ph, spread);
+    const k = this.q ? 1 - Math.exp(-dt * (quick ? 28 : 14)) : 1; this.q ??= this.bones.map(() => new T.Quaternion());
+    this.bones.forEach((b, i) => { const p = BODY.parents[i], q = p < 0 ? W[i].clone() : W[p].clone().invert().multiply(W[i]); this.q[i].slerp(q, k); b.quaternion.copy(this.q[i]); });
+    // Stand on whichever foot is lowest
+    this.rig.position.y = 0; this.rig.updateMatrixWorld(true); const h = this.bones.map(b => b), id = BODY.id, inv = this.rig.matrixWorld.clone().invert(); let low = 9;
+    for (const S of SIDES) { const a = h[id[S + 'Foot']].getWorldPosition(V()).applyMatrix4(inv), t = h[id[S + 'ToeBase']].getWorldPosition(V()).applyMatrix4(inv); low = Math.min(low, a.y - FLOOR, t.y); }
+    this.rig.position.y = -low * TALL;
+  }
+  hand(i) { return this.bones[BODY.id[SIDES[i] + 'Hand']].localToWorld(V(0.01, -0.02, i ? -0.1 : 0.1)); }
+  free() { this.g.removeFromParent(); this.own.forEach(g => g.dispose()); this.skel.dispose(); this.tex.dispose(); this.mat.dispose(); }
 }
 const SPREAD = { guard: 0.55, block: 0.3, cheer: 0.3, jump: 0.12, shoot: -0.05, run: 0.08, carry: 0.08, idle: 0.06 };
 
@@ -299,11 +330,11 @@ export function put(id, look, x, y, z, yaw, name, ph = 0, o = {}) {
   const key = [look.kit, look.trim, look.number, look.skin, look.hair, look.style, look.helmet, look.shirt, look.band].join(); let m = W.men.get(id);
   if (m && m.key !== key) { m.free(); m = null; }
   if (!m) { m = new Player(look); m.key = key; m.yaw = yaw; W.men.set(id, m); W.scene.add(m.g); }
-  if (!m.used && !m.g.visible) m.a = null; m.used = true; m.g.visible = true;
+  if (!m.used && !m.g.visible) m.q = null; m.used = true; m.g.visible = true;
   let d = yaw - m.yaw; d -= Math.round(d / 6.2832) * 6.2832; m.yaw += d * (1 - Math.exp(-step * 13));
-  m.set(name, ph, step, o.spread ?? SPREAD[name] ?? 0); m.g.position.set(x, y, z); m.g.rotation.set(0, m.yaw, 0); const k = o.size || 1; m.g.scale.setScalar(k);
-  const down = o.down || 0; m.body.rotation.z = -1.42 * down; if (down) m.body.position.y *= 1 - 0.82 * down;
-  m.g.updateMatrixWorld(true); return { r: m.arms[0][2].getWorldPosition(V()), l: m.arms[1][2].getWorldPosition(V()), top: y + 2.05 * k };
+  m.g.position.set(x, y, z); m.g.rotation.set(0, m.yaw, 0); const k = o.size || 1; m.g.scale.setScalar(k); m.body.rotation.z = 0; m.body.position.y = 0; m.g.updateMatrixWorld(true); m.set(name, ph, step, o.spread ?? SPREAD[name] ?? 0, o.moving);
+  const down = o.down || 0; m.body.rotation.z = -1.42 * down; if (down) m.body.position.y = 0.2 * down;
+  m.g.updateMatrixWorld(true); const r = m.hand(0); return { r, l: m.hand(1), top: y + 2.02 * k, ball: name !== 'dribble' ? null : m.off === null ? r.y - 0.12 * k : 0.13 + m.off * 0.68 * k };
 }
 export function putBall(x, y, z, spin = 0, dir = 0, size = W.sport === 'football' ? 1.35 : 1) { W.ball.visible = true; W.ball.scale.setScalar(size); W.ball.position.set(x, y, z); if (W.sport === 'basketball') W.ball.rotation.set(0.3, 0.4, -spin); else W.ball.rotation.set(spin, 0, dir); }
 export function trail(on) { W.trailOn = on; }
