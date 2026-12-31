@@ -425,6 +425,7 @@ Create a college basketball or football player who starts out bad and barely pla
 
 - **Start screen:** pick a sport, then a career, training camp or game scenarios. No career is needed for the last two: a ready-made all-star steps in.
 - **Training camp:** five drills a sport, three stars each. Each new star pays a career player one token.
+- **Shooting:** `HARDER` in `court.js` sets how hard shots are (1 is the first release). In the shooting drill the player runs in every direction.
 - **Game scenarios:** five late-game situations a sport at three levels. Each first win at a level pays two tokens.
 - **Tokens:** tasks pay them. For example: first college win 5, more than 5 minutes in a game 3, every 5 wins 10, a championship 25. Ten tokens buy a level, and a level gives three skill upgrades.
 - **Basketball:** one possession at a time. Time your shot, cross over, pass to an open teammate, and steal or block on defense.
@@ -432,6 +433,6 @@ Create a college basketball or football player who starts out bad and barely pla
 - **Career:** 10-game seasons and a four-team playoff, up to four college years, a draft, then up to 15 pro years. Playing well earns more minutes.
 - Keyboard or touch. Careers are saved in that browser. All teams are made up.
 
-`logic.js` holds the rules, `court.js` and `field.js` the two sports, `gl.js` the 3D arenas and players, `art.js` the poses and the flat drawing used when a browser has no 3D, `app.js` the screens, controls and sound. `vendor/` is three.js 0.160.0 (MIT). Change the number in `sw.js` with every release. Open `#test` to get `window.walkOn` for debugging.
+`logic.js` holds the rules, `court.js` and `field.js` the two sports, `gl.js` the 3D arenas and players, `art.js` the poses and the flat drawing used when a browser has no 3D, `app.js` the screens, controls and sound. `vendor/` is three.js 0.160.0 (MIT). `photos/` holds gray detail made from two Poly Haven textures, laminate_floor_02 and leafy_grass (CC0). Change the number in `sw.js` with every release. Open `#test` to get `window.walkOn` for debugging.
 
 Tests: `node --test tests/walk-on.test.mjs`. Pages: `https://<your-username>.github.io/claude/walk-on/`.

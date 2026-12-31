@@ -2,6 +2,7 @@
 import * as G from './gl.js';
 import { figure, pose, shadow, basketball, crowd, banner, dark, light, TAU } from './art.js';
 const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
+const HARDER = 0.95; // shooting difficulty: 1 is the first release, lower is harder
 const RIM = 12.1, RIMY = 3.05, LINE = 5.6, W = 13.4; // meters: rim, three-point line, width of the view
 
 export class Court {
@@ -16,7 +17,9 @@ export class Court {
     this.d = { x: you ? 5.2 : 2.2, y: 0, vy: 0, face: you ? -1 : 1, frozen: 0, mode: 'move' };
     this.ball = { mode: you ? 'me' : 'foe', x: 0, y: 1 };
     this.meter = null; this.cool = 0; this.dash = 0; this.stuck = 0; this.lag = [];
-    if (o.spot) this.p.x = o.spot;
+    // In shooting drills you can run anywhere on the half court (z is toward the camera); needs the 3D view
+    this.roam = !!o.open && (o.roam ?? G.ready()); this.p.z = 0; this.p.yaw = 0; this.dir = [1, 0];
+    if (o.spot) { const [x, z] = [].concat(o.spot, 0); this.p.x = x; if (this.roam) { this.p.z = z; this.clock = 20; } }
     if (o.fast) { this.p.x = 3.6; this.d.x = 1.8; this.d.frozen = 0.35; this.clock = 6; }
     if (o.open) this.d.x = -60;
     this.tired = 0.78 + 0.22 * o.energy;
@@ -59,6 +62,7 @@ export class Court {
     }
     this.fall(d, dt);
     if (this.meter) return this.shooting(dt, inp);
+    if (this.roam) return this.roaming(dt, inp);
     const dir = this.dash > 0 ? 1 : inp.x, v = (3 + k.handle * 0.013) * this.tired * (this.dash > 0 ? 1.75 : 1);
     let nx = clamp(p.x + dir * v * dt, 0.6, RIM - 0.35);
     const gap = d.x - p.x;
@@ -75,14 +79,22 @@ export class Court {
     if (inp.hit('p') && !this.solo && !this.open && !this.fast) return this.pass();
     if (inp.hit('a')) this.jump();
   }
-  dist() { return RIM - this.p.x; }
+  roaming(dt, inp) {
+    const { p, skills: k } = this, n = Math.hypot(inp.x, inp.y); if (n) this.dir = [inp.x / n, inp.y / n];
+    const go = n || this.dash > 0, v = (3.2 + k.handle * 0.013) * this.tired * (this.dash > 0 ? 1.75 : 1); p.moving = !!go;
+    if (go) { p.x = clamp(p.x + this.dir[0] * v * dt, 0, 12.2); p.z = clamp(p.z + this.dir[1] * v * dt, -7.2, 7.2); if (this.dir[0]) p.face = Math.sign(this.dir[0]); p.yaw = Math.atan2(-this.dir[1], this.dir[0]); }
+    this.ph += dt * (go ? 10 : 3);
+    if (inp.hit('b') && this.cool <= 0) { this.cool = 1; this.dash = 0.24; this.sound('squeak'); }
+    if (inp.hit('a')) { p.yaw = Math.atan2(p.z, RIM - p.x); this.jump(); }
+  }
+  dist() { return Math.hypot(RIM - this.p.x, this.p.z); }
   jump() {
     const { p, d, skills: k } = this, dist = this.dist(), near = dist < 2.3;
     const press = clamp(1 - (Math.abs(d.x - p.x) - 0.45) / 1.7, 0, 1) * (d.frozen > 0 ? 0.35 : 1) * (this.fast && d.x < p.x ? 0.4 : 1);
-    const dunk = near && k.finish >= 50 && press < 0.85 && dist > 0.5, three = p.x < LINE;
+    const dunk = near && k.finish >= 50 && press < 0.85 && dist > 0.5, three = this.roam ? dist > 6.5 : p.x < LINE;
     const skill = near ? k.finish : k.shoot;
     let zone = dunk ? 0.2 : near ? 0.06 + skill * 0.0012 : 0.03 + skill * 0.0013 - Math.max(0, dist - 3) * 0.0045;
-    zone = Math.max(0.022, zone * this.tired - press * 0.045);
+    zone = Math.max(0.022, (dunk ? zone : zone * HARDER) * this.tired - press * 0.045);
     this.meter = { v: 0, best: near ? 0.62 : 0.7, zone, press, near, dunk, three, skill, from: p.x };
     p.face = 1; p.vy = near ? 4.6 : 3.9; p.y = 0.01; this.sound('jump');
     if (d.frozen <= 0 && Math.abs(d.x - p.x) < 1.9) d.jumpIn = 0.24 - this.guard * 0.0014 + Math.random() * 0.14;
@@ -90,7 +102,8 @@ export class Court {
   shooting(dt, inp) {
     const { p, d, meter: m } = this;
     m.v += dt / (m.near ? 0.62 : 0.72); this.fall(p, dt);
-    if (m.near) p.x = Math.min(RIM - (m.dunk ? 0.3 : 0.5), p.x + dt * 3);
+    if (m.near && this.roam) { const d = this.dist(), s = Math.min(dt * 3, Math.max(0, d - (m.dunk ? 0.3 : 0.5))); p.x += (RIM - p.x) / d * s; p.z -= p.z / d * s; }
+    else if (m.near) p.x = Math.min(RIM - (m.dunk ? 0.3 : 0.5), p.x + dt * 3);
     if (d.jumpIn !== undefined && (d.jumpIn -= dt) <= 0) { d.vy = 3.6; d.y = 0.01; d.jumpIn = undefined; }
     if (!inp.held('a') && m.v > 0.12 || m.v >= 1) this.release();
   }
@@ -101,16 +114,16 @@ export class Court {
       this.ball = { mode: 'fly', kind: 'loose', x: p.x + 0.4, y: p.y + 2.3, vx: -4, vy: 2 }; this.sound('thud');
       return this.finish('Blocked!', { shot: true, three: m.three }, false);
     }
-    const chance = green ? 1 : m.dunk ? 0.72 : clamp((0.2 + m.skill * 0.0042 - m.press * 0.14 + (m.near ? 0.07 : 0)) * (1 - (off - m.zone) / 0.34), 0.02, 0.85);
+    this.x.near = m.near; const chance = green ? 1 : m.dunk ? 0.72 : clamp(HARDER * (0.2 + m.skill * 0.0042 - m.press * 0.14 + (m.near ? 0.07 : 0)) * (1 - (off - m.zone) / 0.34), 0.02, 0.85);
     this.shoot(p, Math.random() < chance, m.three ? 3 : 2, m, green, v => {
       if (v) this.finish(m.dunk ? 'Slam dunk! +2' : green ? `Perfect! +${m.three ? 3 : 2}` : `Good! +${m.three ? 3 : 2}`, { shot: true, pts: m.three ? 3 : 2, three: m.three, dunk: m.dunk }, true);
       else this.finish(m.v < m.best - m.zone ? 'Too early' : m.v > m.best + m.zone ? 'Too late' : 'No good', { shot: true, three: m.three }, false);
     });
   }
   shoot(who, made, pts, m, green, after) {
-    const h = (who === this.p ? this.height : 1), sx = who.x + 0.25, sy = who.y + 2.25 * h, dunk = m.dunk;
-    const T = dunk ? 0.2 : 0.55 + (RIM - sx) * 0.062, ex = made ? RIM : RIM + (Math.random() < 0.5 ? -0.24 : 0.26), ey = made ? RIMY : RIMY + 0.14;
-    this.ball = { mode: 'fly', kind: 'shot', x: sx, y: sy, z0: who.z || 0, z1: 0, sx, sy, ex, ey, t: 0, T, lift: dunk ? 0.1 : 1.1 + (RIM - sx) * 0.13, made, green, after }; this.sound('shot');
+    const h = (who === this.p ? this.height : 1), from = who.z || 0, away = Math.hypot(RIM - who.x, this.roam ? from : 0), sx = who.x + (this.roam ? 0.25 * (RIM - who.x) / away : 0.25), sy = who.y + 2.25 * h, dunk = m.dunk;
+    const T = dunk ? 0.2 : 0.55 + away * 0.062, ex = made ? RIM : RIM + (Math.random() < 0.5 ? -0.24 : 0.26), ey = made ? RIMY : RIMY + 0.14;
+    this.ball = { mode: 'fly', kind: 'shot', x: sx, y: sy, z0: who.z || 0, z1: 0, sx, sy, ex, ey, t: 0, T, lift: dunk ? 0.1 : 1.1 + away * 0.13, made, green, after }; this.sound('shot');
   }
   pass() {
     const k = this.skills, open = this.mateOpen, sx = this.p.x, tx = this.mateX; this.sound('shot');
@@ -194,7 +207,7 @@ export class Court {
     else if (p.y > 0) ps = p.mode === 'follow' || p.mode === 'dunk' ? p.mode : 'jump';
     else if (this.ending || you) ps = 'idle';
     if (this.reach && this.t - this.reach < 0.22) ps = 'block';
-    const pz = has || you ? 0.25 * (1 - rimward) : 0.2, me = G.put('me', this.me, p.x, p.y, pz, yaw(p.face, turn), ps, p.moving || !has ? this.ph : 0, { size: this.height });
+    const pz = this.roam ? p.z : has || you ? 0.25 * (1 - rimward) : 0.2, me = G.put('me', this.me, p.x, p.y, pz, this.roam ? p.yaw : yaw(p.face, turn), ps, p.moving || !has ? this.ph : 0, { size: this.height });
     G.ring(p.x, pz, 0.62, '#ffd83a');
     // Whoever is guarding, or being guarded
     let foe = null;
@@ -229,7 +242,7 @@ export class Court {
     // Television camera: follows the play, and moves in for a dunk
     const wide = clamp(w / h * 7.4, 6.3, W), far = Math.max(wide / (0.536 * w / h), 10.2), flying = B.mode === 'fly' && B.kind === 'shot', aim = flying ? Math.max(B.x, p.x) + 0.6 : (p.x + (this.open || this.fast ? Math.min(RIM, p.x + 2) : d.x)) / 2 + wide * 0.14;
     const to = wide > 12.5 ? 7 : clamp(aim, wide / 2 - 0.4, 14 - wide / 2); K.x = K.x === undefined ? to : K.x + (to - K.x) * 0.08; K.z = (K.z ?? 1) + ((dunking ? 0.6 : 1) - (K.z ?? 1)) * 0.09;
-    const cx = K.x + (RIM - 0.8 - K.x) * (1 - K.z) * 2, D = far * K.z; G.camera([cx - D * 0.13, 1.9 + D * 0.24, D * 0.95], [cx, 1.75 + (w < h ? 0.6 : 0) + (1 - K.z), -0.7]);
+    const cx = K.x + (RIM - 0.8 - K.x) * (1 - K.z) * 2, D = far * K.z; K.side = (K.side ?? 0) + (clamp(p.z, -4, 5) * 0.45 - (K.side ?? 0)) * 0.08; G.camera([cx - D * 0.13, 1.9 + D * 0.24, D * 0.95 + Math.max(0, K.side)], [cx, 1.75 + (w < h ? 0.6 : 0) + (1 - K.z), -0.7 + K.side]);
     G.show(c, w, h);
     const head = G.spot(p.x, me.top + 0.12, pz, w, h), mid = G.spot(p.x, p.y + 1.1, pz, w, h), unit = Math.abs(G.spot(p.x, 1, pz, w, h).y - G.spot(p.x, 0, pz, w, h).y);
     if (on && mate) { const q = G.spot(this.mateX, 2.45, -4.2, w, h); banner(c, 'Open', Math.min(w - 38, q.x), q.y, clamp(unit * 0.26, 13, 22), '#1c0c16', '#fff'); }
