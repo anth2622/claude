@@ -72,35 +72,6 @@ class Scenery {
     if (hoop) basketball(c, hand.x - s * 0.02, hand.y - s * 0.17, s * 0.17, this.t); else football(c, hand.x, hand.y - s * 0.04, s * 0.14, 0.5);
   }
 }
-// What you see while the clock runs between your plays
-class Action {
-  constructor(g, s, us, them, home) { Object.assign(this, { g, s, us, them, home, t: 0 }); this.men = Array.from({ length: 8 }, (_, i) => ({ mine: i % 2, off: Math.random() * 6, y: 0.1 + (i / 8) * 0.8, n: 3 + i * 7 })); }
-  step(dt) { this.t += dt; }
-  draw(c, w, h) {
-    if (!G.ready()) return this.flat(c, w, h);
-    const foot = this.g.foot, t = this.t, on = this.g.on.has(this.g.minute), sw = Math.sin(t * 0.4), dir = Math.cos(t * 0.4) > 0 ? 1 : -1; G.begin(foot ? 'football' : 'basketball', this.home, this.home === this.us ? this.them : this.us);
-    const mid = foot ? -32 + sw * 14 : 0.5 + sw * 6.5, n = foot ? 14 : 10; let ball = null;
-    for (let i = 0; i < n; i++) {
-      const mine = i % 2, you = on && i === 7, x = mid + (((i * 3) % n) - n / 2) * (foot ? 1.7 : 0.95) + Math.sin(t * 0.9 + i * 2) * (foot ? 1.2 : 0.7), z = Math.sin(i * 12.9 + 1) * (foot ? 9.5 : 5.2) + Math.cos(t * 0.7 + i) * 0.5, kit = mine ? this.us : this.them;
-      const h2 = G.put('m' + i, you ? lookOf(this.s) : { kit: kit.color, trim: kit.trim, number: 3 + i * 6, helmet: foot, skin: SKINS[(i * 2) % 5], style: i % 5, band: i % 3 === 0, hair: '#1d1512' }, x, 0, z, (dir > 0 ? 0 : Math.PI) - 0.3 * dir, i === 4 && !foot ? 'dribble' : i === 4 ? 'carry' : 'run', t * 9 + i * 1.7, { size: foot ? 1.4 : 1 });
-      if (you) G.ring(x, z, foot ? 1.05 : 0.62, '#ffd83a'); if (i === 4) ball = h2;
-    }
-    foot ? G.putBall(ball.r.x, ball.r.y + 0.06, ball.r.z, 0, -0.4) : G.putBall(ball.r.x, 0.13 + Math.abs(Math.cos(t * 7)) * (ball.r.y - 0.25), ball.r.z, t * 5);
-    const a = w / h, D = foot ? Math.max(26 / (0.536 * a), 25) : Math.max(9 / (0.536 * a), 10); G.camera([mid - D * 0.2, D * 0.36, D * 0.9], [mid, 1.4, -0.5]); G.show(c, w, h);
-  }
-  flat(c, w, h) {
-    const hoop = !this.g.foot, wall = h * 0.5, sw = Math.sin(this.t * 0.55); crowd(c, w, wall, this.home.color, this.home.trim, sw * 40, Math.max(12, Math.min(22, w / 45)));
-    c.fillStyle = this.home.color; c.fillRect(0, wall - 16, w, 16); c.fillStyle = hoop ? '#eab26b' : '#3c9a4b'; c.fillRect(0, wall, w, h - wall);
-    c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineWidth = 3; for (let i = -2; i < 14; i += hoop ? 6 : 1) { const x = i * w / 11 - sw * w * 0.12; c.beginPath(); c.moveTo(x + 20, wall); c.lineTo(x - 30, h); c.stroke(); }
-    const face = Math.cos(this.t * 0.55) > 0 ? 1 : -1, on = this.g.on.has(this.g.minute);
-    this.men.forEach((m, i) => {
-      const x = w / 2 + sw * w * 0.12 + Math.sin(m.off + this.t * 0.8) * w * 0.05 + (((i * 3) % 8) - 3.5) * w * 0.095, y = wall + (h - wall) * (0.18 + m.y * 0.78), s = Math.min(h * 0.17, w * 0.13) * (0.8 + m.y * 0.4), you = on && i === 7; // the nearest one is you
-      shadow(c, x, y, s); if (you) { c.strokeStyle = '#ffe27a'; c.lineWidth = 3; c.beginPath(); c.ellipse(x, y, s * 0.6, s * 0.19, 0, 0, 7); c.stroke(); }
-      const hand = figure(c, x, y, s, you ? lookOf(this.s) : { kit: m.mine ? this.us.color : this.them.color, trim: m.mine ? this.us.trim : this.them.trim, number: m.n, helmet: this.g.foot, skin: SKINS[i % 5], style: i % 3 }, pose('run', this.t * 9 + m.off), face);
-      if (i === 4) hoop ? basketball(c, hand.x, y - Math.abs(Math.sin(this.t * 7)) * s * 0.8 - s * 0.1, s * 0.14) : football(c, hand.x, hand.y, s * 0.13);
-    });
-  }
-}
 const clearStages = () => { stages.forEach(x => x.stop()); stages = []; };
 function show(html, sport, team) {
   clearStages(); if (box.open) box.close(); playing = false; input.reset();
@@ -170,7 +141,7 @@ async function scenario(d, level) {
   while (!t.over) {
     const step = t.steps[t.i], final = t.i === t.steps.length - 1, gap = t.us - t.them, title = t.i ? undefined : gap ? `${gap < 0 ? 'Down' : 'Up'} ${Math.abs(gap)}` : 'Tie game';
     const x = await run(st, foot ? 'drive' : step, null, final && gap <= 0, { ...(foot ? { goal: step } : { clock: t.i ? 0 : d.clock }), title: title && !foot ? title : undefined, guard: lv.guard, foeTeam: them, energy: 0.85 }); if (!root.isConnected) return;
-    const lines = L.stepScenario(t, x); board(); lines.forEach(say); if (lines.length && !t.over) { await sleep(1300); if (!root.isConnected) return; }
+    const lines = L.stepScenario(t, x); board(); lines.forEach(say); if (lines.length && !t.over) { await sleep(700); if (!root.isConnected) return; }
   }
   sound('horn'); if (t.won) sound('cheer'); const pay = t.won ? L.payScenario(s, d.id, level) : 0; save(); await sleep(600); if (!root.isConnected) return;
   scenarios(); if (pay && !s.guest) sound('token'); if (t.won) stages[0].scene.party = true;
@@ -256,8 +227,8 @@ const paid = got => got.length ? `<ul>${got.map(g => `<li><span>${g.name}</span>
 // ---------- How to play
 function lesson(then) {
   const touch = matchMedia('(pointer: coarse)').matches, k = (key, btn) => touch ? `<b>${btn}</b>` : `<kbd>${key}</kbd>`, move = touch ? '<b>the stick</b>' : '<kbd>←</kbd> <kbd>→</kbd>', all = touch ? '<b>the stick</b>' : 'the <kbd>arrow keys</kbd>', pos = career.who.pos;
-  const lines = career.sport === 'basketball' ? [`Move with ${move}. In the shooting drill you can run in every direction.`, `Shoot: hold ${k('Space', 'Shoot')}, let go when the white line is in the green. Get close for an easier shot.`, `Cross over your defender with ${k('C', 'Move')}, then drive.`, `Pass with ${k('V', 'Pass')} when your teammate is open.`, `On defense, stay close. ${k('Space', 'Jump')} blocks a shot, ${k('C', 'Steal')} goes for the ball.`]
-    : [`You get three plays to reach the end zone.`, ...(pos === 'quarterback' ? [`Throw to receiver 1, 2 or 3 ${touch ? 'by tapping them or their button' : 'with <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd>'}. Green means open. Then you run with the catch.`, 'Throw before the rush reaches you, or run past the yellow line.'] : pos === 'receiver' ? ['Run your route any way you like and lose your defender.', `When the ball is in the air, get to the circle and press ${k('Space', 'Catch')} as the yellow ring closes.`] : ['You get the handoff. Follow your blockers and find a gap.']), `Run with ${all}.`, `Juke with ${k('Space', 'Juke')} just before a tackler reaches you.`];
+  const lines = career.sport === 'basketball' ? [`Move with ${move}. In the shooting drill you can run in every direction.`, `Shoot: hold ${k('Space', 'Shoot')}, let go when the white line is in the green. Get close for an easier shot.`, `Cross over your defender with ${k('C', 'Move')}, then drive.`, `Pass with ${k('V', 'Pass')} when your teammate is open. Then you play as him and take the shot.`, `On defense, stay close. ${k('Space', 'Jump')} blocks a shot, ${k('C', 'Steal')} goes for the ball.`]
+    : [`You get three plays to reach the end zone.`, ...(pos === 'quarterback' ? [`Throw to receiver 1, 2 or 3 ${touch ? 'by tapping them or their button' : 'with <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd>'}. Green means open. You become that receiver: run under the ball, then take off.`, 'Throw before the rush reaches you, or run past the yellow line.'] : pos === 'receiver' ? ['Run your route any way you like and lose your defender.', `When the ball is in the air, get to the circle and press ${k('Space', 'Catch')} as the yellow ring closes.`] : ['You get the handoff. Follow your blockers and find a gap.']), `Run with ${all}.`, `Juke with ${k('Space', 'Juke')} just before a tackler reaches you.`];
   ask(`<h2>How to play</h2><ul>${lines.map(l => `<li style="display:block">${l}</li>`).join('')}</ul><p>You are not good yet, so expect to miss. Finish tasks for tokens. Ten tokens buy a level.</p><button class="go" id="ok">Got it</button>`, { ok() { career.seen = 1; save(); then(); } });
 }
 
@@ -271,7 +242,7 @@ function sceneFor(type, g, done, last, extra = {}) {
 function padFor(scene) {
   const B = (k, name, key, main) => `<button data-k="${k}" class="${main ? 'main' : ''}">${name}<small>${key}</small></button>`, touch = matchMedia('(pointer: coarse)').matches, t = x => touch ? '' : x;
   let set;
-  if (scene instanceof Court) set = scene.x.type === 'defense' && !scene.fast ? B('b', 'Steal', t('C')) + B('a', 'Jump', t('Space'), 1) : (scene.x.type === 'offense' && !scene.solo && !scene.open && !(scene.fast) ? B('p', 'Pass', t('V')) : '') + B('b', 'Move', t('C')) + B('a', 'Shoot', touch ? 'hold' : 'hold Space', 1);
+  if (scene instanceof Court) set = scene.x.type === 'defense' && !scene.fast ? B('b', 'Steal', t('C')) + B('a', 'Jump', t('Space'), 1) : (scene.x.type === 'offense' && !scene.solo && !scene.open && !scene.fast && !scene.mate2 ? B('p', 'Pass', t('V')) : '') + (scene.mate2 ? '' : B('b', 'Move', t('C'))) + B('a', 'Shoot', touch ? 'hold' : 'hold Space', 1);
   else set = scene.has === 'qb' ? [1, 2, 3].map(n => B(n, n, t('key ' + n))).join('') : B('a', scene.has === 'me' || scene.role === 'quarterback' ? 'Juke' : 'Catch', t('Space'), 1);
   const acts = $('.acts'); if (acts && acts.dataset.set !== set) { acts.dataset.set = set; acts.innerHTML = set; }
 }
@@ -298,29 +269,20 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 // Runs one scene to its end, keeping the buttons right for what you can do now
 const run = (st, type, g, last, extra) => new Promise(done => { wirePad(); $('.feed').textContent = ''; input.hits.clear(); let over = false; const sc = sceneFor(type, g, x => { if (!over) { over = true; done(x); } }, last, extra), step = sc.step.bind(sc); sc.step = (dt, inp) => { step(dt, inp); padFor(sc); }; padFor(sc); st.set(sc); });
 
+// One of your plays after another. Everything in between is worked out at once, so you never sit and watch.
 async function game() {
-  const s = career, g = L.startGame(s), us = L.teamOf(s, s.team), them = L.teamOf(s, g.next.opp), st = gameScreen(us, them), root = $('.game');
-  const live = () => root.isConnected; let fast = pref('fast') === '1', skip = false;
+  const s = career, g = L.startGame(s), us = L.teamOf(s, s.team), them = L.teamOf(s, g.next.opp), st = gameScreen(us, them), root = $('.game'), live = () => root.isConnected;
   const board = () => { $('#us').textContent = g.us; $('#them').textContent = g.them; $('#clock').textContent = L.clockText(g); $('#line').textContent = boxLine(s, g.box); };
-  const between = () => {
-    st.set(new Action(g, s, us, them, g.next.home ? us : them));
-    $('.pad').innerHTML = `<div class="idle"><div><b id="where"></b><br><span class="mini" id="chal">Challenge: ${L.challengeOf(s).text}</span></div><div class="row"><button id="fast"></button><button id="skip">Skip to the end</button></div></div>`;
-    const lab = () => { $('#fast').textContent = fast ? 'Slow the clock' : 'Speed up the clock'; }; lab();
-    $('#fast').onclick = () => { fast = !fast; pref('fast', fast ? '1' : '0'); lab(); }; $('#skip').onclick = () => { skip = true; };
-  };
-  const where = () => { const w = $('#where'); if (w) w.textContent = g.on.has(g.minute) ? "You're in the game" : "You're on the bench"; };
-  board(); between(); where(); sound('horn');
+  let skip = false, stop, news = [`Challenge: ${L.challengeOf(s).text}`]; const quit = new Promise(r => { stop = r; });
+  $('.view').insertAdjacentHTML('beforeend', '<button id="skip">Skip to final score</button>'); $('#skip').onclick = () => { skip = true; stop(null); };
+  board(); sound('horn');
   while (!g.over) {
-    if (!skip) { await sleep(fast ? 130 : 420); while (document.hidden && live()) await sleep(300); if (!live()) return; }
-    const { lines, moment, last } = L.playMinute(s, g); board(); where(); if (!skip) lines.slice(-2).forEach(say);
-    if (!moment) continue;
-    if (skip) { L.applyMoment(s, g, L.autoMoment(s, g, moment)); continue; }
-    await sleep(350); if (!live()) return;
-    const x = await run(st, moment, g, last); if (!live()) return;
-    const more = L.applyMoment(s, g, x); between(); board(); where(); more.forEach(say);
+    const { lines, moment, last } = L.playMinute(s, g); news.push(...lines); if (!moment) continue;
+    let x = null;
+    if (!skip) { board(); const play = run(st, moment, g, last); news.slice(-2).forEach(say); news = []; x = await Promise.race([play, quit]); if (!live()) return; }
+    news.push(...L.applyMoment(s, g, x || L.autoMoment(s, g, moment))); board();
   }
-  sound('horn'); board();
-  const res = L.finishGame(s, g); save(); playing = false; if (!skip) await sleep(700); if (!live()) return;
+  sound('horn'); const res = L.finishGame(s, g); save(); playing = false; if (!skip) await sleep(500); if (!live()) return;
   results(res);
 }
 function results(x) {

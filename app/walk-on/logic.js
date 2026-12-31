@@ -255,7 +255,7 @@ export function startGame(s, r = Math.random) {
     const at = h ? (closes ? half - len : Math.floor((half - len) * 0.6)) : starts ? 0 : Math.floor((half - len) * 0.5);
     for (let i = 0; i < len; i++) g.on.add(h * half + at + i + 1);
   }
-  const mins = [...g.on].sort((a, b) => a - b), n = g.foot ? clamp(Math.round(M / 7) + 1, 2, 5) : clamp(Math.round(M / 4) + 1, 2, 9);
+  const mins = [...g.on].sort((a, b) => a - b), n = g.foot ? clamp(Math.round(M / 6) + 2, 3, 6) : clamp(Math.round(M / 3) + 3, 4, 12);
   for (let i = 0; i < n; i++) g.moments.set(mins[Math.floor((i + 0.5) * mins.length / n)], g.foot ? 'drive' : i % 2 ? 'defense' : 'offense');
   return g;
 }
@@ -265,15 +265,13 @@ export function playMinute(s, g, r = Math.random) {
   if (g.over) return { lines: [], moment: null };
   g.minute++;
   const m = g.minute, on = g.on.has(m), k = s.skills, ovr = overall(s), lines = [], b = g.box, big = posOf(s).height;
-  if (on && !g.on.has(m - 1)) lines.push('Coach sends you in.');
-  if (!on && g.on.has(m - 1)) lines.push('You head to the bench.');
   const lift = on ? (ovr - g.L.par) * 0.0011 : 0;
   if (g.foot) footballMinute(s, g, on, ovr, lines, r);
   else for (let i = 0; i < 2; i++) {
     if (r() < g.L.make + g.gap * 0.0035 + lift) {
       const p = r() < 0.3 ? 3 : 2;
       g.us += p;
-      if (on && r() < 0.08 + ovr * 0.0026) { b.pts += p; b.fgm++; b.fga++; if (p === 3) b.three++; lines.push(`You score ${p}.`); }
+      if (on && r() < 0.08 + ovr * 0.0026) { b.pts += p; b.fgm++; b.fga++; if (p === 3) b.three++; lines.push(`You add ${p} points between plays.`); }
       else if (on && r() < 0.05 + k.handle * 0.0026) { b.ast++; lines.push('Your pass sets up a basket.'); }
     } else if (on && r() < 0.05 + ovr * 0.0014) b.fga++;
     if (r() < g.L.make - g.gap * 0.0035 - lift * 0.6) g.them += r() < 0.3 ? 3 : 2;
@@ -463,7 +461,7 @@ export const DRILLS = {
   basketball: [
     { id: 'shoot', name: 'Shootaround', text: 'Ten open jump shots. Run anywhere on the court to find your spot. Layups do not count.', reps: 10, goals: [4, 7, 9], unit: 'makes', rep: i => ({ type: 'offense', open: true, spot: [[8.6, 0], [11.4, -5.2], [8, 4.4], [11.4, 5.4], [4.6, 0]][Math.floor(i / 2)] }), score: r => (r.pts && !r.near ? 1 : 0) },
     { id: 'layup', name: 'Fast break', text: 'Beat the chaser and finish at the rim.', reps: 8, goals: [4, 6, 8], unit: 'makes', rep: () => ({ type: 'offense', fast: true }), score: r => (r.pts ? 1 : 0) },
-    { id: 'pass', name: 'Find the open man', text: 'Wait for a teammate to get open, then pass.', reps: 8, goals: [5, 7, 8], unit: 'good passes', rep: () => ({ type: 'offense' }), score: r => (r.passed ? 1 : 0) },
+    { id: 'pass', name: 'Find the open man', text: 'Wait for a teammate to get open, then pass. You take his shot too.', reps: 8, goals: [5, 7, 8], unit: 'good passes', rep: () => ({ type: 'offense' }), score: r => (r.passed ? 1 : 0) },
     { id: 'duel', name: 'One on one', text: 'Six possessions against a real defender.', reps: 6, goals: [5, 9, 13], unit: 'points', rep: () => ({ type: 'offense', solo: true }), score: r => r.pts || 0 },
     { id: 'stops', name: 'Lockdown', text: 'Eight possessions on defense. Get stops.', reps: 8, goals: [4, 6, 8], unit: 'stops', rep: () => ({ type: 'defense', solo: true }), score: r => (r.allowed ? 0 : 1) },
   ],
