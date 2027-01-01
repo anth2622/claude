@@ -45,25 +45,3 @@ export function find(prompt, library) {
     close: scored.filter(s => s.hits < words.length).slice(0, 12).map(s => s.v),
   };
 }
-
-export const searchPhrase = prompt => 'how to draw ' + subject(prompt).text;
-export const youtubeLink = prompt => 'https://www.youtube.com/results?search_query=' + encodeURIComponent(searchPhrase(prompt));
-
-const plain = s => s.replace(/&(amp|lt|gt|quot|#39);/g, (_, e) => ({ amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'" })[e]);
-
-// Live search through YouTube's official API, with the person's own free key.
-export async function searchYouTube(prompt, key, get = fetch) {
-  const q = new URLSearchParams({ part: 'snippet', type: 'video', videoEmbeddable: 'true', safeSearch: 'strict', maxResults: '12', q: searchPhrase(prompt), key });
-  let res;
-  try { res = await get('https://www.googleapis.com/youtube/v3/search?' + q); }
-  catch { throw new Error("Couldn't reach YouTube. Check your connection and try again."); }
-  const body = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    const reason = body.error?.errors?.[0]?.reason || '';
-    if (/quota|rateLimit/i.test(reason)) throw new Error("You've used today's free YouTube searches. They reset at midnight Pacific time.");
-    if (res.status === 400 || res.status === 403) throw new Error('YouTube refused the key. Check it in Settings, and that YouTube Data API v3 is turned on for it.');
-    throw new Error("YouTube search isn't working right now. Try again in a minute.");
-  }
-  return (body.items || []).filter(i => i.id?.videoId)
-    .map(i => ({ id: i.id.videoId, title: plain(i.snippet.title), by: plain(i.snippet.channelTitle) }));
-}

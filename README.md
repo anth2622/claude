@@ -335,16 +335,14 @@ Tests: `node --test tests/chef-shelf.test.mjs tests/chef-plan.test.mjs tests/imp
 
 # Draw Along: how-to-draw videos (`app/how-to-draw/`)
 
-Pick a how-to-draw video or type what you want to draw. Videos play inside the app from YouTube, with back 10 seconds, pause and half speed for drawing along.
+Pick a how-to-draw video or type what you want to draw. Videos play inside the app, with back 10 seconds, pause, half speed and full screen for drawing along.
 
-- **Library:** about 440 tutorials checked with YouTube: 231 of Snoopy, Charlie Brown, Woodstock and friends (outfits, places, holidays) first, then animals, characters, fantasy, people, nature, vehicles, sports, food, holidays and drawing skills.
-- **Type anything:** the library answers first. For everything else, add a free YouTube key under **Settings** and results play in the app, with strict safe search. Without a key, the app links to the YouTube search.
-- **Saved** tutorials and the key stay on that device. Never commit the key to this repo.
+- **Library:** about 435 tutorials: 230 of Snoopy, Charlie Brown, Woodstock and friends (outfits, places, holidays) first, then animals, characters, fantasy, people, nature, vehicles, sports, food, holidays and drawing skills.
+- **Typing a prompt** searches this library only. Nothing outside the hand-checked list can open.
+- **No way out to YouTube:** the videos stream from YouTube, but the app has no links to it, the player is sandboxed and can't be tapped, and the end of every video is covered with a single **Play again** button.
+- **Saved** tutorials stay on that device.
 
-**YouTube key:** turn on [YouTube Data API v3](https://console.cloud.google.com/apis/library/youtube.googleapis.com), then Credentials → Create credentials → API key.
-It's worth restricting the key to that API and to your GitHub Pages address. The free allowance is about 100 searches a day.
-
-**Add or refresh tutorials:** edit the list in `server/build-draw-library.mjs` and run it. Videos that were deleted or can't be embedded drop out.
+**Add or refresh tutorials:** edit the list in `server/build-draw-library.mjs` and run it. Videos that were deleted or can't be embedded drop out. Look at stills from any new video before adding it.
 
 Tests: `node --test tests/how-to-draw.test.mjs`
 Pages: `https://<your-username>.github.io/claude/how-to-draw/`.

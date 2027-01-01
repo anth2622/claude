@@ -70,7 +70,7 @@ snoopy | charlie brown christmas gang speed drawing peanuts | -pIS0F5qv1o
 snoopy | charlie brown ghost halloween outfit costume peanuts | gdeSIcJqV9o NKPqlRzOZSo TbaNHu5InCE
 snoopy | charlie brown linus great pumpkin halloween peanuts | Upk_1qSiR9o
 snoopy | charlie brown thanksgiving pastel gang peanuts | KQjibgzaG2w
-snoopy | snoopy charlie brown peanuts | 9lJyWEDVUhM jTSZ8e0lJkg fCLYhSZC0oA PDYqF-y3no8 KnyF8T761KE gGZFGImHsBA bl4zLfpQIu8
+snoopy | snoopy charlie brown peanuts | jTSZ8e0lJkg fCLYhSZC0oA PDYqF-y3no8 KnyF8T761KE gGZFGImHsBA bl4zLfpQIu8
 snoopy | snoopy charlie brown pastel peanuts | rjX1nU1nlUU
 snoopy | snoopy woodstock charlie brown gang peanuts | JaIgge4YP1U
 snoopy | woodstock peanuts bird | rgi7FItHZDo 50vLJxl25N8 meLGFHgCwjk zhBzhVO3u0Q WZ1-C2XDJQY x1uokFD1EVE aCeczy6Ab84 bmGrWLRc34g I45wP_P-dxw PsTdLwVhkwc utLTGdMn4qM I8goGC27GwY -FWcJptjC5M R3nv0JG1pDU YCuBK0DZr44 HCJQ2JE59Ug
@@ -117,8 +117,8 @@ fantasy | castle building | vNeB6Kpa3iM BAMNvehhmrA HDPtiGlm5CA Vl1nnW8tHmM gTZZ
 fantasy | robot | 0HmjAVZpIzM kH8xmVM4pTw -tNuv72nBrc GIVZCUvI1kw z-gChGAc-MQ
 people | face portrait head person proportions | 1kHzAh9sCH4 pKBmJsnIYfU iHda-Uuop6A 7PhV5uKVYDA IeFK6vFLu4o aF1HlchDmc8
 people | eye eyes nose lips mouth face | NDU7al4AI-0 82Fc0FbMvDA hGubEJ-_vRc i1r3UZ4UB7I FOtdUqxAFGM
-people | hand hands fingers | vUSWfeY7xAs rV368ZjJreE UrY42O7nGVY PltiS362DkE Of0bjlt10BQ
-people | anime manga character person | F3v3lBEXP5g TL8eepnTygs -obVOxDarqw 7Slk95Odq4Y z-7V1JsLUyo
+people | hand hands fingers | rV368ZjJreE UrY42O7nGVY
+people | anime manga character person | F3v3lBEXP5g -obVOxDarqw 7Slk95Odq4Y z-7V1JsLUyo
 nature | rose flower | S2RPTySrIvs o9BKXYCW5Eg gNUrBWgjCjg r-IrsAnCzxU pQzC_M8LGqU TU-eUGbn7LU
 nature | tree | dys-BPjhwDU VD4v3zdAtNw KDffFy2OCt0 i0NS74bI2-g DA_TNm_RBbI
 nature | sunset landscape scenery mountain | 1zIFerS6pHQ iwYcqFiJ6QY Np8B7S4TrVA YogWzlXNZEw 1l2pV4Qt1AU
@@ -147,9 +147,9 @@ holidays | christmas snowman | 4WV7xB-yG3E
 holidays | christmas snowman tree | CwxHaQIhLTY
 holidays | halloween pumpkin jack lantern | zI5TCEUfc6U fj-e-0mBpmc WxVmuwUBYdE JgT6p-Q8hdc Knwf-mh3Yio
 skills | shading shade pencil | 225mwT-gGu8 3-d5SOKtrtQ vX4fsCWTs4o vMr6eimcolc nnN28vv-YPY MTesSsHbll4
-skills | perspective | sZD8BjTK8dE bxLnPQDnA6w EfIGnwoVQCY H_N_NTBGW5U
+skills | perspective | sZD8BjTK8dE bxLnPQDnA6w EfIGnwoVQCY
 skills | perspective street city | Y5j5r3yDd2I
-skills | graffiti letters lettering 3d | ALAOglcOUCc A7RZqlBVZrA iSHN0JATCuA hOi-kzCcgXM Jr5Yp30skMI
+skills | graffiti letters lettering 3d | A7RZqlBVZrA iSHN0JATCuA hOi-kzCcgXM Jr5Yp30skMI
 `;
 
 // English names for tutorials whose own titles aren't in English. The drawing is easy to follow without the words.
