@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { LIBRARY } from '../app/how-to-draw/library.js';
-import { find, searchPhrase, searchYouTube, subject } from '../app/how-to-draw/search.js';
+import { readFileSync } from 'node:fs';
+import { find, subject } from '../app/how-to-draw/search.js';
 
 const top = p => find(p, LIBRARY).exact[0];
 
@@ -46,21 +47,12 @@ test('partial matches are not passed off as exact', () => {
   assert.deepEqual(find('how to draw', LIBRARY), { exact: [], close: [] });
 });
 
-test('YouTube search is safe, embeddable and drops the filler words', async () => {
-  let url;
-  const items = [{ id: { videoId: 'abcdefghijk' }, snippet: { title: 'Tom &amp; Sam&#39;s', channelTitle: 'Art' } }, { id: {}, snippet: {} }];
-  const got = await searchYouTube('please show me how to draw a giraffe', 'K', async u => { url = new URL(u); return { ok: true, json: async () => ({ items }) }; });
-  assert.equal(url.searchParams.get('q'), 'how to draw giraffe');
-  assert.equal(url.searchParams.get('safeSearch'), 'strict');
-  assert.equal(url.searchParams.get('videoEmbeddable'), 'true');
-  assert.deepEqual(got, [{ id: 'abcdefghijk', title: "Tom & Sam's", by: 'Art' }]);
-  assert.equal(searchPhrase('é'), 'how to draw é');
+test('there is no way out of the app to YouTube', () => {
+  const read = f => readFileSync(new URL('../app/how-to-draw/' + f, import.meta.url), 'utf8');
+  const all = ['index.html', 'app.js', 'search.js', 'library.js'].map(read).join('\n');
+  assert.doesNotMatch(all, /target=|window\.open|youtube\.com\/(watch|results|shorts|@)|youtu\.be|googleapis\.com\/youtube/);
+  for (const [, to] of all.matchAll(/<a\b[^>]*?href="([^"]*)/g)) assert.match(to, /^#\//);
+  const sandbox = read('app.js').match(/sandbox="([^"]*)"/)[1];
+  assert.equal(sandbox, 'allow-scripts allow-same-origin');
   assert.equal(subject('horses').words[0], 'horse');
-});
-
-test('YouTube errors say what to do', async () => {
-  const fail = (status, reason) => async () => ({ ok: false, status, json: async () => ({ error: { errors: [{ reason }] } }) });
-  await assert.rejects(searchYouTube('cat', 'K', fail(403, 'quotaExceeded')), /reset/);
-  await assert.rejects(searchYouTube('cat', 'K', fail(400, 'badRequest')), /key/);
-  await assert.rejects(searchYouTube('cat', 'K', async () => { throw new TypeError(); }), /connection/);
 });
