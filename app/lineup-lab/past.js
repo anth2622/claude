@@ -14,7 +14,7 @@ export function makePast(slate, lineups, old, now = Date.now()) {
   return {
     id: slate.id, sport: slate.sport, label: slate.label, type: slate.type, start: slate.start, savedAt: now,
     slots: slate.slots.map(s => [s.name, s.mult]),
-    players: slate.players.filter(p => p.proj > 0 || used.has(String(p.id))).map(p => ({ id: p.id, name: p.name, pos: p.pos, team: p.team, proj: tenth(p.proj), own: pct(p.own) })),
+    players: slate.players.filter(p => p.proj > 0 || used.has(String(p.id))).map(p => ({ id: p.id, name: p.name, pos: p.pos, team: p.team, proj: tenth(p.proj), own: pct(p.own), avg: p.fppg || 0, espn: p.espnId || null, game: p.game, start: p.start })),
     lineups: lineups.map(l => l.map(x => [x.id, x.slot])),
     entered: old?.entered || null, real: old?.real || null, contests: old?.contests || [],
   };
@@ -156,24 +156,75 @@ export function ownershipMiss(past) {
   return rows.length ? { n: rows.length, miss: rows.reduce((s, r) => s + Math.abs(r.est - r.real), 0) / rows.length } : null;
 }
 
-/** Every slate with contest files, as compact text to share: estimates next to each contest's real ownership. No entrants, no lineups. */
+/** Every slate with contest files, as compact text to share: estimates next to each contest's real ownership. No entrants; lineups only as totals. */
 export function ownershipReport(pasts, version) {
   const clean = v => String(v ?? '').replace(/[|\n]/g, ' ');
   // Before version 17 only the combined numbers were kept, not which contest they came from.
   const slates = pasts.map(p => (p.real && !p.contests?.length ? { ...p, contests: [{ id: 'unknown', entries: 0, real: p.real }] } : p))
-    .filter(p => p.contests?.length).sort((a, b) => a.start.localeCompare(b.start));
+    .map(p => ({ ...p, contests: p.contests || [] })).filter(p => p.contests.length || (p.actual && Object.keys(p.actual).length)).sort((a, b) => a.start.localeCompare(b.start));
   if (!slates.length) return null;
   const lines = [`Lineup Lab ownership summary, version ${version}, ${slates.length} slate${slates.length > 1 ? 's' : ''}`];
   for (const s of slates) {
     const miss = ownershipMiss(s);
     lines.push('', `# ${s.sport} ${clean(s.label)} | ${s.type} | ${s.start.slice(0, 16)}Z | slate ${s.id}${miss ? ` | typical miss ${miss.miss.toFixed(1)} over ${miss.n}` : ''}`,
-      `contests: ${s.contests.map(c => `${c.id} (${c.entries} entries)`).join(', ')}`,
-      `player|pos|team|proj|scored|est|${s.contests.map((_, i) => `real${i + 1}`).join('|')}`);
+      `contests: ${s.contests.map(c => `${c.id} (${c.entries} entries)`).join(', ') || 'none loaded'}`);
+    for (const [name, l] of [...(s.entered ? [['entered', s.entered]] : []), ...(s.lineups || []).slice(0, 1).map(l => ['app', l])]) {
+      const t = lineupScore(s, l);
+      lines.push(`${name} lineup total: projected ${t.projected.toFixed(1)}, scored ${t.scored === null ? '?' : t.scored.toFixed(1)}${t.missing.length ? ` without ${t.missing.map(clean).join(', ')}` : ''}`);
+    }
+    lines.push(['player', 'pos', 'team', 'proj', 'avg', 'scored', 'est', ...s.contests.map((_, i) => `real${i + 1}`)].join('|'));
     const own = (c, p) => c.real[normName(p.name)]?.own ?? 0;
     const top = p => Math.max(p.own ?? 0, ...s.contests.map(c => own(c, p)));
     for (const p of s.players.filter(x => top(x) >= 1).sort((a, b) => top(b) - top(a))) {
-      lines.push([clean(p.name), clean(p.pos), clean(p.team), p.proj, realFor(s, p)?.pts ?? '', p.own ?? '', ...s.contests.map(c => own(c, p))].join('|'));
+      lines.push([clean(p.name), clean(p.pos), clean(p.team), p.proj, p.avg ?? '', pointsFor(s, p) ?? '', p.own ?? '', ...s.contests.map(c => own(c, p))].join('|'));
     }
   }
   return lines.join('\n');
+}
+
+const HOUR = 36e5;
+const lastStart = past => past.players.reduce((m, p) => Math.max(m, Date.parse(p.start) || 0), Date.parse(past.start));
+const inLineups = past => new Set([...(past.entered || []), ...past.lineups.flat()].map(x => String(x[0])));
+
+/** Players in this slate's saved lineups who still need a score, once its games should be over. */
+export function unscored(past, now = Date.now()) {
+  if (now < lastStart(past) + 2 * HOUR) return [];
+  const ids = inLineups(past);
+  return past.players.filter(p => ids.has(String(p.id)) && !['DST', 'K'].includes(p.pos) && past.actual?.[p.id] == null);
+}
+
+/**
+ * Adds real points from ESPN game logs: { ...past, actual: { player id: points } }. logs: player id -> games. finals: finished game ids.
+ * Someone with no line in a finished game their team played scored 0; until the team's results are posted, they're left for next time.
+ */
+export function scorePast(past, logs, finals) {
+  const gameOf = p => {
+    const from = Date.parse(p.start || past.start);
+    return (logs[p.id] || []).find(g => finals.has(String(g.event)) && Math.abs(g.date - from) < (p.start ? 6 : 14) * HOUR);
+  };
+  const posted = new Set(past.players.filter(p => p.start && gameOf(p)).map(p => p.game));
+  const actual = { ...past.actual };
+  for (const p of past.players) {
+    const g = gameOf(p);
+    if (g) actual[p.id] = g.pts; else if (actual[p.id] == null && logs[p.id] && p.start && posted.has(p.game)) actual[p.id] = 0;
+  }
+  return { ...past, actual };
+}
+
+/** A player's real points: DraftKings' own number if a contest file has it, or else ours from the box score. */
+export const pointsFor = (past, p) => realFor(past, p)?.pts ?? past.actual?.[p.id] ?? null;
+
+/** { projected, scored, missing } for one saved lineup. scored is null until at least one player has a result. */
+export function lineupScore(past, lineup) {
+  const byId = new Map(past.players.map(p => [String(p.id), p]));
+  let projected = 0, scored = 0, known = 0;
+  const missing = [];
+  for (const [id, slot] of lineup) {
+    const p = byId.get(String(id)), mult = past.slots?.[slot]?.[1] ?? 1;
+    if (!p) continue;
+    projected += p.proj * mult;
+    const pts = pointsFor(past, p);
+    if (pts === null) missing.push(p.name); else { scored += pts * mult; known++; }
+  }
+  return { projected, scored: known ? scored : null, missing };
 }

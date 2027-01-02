@@ -6,11 +6,11 @@ import { mergeInjuries, project } from './project.js';
 import { checkKey, hasProps, loadProps } from './props.js';
 import { hasCeiling, lineupCeiling, playerCeiling } from './ceiling.js';
 import { compare, keepLatest, snapshot } from './changes.js';
-import { addStandings, makePast, matchContest, ownershipMiss, ownershipReport, readContest, realFor, recoverPast, standingsText, trimPast } from './past.js';
+import { addStandings, lineupScore, makePast, matchContest, ownershipMiss, ownershipReport, pointsFor, readContest, realFor, recoverPast, scorePast, standingsText, trimPast, unscored } from './past.js';
 import { crowdView } from './ownership.js';
 import { loadTonight, loadUsualStarters } from './starters.js';
 
-const VERSION = 21; // keep in step with the cache name in sw.js
+const VERSION = 22; // keep in step with the cache name in sw.js
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -296,7 +296,8 @@ function track(slate) {
 async function gradeDue() {
   if (state.grading) return;
   const due = load('ll.record', []).filter(r => isDue(r));
-  if (!due.length) return;
+  const pasts = Object.values(load('ll.past', {})).filter(x => canTrack(x.sport) && Date.now() - Date.parse(x.start) < 8 * 864e5 && unscored(x).length);
+  if (!due.length && !pasts.length) return;
   state.grading = true;
   state.gradeError = false;
   if (state.view === 'record') render();
@@ -310,8 +311,20 @@ async function gradeDue() {
       if (graded) save('ll.record', load('ll.record', []).map(x => (x.id === r.id ? graded : x)));
     } catch { state.gradeError = true; /* tries again next time */ }
   }
+  for (const x of pasts) {
+    try {
+      const wanted = unscored(x), teams = [...new Set(wanted.map(p => p.team).filter(Boolean))];
+      const finals = await loadFinals(x.sport, [...new Set(x.players.map(p => p.start || x.start))]);
+      // Copies saved by older versions don't have ESPN ids.
+      const ids = x.sport !== 'CFB' && wanted.some(p => !p.espn) && teams.length ? await loadRosterIds(x.sport, teams) : {};
+      const logs = {};
+      await pool(wanted, 8, async p => { const id = p.espn || findByName(ids[p.team] || {}, p.name); if (id) logs[p.id] = await getGames(x.sport, id, true); });
+      const all = load('ll.past', {});
+      if (all[x.id]) { all[x.id] = { ...all[x.id], actual: scorePast(x, logs, finals).actual }; save('ll.past', all); }
+    } catch { state.gradeError = true; }
+  }
   state.grading = false;
-  if (state.view === 'record' && !state.slate) render();
+  if (state.view !== 'slates' && !state.slate) render();
 }
 
 function recordView() {
@@ -336,8 +349,14 @@ function recordView() {
   }).join('');
   const past = load('ll.past', {}), started = Object.values(past).filter(x => Date.parse(x.start) <= Date.now());
   const list = [...all, ...started.filter(x => !all.some(r => r.id === x.id))].sort((a, b) => b.start.localeCompare(a.start));
-  const side = r => (!r.players || !('model' in r || r.graded) ? '<span class="muted">Not scored</span>' : !r.graded ? `<span class="muted">${waitingFor(r)}</span>`
-    : r.lineup ? `<b>${f(r.lineup.model)}</b> vs ${f(r.lineup.average)}<br><span class="muted">projected ${f(r.lineup.expected)}</span>` : '<span class="muted">Lineup not scored</span>');
+  const line = (name, a, b) => `<span class="muted">${name}</span> <b>${a}</b>${b ? ` <span class="muted">${b}</span>` : ''}`;
+  const side = r => {
+    const mine = past[r.id]?.entered && lineupScore(past[r.id], past[r.id].entered);
+    const yours = mine && mine.scored !== null ? [line('Yours', f(mine.scored) + (mine.missing.length ? '*' : ''), `of ${f(mine.projected)} proj.`)] : [];
+    const tested = !('model' in r || r.graded) ? [] : !r.graded ? [`<span class="muted">${waitingFor(r)}</span>`]
+      : r.lineup ? [line("App's", f(r.lineup.model), `of ${f(r.lineup.expected)} proj.`), line('DK avg', f(r.lineup.average))] : ['<span class="muted">App\'s lineup not scored</span>'];
+    return [...yours, ...tested].join('<br>') || '<span class="muted">Not scored</span>';
+  };
   const row = r => {
     const open = past[r.id] && Date.parse(r.start) <= Date.now();
     const body = `<span class="grow"><b>${r.sport} ${esc(r.label)}</b><br><span class="small muted">${r.type} · ${fmtDay(r.start)}</span>${open ? `<br><span class="small link">${past[r.id].real ? 'Lineups and real ownership' : 'Lineups and ownership'} ›</span>` : ''}</span>
@@ -346,7 +365,7 @@ function recordView() {
   };
   return `${intro}${state.grading ? '<p class="muted">Checking results…</p>' : state.gradeError ? '<p class="note bad">ESPN\'s results didn\'t load. Open this page again to retry.</p>' : ''}${cards}
     ${started.length ? contestFiles() : ''}
-    <h2>Slates</h2><p class="small muted">Tap a slate that has started to see its lineups and ownership. Scores are the app's lineup vs the DK average lineup.</p>
+    <h2>Slates</h2><p class="small muted">Tap a slate that has started to see its lineups and ownership. <b>Yours</b> is the lineup you marked as entered. <b>App's</b> is the highest-projected lineup before lock, without your locks, stacks or tournament settings. <b>DK avg</b> is the one DraftKings' season averages would pick. * means some players aren't scored.</p>
     <ul class="list">${list.map(row).join('')}</ul>
     ${waiting.length < all.length ? '<p><button class="btn" data-act="record-csv">Download results</button></p>' : ''}
     <p class="small muted">Saved only on this device, in this browser or installed app. Deleting the app or clearing site data erases it.</p>`;
@@ -383,16 +402,19 @@ function pastView() {
   const at = Math.min(state.pastIndex, Math.max(0, lineups.length - 1)), shown = lineups[at];
   const est = p => (p.own === null ? '–' : `${p.own.toFixed(p.own < 10 ? 1 : 0)}%`);
   const act = p => { const r = realFor(past, p); return r ? `${r.own.toFixed(r.own < 10 ? 1 : 0)}%` : ''; };
-  const pts = p => { const v = realFor(past, p)?.pts; return v == null ? '–' : v.toFixed(1); };
-  const head = `<tr><th>Player</th><th>Proj.</th>${past.real ? '<th>Scored</th>' : ''}<th>Est. own</th>${past.real ? '<th>Real own</th>' : ''}</tr>`;
-  const line = (p, slot) => `<tr><td><b>${esc(p.name)}</b><br><span class="small muted">${esc([slot || p.pos, p.team].filter(Boolean).join(' · '))}</span></td><td class="num">${p.proj.toFixed(1)}</td>${past.real ? `<td class="num">${pts(p)}</td>` : ''}<td class="num">${est(p)}</td>${past.real ? `<td class="num"><b>${act(p)}</b></td>` : ''}</tr>`;
+  const anyScored = past.players.some(p => pointsFor(past, p) !== null);
+  const pts = p => { const v = pointsFor(past, p); return v == null ? '–' : v.toFixed(1); };
+  const head = `<tr><th>Player</th><th>Proj.</th>${anyScored ? '<th>Scored</th>' : ''}<th>Est. own</th>${past.real ? '<th>Real own</th>' : ''}</tr>`;
+  const line = (p, slot) => `<tr><td><b>${esc(p.name)}</b><br><span class="small muted">${esc([slot || p.pos, p.team].filter(Boolean).join(' · '))}</span></td><td class="num">${p.proj.toFixed(1)}</td>${anyScored ? `<td class="num">${pts(p)}</td>` : ''}<td class="num">${est(p)}</td>${past.real ? `<td class="num"><b>${act(p)}</b></td>` : ''}</tr>`;
+  const total = shown && lineupScore(past, shown[1]);
   const miss = ownershipMiss(past);
   const rank = p => Math.max(p.own ?? 0, realFor(past, p)?.own ?? 0);
   const popular = past.players.filter(p => rank(p) >= 1).sort((a, b) => rank(b) - rank(a)).slice(0, 100);
   return `<p class="small muted">${past.savedAt ? `From your last look before lock, ${when(past.savedAt)}.` : 'From before lock.'} Ownership is the app's estimate${past.real ? ', next to the real numbers from your contest file' : ''}.</p>
     ${miss ? `<p class="note"><b>Estimates were off by ${miss.miss.toFixed(1)} points on average</b><br>Across ${miss.n} players at 5% or more, estimated or real.</p>` : ''}
     ${shown ? `<div class="pager">${lineups.length > 1 ? `<button class="btn icon" data-pstep="-1" aria-label="Previous lineup" ${at ? '' : 'disabled'}>‹</button>` : ''}<span><b>${shown[0]}</b></span>${lineups.length > 1 ? `<button class="btn icon" data-pstep="1" aria-label="Next lineup" ${at < lineups.length - 1 ? '' : 'disabled'}>›</button>` : ''}</div>
-      <div class="list"><table class="cmp own">${head}${shown[1].map(([id, slot]) => (players.has(String(id)) ? line(players.get(String(id)), past.slots?.[slot]?.[0]) : '')).join('')}</table></div>` : '<p class="muted">No lineup was saved for this slate.</p>'}
+      <div class="list"><table class="cmp own">${head}${shown[1].map(([id, slot]) => (players.has(String(id)) ? line(players.get(String(id)), past.slots?.[slot]?.[0]) : '')).join('')}</table></div>
+      <p><b>${total.scored === null ? 'Not scored yet' : `Scored ${total.scored.toFixed(1)}`}</b> <span class="muted">· projected ${total.projected.toFixed(1)}</span>${total.scored !== null && total.missing.length ? `<br><span class="small muted">No points yet for ${esc(total.missing.join(', '))}. Defenses and kickers need a contest file.</span>` : ''}${past.slots?.some(x => x[1] > 1) ? '<br><span class="small muted">The captain counts 1.5 times in these totals.</span>' : ''}</p>` : '<p class="muted">No lineup was saved for this slate.</p>'}
     <h2>Real ownership</h2><p class="small muted">DraftKings only shares this with people in the contest. After lock, open your contest's standings on the DraftKings website, export them to CSV, then open that file here (zipped is fine). Only player ownership and points are kept, on this device.</p>
     ${past.contests?.length ? `<p class="small muted">Loaded: ${past.contests.length} contest${past.contests.length > 1 ? 's, combined,' : ''} with ${past.contests.reduce((n, c) => n + c.entries, 0).toLocaleString('en-US')} entries.</p>` : ''}
     <label class="btn file">${past.real ? 'Add another contest file' : 'Open contest file'}<input id="standings" type="file" multiple accept=".csv,.zip,text/csv,application/zip"></label>
@@ -433,8 +455,8 @@ function contestFiles() {
   return `<h2>Real ownership</h2><p class="small muted">On DraftKings, open a finished contest's standings and export them. Then add the zips here, as many as you like. Each one is matched to its slate. No export link? Ask your browser for the desktop site: in Safari, the button beside the address; in Chrome, the ⋮ or … menu.</p>
     <div class="row"><label class="btn primary file">Add contest files<input id="contests" type="file" multiple accept=".csv,.zip,text/csv,application/zip"></label>
       <a class="btn" href="https://www.draftkings.com/account/sitelogin/True?returnurl=%2Fmycontests" target="_blank" rel="noopener noreferrer">My contests on the website</a></div>
-    ${Object.values(load('ll.past', {})).some(x => x.real) ? `<p class="small muted">Share what you've loaded: players, estimates and real ownership. Entrants' names and your lineups aren't included.</p>
-      <div class="row"><button class="btn" data-act="report-copy">Copy ownership summary</button><button class="btn" data-act="report-share">Send as file</button></div>` : ''}
+    ${Object.values(load('ll.past', {})).some(x => x.real || x.actual) ? `<p class="small muted">Share what's here: projections, points and ownership for each player, plus your lineups' totals. Entrants' names aren't included.</p>
+      <div class="row"><button class="btn" data-act="report-copy">Copy results summary</button><button class="btn" data-act="report-share">Send as file</button></div>` : ''}
     ${state.contestNotes.map(n => `<p class="note bad">${esc(n)}</p>`).join('')}
     ${state.unsorted.map((u, i) => `<div class="note"><b>Which slate is this from?</b><p>${esc(u.name)}: ${u.contest.entries.toLocaleString('en-US')} entries. Most picked: ${esc(topNames(u).join(', '))}.</p>
       <div class="row"><label class="field">Slate<select id="sort${i}">${u.options.map(id => `<option value="${esc(id)}">${esc(slateName(id))}</option>`).join('')}</select></label></div>

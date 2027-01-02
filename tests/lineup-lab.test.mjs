@@ -553,9 +553,9 @@ test('ownership summary: every contest side by side, nothing personal', async ()
   const text = P.ownershipReport([P.addStandings(P.addStandings(slate, file(40, 1111111)), file(30, 2222222))], 19);
   assert.match(text, /slate 9 \| typical miss 15\.0 over 1/);
   assert.match(text, /1111111 \(1 entries\), 2222222/);
-  assert.match(text, /\nAl One Jr\.\|WR\|A\|12\.5\|17\.5\|20\|40\|30$/);
+  assert.match(text, /\nAl One Jr\.\|WR\|A\|12\.5\|\|17\.5\|20\|40\|30$/);
   assert.doesNotMatch(text, /secretuser|Bo Two/);
-  assert.match(P.ownershipReport([{ ...slate, real: { 'al one': { own: 33, pts: 3 } } }], 19), /unknown.*\n.*\nAl One Jr\.\|WR\|A\|12\.5\|3\|20\|33$/);
+  assert.match(P.ownershipReport([{ ...slate, real: { 'al one': { own: 33, pts: 3 } } }], 19), /unknown[^]*\nAl One Jr\.\|WR\|A\|12\.5\|\|3\|20\|33$/);
 });
 
 test('the latest slates are kept by when they were seen, not by slate number', async () => {
@@ -566,4 +566,22 @@ test('the latest slates are kept by when they were seen, not by slate number', a
   assert.deepEqual(Object.keys(all), ['10', '91', '92', '93']);
   assert.deepEqual(Object.keys(keepLatest(all, 10, null, 4)), ['91', '92', '93']);
   assert.deepEqual(Object.keys(keepLatest({ 5: 'a', 6: 'b', 7: 'c' }, 8, 'd', 2, (_, k) => ({ 5: 9, 6: 1, 7: 2 })[k])), ['5', '8']);
+});
+
+test('past lineups are scored: captain counts, sitting is 0, unposted games wait, DraftKings points win', async () => {
+  const P = await import('../app/lineup-lab/past.js');
+  const start = '2027-01-02T00:00:00Z', later = '2027-01-02T03:00:00Z', at = Date.parse(start), H = 36e5;
+  const pl = (id, game, s, pos = 'PG') => ({ id, name: `P ${'abcdefg'[id]}`, pos, team: `T${id}`, game, start: s, proj: 10, own: 1 });
+  const past = { id: 1, sport: 'NBA', type: 'Showdown', start, slots: [['CPT', 1.5], ['UTIL', 1]], entered: [[1, 0], [2, 1], [3, 1], [4, 1]], lineups: [], players: [pl(1, 'x', start), pl(2, 'x', start), pl(3, 'y', later), pl(4, 'x', start, 'DST'), pl(5, 'x', start)] };
+  assert.equal(P.unscored(past, at + 4 * H).length, 0); // late game not over
+  assert.deepEqual(P.unscored(past, at + 6 * H).map(p => p.id), [1, 2, 3]);
+  const logs = { 1: [{ event: 7, date: at, pts: 20 }], 2: [{ event: 3, date: at - 48 * H, pts: 99 }], 3: [{ event: 8, date: at + 3 * H, pts: 50 }] };
+  let done = P.scorePast(past, logs, new Set(['7', '3'])); // event 8 still being played
+  assert.deepEqual(done.actual, { 1: 20, 2: 0 });
+  assert.deepEqual(P.lineupScore(done, past.entered), { projected: 45, scored: 30, missing: ['P d', 'P e'] });
+  done = P.scorePast(done, { 3: logs[3] }, new Set(['8']));
+  assert.equal(P.lineupScore(done, past.entered).scored, 80);
+  done.real = { 'p b': { own: 5, pts: 22 }, 'p e': { own: 5, pts: 4 } };
+  assert.deepEqual(P.lineupScore(done, past.entered), { projected: 45, scored: 33 + 0 + 50 + 4, missing: [] });
+  assert.match(P.ownershipReport([done], 22), /entered lineup total: projected 45\.0, scored 87\.0/);
 });
