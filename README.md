@@ -240,7 +240,7 @@ DraftKings and ESPN don't officially support these feeds, so they could change w
 Tracks StubHub prices for Knicks home games at Madison Square Garden. The schedule loads by itself from ESPN.
 
 - **Games:** every upcoming home game with its cheapest seat, the move since the last earlier day, and new listings. Sort by
-  date, cheapest seat, cheapest bridge seat, biggest drop or rise, new listings or opponent. Tap a game for its daily chart,
+  date, cheapest seat, cheapest bridge seat, biggest drop or rise, new listings or opponent. Tap a game for its daily charts (cheapest, median and mean price, for all seats and for the bridge),
   what changed, and every listing.
 - **Bridge:** only Chase Bridge seats (300 level: 310-316 north, 324-328 south). Filter by game, side, row, bar stools and
   number of tickets.
@@ -254,7 +254,7 @@ game, not individual listings. So there are two ways in:
    One check per game per day is kept, on your device. **Download backup** saves it.
    `node server/add-knicks-prices.mjs <ESPN game id> [time] [levels] < listings.txt` adds a check (bridge only, or levels such as `100,bridge,400`) to `app/knicks-tickets/data/prices.json`
    instead, which every device sees once it's on `main`. That file keeps every listing for each game's last three
-   checks, and only the cheapest price, middle price and listing count for older ones.
+   checks, and only the cheapest, median and mean price and the listing count for older ones.
 2. **Automatic (lowest price per game only):** with StubHub API keys, run this on a computer that stays on:
    `STUBHUB_CLIENT_ID=... STUBHUB_CLIENT_SECRET=... node server/knicks-tickets.mjs --lan`, and open the address it prints.
    Ask StubHub for keys through <https://developer.stubhub.com>. It records prices every 6 hours.
@@ -300,23 +300,22 @@ Their names are in `HOSTS` at the top of `script.js`.
 
 - **Press Start the show.** They introduce each game, the official highlight clip plays in ESPN's embedded player, then they give the score and explain terms like overtime. Made for kids.
 - **Order:** New York teams first (change them under Your show), then overtime, close games and comebacks. The rest are read in Score zoomies.
-- **Voices** are recorded each morning with [Kokoro](https://github.com/thewh1teagle/kokoro-onnx), a free voice model. Older nights have no recording and play with captions.
+- **Voices:** Bluey uses [Kokoro](https://github.com/thewh1teagle/kokoro-onnx) (`server/record-bluey.py`) and Darla uses [Chatterbox](https://github.com/resemble-ai/chatterbox) (`server/record-leftovers.py`), both free voice models. They're original characters built from synthetic voices. Darla's takes are transcribed and compared with the script; unclear ones are redone. Older nights play with captions.
 
 Scores and clips come from ESPN's public feed: no key, but it is unofficial and could change.
 Pages: `https://<your-username>.github.io/claude/leftovers/`.
 
 - **Classics:** great Knicks and Giants moments, played from official YouTube channels. Add more in `classics.js`.
-- **Names said wrong?** Fix them in `server/leftovers-names.txt`.
+- **Names said wrong?** Fix the spelling the voice reads in `server/leftovers-spelling.txt`, and the sounds it's checked against in `server/leftovers-names.txt`, then add a word from the line to `server/leftovers-redo.txt` for a new take.
 - `plays.js` picks each game's big play from ESPN's play-by-play during the morning build.
 - `feed.js` loads scores and works out the facts, `script.js` writes the lines (add jokes to `JOKES`), `studio.js` is the artwork.
-- `.github/workflows/pages.yml` tries every half hour from about 4am to 11am New York time and records the show once last night's games are final, then again if clips arrive late. To do it by hand:
-  `TZ=America/New_York node server/build-leftovers.mjs`, then `python server/record-leftovers.py kokoro-v1.0.onnx voices-v1.0.bin`.
+- `.github/workflows/leftovers-voices.yml` checks around the clock, records the show on several machines once last night's games are final, and again if clips arrive late. Jokes and classics are recorded once and kept. Then it asks `pages.yml` to update the site. To run it by hand, use its Run workflow button on GitHub.
 
 Tests: `node --test tests/leftovers.test.mjs`
 
 # Chef Shelf: recipes from many chefs (`app/chef-shelf/`)
 
-1,100 recipes from 72 cuisines that you can search, filter and sort. Some are dishes well-known chefs are loved for, from Julia Child to Maangchi; most are traditional dishes, from chicken parmesan to khachapuri.
+1,012 recipes from 72 cuisines that you can search, filter and sort. Some are dishes well-known chefs are loved for, from Julia Child to Maangchi; most are traditional dishes, from chicken parmesan to khachapuri.
 
 - **Filter** by breakfast, lunch, dinner or dessert, by cuisine (or a whole region), by any ingredient you type, and by chef, course, time, diet, main ingredient and difficulty. **Sort** by name, time, prep, difficulty, number of ingredients, chef, cuisine, your rating or how little you need to buy.
 - **Use what I have:** type your ingredients and it comes up with a recipe, in a style you choose, with more ideas a tap away. It works offline from rules in `improvise.js`. Opened as a Claude artifact, it can also ask Claude.
@@ -336,16 +335,14 @@ Tests: `node --test tests/chef-shelf.test.mjs tests/chef-plan.test.mjs tests/imp
 
 # Draw Along: how-to-draw videos (`app/how-to-draw/`)
 
-Pick a how-to-draw video or type what you want to draw. Videos play inside the app from YouTube, with back 10 seconds, pause and half speed for drawing along.
+Pick a how-to-draw video or type what you want to draw. Videos play inside the app, with back 10 seconds, pause, half speed and full screen for drawing along.
 
-- **Library:** about 240 tutorials checked with YouTube: Snoopy and friends first, then animals, characters, fantasy, people, nature, vehicles, sports, food, holidays and drawing skills.
-- **Type anything:** the library answers first. For everything else, add a free YouTube key under **Settings** and results play in the app, with strict safe search. Without a key, the app links to the YouTube search.
-- **Saved** tutorials and the key stay on that device. Never commit the key to this repo.
+- **Library:** about 435 tutorials: 230 of Snoopy, Charlie Brown, Woodstock and friends (outfits, places, holidays) first, then animals, characters, fantasy, people, nature, vehicles, sports, food, holidays and drawing skills.
+- **Typing a prompt** searches this library only. Nothing outside the hand-checked list can open.
+- **No way out to YouTube:** the videos stream from YouTube, but the app has no links to it, the player is sandboxed and can't be tapped, and the end of every video is covered with a single **Play again** button.
+- **Saved** tutorials stay on that device.
 
-**YouTube key:** turn on [YouTube Data API v3](https://console.cloud.google.com/apis/library/youtube.googleapis.com), then Credentials → Create credentials → API key.
-It's worth restricting the key to that API and to your GitHub Pages address. The free allowance is about 100 searches a day.
-
-**Add or refresh tutorials:** edit the list in `server/build-draw-library.mjs` and run it. Videos that were deleted or can't be embedded drop out.
+**Add or refresh tutorials:** edit the list in `server/build-draw-library.mjs` and run it. Videos that were deleted or can't be embedded drop out. Look at stills from any new video before adding it.
 
 Tests: `node --test tests/how-to-draw.test.mjs`
 Pages: `https://<your-username>.github.io/claude/how-to-draw/`.
@@ -369,3 +366,72 @@ Results are on the honor system: the camera counts body movement, not whether th
 
 Tests: `node --test tests/full-court.test.mjs`
 Pages: `https://<your-username>.github.io/claude/full-court/`.
+
+# Frog Gulp: math and reading for kids (`app/frog-gulp/`)
+
+An original retro arcade of math and reading games, in the spirit of 90s computer-lab games. Best for ages 8 to 12; training covers kindergarten to grade 6.
+
+- **Gulp:** move a pixel frog around a grid, gulp what fits the rule and dodge four kinds of enemies.
+- **Skyfall:** type the answer to blast falling sums. Uses the player's own level, and missed facts come back in training.
+- **Vault:** work out a code from logic clues. Every vault has exactly one answer, and a wrong code shows which clues it breaks.
+- **Sonar:** find subs on a coordinate grid from their distance. They start moving at level 4.
+- **Night Market:** ten nights of buying and selling, with unit prices, percents and true tips.
+- **Blackwater:** a text adventure where the clues are in the words. Details change every time.
+- **Word Lab:** build words from Greek and Latin parts.
+- **Training:** a Gulp board, then ten check questions that decide whether the player moves up. The other games never change a player's level.
+- **28 math skills** from counting to solving for x, **18 reading skills** from letters to Greek and Latin roots, and 9 short original stories with questions.
+- **Finds the level:** a short quiz picks the starting skill for each subject.
+- **Moving up:** 9 of the last 10 first tries on the check, never the board. Learned skills come back after 1, 3, 7, 21 and 60 days. Three good checks make a skill "locked in"; a forgotten one goes back into practice.
+- **Grown-ups page:** minutes, first-try accuracy, recent misses, every skill's status, daily minutes, reading aloud, switching enemies off, and backup.
+- **Private:** no accounts, ads or tracking. Progress stays in that browser. Copy a backup to move it to another device.
+- Reading aloud and spelling use the device's own voice, and switch off if there isn't one.
+
+It is practice for core skills, not a curriculum, and nobody has measured its effect on learning yet.
+
+- `skills.js` holds every skill and its questions, `engine.js` the learning rules, `stories.js` the stories, `art.js` the drawings, `logic.js` the rules of the other games, `games.js` their screens, `adventure.js` the Blackwater story. To add a skill, add an entry to `math` or `reading` in teaching order. Keep existing ids, because saved progress uses them.
+- Change the number in `sw.js` with every release.
+
+Tests: `node --test tests/frog-gulp.test.mjs tests/frog-gulp-games.test.mjs`. Pages: `https://<your-username>.github.io/claude/frog-gulp/`.
+
+# Coin Cove: blocky 3D money and math island (`app/coin-cove/`)
+
+A 3D island game for kids around age 10, part shop-building game and part obstacle course. The math is how you play, not a quiz between levels.
+
+- **Fruit stall:** pick fruit, work out what customers owe, and count out change.
+- **Crate dock:** compare unit prices. You can buy a bad deal, and you see what it cost you.
+- **Bridges:** choose planks whose fractions or decimals add up to the gap. Each bridge opens an island; then there are paid repair jobs.
+- **Lemonade lab:** five days to find the price that earns the most profit.
+- **Crown tower:** a jumping course where only the pad with the right answer holds you.
+- **Ice yard (Frosty Peaks):** count the blocks in ice walls and forts to learn volume.
+- **Treasure dig (Sunset Desert):** walk a big coordinate grid and dig where the clue says.
+- **Temple path (Jungle Ruins):** hop only on the stones that fit the rule: multiples, factors, primes or equal fractions.
+- **To explore:** seven islands and an islet, with a hedge maze, a mountain, a pyramid and a temple. A free ferry links every island that is open.
+- **King Gloop (Palm Islet):** a boss fight. Pop the two number bubbles that add or multiply to his shield number, and jump over his shock waves.
+- **Action:** a bubble blaster and bouncing gloops to pop, a glider, bounce pads, sky rings, a hoverboard, and day and night.
+- **Pets:** eight eggs are hidden around the world. Travel 150 meters to hatch each one; every pet has its own power. Nothing is random and nothing costs real money.
+- **Workshop:** spend earnings on speed, a double jump, hats and a parrot.
+- **Levels:** each of the nine skills has five levels. Players start at level 2. Three clean answers in a row move it up, two misses in a row move it down. The menu shows a grown-up every skill's level and first-try score.
+- Keyboard and mouse, or touch. Progress stays in that browser. No accounts, chat, ads or real money.
+
+`logic.js` holds the questions and level rules, `world.js` the 3D world and movement, `action.js` the blaster, gloops, rings, pets, boss and day and night, `app.js` the stations, quests and screens. `vendor/` is three.js 0.160.0 (MIT). Change the number in `sw.js` with every release. Open `#test` to get `window.cove` for debugging.
+
+Tests: `node --test tests/coin-cove.test.mjs`. Pages: `https://<your-username>.github.io/claude/coin-cove/`.
+
+# Walk-On: basketball and football careers (`app/walk-on/`)
+
+Create a college basketball or football player who starts out bad and barely plays. Play your own minutes, finish tasks for tokens, level up, get drafted and go pro. You can keep one career going in each sport.
+
+- **Start screen:** pick a sport, then a career, training camp or game scenarios. No career is needed for the last two: a ready-made all-star steps in.
+- **Training camp:** five drills a sport, three stars each. Each new star pays a career player one token.
+- **Shooting:** `HARDER` in `court.js` sets how hard shots are (1 is the first release). In the shooting drill the player runs in every direction.
+- **Game scenarios:** five late-game situations a sport at three levels. Each first win at a level pays two tokens.
+- **Always in control:** a game cuts from one of your plays to the next; the minutes between are worked out at once. After a pass you play as the teammate or receiver who gets the ball.
+- **Tokens:** tasks pay them. For example: first college win 5, more than 5 minutes in a game 3, every 5 wins 10, a championship 25. Ten tokens buy a level, and a level gives three skill upgrades.
+- **Basketball:** one possession at a time. Time your shot, cross over, pass to an open teammate, and steal or block on defense.
+- **Football:** three plays to score, as a quarterback, running back or receiver.
+- **Career:** 10-game seasons and a four-team playoff, up to four college years, a draft, then up to 15 pro years. Playing well earns more minutes.
+- Keyboard or touch. Careers are saved in that browser. All teams are made up.
+
+`logic.js` holds the rules, `court.js` and `field.js` the two sports, `gl.js` the 3D arenas and players, `art.js` the poses and the flat drawing used when a browser has no 3D, `app.js` the screens, controls and sound. `vendor/` is three.js 0.160.0 (MIT). `models/body.js` holds the players' body and recorded dribble, made from a Mixamo download (22 joints, about 260 KB; `BODY` in `gl.js` reads it). `photos/` holds gray detail made from two Poly Haven textures, laminate_floor_02 and leafy_grass (CC0). Change the number in `sw.js` with every release. Open `#test` to get `window.walkOn` for debugging.
+
+Tests: `node --test tests/walk-on.test.mjs`. Pages: `https://<your-username>.github.io/claude/walk-on/`.

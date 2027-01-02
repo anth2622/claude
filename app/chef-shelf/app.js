@@ -16,7 +16,7 @@ const S = {
   pantry: load('pantry', []), saved: load('saved', []), stars: load('stars', {}), notes: load('notes', {}),
   mine: load('mine', []), shop: load('shop', []), draft: load('draft', {}),
   plan: load('plan', {}), people: load('people', 4),
-  hidden: load('hidden', []), // built-in recipes you deleted
+  hidden: load('hidden', []).filter(id => RECIPES.some(r => r.id === id)), // built-in recipes you deleted
   made: load('made', null), style: load('style', ''),
 };
 const embedded = window.self !== window.top;
@@ -29,7 +29,7 @@ const uniq = key => [...new Set(all.map(r => r[key]))].sort((a, b) => a.localeCo
 // A photo where there is a good free one, otherwise a drawing.
 const drawing = r => drawDish(r.id, r.art || ART_FOR[r.main] || ART_FOR.Vegetables);
 const picture = (r, big) => r.photo ? `<img src="${esc(r.photo)}" width="640" height="453" alt="" data-photo="${r.id}">` : PHOTOS[r.id] ? `<img src="photos/${r.id}.webp" width="640" height="453" alt="" ${big ? '' : 'loading="lazy"'} decoding="async" data-photo="${r.id}">` : drawing(r);
-const credit = r => { const p = PHOTOS[r.id]; return p ? `<p class="credit">Photo: <a href="https://commons.wikimedia.org/wiki/File:${esc(encodeURIComponent(p[0].replace(/ /g, '_')))}" target="_blank" rel="noopener">${esc(p[1])}</a>, ${p[3] ? `<a href="${esc(p[3])}" target="_blank" rel="noopener">${esc(p[2])}</a>` : esc(p[2])}, cropped. It shows the dish, not this exact recipe.</p>` : ''; };
+const credit = r => { const p = PHOTOS[r.id]; return p ? `<p class="credit">Photo: <a href="${esc(p[4] || 'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(p[0].replace(/ /g, '_')))}" target="_blank" rel="noopener">${esc(p[1])}</a>, ${p[3] ? `<a href="${esc(p[3])}" target="_blank" rel="noopener">${esc(p[2])}</a>` : esc(p[2])}, cropped. It shows the dish, not this exact recipe.</p>` : ''; };
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 const keepView = () => save('view', { q: S.q, picks: S.picks, onlySaved: S.onlySaved, sort: S.sort, reverse: S.reverse });
 

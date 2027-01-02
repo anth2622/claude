@@ -11,41 +11,75 @@ function rng(seed) {
   return () => { h = Math.imul(h ^ (h >>> 15), 2246822507) ^ Math.imul(h ^ (h >>> 13), 3266489909); return ((h ^= h >>> 16) >>> 0) / 4294967296; };
 }
 
+// The humor: Darla picks apart tiny things and holds small grudges; Bluey is completely sure and completely wrong.
+// A joke is one line for Darla, or a back-and-forth. Write new ones: no lines borrowed from any show, nothing mean about
+// a real player or team, nothing that states a fact about the game (those come from facts()), and fine for a five-year-old.
+const D = text => ['pal', text], B = text => ['lead', text];
 const JOKES = {
   basketball: [
-    "Everybody was chasing the ball and nobody brought it back. Bad fetch!", "They were dribbling! I dribble too, when there's bacon.",
-    "Ten players and one ball? At the park, we call that a good day!", "The ball keeps falling out the bottom of the basket. Is it broken?",
-    "He jumped so high! I can almost reach the couch.", "I'd be great at basketball. I never give the ball back.",
-    "So much squeaking! Are their shoes chew toys?",
+    [D("Why is it called a basket? There's a hole in the bottom. That's not a basket. That's a hoop with a sweater."), B("I put my toys in one once. Darla, I have no toys.")],
+    [D("They call it traveling. You take two extra steps! Who goes on a trip that's two steps long?"), B("I went to the kitchen once. I sent a postcard.")],
+    [D("A free throw. Free! As if the other ones cost money."), B("They don't? I've been saving up!")],
+    [B("I could play in this league. I'm fast, I'm fearless, and I'm already not wearing shoes."), D("You got lost in a blanket yesterday."), B("It was a big blanket!")],
+    [D("What's with the squeaking? Forty-eight minutes of squeaking! When I squeak a toy for one minute, somebody takes it away.")],
+    [D("They have a person whose whole job is wiping the floor. I lick the floor, and I get a talking-to."), B("You should be a professional, Darla.")],
+    [B("I invented the slam dunk."), D("You did not."), B("Cookie. Milk. I was very young.")],
+    [D("Everyone claps when they pass the ball. I passed a ball once. It was under the couch for a year. Nobody clapped.")],
   ],
   football: [
-    "They all fell on the ball at once! That's how we play at my house!", "He spiked the ball! Don't be mad at it! It's a good ball!",
-    "They dug up all that grass and nobody got in trouble!", "They were in a huddle. I bet somebody had cheese.",
-    "All that running, and not one squirrel!", "It's called a pigskin? Now I'm hungry.",
-    "They threw a yellow hanky! I would have chewed it.",
+    [D("They have a huddle. A secret meeting, in front of eighty thousand people! That's not a secret. That's a show."), B("What do you think they say?"), D("Lunch orders.")],
+    [D("It's called football. They mostly use their hands! Who was in charge of naming this?"), B("Probably the same guy who named the hot dog. I was very upset, and then I was very happy.")],
+    [D("The referee throws a hanky on the ground, and everyone stops. I throw one thing on the ground, and it's bath time.")],
+    [B("I have a plan to stop any running back in football."), D("Let's hear it."), B("A doorbell.")],
+    [D("They fight over one ball for three hours. There are other balls! There's a store!"), B("There's a store?!")],
+    [D("Why do they spike it? You just got the ball! You worked so hard for the ball! Now you're mad at the ball?")],
+    [B("First down, second down, third down. Darla, I know this one. It's how you go to sleep."), D("That's the smartest wrong thing you've ever said.")],
+    [D("They measure with a chain. A chain! We put a camera on Mars, and football went with the chain."), B("Maybe the Mars guys needed the good tape measure.")],
   ],
   close: [
-    "So close! I was chasing my tail the whole time!", "I hid under the couch at the end. Who won?", "I barked at the TV. I think it helped.",
+    [D("I couldn't watch. I covered my eyes with my ears."), B("I couldn't watch either. I was looking at the wrong wall.")],
+    [B("I stayed calm the entire time."), D("You ate a pillow."), B("I ate it very calmly!")],
+    [D("Why can't they decide this earlier? They had all day! It's like people who say goodbye at the door for an hour.")],
   ],
   rout: [
-    "That's a lot of points! I can only count to four. That's my paws.", "It's okay, other team. Everybody has a bath day.", "I'd still sniff hands and be friends after.",
+    [D("At some point, you just say, good game, and go get a sandwich."), B("What point is that?"), D("For me? The beginning.")],
+    [B("That's okay! I once lost a race to a parked car."), D("How did you lose to a parked car?"), B("The car had a head start.")],
+    [D("The nice thing to do is look away. That's what I do when you miss the couch.")],
   ],
   extra: [
-    "Extra game? That's like finding a snack under the couch!", "They got to stay up late! I was asleep by six.", "More playtime! Best word ever! Two best words!",
+    [D("Extra time! Nobody asked me. I had plans."), B("What plans?"), D("Lying down, but over there.")],
+    [B("Free extra sports! I'm calling my lawyer to say thank you."), D("You don't have a lawyer."), B("Then who have I been sending my bones to?")],
+    [D("They tied, so they play more. When I tie something, they just buy new shoelaces.")],
   ],
-  shutout: ["Zero! That's how many treats I've had today. Hint, hint.", "Nothing? Not even a crumb?"],
+  shutout: [
+    [D("Zero. You know who else got zero? Me. Last night. I asked for chicken, with my eyes, for an hour.")],
+    [B("Zero is my favorite number! It's the only one shaped like a donut."), D("That's... actually a good reason.")],
+  ],
   comeback: [
-    "Never give up! That's how I got the sandwich.", "I'm great at come back! Somebody yells it, and I come back.", "They were behind, and then in front! Like me on a walk!",
+    [B("I knew they'd come back! I always come back!"), D("You come back because I'm holding cheese."), B("And who's to say they weren't?")],
+    [D("They were losing, and then they weren't. Pick one! I'd already written a sad face on the wall.")],
+    [B("Never give up! That's my motto!"), D("Your motto is on your collar. It says, please call this number."), B("And never give up!")],
   ],
   star: [
-    n => `Who's a good player? ${n} is! Yes, you are!`, n => `Somebody give ${n} a treat!`, n => `I'd let ${n} throw my ball.`,
-    n => `${n} gets belly rubs!`, n => `I'm naming my squeaky toy ${n}.`, n => `Good job, ${n}! Now sit. Stay. Good!`,
+    n => [B(`That's it. From now on, I want to be called ${n}.`), D("You don't even come when we call you Bluey.")],
+    n => [D(`I'd like ${n} to throw my ball. Not every day. I don't want it to get weird.`)],
+    () => [D("All those points, and they give them a trophy. You can't eat a trophy."), B("Not with that attitude!")],
+    () => [B("I do that well at things too, you know."), D("Name one thing."), B("Sleeping! Undefeated!")],
+    () => [D("You know who never gets a parade? Me. I ate a whole head of lettuce once. Nothing. Not even a balloon.")],
+    () => [B("I'd ask for an autograph, but I'd eat it."), D("At least you know who you are.")],
+    () => [D("Somebody's getting the good treats tonight. Not the round ones. The ones from the high shelf.")],
   ],
   play: [
-    "I was looking right at it! Then I saw my tail!", "Tell it again! Do the voices!", "Did they get to keep the ball? I'd keep the ball.",
-    "My ears flew straight up!", "Wow! I barked at the mailman!", "I practice that in the yard. With a stick.",
+    [B("I saw it coming!"), D("You were facing the plant."), B("The plant saw it coming!")],
+    [D("Play it again. I was busy judging someone.")],
+    [B("I do that move all the time! In my sleep! My legs go and everything!"), D("That, I can confirm.")],
+    [D("Okay. I'll say it. I lifted my head for that. Both ears. That's a rave review.")],
+    [B("That was the greatest thing I've ever seen!"), D("You said that about the vacuum."), B("Because it ate a whole sock, Darla!")],
   ],
-  sign: ["And that one goes in the food bowl!", "Is it dinner yet? How about now?", "I give it four paws out of four!", "Bury that one in the yard! It's a keeper!"],
+  sign: [
+    [D("And that's that. Is it dinner? It feels like dinner."), B("It's morning."), D("That's not what I asked.")],
+    [B("What did we learn today?"), D("Nothing."), B("Same as always! What a show!")],
+  ],
 };
 // Quick, true explanations for new fans.
 const LEARN = {
@@ -82,7 +116,7 @@ export function writeEdition(games, day) {
   return {
     open: { id: 'open', title: 'Good morning', beats: [
       say('lead', `Goooood morning! This is Last Night's Leftovers! I'm ${HOSTS.lead}, and my tail is already wagging!`, { pop: true }),
-      say('pal', `And I'm ${HOSTS.pal}. I was told there would be leftovers.`),
+      say('pal', `And I'm ${HOSTS.pal}. I was told... there would be leftovers.`),
       say('lead', "We've got real basketball and football highlights! Let's go fetch 'em!", { pop: true }),
     ] },
     full: new Map(games.map(g => [g.id, writeGame(g, pick)])),
@@ -92,16 +126,23 @@ export function writeEdition(games, day) {
       return [g.id, say('lead', f.tie ? `${cap(the(g.away))} and ${the(g.home)} tie at ${f.win.score}.`
         : `${cap(the(f.win))} ${f.win.score}, ${the(f.lose)} ${f.lose.score}${how(g, f)}.`, { game: g })];
     })),
-    quips: ["Slow down, I'm still on the first one!", "Was that a squirrel?", "I'm dizzy! Again! Again!", "I ran out of paws to count on!"].map(t => say('pal', t)),
+    quips: ["Who's reading these, a squirrel?", "I had a question about the first one.", "Fine. Nobody ask how I'm doing.", "This is how you eat, too."].map(t => say('pal', t)),
     close: { id: 'close', title: 'Sign-off', beats: [
       say('lead', `We licked the bowl clean! I'm ${HOSTS.lead}. Go play outside, and chase something fun!`, { pop: true }),
-      say('pal', `I'm ${HOSTS.pal}. If anyone is missing a sandwich, it wasn't me.`),
+      say('pal', `I'm ${HOSTS.pal}. If anyone is missing a sandwich, I have a few theories, and none of them are me.`),
     ] },
   };
 }
 
 /** Every line that needs a recording. */
 export const allLines = e => [...e.open.beats, ...[...e.full.values()].flatMap(s => s.beats), e.rapidOpen, ...e.rapid.values(), ...e.quips, ...e.close.beats].filter(b => b.text);
+
+/** Lines that never change, so they're recorded once and kept. */
+export function keptLines() {
+  const e = writeEdition([], ''), name = '\u0000';
+  const jokes = Object.values(JOKES).flat().map(j => (typeof j === 'function' ? j(name) : j)).flat().map(([who, text]) => say(who, text));
+  return [...allLines(e), ...[...ROLL, ...Object.values(LEARN)].map(t => say('lead', t)), ...jokes].filter(b => !b.text.includes(name));
+}
 
 /** Puts together one viewer's show from the edition, in the order given. */
 export function arrange(edition, games, lead = 5) {
@@ -121,12 +162,13 @@ export function arrange(edition, games, lead = 5) {
 function writeGame(g, pick) {
   const f = facts(g), { win, lose } = f, all = win.lines.length;
   const at = (who, text, extra) => say(who, text, { game: g, thru: all, ...extra });
+  const joke = (lines, extra) => lines.map(([who, text]) => at(who, text, extra));
   const beats = [];
   const name = t => (t.rank ? `number ${t.rank} ${t.short}` : the(t));
   const event = g.event && g.event.length < 60 ? ` It's the ${g.event.replace(/^the /i, '')}!` : '';
   beats.push(at('lead', `${pick(OPENERS)}${event} ${cap(name(g.away))} ${event ? 'against' : 'visiting'} ${name(g.home)}!`, { thru: 0 }));
   if (g.videoId) beats.push(at('lead', pick(ROLL), { thru: 0 }), { tape: true, who: 'lead', text: '', game: g, thru: 0 });
-  beats.push(at('pal', pick(JOKES[g.sport]), { thru: 0 }));
+  beats.push(...joke(pick(JOKES[g.sport]), { thru: 0 }));
 
   const mood = f.tie ? null : f.shootout || f.ot ? 'extra' : f.shutout ? 'shutout' : f.close ? 'close' : f.rout ? 'rout' : f.comeback ? 'comeback' : null;
   if (f.tie) beats.push(at('lead', `Nobody blinked! It ends in a tie, ${win.score} to ${lose.score}!`, { pop: true }));
@@ -144,22 +186,22 @@ function writeGame(g, pick) {
     beats.push(at('lead', `${flavor} ${the(lose)}${how(g, f)}, ${win.score} to ${lose.score}!`, { pop: true }));
     const learn = f.ot ? 'ot' : f.shutout ? 'shutout' : null;
     if (learn) beats.push(at('lead', LEARN[learn]));
-    if (mood) beats.push(at('pal', pick(JOKES[mood])));
+    if (mood) beats.push(...joke(pick(JOKES[mood])));
   }
   if (g.play) {
     const p = g.play;
-    beats.push(at('lead', `${pick(BIG)} ${p.when}, ${p.who} ${p.what}!${p.lead ? ` That put ${the(win)} ahead for good!` : ''}`), at('pal', pick(JOKES.play)));
+    beats.push(at('lead', `${pick(BIG)} ${p.when}, ${p.who} ${p.what}!${p.lead ? ` That put ${the(win)} ahead for good!` : ''}`), ...joke(pick(JOKES.play)));
   }
   if (win.star && !f.tie) {
     beats.push(at('lead', `${win.star.name} led the way with ${win.star.text}!${lose.star ? ` ${lose.star.name} had ${lose.star.text} for ${the(lose)}.` : ''}`, { star: win }));
-    beats.push(at('pal', pick(JOKES.star)(win.star.name)));
-  } else if (!f.tie && !mood) beats.push(at('pal', pick(JOKES.sign)));
+    beats.push(...joke(pick(JOKES.star)(win.star.name)));
+  } else if (!f.tie && !mood) beats.push(...joke(pick(JOKES.sign)));
   return { id: g.id, title: `${g.away.short} at ${g.home.short}`, game: g, beats };
 }
 
 const OPENERS = [
-  "Fresh in the bowl!", "Sniff sniff! I smell a good one!", "Ooh, this one's still warm!", "Here comes a big treat!",
-  "Dinner bell!", "Look what I dug up!", "Fetch time!", "This one fell right off the table!",
+  "Fresh in the bowl!", "Sniff sniff! I smell a good one!", "Ooh, this one's still warm!", "Alright, I've got a plan! It's this game!",
+  "Dinner bell!", "Look what I dug up!", "Everybody stay calm! I'm not going to!", "This one fell right off the table!",
 ];
 const BIG = ["Ears up for the big play!", "Here's the biggest treat!", "Did you catch this one?"];
-const ROLL = ["Let's watch it for real!", "Roll the real highlights!", "Sit! Stay! Watch this!", "Here's how it really happened!"];
+const ROLL = ["Let's watch it for real!", "Roll the real highlights!", "Sit! Stay! Watch this!", "Don't take my word for it. I'm a dog!"];

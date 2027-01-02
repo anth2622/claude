@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Coin Cove</title>
+<meta name="claude:search" content="Coin Cove is a blocky 3D island adventure for kids around age 10, part shop-building game and part obstacle course. Players run and jump around big, bright toy islands, pick fruit, run a stall and count change, choose the best crate deal, cut planks to fit bridges, set lemonade prices, dig for treasure, blast gloops, glide through sky rings, hatch pets, battle a boss with number pairs and climb a math tower. Works with a keyboard and mouse or on a touch screen.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1b8fe6">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body class="title">
+<canvas id="c" aria-label="The Coin Cove islands"></canvas>
+<div id="hud">
+  <div id="cash" aria-label="Your money">$0.00</div>
+  <div id="bag"></div>
+  <div id="quest"></div>
+  <button id="menu" aria-label="Menu">Menu</button>
+</div>
+<div id="ask" hidden></div>
+<button id="use" hidden></button>
+<button id="jump" class="touch">Jump</button>
+<button id="pop" class="touch">Pop</button>
+<button id="ride" class="touch" hidden>Ride</button>
+<div id="stick" class="touch"><i></i></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<section id="start">
+  <h1>Coin Cove</h1>
+  <p id="load">Building the islands…</p>
+  <button id="play" class="go" hidden>Play</button>
+</section>
+<section id="panel" role="dialog" aria-modal="true" hidden></section>
+<noscript>Coin Cove needs JavaScript.</noscript>
+<script type="module" src="app.js"></script>
+</body>
+</html>

@@ -363,19 +363,6 @@ export default `
 * Meanwhile, pound or blend the basil, garlic and a pinch of salt, then work in the remaining oil and the Parmesan.
 * Ladle out the soup and stir a spoonful of pistou into each bowl.
 
-# pork-braised-in-milk | Pork loin braised in milk | Marcella Hazan | Italian | Main | Pork | 10 | 150 | 0 | 2 | 6 | slab #b98352 #ead0a0 #7c4a26
-> The milk slowly turns into nut-brown clusters. They look curdled, and they are the best part.
-- 2.5 lb boneless pork rib roast; with some fat on it
-- 1 tbsp butter
-- 2 tbsp neutral oil
-- 2.5 cups whole milk
-- salt and black pepper
-* Heat the butter and oil in a heavy pot that just holds the pork. Brown it on all sides over medium-high heat, fat side first.
-* Season, then add 1 cup of the milk slowly so it doesn’t boil over. Turn the heat to very low and set the lid slightly ajar.
-* Cook for about 1 hour, turning now and then, until the milk is thick and nut-brown. Add another cup and continue for 1 hour more, topping up with the last ½ cup when the pot looks dry.
-* When the meat is fork-tender, rest it on a board. Boil any loose milk in the pot into brown clusters.
-* Spoon off the fat, scrape up the bottom with 3 tablespoons of water and spoon over the sliced pork.
-
 # cabbage-rice-soup | Rice and smothered cabbage soup | Marcella Hazan | Italian | Soup | Vegetables | 15 | 110 | 0 | 1 | 4 | soup #c2a564 #efe5c4 #8c6a35
 > Cabbage cooked down for over an hour, then loosened with stock and rice. Thick enough to need little broth.
 - 2 lb Savoy cabbage; very finely shredded
@@ -526,25 +513,6 @@ export default `
 * Meanwhile, boil the orecchiette in salted water until al dente. Save 1 cup of the water and drain.
 * Toss the pasta in the skillet with the butter and enough pasta water to make it glossy.
 * Off the heat, stir in the Parmesan.
-
-# rigatoni-woodsman | Rigatoni woodsman style | Lidia Bastianich | Italian | Main | Pasta and rice | 15 | 30 | 0 | 1 | 6 | noodles #cf7448 #8a5a3a #6fae4e
-> Boscaiola sauce: sausage, mushrooms, peas and tomato, rounded out with cream.
-- 1 lb rigatoni
-- 2 tbsp olive oil
-- 0.75 lb sweet Italian sausages; casings removed
-- 1 onion; chopped
-- 0.75 lb mixed mushrooms; sliced
-- 6 sage leaves
-- 28 oz canned whole tomatoes; crushed by hand
-- 1 cup frozen peas
-- 0.5 cup heavy cream
-- 0.75 cup Parmesan cheese; grated
-- salt and black pepper
-* Brown the sausage in the oil in a wide skillet for 6 minutes, breaking it up. Add the onion, mushrooms and sage and cook for 8 minutes, until the mushrooms brown.
-* Add the tomatoes and a pinch of salt. Simmer for 10 minutes.
-* Stir in the peas and cream and simmer for 4 minutes until lightly thickened.
-* Meanwhile, boil the rigatoni in salted water until al dente. Drain and toss with the sauce for 1 minute.
-* Off the heat, stir in the Parmesan and season with pepper.
 
 # jota | Jota | Lidia Bastianich | Italian | Soup | Beans and lentils | 20 | 150 | 480 | 2 | 8 | soup #b07a45 #8a3b2f #e6cf94
 > Bean and sauerkraut soup from Trieste and Istria, smoky with pork and thick with mashed potato.
@@ -795,21 +763,6 @@ export default `
 * Make four hollows and crack an egg into each. Salt lightly and sprinkle with the Parmesan.
 * Cover and cook on low for 5 to 7 minutes, until the whites are set and the yolks still soft.
 * Scatter with the basil and eat from the pan with the toast.
-
-# zucchini-frittata | Zucchini and mint frittata | Traditional | Italian | Breakfast | Eggs and cheese | 10 | 20 | 0 | 1 | 4 | round #eec24f #8fb04c #4f7f35
-> Thicker than an omelette, cooked slowly and finished under the broiler. Good cold in a sandwich.
-- 1 lb zucchini; thinly sliced
-- 3 tbsp olive oil
-- 1 small onion; thinly sliced
-- 8 eggs
-- 0.5 cup Parmesan cheese; grated
-- 2 tbsp mint; chopped
-- 0.5 tsp salt
-- black pepper
-* Cook the zucchini and onion in 2 tablespoons of the oil in a 10-inch ovenproof skillet over medium-high heat for 10 minutes, until golden.
-* Beat the eggs with the Parmesan, mint, salt and pepper.
-* Add the last of the oil to the skillet, pour in the eggs and stir once. Cook over medium-low heat for 6 to 8 minutes, until set except for the top.
-* Broil for 1 to 2 minutes until just firm and lightly browned. Slide onto a board and cut into wedges.
 
 # polenta-with-mushrooms | Soft polenta with mushrooms | Traditional | Italian | Main | Vegetables | 10 | 45 | 0 | 1 | 4 | grains #f1cc55 #7b5233 #5c8a45
 > Cornmeal cooked slowly until sweet and smooth, under garlicky browned mushrooms.

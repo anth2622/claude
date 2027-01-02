@@ -495,26 +495,6 @@ export default `
 * Roast for 35 to 40 minutes, until the potatoes are tender and the chicken is at least 175°F.
 * Lift the chicken and potatoes to a platter. Simmer the peas in the pan juices for 3 minutes, swirl in the butter and pour over. Add the parsley.
 
-# chicken-sorrentino | Chicken Sorrentino | Traditional | Italian American | Main | Chicken | 25 | 45 | 0 | 2 | 4 | slab #b8452a #f8e8be #5b3357
-> A cutlet stacked with prosciutto, eggplant and mozzarella, in a quick Marsala tomato sauce.
-- 1 lb eggplant; in 8 rounds, ⅓ inch thick
-- 5 tbsp olive oil; divided
-- 1.5 lb chicken breasts; halved flat into 4 to 8 cutlets
-- 0.33 cup all-purpose flour
-- 3 cloves garlic; minced
-- 0.5 cup dry Marsala wine
-- 0.5 cup chicken stock
-- 1 cup marinara sauce
-- 4 oz prosciutto; thinly sliced
-- 8 oz fresh mozzarella cheese; sliced and patted dry
-- 6 basil leaves; torn
-- salt and black pepper
-* Heat the oven to 425°F. Brush the eggplant with 3 tablespoons of the oil, salt it lightly and roast for 20 minutes, turning once, until soft.
-* Season the chicken lightly and dredge it in the flour. Brown in the rest of the oil in a large ovenproof skillet for 3 minutes a side. Set aside.
-* Cook the garlic in the pan for 30 seconds. Add the Marsala and boil for 2 minutes, then add the stock and marinara and simmer for 5 minutes.
-* Return the chicken to the pan. Top with the prosciutto, eggplant and mozzarella.
-* Bake for 10 to 12 minutes, until the cheese has melted and the chicken reaches 165°F. Scatter with the basil.
-
 # stuffed-artichokes | Stuffed artichokes | Traditional | Italian American | Starter | Vegetables | 35 | 60 | 0 | 2 | 4 | petals #7d8f4a #d9b46a #4f7a38
 > Garlicky crumbs tucked between every leaf. Pull, scrape with your teeth, and repeat.
 - 4 globe artichokes
@@ -773,24 +753,6 @@ export default `
 * Bake for 16 to 19 minutes, until lightly golden.
 * Cool completely on the sheets, about 30 minutes. They firm up outside and stay chewy within.
 
-# anginetti | Lemon knot cookies | Traditional | Italian American | Dessert | Baking | 35 | 30 | 45 | 1 | 15 | petals #f0d9a2 #fffbea #f3e06a
-> Anginetti, the tender iced knots on every wedding cookie tray.
-- 3.25 cups all-purpose flour; plus more for rolling
-- 1 tbsp baking powder
-- 0.25 tsp salt
-- 0.5 cup butter; softened
-- 0.5 cup sugar
-- 3 eggs
-- 0.25 cup milk
-- 1 lemon; zest and juice
-- 1 tsp vanilla extract
-- 2 cups powdered sugar
-* Heat the oven to 350°F and line two baking sheets. Beat the butter and sugar until fluffy. Beat in the eggs, milk, lemon zest and vanilla. It may look curdled.
-* Stir in the flour, baking powder and salt to make a soft dough. Rest it for 15 minutes.
-* On a lightly floured surface, roll tablespoons of dough into 6-inch ropes and tie each in a loose knot. You should get about 30.
-* Bake one sheet at a time for 12 to 14 minutes, until set and pale gold underneath. Cool for 30 minutes.
-* Mix the powdered sugar with about 3 tablespoons of lemon juice until thick and smooth. Dip the tops and leave to set.
-
 # italian-ice-lemon | Lemon Italian ice | Traditional | Italian American | Dessert | Sweets | 15 | 5 | 270 | 1 | 6 | soup #f8ec9a #fdf8d8 #a8c95a
 > The paper cup kind from the corner stand. It should be smooth, so give it a turn in the blender.
 - 3 cups water; divided
@@ -802,64 +764,6 @@ export default `
 * Off the heat, add the rest of the water and the lemon juice. Strain and cool for 30 minutes.
 * Pour into a metal pan and freeze for 3 to 4 hours, scraping with a fork every hour, until icy and firm.
 * Break into chunks and blend briefly until smooth and scoopable. Serve at once, or freeze for 30 minutes to firm it up.
-
-# chicken-cutlet-broccoli-rabe-hero | Chicken cutlet and broccoli rabe hero | Traditional | Italian American | Main | Chicken | 25 | 30 | 0 | 2 | 4 | burger #dba850 #c98a3a #4a7f35
-> Crisp cutlets, bitter greens and sharp provolone on a seeded roll.
-- 1.25 lb chicken breasts; halved flat and pounded ⅓ inch thick
-- 0.33 cup all-purpose flour
-- 2 eggs; beaten
-- 1.25 cups dried breadcrumbs
-- 0.33 cup Parmesan cheese; grated
-- 0.75 cup vegetable oil; for frying
-- 1 bunch broccoli rabe; tough ends trimmed
-- 2 tbsp olive oil
-- 4 cloves garlic; sliced
-- 0.25 tsp red pepper flakes
-- 4 seeded hero bread rolls; split
-- 6 oz sharp provolone cheese; thinly sliced
-- salt and black pepper
-* Boil the broccoli rabe in salted water for 2 minutes, then drain and squeeze dry. Chop it and cook with the olive oil, garlic, pepper flakes and some salt for 5 minutes.
-* Mix the breadcrumbs with the Parmesan. Season the chicken and coat it in flour, egg and crumbs.
-* Heat the vegetable oil in a wide skillet over medium-high until a crumb sizzles. Fry the cutlets in batches for 3 to 4 minutes a side, until golden and 165°F inside. Drain on a rack.
-* Line the rolls with provolone. Warm them in a 400°F oven for 4 minutes, until the cheese softens.
-* Fill with the hot cutlets and broccoli rabe.
-
-# ziti-chicken-broccoli | Ziti with chicken and broccoli | Traditional | Italian American | Main | Pasta and rice | 15 | 25 | 0 | 1 | 4 | grains #f3e3b4 #ead09a #4f9440
-> Boston’s red sauce restaurant order, with garlic, white wine and a little cream.
-- 0.75 lb ziti pasta
-- 1 lb broccoli; in small florets
-- 1 lb chicken breasts; in 1-inch pieces
-- 3 tbsp olive oil
-- 5 cloves garlic; sliced
-- 0.5 cup dry white wine
-- 0.75 cup chicken stock
-- 0.5 cup heavy cream
-- 2 tbsp butter
-- 0.75 cup Parmesan cheese; grated
-- salt and black pepper
-* Boil the ziti in salted water, adding the broccoli for the last 3 minutes. Save 1 cup of the water and drain.
-* Meanwhile, season the chicken. Brown it in the oil in a large skillet over medium-high for 6 to 7 minutes, until 165°F inside. Set aside.
-* Cook the garlic in the pan for 1 minute over medium. Add the wine and boil for 2 minutes. Add the stock and cream and simmer for 4 minutes.
-* Toss in the ziti, broccoli, chicken, butter and Parmesan. Loosen with pasta water until the sauce clings. Season with pepper.
-
-# pork-chops-vinegar-peppers | Pork chops with vinegar peppers | Traditional | Italian American | Main | Pork | 15 | 35 | 45 | 1 | 4 | slab #b97a45 #c93a28 #d9b43a
-> Hot, tangy and rich. The pickling liquid from the peppers makes the sauce.
-- 4 bone-in pork chops; about 1 inch thick
-- 1 tsp salt
-- 2 tbsp olive oil
-- 1 onion; sliced
-- 5 cloves garlic; sliced
-- 6 hot pickled cherry peppers; quartered, seeds removed
-- 0.25 cup pickled cherry pepper brine; from the jar
-- 0.75 cup chicken stock
-- 1 sprig rosemary
-- 2 tbsp butter
-- black pepper
-* Season the chops with the salt and some pepper. Leave at room temperature for 40 minutes, then pat dry.
-* Sear in the oil in a large heavy skillet over medium-high for 4 minutes a side, until browned. Set aside.
-* Cook the onion in the pan over medium for 7 minutes. Add the garlic and peppers for 2 minutes.
-* Add the brine, stock and rosemary and boil for 4 minutes until reduced by a third. Return the chops and simmer for 4 to 6 minutes, until they reach 145°F.
-* Rest the chops for 5 minutes on a platter. Swirl the butter into the sauce and spoon it over.
 
 # toasted-ravioli | Toasted ravioli | Traditional | Italian American | Starter | Pasta and rice | 20 | 20 | 15 | 1 | 6 | petals #d99e4c #f0cc85 #c23c22
 > A St. Louis bar snack: ravioli breaded and fried until crunchy, with sauce for dipping.
@@ -891,28 +795,6 @@ export default `
 * Beat the eggs with the Pecorino, a little salt and plenty of pepper.
 * Pour the eggs over the peppers. Fold gently for 2 to 3 minutes, until softly set with no liquid egg left.
 * Split the bread, cut it in 4 and pile on the eggs.
-
-# chicken-murphy | Chicken Murphy | Traditional | Italian American | Main | Chicken | 20 | 50 | 0 | 2 | 6 | stew #b5562c #e3bd62 #cf3a28
-> North Jersey’s skillet of chicken, sausage, potatoes and hot cherry peppers.
-- 1.5 lb boneless chicken thighs; in 2-inch pieces
-- 0.75 lb hot Italian pork sausage links; in 1-inch pieces
-- 1.5 lb Yukon Gold potatoes; in 1-inch chunks
-- 5 tbsp olive oil; divided
-- 1 onion; sliced
-- 1 red bell pepper; sliced
-- 8 oz cremini mushrooms; quartered
-- 5 cloves garlic; sliced
-- 5 hot pickled cherry peppers; quartered
-- 0.25 cup pickled cherry pepper brine; from the jar
-- 0.5 cup dry white wine
-- 1 cup chicken stock
-- 2 tbsp parsley; chopped
-- salt and black pepper
-* Heat the oven to 425°F. Toss the potatoes with 2 tablespoons of the oil and some salt. Roast for 30 to 35 minutes, turning once, until crisp.
-* Meanwhile, season the chicken. Brown it with the sausage in 2 tablespoons of the oil in a wide pot, in batches, for 8 minutes. Set aside.
-* Cook the onion, bell pepper and mushrooms in the last of the oil for 10 minutes. Add the garlic and cherry peppers for 1 minute.
-* Pour in the brine and wine and boil for 3 minutes. Add the stock and return the meat. Simmer for 12 to 15 minutes, until the chicken is tender and 175°F and the sausage is at least 160°F.
-* Fold in the potatoes, season and scatter with the parsley.
 
 # sausage-tortellini-soup | Sausage and tortellini soup | Traditional | Italian American | Soup | Pasta and rice | 15 | 35 | 0 | 1 | 6 | soup #cc5a34 #f1dca2 #3f7d38
 > A whole dinner from one pot, with cheese tortellini and spinach.
@@ -1226,27 +1108,6 @@ export default `
 * Beat the last 2 eggs. Roll the logs in flour, egg and breadcrumbs.
 * Heat 2 inches of oil in a deep pot to 350°F. Fry 5 at a time for 3 to 4 minutes, until deep golden and hot through. Drain, salt lightly and serve hot.
 
-# sausage-and-lentils | Sausages with braised lentils | Traditional | Italian | Main | Beans and lentils | 15 | 60 | 0 | 1 | 4 | stew #7a5232 #a8553a #4f8a3c
-> Eaten at New Year for luck, since the lentils look like little coins.
-- 1.5 lb Italian pork sausage links
-- 3 tbsp olive oil; divided
-- 1 onion; finely chopped
-- 1 carrot; finely diced
-- 1 stalk celery; finely diced
-- 3 cloves garlic; minced
-- 2 tbsp tomato paste
-- 0.5 cup dry red wine
-- 1.5 cups dried small brown lentils; rinsed
-- 4 cups chicken stock
-- 1 bay leaf
-- 2 tbsp parsley; chopped
-- salt and black pepper
-* Brown the sausages in 1 tablespoon of the oil in a wide pot for 8 minutes. Set aside.
-* Cook the onion, carrot and celery in the rest of the oil for 8 minutes. Add the garlic and tomato paste for 2 minutes. Add the wine and boil until almost gone.
-* Stir in the lentils, stock and bay leaf. Cover partly and simmer for 20 minutes.
-* Nestle in the sausages. Simmer for 15 to 20 minutes more, until the lentils are tender and the sausages reach 160°F. Add a little water if dry.
-* Remove the bay leaf, season and scatter with the parsley.
-
 # broccoli-rabe-garlic | Broccoli rabe with garlic and chili | Traditional | Italian | Side | Vegetables | 10 | 10 | 0 | 1 | 4 | noodles #4f7f38 #e8d59a #c9402a
 > A quick boil tames the bitterness, then garlic and olive oil do the rest.
 - 2 bunches broccoli rabe; tough ends trimmed
@@ -1491,22 +1352,6 @@ export default `
 * Raise the oven to 475°F and roast for 20 to 30 minutes, turning the pan, until the skin is blistered and crisp. Pour off fat if it gets deep.
 * Rest for 30 minutes. Remove the string and slice with a serrated knife.
 
-# pollo-al-mattone | Chicken under a brick | Traditional | Italian | Main | Chicken | 20 | 45 | 70 | 2 | 4 | slab #c8883a #e6b45a #5f8a42
-> Pollo al mattone. The weight presses the skin flat, so all of it turns crisp.
-- 1 whole chicken; about 3.5 lb, backbone cut out
-- 2 tsp kosher salt
-- 3 cloves garlic; finely grated
-- 1 tbsp rosemary; chopped
-- 0.5 tsp red pepper flakes
-- 1 lemon; zest, then cut in wedges
-- 3 tbsp olive oil; divided
-- black pepper
-* Press the chicken flat, breast up, until the breastbone cracks. Pat dry. Rub with the salt, garlic, rosemary, pepper flakes, lemon zest, some pepper and 2 tablespoons of the oil. Chill for 1 hour.
-* Heat the oven to 425°F. Wrap a clean brick or a heavy pan in foil. Wipe the garlic off the skin so it doesn't burn.
-* Heat the rest of the oil in a large ovenproof skillet over medium. Lay in the chicken skin side down and set the weight on top. Cook for 15 to 18 minutes, until the skin is deep golden.
-* Take off the weight with mitts and turn the chicken. Roast for 20 to 25 minutes, until the thickest part of the breast is 165°F and the thigh 175°F.
-* Rest for 10 minutes. Cut into pieces and serve with the lemon wedges. Wash the board and the weight well if raw chicken touched them.
-
 # pollo-coi-peperoni | Roman chicken with peppers | Traditional | Italian | Main | Chicken | 15 | 60 | 0 | 1 | 4 | stew #cc5a2a #e3b03c #4f8a3c
 > A Roman summer holiday dish. Make it in the morning and eat it warm at lunch.
 - 2.5 lb bone-in chicken thighs and drumsticks
@@ -1559,28 +1404,6 @@ export default `
 * Pour in the wine and boil for 5 minutes. Add the stock, bay leaves, rosemary and cinnamon, and return the beef.
 * Cover and braise in the oven for 2.5 to 3 hours, turning once, until a fork slides in with no effort.
 * Lift out the beef and cover it. Discard the herbs and cinnamon, blend the sauce and boil for 8 to 10 minutes until it coats a spoon. Whisk in the butter and season. Slice the beef and spoon the sauce over.
-
-# polpettone | Polpettone, Italian meatloaf | Traditional | Italian | Main | Beef | 25 | 65 | 10 | 1 | 6 | slab #a8603a #f3dc9c #4a8038
-> Meatloaf with a surprise down the middle: ham, spinach and melted provolone.
-- 3 slices white sandwich bread; crusts off, torn
-- 0.5 cup milk
-- 1 lb ground beef
-- 0.5 lb ground pork
-- 1 egg; beaten
-- 0.75 cup Parmesan cheese; grated
-- 2 cloves garlic; minced
-- 3 tbsp parsley; chopped
-- 1 cup baby spinach
-- 4 oz cooked ham; thinly sliced
-- 4 oz provolone cheese; thinly sliced
-- 1 tbsp olive oil
-- 0.5 cup dry white wine
-- salt and black pepper
-* Heat the oven to 375°F. Soak the bread in the milk for 5 minutes and mash. Mix in the egg, Parmesan, garlic, parsley, 1.5 teaspoons of salt and some pepper, then the beef and pork.
-* On a sheet of parchment, pat the meat into a 9-by-12-inch rectangle. Cover with the spinach, ham and provolone, leaving a 1-inch border.
-* Use the parchment to roll it up from a short side. Pinch the seam and ends closed and set seam down in an oiled baking dish. Brush with the oil.
-* Bake for 25 minutes. Pour the wine around it and bake for 30 to 40 minutes more, until the meat reaches 160°F.
-* Rest for 10 minutes. Slice thickly and spoon over the pan juices.
 
 # vitello-tonnato | Vitello tonnato | Traditional | Italian | Main | Beef | 25 | 60 | 300 | 2 | 6 | petals #e6c9a8 #f3e6c6 #6a8a3a
 > Cold sliced veal under a creamy tuna sauce. Odd on paper, wonderful on a hot day.

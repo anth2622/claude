@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Draw Along</title>
-  <meta name="description" content="How-to-draw video tutorials: Snoopy, animals, characters and more, or type anything you want to draw.">
+  <meta name="description" content="How-to-draw video tutorials: Snoopy, animals, characters and more. Type what you want to draw.">
   <meta name="theme-color" content="#ffcf1f">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
@@ -14,14 +14,13 @@
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grandstander:wght@600;800&family=Figtree:wght@400;600;700&display=swap">
-  <link rel="stylesheet" href="styles.css?v=1">
+  <link rel="stylesheet" href="styles.css?v=4">
 </head>
 <body>
   <header>
     <nav>
       <a class="brand" href="#/">Draw Along</a>
       <a href="#/saved">Saved <span id="saved-count"></span></a>
-      <button id="open-settings" type="button">Settings</button>
     </nav>
     <form id="ask" autocomplete="off">
       <label for="prompt">What do you want to draw?</label>
@@ -41,23 +40,9 @@
   </header>
   <main id="main" tabindex="-1"></main>
   <footer>
-    <p>Every video is made by its creator and plays from YouTube. Draw Along isn't connected to YouTube, Peanuts or any other character's owner.</p>
+    <p>Every video is made by the artist named under it. Draw Along isn't connected to Peanuts or any other character's owner.</p>
   </footer>
 
-  <dialog id="settings" aria-labelledby="set-title">
-    <form method="dialog">
-      <h2 id="set-title">Settings</h2>
-      <label for="key">YouTube search key</label>
-      <input id="key" type="password" autocomplete="off" spellcheck="false">
-      <p>With a free key, anything you type is searched on YouTube and plays here, with strict safe search on. About 100 searches a day.</p>
-      <ol>
-        <li>Open <a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener">YouTube Data API v3</a>, sign in with Google and press Enable.</li>
-        <li>Go to Credentials, then Create credentials, then API key.</li>
-        <li>Paste the key above. It stays on this device and goes only to Google.</li>
-      </ol>
-      <div class="row"><button type="submit" value="save">Save</button><button type="submit" value="cancel" class="quiet" formnovalidate>Cancel</button></div>
-    </form>
-  </dialog>
-  <script type="module" src="app.js?v=1"></script>
+  <script type="module" src="app.js?v=4"></script>
 </body>
 </html>

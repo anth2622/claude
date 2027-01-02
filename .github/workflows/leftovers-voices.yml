@@ -1,0 +1,129 @@
+name: Record Leftovers voices
+
+# Records last night's show for app/leftovers, then asks the site to update. Runs apart from the site's own
+# deploys, so neither holds up the other. Recordings are kept as this workflow's "leftovers-audio" artifact.
+on:
+  schedule:
+    # Around the clock, because GitHub can start scheduled runs hours late. Most stop in seconds: nothing new to record.
+    - cron: '7,27,47 * * * *'
+  push:
+    branches: [main] # not other branches: the site picks up the newest recordings
+    paths: ['server/*leftovers*', 'server/record-bluey.py', 'server/leftovers-voices/**', 'app/leftovers/*.js', '.github/workflows/leftovers-voices.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write # reads the kept recordings, and starts the site update
+
+concurrency:
+  group: leftovers-voices
+  cancel-in-progress: ${{ github.event_name == 'push' }}
+
+env:
+  TZ: America/New_York
+  GH_TOKEN: ${{ github.token }}
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      record: ${{ steps.check.outputs.record }}
+      shards: ${{ steps.plan.outputs.shards }}
+      bluey: ${{ steps.plan.outputs.bluey }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Anything new to record?
+        id: check
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = schedule ]; then node server/check-leftovers.mjs https://anth2622.github.io/claude/leftovers/edition.json >> "$GITHUB_OUTPUT"
+          else echo record=true >> "$GITHUB_OUTPUT"; fi
+      - name: Write the show and list what's missing
+        id: plan
+        if: steps.check.outputs.record == 'true'
+        run: |
+          node server/build-leftovers.mjs
+          bash server/fetch-leftovers.sh
+          node server/collect-leftovers.mjs plan >> "$GITHUB_OUTPUT"
+      - if: steps.check.outputs.record == 'true'
+        uses: actions/upload-artifact@v4
+        with: { name: leftovers-plan, path: app/leftovers, retention-days: 1 }
+
+  record:
+    needs: plan
+    if: needs.plan.outputs.record == 'true' && needs.plan.outputs.shards != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.plan.outputs.shards) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - uses: actions/download-artifact@v4
+        with: { name: leftovers-plan, path: plan }
+      - name: Set up the voice and the listener
+        run: |
+          pip install -q torch==2.6.0 torchaudio==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install -q chatterbox-tts==0.1.7 'setuptools<80' faster-whisper==1.2.1 phonemizer-fork==3.3.2 espeakng-loader==0.2.4
+          command -v ffmpeg || (sudo apt-get update -q && sudo apt-get install -yq ffmpeg)
+          mkdir -p /tmp/voice /tmp/listener
+          get() { curl -fsSL --retry 4 -o "$1/$4" "https://huggingface.co/$2/resolve/$3/$4"; }
+          for f in ve.safetensors t3_cfg.safetensors s3gen.safetensors tokenizer.json conds.pt; do get /tmp/voice ResembleAI/chatterbox 5bb1f6ee58e50c3b8d408bc82a6d3740c2db6e18 $f; done
+          for f in config.json model.bin tokenizer.json vocabulary.txt; do get /tmp/listener Systran/faster-whisper-small.en d1d751a5f8271d482d14ca55d9e2deeebbae577f $f; done
+      - name: Record
+        run: python server/record-leftovers.py plan/todo.json out /tmp/voice /tmp/listener ${{ matrix.shard }}
+      - name: Name this part
+        id: part
+        if: always()
+        run: echo "n=$(echo '${{ matrix.shard }}' | cut -d/ -f1)" >> "$GITHUB_OUTPUT"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: 'leftovers-part-${{ steps.part.outputs.n }}', path: out, retention-days: 1, if-no-files-found: ignore }
+
+  bluey:
+    needs: plan
+    if: needs.plan.outputs.record == 'true' && needs.plan.outputs.bluey == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      MODELS: https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: leftovers-plan, path: plan }
+      - name: Record Bluey
+        run: |
+          pip install -q kokoro-onnx==0.7.0
+          command -v ffmpeg || (sudo apt-get update -q && sudo apt-get install -yq ffmpeg)
+          curl -fsSL --retry 4 -o /tmp/kokoro.onnx $MODELS/kokoro-v1.0.onnx
+          curl -fsSL --retry 4 -o /tmp/voices.bin $MODELS/voices-v1.0.bin
+          echo "7d5df8ecf7d4b1878015a32686053fd0eebe2bc377234608764cc0ef3636a6c5  /tmp/kokoro.onnx
+          bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d  /tmp/voices.bin" | sha256sum -c
+          python server/record-bluey.py plan/todo.json out /tmp/kokoro.onnx /tmp/voices.bin
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: leftovers-part-bluey, path: out, retention-days: 1, if-no-files-found: ignore }
+
+  finish:
+    needs: [plan, record, bluey]
+    if: always() && !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.record == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: leftovers-plan, path: app/leftovers }
+      - uses: actions/download-artifact@v4
+        with: { pattern: leftovers-part-*, path: app/leftovers/audio, merge-multiple: true }
+      - run: node server/collect-leftovers.mjs finish
+      - uses: actions/upload-artifact@v4
+        with:
+          name: leftovers-audio
+          retention-days: 60
+          path: |
+            app/leftovers/audio
+            app/leftovers/edition.json
+      - name: Update the site
+        if: github.ref == 'refs/heads/main'
+        run: gh workflow run pages.yml --ref main

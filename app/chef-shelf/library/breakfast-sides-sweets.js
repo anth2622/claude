@@ -233,22 +233,6 @@ export default `
 * Discard the garlic and thyme. Crack the eggs into the buttery pan over medium-low heat and cook for 3 to 4 minutes, until the whites are firm.
 * Slice the steak and serve with the eggs and toast.
 
-# maple-sage-sausage-patties | Maple sage sausage patties | Traditional | American | Breakfast | Pork | 15 | 12 | 30 | 1 | 6 | rounds #9a5a34 #6b3a20 #7f9a55
-> Homemade breakfast sausage with sage, black pepper and a little maple syrup.
-- 1.5 lb ground pork; not extra lean
-- 1.5 tsp salt
-- 1 tsp black pepper
-- 1 tbsp fresh sage; finely chopped
-- 0.5 tsp dried thyme
-- 0.25 tsp red pepper flakes
-- 0.13 tsp ground nutmeg
-- 1.5 tbsp maple syrup
-- 1 tbsp vegetable oil
-* Mix the pork with everything except the oil, using cold hands, until just sticky.
-* Shape into 12 patties about ½ inch thick, a little thinner in the middle. Chill for 30 minutes so the flavors settle.
-* Heat the oil in a skillet over medium heat. Cook the patties in batches for 3 to 4 minutes a side, until browned and 160°F in the center. Turn the heat down if the syrup darkens too fast.
-* Drain on paper towels and serve hot.
-
 # butter-croissants | Butter croissants | Traditional | French | Breakfast | Baking | 90 | 20 | 960 | 3 | 10 | pieces #d4913c #f0cf8a #9a5a22
 > A weekend project: dough and butter folded into layers that shatter when you bite.
 - 4 cups all-purpose flour

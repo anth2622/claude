@@ -208,28 +208,6 @@ export default `
 * Push them aside, spread in the shrimp and leave for 1 minute to sear. Add the rest of the oil and toss for 1 minute.
 * Sprinkle over the salt mixture and toss for 1 to 2 minutes, until the shrimp are pink and opaque. Top with scallions.
 
-# trinidadian-shrimp-rum | Chinese Trinidadian shrimp with rum | Grace Young | Chinese | Main | Seafood | 20 | 7 | 0 | 1 | 4 | shrimp #e0643a #f2a878 #3f9040
-> A stir-fry from the Chinese kitchens of Trinidad, with ketchup, lime and dark rum.
-- 1 lb large shrimp; peeled and deveined
-- 1 tbsp lime juice
-- 2 tbsp ketchup
-- 2 tbsp dark rum
-- 1 tbsp soy sauce
-- 0.25 tsp ground white pepper
-- 2 tbsp vegetable oil
-- 1 tbsp ginger; minced
-- 3 cloves garlic; minced
-- 1 onion; in thin wedges
-- 1 green bell pepper; in thin strips
-- 1 tomato; in thin wedges
-- 0.25 cup cilantro; chopped
-- salt
-* Toss the shrimp with the lime juice and dry them well. Mix the ketchup, rum, soy sauce and white pepper.
-* Heat a wok over high heat. Add half the oil, the ginger and garlic for 10 seconds, then spread in the shrimp and sear for 1 minute.
-* Toss for 30 seconds and tip the shrimp out, still partly raw.
-* Add the rest of the oil, the onion, bell pepper and a pinch of salt. Stir-fry for 2 minutes, then add the tomato for 30 seconds.
-* Take the wok off the flame to pour in the sauce, since rum can flare. Return the shrimp and toss over the heat for 1 to 2 minutes until opaque. Finish with cilantro.
-
 # red-braised-pork | Chairman Mao’s red-braised pork | Fuchsia Dunlop | Chinese | Main | Pork | 15 | 90 | 0 | 2 | 4 | stew #7a2a14 #a64a26 #c23a20
 > Pork belly in the Hunan style, colored with caramelized sugar and warmed with star anise.
 - 1.5 lb skin-on pork belly
@@ -558,22 +536,6 @@ export default `
 * Stir the saved broth with the soy sauce, vinegar, sugar, garlic, chile oil and Sichuan pepper until the sugar dissolves.
 * Take the chicken off the bone and slice it. Pour over the sauce and scatter with peanuts and cilantro.
 
-# hot-sour-potato-slivers | Hot and sour potato slivers | Traditional | Sichuan | Side | Vegetables | 15 | 5 | 10 | 1 | 4 | noodles #ecd894 #f7ecc2 #bf3520
-> Tu dou si: potatoes stir-fried so briefly that they stay crisp.
-- 1 lb waxy potatoes; peeled, in fine matchsticks
-- 2 tbsp vegetable oil
-- 6 dried red chiles; snipped and seeded
-- 0.5 tsp whole Sichuan peppercorns
-- 2 cloves garlic; sliced
-- 1.5 tbsp rice vinegar
-- 0.5 tsp sugar
-- 2 scallions; sliced
-- salt
-* Rinse the potatoes until the water is clear, then soak in cold water for 10 minutes. Drain and dry well.
-* Heat the oil in a wok over medium-high heat. Sizzle the chiles and Sichuan pepper until the chiles just darken, then add the garlic.
-* Add the potatoes over high heat and stir-fry for 2 to 3 minutes, until no longer raw but still crunchy.
-* Add the vinegar, sugar and ½ teaspoon of salt. Toss for 30 seconds and finish with scallions.
-
 # sashimi-salad-onion-dressing | Sashimi salad with soy onion dressing | Nobu Matsuhisa | Japanese | Starter | Seafood | 20 | 2 | 30 | 2 | 4 | petals #a8283a #e07a74 #7fb04a
 > Tuna seared for seconds and served over greens with the dressing Nobu made famous.
 - 0.5 cup onion; very finely chopped
@@ -592,22 +554,6 @@ export default `
 * Cool the tuna at once in ice water, pat dry and slice ¼ inch thick.
 * Pile the greens on plates, lay the tuna around them and spoon over the dressing.
 
-# squid-pasta | Squid “pasta” with garlic sauce | Nobu Matsuhisa | Japanese | Main | Seafood | 25 | 6 | 0 | 2 | 2 | noodles #f5ead6 #c98d4a #6fa544
-> There is no pasta: scored squid curls in the pan like short, ridged noodles.
-- 0.75 lb squid bodies; cleaned
-- 3 tbsp clarified butter
-- 2 cloves garlic; thinly sliced
-- 4 shiitake mushrooms; sliced
-- 6 asparagus spears; in 1-inch pieces
-- 2 tbsp sake
-- 1 tbsp soy sauce
-- 0.25 tsp shichimi togarashi
-- salt and black pepper
-* Open the squid bodies flat and score the inside with close, shallow lines. Cut into strips about ¾ inch wide and dry well.
-* Heat the clarified butter in a large skillet over medium-high heat. Add the garlic, mushrooms and asparagus and cook for 2 minutes.
-* Season the squid, add it over high heat and toss for about 1 minute, until opaque and curled. Longer makes it tough.
-* Add the sake and soy sauce and bubble for 30 seconds. Dust with shichimi and serve at once.
-
 # oyakodon | Oyakodon | Traditional | Japanese | Main | Chicken | 10 | 12 | 0 | 1 | 2 | eggs #e9b64a #c98a4a #5f9f45
 > Parent and child bowl: chicken and egg simmered together and slid over rice.
 - 0.75 cup dashi
@@ -623,19 +569,6 @@ export default `
 * Add the chicken and simmer for 5 to 6 minutes, turning once, until it reaches 165°F.
 * Pour in two thirds of the egg, cover and cook for 1 minute. Add the rest and the scallions, cover and cook until the egg is set.
 * Slide over bowls of hot rice with the juices. Traditional bowls leave the egg runny, which isn’t safe for everyone.
-
-# green-beans-sesame | Green beans with sesame dressing | Traditional | Japanese | Side | Vegetables | 10 | 4 | 0 | 1 | 4 | pieces #5b9a3c #b99a63 #ead9b0
-> Ingen no goma-ae: freshly ground sesame seeds make a sweet, nutty paste.
-- 0.75 lb green beans; trimmed
-- 0.25 cup toasted sesame seeds
-- 1 tbsp sugar
-- 1.5 tbsp soy sauce
-- 1 tsp mirin
-- salt
-* Boil the beans in well-salted water for 3 to 4 minutes until just tender. Cool in ice water, dry well and cut into 2-inch lengths.
-* Grind the sesame seeds in a mortar until mostly powdery, with a few left whole.
-* Stir in the sugar, soy sauce and mirin to make a rough paste.
-* Toss the beans with the dressing just before serving, so they don’t turn watery.
 
 # gyudon | Gyudon | Namiko Hirasawa Chen | Japanese | Main | Beef | 10 | 12 | 0 | 1 | 2 | grains #8a5230 #f5ecd8 #d8455a
 > The beef bowl of Japan’s fast-food counters, ready before the rice has cooled.
